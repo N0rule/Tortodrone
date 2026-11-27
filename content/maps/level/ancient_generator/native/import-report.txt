@@ -1,7 +1,7 @@
 Prepared native identity and default entrance retained. Supported extracted bindings were validated.
 Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
 Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
-Supported actors=670, NPC conversations=2, portal triggers=0
+Supported actors=671, NPC conversations=3, portal triggers=0
 Supported extracted actor bindings: 233
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2124 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2125 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
@@ -71,7 +71,6 @@ Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3782 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3783 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3784 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
-Unsupported handler at 3977 / 0: com.threerings.projectx.config.ProjectXHandlerConfig$Interaction
 Gold door Door/Iron Gate/Gold 5: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Restored archived Trigger/One Time Action handler at 2338 / 0
 Restored archived Trigger/One Time Action handler at 2342 / 0
@@ -199,6 +198,7 @@ Restored archived Trigger/One Time Action handler at 3924 / 0
 Restored archived Trigger/One Time Action handler at 3925 / 0
 Restored archived Trigger/One Time Action handler at 3926 / 0
 Restored archived Trigger/One Time Action handler at 3928 / 0
+Bound native prop interaction at 3977 (Dynamic/Recon Module/Monstrous Codex)
 Restored archived PawnLogic area guard at 2347 / 0
 Restored archived PawnLogic area guard at 2488 / 0
 Restored archived PawnLogic area guard at 2493 / 0

@@ -284,6 +284,9 @@ public final class SceneContentExport {
             if (handlers == null) continue;
             for (int hi = 0; hi < handlers.length; hi++) {
                 HandlerConfig handler = handlers[hi];
+                // The prop interaction handler is bound by collectTriggers, which owns the
+                // placeable's own shape and expansion; it is not an unsupported handler.
+                if (handler instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction) continue;
                 if (!(handler instanceof HandlerConfig.Startup startup)) {
                     if (!(raw instanceof TudeySceneModel.PlaceableEntry) || !sceneHandler(handler))
                         importReport.add("Unsupported handler at " + sourceKey + " / " + hi + ": "
@@ -486,6 +489,18 @@ public final class SceneContentExport {
                         signal.name = "increment";
                         handler = signal;
                     }
+                    if (handler instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction) {
+                        // A placeable that carries its own actor binds the prompt to that actor; a
+                        // plain prop has no actor, so the native entry is the interaction target.
+                        boolean bound = original instanceof PlaceableConfig.StatefulProp prop && prop.actor != null;
+                        try {
+                            collectInteraction(cm, values, indexes, entry, reference, original, hi, bound);
+                        } catch (IOException | IllegalArgumentException unsupported) {
+                            importReport.add("Unsupported interaction at " + key(entry.getKey()) + " / " + hi + ": "
+                                    + unsupported.getMessage());
+                        }
+                        continue;
+                    }
                     if (!sceneHandler(handler)) continue;
                     if (handler != original.handlers[hi])
                         importReport.add("Restored archived " + reference.getName() + " handler at "
@@ -563,6 +578,104 @@ public final class SceneContentExport {
     }
 
     record RemovedGroup(List<String> tags, Map<String, Object> action) {}
+    /**
+     * Export a native {@code ProjectXHandlerConfig$Interaction} handler.
+     *
+     * <p>A placeable that owns an actor already publishes that actor, so the native prompt
+     * rides on it and its conversation is authored against the actor config name. A plain prop
+     * has no actor at all: the native entry itself is the interaction target, so the binding
+     * carries the entry key, the placeable's own intersection shape and the mapped action graph.
+     * The graph must be expressible by {@code SceneActions}; anything else is reported, never
+     * guessed.
+     */
+    private static void collectInteraction(
+            ConfigManager cm,
+            Map<String, String> values,
+            List<String> indexes,
+            TudeySceneModel.PlaceableEntry entry,
+            ConfigReference<PlaceableConfig> reference,
+            PlaceableConfig.Original original,
+            int handlerIndex,
+            boolean actorBound)
+            throws Exception {
+        if (!(original.handlers[handlerIndex]
+                instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction interaction))
+            throw new IOException("Interaction handler changed");
+        var conversations = conversationReferences(interaction.action, 0);
+        if (actorBound) {
+            String actor = ((PlaceableConfig.StatefulProp) original).actor.getName();
+            for (String conversation : conversations)
+                if (authoringDialogue(conversation, actor) == null)
+                    throw new IOException("Unverified NPC conversation " + conversation + " for actor " + actor);
+            return;
+        }
+        String action = interaction.actionDesc == null
+                ? ""
+                : interaction.actionDesc.getClass().getSimpleName();
+        if (!java.util.Set.of("Interact", "Talk", "Shop", "Lift", "Resurrect", "UnlockGold")
+                .contains(action))
+            throw new IOException(
+                    "Interaction prompt " + interaction.actionDesc.getClass().getName() + " has no server wire form");
+        if (interaction.actionableSignal == null || !interaction.actionableSignal.equals("Action"))
+            throw new IOException("Interaction actionable signal is not the native Action");
+        float expansion;
+        if (interaction.shape instanceof HandlerConfig.DefaultShape expanded) expansion = expanded.expansion;
+        else
+            throw new IOException("Unsupported native interaction shape "
+                    + interaction.shape.getClass().getName());
+        var graph = sceneAction(interaction.action, 0, cm, true);
+        org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
+        var point = entry.ax(cm);
+        var q = entry.transform.tL();
+        var fields = new TreeMap<String, String>();
+        String source = key(entry.getKey());
+        if (!source.matches("[0-9]+")) throw new IOException("Interaction entry key is not a native identity");
+        fields.put("kind", "SceneInteraction");
+        fields.put("config", reference.getName());
+        fields.put("source-key", source);
+        fields.put("handler-index", Integer.toString(handlerIndex));
+        fields.put("interaction-action", action);
+        putFloat(fields, "interaction-expansion", finite(expansion, "interaction expansion"));
+        if (interaction.description != null) fields.put("description", interaction.description.getName());
+        writeGeometry(fields, "", original.shape);
+        putFloat(fields, "x", finite(point.x, "interaction x"));
+        putFloat(fields, "y", finite(point.y, "interaction y"));
+        putFloat(fields, "rotation", (float) Math.IEEEremainder(
+                Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2, 2 * Math.PI));
+        fields.put("interaction-graph", org.tortodrone.core.Json.stringify(graph));
+        var spec = new org.tortodrone.core.world.SceneContent.Spec(fields);
+        new org.tortodrone.core.world.SceneContent.Entry(source, point.x, point.y, spec.number("rotation", 0), spec);
+        String index = Integer.toString(indexes.size());
+        indexes.add(index);
+        fields.forEach((k, v) -> values.put("entry." + index + "." + k, v));
+        importReport.add("Bound native prop interaction at " + source + " (" + reference.getName() + ")");
+    }
+
+    /** Every conversation reference an interaction graph can reach at its leaves. */
+    private static List<String> conversationReferences(ActionConfig action, int depth) throws IOException {
+        if (action == null) return List.of();
+        if (depth > 8) throw new IOException("Interaction graph is too deep");
+        if (action instanceof com.threerings.projectx.config.ProjectXActionConfig.StartConversation start)
+            return start.conversation == null ? List.of() : List.of(start.conversation.getName());
+        var result = new ArrayList<String>();
+        if (action instanceof ActionConfig.Compound compound && compound.actions != null)
+            for (var child : compound.actions) result.addAll(conversationReferences(child, depth + 1));
+        if (action instanceof ActionConfig.Conditional conditional) {
+            result.addAll(conversationReferences(conditional.action, depth + 1));
+            result.addAll(conversationReferences(conditional.elseAction, depth + 1));
+        }
+        return result;
+    }
+
+    /** The authored dialogue id that exports this native conversation for this binding, or null. */
+    private static String authoringDialogue(String conversation, String actor) {
+        for (String id : rules.getProperty("dialogues", "").split(",")) {
+            if (id.isBlank()) continue;
+            if (conversation.equals(rules.getProperty("dialogue." + id + ".reference"))
+                    && actor.equals(rules.getProperty("dialogue." + id + ".actor"))) return id;
+        }
+        return null;
+    }
     /** Capture 37268/37439 and 37657/38737: increment first, act only on equality.
      * The stripped reverse branch has no recoverable policy; only an authored no-op is allowed. */
     static Map<String, Object> multiTrigger(

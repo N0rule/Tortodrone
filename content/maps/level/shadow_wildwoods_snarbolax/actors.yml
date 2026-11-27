@@ -542,6 +542,18 @@ actors:
     width: 1.75
     x: 17.5
     y: 59.5
+  dynamic_recon_module_monstrous_codex_1849_0:
+    bounds-max-x: 0.49
+    bounds-max-y: 0.49
+    bounds-min-x: -0.49
+    bounds-min-y: -0.49
+    interaction-action: Interact
+    interaction-expansion: 0
+    radius: 0.49
+    facing: -90.00000250447816
+    shape: Circle
+    x: 19.5
+    y: 18
   player_enter_spawn_activate_1769_0:
     event: signal-start
     interaction-area: true

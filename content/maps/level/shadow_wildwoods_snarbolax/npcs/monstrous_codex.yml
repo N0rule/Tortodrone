@@ -1,0 +1,9 @@
+id: recon_codex_snarbolax
+dialogue:
+  initial: part 1a
+  nodes:
+    part 1a:
+      text: "Snarbolax \nThe mythical Snarbolax is immune to knight attacks. Ringing the Beast Bell when it is nearby will stun the beast into submission."
+      responses:
+      - text: Close Codex
+        close: true

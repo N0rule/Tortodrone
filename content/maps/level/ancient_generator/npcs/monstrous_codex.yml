@@ -1,0 +1,9 @@
+id: recon_codex_battlepod
+dialogue:
+  initial: part 1a
+  nodes:
+    part 1a:
+      text: "Battlepod \nThese immobile automatons hide a small arsenal beneath their double plated armor. Each Battlepod has a unique combination of attacks and defenses sure to keep you guessing."
+      responses:
+      - text: Close Codex
+        close: true
