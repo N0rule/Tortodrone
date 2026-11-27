@@ -25,12 +25,12 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 26 | Mineral crystals drop nothing | Refused, see Phase 1 notes |
 | 15 | Recon modules not interactable | Phase 2 (`01f6aa49`, `8252bca5`; imported, not seen on screen) |
 | 21 | Snipes and Lab Slime Pet inert | Phase 2, refused in part: `Agent.behavior` has no data, Snipes needs a Haven source, the pet is in no bundled map |
-| 9 | Spike wall re-seals, softlock | Phase 4 |
-| 18 | Ironclaw rockets dead, boxes missing | Phase 4 |
-| 19 | Stop Rockets button dead | Phase 4 |
-| 20 | Cog toggle walls dead | Phase 4 |
-| 24 | Wildwoods bushes indestructible | Phase 4 |
-| 25 | Wildwoods thorns, Snarbolax, no spawns | Phase 4, then 7 |
+| 9 | Spike wall re-seals, softlock | Phase 4, not done: the cause is not established (see Phase 4 notes) |
+| 18 | Ironclaw rockets dead, boxes missing | Phase 4, refused: the rocket is a native `Bullet` actor the engine has no kind for |
+| 19 | Stop Rockets button dead | Phase 4, in part (`bd6d2e7b`): the press reaches the rocket blocks and holds them down; the rockets themselves are #18 |
+| 20 | Cog toggle walls dead | Phase 4, refused: the installed client keeps no link between the cog and the wall (see notes) |
+| 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`; proven by `WildwoodsShrubTest`, not seen on screen) |
+| 25 | Wildwoods thorns, Snarbolax, no spawns | Phase 4 in part (bushes, #24); thorns, Snarbolax and spawns remain Phase 7 |
 | 4 | Thrown pots fly to the map bottom | Phase 5 |
 | 5 | Bomb Shell behaves like a statue | Phase 5 |
 | 12 | Heat Bubbles jerky | Phase 5 |
@@ -515,20 +515,119 @@ installed client as `rsrc/particle/fx_spawn_monster.dat`, a `ModelConfig`. No
 would mean inventing a config name and a wire payload. The creation animation the owner sees is
 the client's render of the spawning activity, which is what the server can actually assert.
 
-## Phase 4 — map mechanics
+## Phase 4 — map mechanics (`1e2d6427`, `bd6d2e7b`; two of three acceptance items)
 
-1. Switch export: `switch-mode`, `switch-states`, `state.N.tag/signal` → cog toggle walls
-   and the Stop Rockets button.
-2. Trap export: sensors and `state.N.action` → moving rockets, hazard lifetime, pad
-   regeneration for respawnable boxes.
-3. Block export: `damage-action` → breakable bushes and damaging thorns.
-4. Spike seal: add a per-source once latch for Spawn-Activate in the importer (or export
-   `signal-stop` from `IntersectionStop`). Do **not** "fix" it by ignoring retained dead
-   actors in `SceneTick`'s `remaining` predicate: `SceneActionsTest` proves that retention
-   is what makes an all-target removal fire exactly once.
+1. [x] Switch export: `switch-mode`, `switch-states`, `state.N.tag/signal`. The One-Time
+   button family is restored and the Stop Rockets button now reaches its rocket blocks
+   (`bd6d2e7b`). The cog toggle walls are **refused**: the installed client keeps no link
+   between the cog and the wall (see notes).
+2. [ ] Trap export: sensors and `state.N.action`. The sensors and the hazard cadence are
+   already exported; the `state=UP` action that fires the rocket is client data the engine
+   cannot spawn yet, because the rocket is a native `Bullet` actor (see notes). Pad
+   regeneration for respawnable boxes is untouched.
+3. [x] Block export: `damage-action` → breakable bushes. Restored as a whole-family rule
+   (`Block/Breakable/*`) and re-imported for the Wildwoods path and ruins. Damaging thorns
+   are refused: the installed client ships no thorn config.
+4. [ ] Spike seal: **not started.** The per-source once latch (or `IntersectionStop` →
+   `signal-stop`) is still the plan; nothing here changes `SceneTick`'s `remaining`
+   predicate, which stays load-bearing for `SceneActionsTest`.
 
 Acceptance: Ancient Generator's gate stays open after the wave is cleared; Ironclaw's
-walls, rockets and button work; a Wildwoods bush breaks.
+walls, rockets and button work; a Wildwoods bush breaks. **One of three met**: the bush
+breaks (`WildwoodsShrubTest`), and the Stop Rockets button now stops its rocket blocks
+(`RocketBlockButtonTest`) although the blocks fire no rockets yet. The gate (#9) and the
+walls (#20) stay open.
+
+### Phase 4 notes
+
+**What landed: the bushes and the Stop Rockets button.** `1e2d6427` makes the actor rules
+accept a whole-family key (`actor.<prefix>*.field`), so one shared line restores every
+`Block/Breakable` member instead of a line per config: the client strips the destroy-only
+`damageAction` there (damageMask 3, blockDamage true, damageAction null) and keeps only
+actions with a visible effect, such as the Beast Dens hive's destroyed-variant spawn, which
+is why a family value never replaces a field the client still exports. `WildwoodsShrubTest`
+proves the shrub dies on one hit while an unbreakable sky-island block on the same floor
+survives.
+
+`bd6d2e7b` restores the rest of the `Dynamic/Switch/Button` One-Time family
+(`One-Time (Multi)`, `Rocket Block Control/One-Time`, `Rocket Block Control/One-Time
+(Multi)`): each keeps one `IntersectionStart` handler and a stripped state-1 Signal whose
+name and tag are the `(On Signal)`/`(On Tag)` parameters, exactly the shape of the
+already-restored `Button/One-Time`, and the exporter now pins that footprint. Ironclaw
+assembly is re-imported: five buttons gain `switch-mode: button-once` plus
+`state.1.signal/tag`; the only other drift is two `interaction-action: Interact` lines from
+the Phase 2 binding. The Stop Rockets pair is `DOWN -> rocketblock 1a`, whose ten traps
+authored `QUICK` cycles. `RocketBlockButtonTest` shows them up on the QUICK cycle, presses
+the button with a knight standing on it, and requires the same phase of the cycle to hold
+`DOWN` for 30 s.
+
+**Refused: the rockets themselves (#18).** Nothing is missing from the client side. The
+rocket block is a `DungeonActorConfig$Trap` whose single handler is `state = UP` →
+`Conditional(Tagged("")) { SpawnActor(Bullet/Dynamic Objects/Rocket Block/Rocket Block
+Rocket, Type=Fire) } else { same, Type=Normal }`; the empty Tagged guard resolves no actor
+and the placement authors `Fire Probability 0.0`, so the else branch is what runs, and the
+rocket is a `DungeonActorConfig$Bullet` (fuse 8000, speed 3.5, `startMoving`, collisionFlags
+1024, detonation `DamageRegionFromPoint` with the Hazard/Hazard Base scales). The engine has
+no actor kind for it: `Bullet` is a `Mobile` on the wire (`_origin`, `_z`, `_clientOid`,
+`_controlDelta`, `_faction` plus the Mobile fields), so both the add and the delta layout in
+`SceneActorWire` would need declaring and verifying, and `SceneEntities.SUPPORTED` has no
+moving non-monster kind (`Bomb` is a static hazard patch). Until that lands, the trap keeps
+its sensor and hazard action and fires nothing.
+
+**Refused: the cog toggle walls (#20).** Two separate actors, and the client keeps neither
+half of the link. `Dynamic/Misc/Toggle Walls/Toggle` is a `DungeonActorConfig$Switch` with
+two states whose `stateActions` are both stripped `SpawnActor(null)` no-ops, whose parameter
+list is empty (no `Tag`, so no signal can address it) and whose only handler is a damage
+handler that plays `Hit Flash/Object Hit`. The wall is `Dynamic/Misc/Toggle Walls/Parts/Wall
+Base`, a `Door` (`open` true, doorSpeed 10, four sprite states extend/state-on/retract/
+state-off) whose two `SignalStart` handlers had their names stripped and whose placeables
+carry no arguments and no tags. Nothing in the installed client says which signal opens or
+closes a wall, and the KnightWire bundle records no such observation, so restoring it would
+be invented data. What the client does say is exported already: `start-open` from `open`, so
+a wall that starts open stays walkable.
+
+**Open: the spike seal (#9).** Not started, and the cause is not established here. What was
+checked: every area sensor already distinguishes `IntersectionStart` (`signal-start`),
+`Intersection` (`signal`) and `IntersectionStop` (`signal-stop`), so the export half the
+plan mentions exists for areas; the missing piece is the specific Spawn-Activate footprint
+the plan wants latched once per source, which needs the failing trigger identified on the
+Ancient Generator floor first. `SceneTick`'s retained-actor `remaining` predicate is
+untouched.
+
+**Refused: the Wildwoods thorns (#25).** The installed client ships no thorn or bramble
+actor config at all (`--list thorn` and `--list bramble` are empty over the actor group), so
+the damaging-thorns half of #25 has no source. The bushes half is #24 above; Snarbolax and
+the missing spawns stay in Phase 7.
+
+**Not re-imported: `ironclaw_workshop`.** Its map source was staged from
+`content/maps/level/ironclaw_workshop/native/scene.dat` (sha256 matches the shipped
+metadata) and imports cleanly, but the fresh import samples different mineral-node tables
+(`valestone`/`luminite` placements become `dark matter`) than the shipped map, and two fresh
+imports agree with each other, so the shipped map predates the current sampler. Its four
+One-Time buttons therefore stay inert until that drift is reconciled; the assembly floor
+carries the acceptance.
+
+**One refusal the assembly import needed: `UseEnergy`.** The Bodyguard devices run a
+`ProjectXActionConfig$UseEnergy` (amount 0) around a spawn of an actor kind the engine does
+not support, so the exporter keeps the action inert and reports it per placement
+("retained inert with its nested action"). Running the nested action would both need that
+actor kind and hand out a device the official server charges for.
+
+**Verification boundary.** `./gradlew build` plus `testUnit` for
+`WildwoodsShrubTest`, `RocketBlockButtonTest`, `OneTimeButtonTest`, `SceneActionsTest`,
+`ContentManagerTest`, `OpeningGateContentTest` and `MapEnemyCoverageTest` pass. Two fresh
+`-PdeploymentOutput` trees import the Wildwoods path byte-identically. Nothing was watched
+on screen: this environment still cannot open a GL window, so "the bush breaks" and "the
+button stops the blocks" are content- and simulation-level facts, not a client observation.
+
+**Trap paid for: `prepareContent` now refuses against an existing `dist/`.** The committed
+`content/_internal/provenance/actor-rules.properties` digest is not in
+`content/_internal/default-source.properties`' `owned.` history, and `refreshContentManifest`
+deliberately keeps owned-only paths unchanged, so a plain `./gradlew build` stops with
+"Customized content conflicts with bundled defaults" for that file the moment it changes.
+Both commits were verified with `-PdeploymentOutput` into a disposable tree instead of
+touching `dist/`. The owner's real deployment needs a fresh candidate build (or a manifest
+history refresh) before it will accept the new rules file.
 
 ## Phase 5 — items and projectiles
 
@@ -636,6 +735,9 @@ Traps when importing:
 - `5f742817` — content layering rule; loot is a shared table, not per map.
 - `25c3fe29` — scene depth is a first-class loot input.
 - `9f362702` — legacy item audit recorded once, with the test that pins it.
+- `1e2d6427`, `bd6d2e7b` — Phase 4 stopped after the bushes and the Stop Rockets button:
+  the rockets need a verified `Bullet` wire kind, the cog walls have no client-side link
+  left, and the spike seal needs its failing trigger identified before anything is latched.
 
 ## Agent prompt
 
