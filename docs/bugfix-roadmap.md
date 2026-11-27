@@ -360,3 +360,60 @@ Traps when importing:
 - `5f742817` — content layering rule; loot is a shared table, not per map.
 - `25c3fe29` — scene depth is a first-class loot input.
 - `9f362702` — legacy item audit recorded once, with the test that pins it.
+
+## Agent prompt
+
+Paste this to an agent working in this checkout.
+
+```text
+You are implementing docs/bugfix-roadmap.md in /home/n0rule/Projects/Tortodrone, a Java 25
+clean-room server for the unmodified Spiral Knights client. Read these first, in this order:
+AGENTS.md (project rules), docs/bugfix-roadmap.md (the plan), docs/content.md,
+docs/enemies.md, docs/development.md. Then check git log -5 and git status.
+
+Rules that are not negotiable
+- Follow AGENTS.md. Never modify the installed client, real preferences, running servers or
+  owner data; never commit client assets, captures or build output; never push or rewrite
+  branches without the owner's approval.
+- Work the phases in order. Phase 0 (deterministic imports) blocks everything; do not start
+  Phase 1+ until two consecutive imports of the same scene are byte-identical.
+- One logical change per commit, on the current branch, descriptive message. Do not bundle a
+  content re-import with a runtime change.
+- Verify what you can prove: ./gradlew build, then focused tests with
+  ./gradlew testUnit -PunitTests=Name,Name. Never run testAll (owner authorization only).
+  Run one isolated graphical scenario (scripts/graphical-test.sh) only for client-visible
+  phases, and state plainly when something was not verified.
+- Respect the content layering: maps carry placements, shared content carries behaviour. If a
+  fix would need copying into a second map, put it in the shared layer instead.
+- Never invent gameplay. Client config, the evidence bundle and the refusal lists are the
+  only sources for tables, weights and behaviour. When evidence is missing, record a refusal
+  in the roadmap instead of guessing.
+
+Per phase
+1. Re-read the phase entry and the diagnosis checklist. Confirm the root cause in code before
+   editing; the phase notes record causes already established, do not re-derive them.
+2. Make the smallest change that satisfies the phase's acceptance criterion, with a focused
+   regression test in the project's standalone-main style (src/test/java, package-private
+   access is fine).
+3. Run the focused tests plus ./gradlew build.
+4. Update docs/bugfix-roadmap.md: move the item's Status row, tick the phase steps, and add
+   any new finding to "Beyond the report" or the phase notes.
+5. Commit. Report one line per change: what, why, how verified.
+
+Known traps (already paid for, do not rediscover)
+- Imports are nondeterministic today: the client resolves random spawn-table placements and
+  the exporter bakes the pick, so never diff two imports without Phase 0 done.
+- compileMapsFromSource writes to dist/content; a later prepareContent refuses until the
+  regenerated dist map directory is removed. map-sources/ is untracked and needs a map.yml
+  built from native/metadata.properties.
+- Do not "fix" the spike-seal softlock by ignoring retained dead actors in SceneTick's
+  remaining predicate; SceneActionsTest proves that retention is load-bearing.
+- The five legacy item configs stay pinned (see content/_internal/provenance/legacy-items.txt
+  and LegacyItemGapTest). Do not grant, list or equip them, and do not delete them.
+- The local research archive is reference material: cite its file names, never commit its rows.
+- The KnightWire evidence bundle cannot enumerate un-implemented messages (its index holds 17
+  presents-level classes only); use it for values and packet shapes.
+
+Start with Phase 0. Report progress after each committed phase and stop for review if a phase
+needs a decision listed under "Open decisions".
+```
