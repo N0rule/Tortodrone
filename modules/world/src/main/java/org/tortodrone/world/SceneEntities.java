@@ -164,6 +164,9 @@ public final class SceneEntities implements SceneWeapons.Targets {
     private final SceneCollision staticCollision;
     private final int pawnCollisionMask;
     private final Map<Integer, SceneEntity> entities = new LinkedHashMap<>();
+    /** Native prop interactions: the placeable entry key is the prompt target, not an actor. */
+    private final List<SceneContent.Entry> interactionPoints = new ArrayList<>();
+
     private final MovementSystem movementSystem = new MovementSystem(this);
     private final CombatSystem combatSystem = new CombatSystem(this);
     private final StatusSystem statusSystem = new StatusSystem(this);
@@ -532,7 +535,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
                 } catch (java.io.IOException invalid) {
                     throw new IllegalArgumentException("Invalid scene handler", invalid);
                 }
-            } else spawn(binding, binding.spec(), null, stamp);
+            } else if (binding.spec().text("kind", "").equals("SceneInteraction")) interactionPoints.add(binding);
+            else spawn(binding, binding.spec(), null, stamp);
         }
         actions = new SceneActions(
                 rules,
@@ -838,12 +842,37 @@ public final class SceneEntities implements SceneWeapons.Targets {
         return interactions.duration(id);
     }
 
+    public int interactionDuration(InteractionState prompt) {
+        return interactions.duration(prompt);
+    }
+
     public InteractionState interaction(float x, float y, float rotation) {
         return interactions.interaction(x, y, rotation, 0, 0);
     }
     /** Carried keys can address only a compatible closed door in this scene. */
     public InteractionState interaction(float x, float y, float rotation, int owner, int lift) {
         return interactions.interaction(x, y, rotation, owner, lift);
+    }
+
+    /** Native prop interaction points, addressed by their own placeable entry key. */
+    List<SceneContent.Entry> interactionPoints() {
+        return interactionPoints;
+    }
+    /** Run the authored interaction graph for one native entry, as the knight that asked. */
+    boolean interact(String entryKey, int player, int stamp) {
+        var entry = interactionPoints.stream()
+                .filter(point -> point.key().equals(entryKey))
+                .findFirst()
+                .orElse(null);
+        if (entry == null) return false;
+        if (players.stream().noneMatch(p -> p.id() == player)) return false;
+        SceneActions.Action action;
+        try {
+            action = SceneActions.parse(entry.spec().text("interaction-graph", ""));
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid interaction action graph", invalid);
+        }
+        return actions.perform(action, stamp, "entry:" + entryKey, "actor:" + player);
     }
 
     void drainPending() {

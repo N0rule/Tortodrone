@@ -332,8 +332,8 @@ final class SceneActorWire extends WireWriter {
             out.writeShort(0);
             return;
         }
-        if (!java.util.Set.of("Interact", "Talk", "Shop", "Lift", "Resurrect", "UnlockGold")
-                .contains(interaction.action())) throw new IOException("Unsupported interaction action");
+        if (!org.tortodrone.core.world.InteractionState.ACTIONS.contains(interaction.action()))
+            throw new IOException("Unsupported interaction action");
         type(out, "com.threerings.projectx.config.ActionDesc$" + interaction.action());
         if (interaction.entryKey() != null) {
             type(out, "com.threerings.tudey.data.EntityKey$Entry");

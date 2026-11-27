@@ -471,6 +471,10 @@ public final class SceneSimulation {
     public synchronized InteractionSource interactionSource(int id) {
         return new InteractionSource(entities.actor(id), entities.specification(id));
     }
+    /** Run a native prop interaction graph for the knight that pressed interact. */
+    public synchronized boolean interact(String entryKey, int player) {
+        return entities.interact(entryKey, player, entities.lastStamp());
+    }
 
     public synchronized ActorState station(String kind) {
         return entities.station(kind);

@@ -356,6 +356,16 @@ final class ScenePublisher {
                 session.conversations().openComlink(pending.id());
                 session.setDeliveredComlink(pending);
             }
+            String entryTarget = session.membership().takeInteractionEntry();
+            if (entryTarget != null && own != null) {
+                // A native prop interaction answers for its placeable entry: the authored graph
+                // opens the conversation or applies the objective exactly as the native handler does.
+                if (own.interaction() == null
+                        || !entryTarget.equals(own.interaction().entryKey())) return;
+                scene.simulation()
+                        .interact(entryTarget, session.currentProfile().worldId());
+                return;
+            }
             int target = session.membership().takeInteraction();
             if (target > 0 && own != null) {
                 var interaction = scene.simulation().interactionSource(target);

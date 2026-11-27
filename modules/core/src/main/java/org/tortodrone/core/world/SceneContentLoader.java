@@ -64,6 +64,8 @@ public final class SceneContentLoader {
                 if (!spec.child().fields().isEmpty()) spec.child().config();
                 if (spec.text("kind", "").equals("SceneTrigger"))
                     SceneActions.rule(new SceneContent.Entry(key, x, y, rotation, spec));
+                if (spec.text("kind", "").equals("SceneInteraction"))
+                    interaction(new SceneContent.Entry(key, x, y, rotation, spec));
                 entries.add(new SceneContent.Entry(key, x, y, rotation, spec));
             }
             for (String key : names)
@@ -152,5 +154,22 @@ public final class SceneContentLoader {
     private static float finite(float f) {
         if (!Float.isFinite(f) || Math.abs(f) > 1_000_000) throw new IllegalArgumentException("Invalid content number");
         return f;
+    }
+
+    /** A native prop interaction: the entry key is the target and its graph must be executable. */
+    private static void interaction(SceneContent.Entry entry) {
+        var spec = entry.spec();
+        if (!entry.key().matches("[0-9]+")) throw new IllegalArgumentException("Interaction without a native entry");
+        if (!InteractionState.ACTIONS.contains(spec.text("interaction-action", "")))
+            throw new IllegalArgumentException("Unsupported interaction action");
+        if (!spec.fields().containsKey("radius") && !spec.fields().containsKey("bounds-max-x"))
+            throw new IllegalArgumentException("Interaction without a native region");
+        String graph = spec.text("interaction-graph", "");
+        if (graph.isEmpty()) throw new IllegalArgumentException("Interaction without an action graph");
+        try {
+            SceneActions.parse(graph);
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid interaction action graph", invalid);
+        }
     }
 }

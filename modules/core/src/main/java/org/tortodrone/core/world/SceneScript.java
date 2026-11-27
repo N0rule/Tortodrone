@@ -130,6 +130,7 @@ public record SceneScript(List<Step> steps) {
         if (program != null) ids.addAll(program.conversations());
         for (var field : spec.fields().entrySet())
             if (field.getKey().equals("scene-shutdown-action")
+                    || field.getKey().equals("interaction-graph")
                     || field.getKey().startsWith("attack.") && field.getKey().endsWith(".scene-action"))
                 ids.addAll(SceneActions.conversationIds(SceneActions.parse(field.getValue())));
         var platform = ScenePartyPlatform.read(spec);

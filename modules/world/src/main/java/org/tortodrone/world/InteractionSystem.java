@@ -4,6 +4,7 @@ import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.InteractionState;
+import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.ScenePickupState;
 import org.tortodrone.core.world.ScenePortals;
 
@@ -107,6 +108,15 @@ final class InteractionSystem {
                 ? 670
                 : e.spec.integer("interaction-duration", Set.of("Talk", "Shop").contains(action(e)) ? 1667 : 670);
     }
+    /** A native prop interaction has no actor: its own prompt kind decides the native duration. */
+    int duration(InteractionState prompt) {
+        if (prompt.entryKey() == null) return duration(prompt.actorId());
+        for (var entry : scene.interactionPoints())
+            if (entry.key().equals(prompt.entryKey()))
+                return entry.spec()
+                        .integer("interaction-duration", Set.of("Talk", "Shop").contains(prompt.action()) ? 1667 : 670);
+        return 670;
+    }
 
     private String action(SceneEntity e) {
         String station = e.spec.text("town-kind", "");
@@ -148,7 +158,7 @@ final class InteractionSystem {
                     best = distance;
                 }
             }
-        if (nearest == null) return null;
+        if (nearest == null) return prop(x, y, rotation, c, s);
         String description = nearest.spec.text("description", "");
         String action = key ? "UnlockGold" : action(nearest);
         return new InteractionState(
@@ -156,6 +166,31 @@ final class InteractionSystem {
                 description.isEmpty() ? null : new StarterCatalog.Model(description, Map.of()),
                 action,
                 nearest.entrySource() ? nearest.binding.key() : null);
+    }
+
+    /** A native prop interaction answers for its own placeable entry, never for an actor. */
+    private InteractionState prop(float x, float y, float rotation, float c, float s) {
+        SceneContent.Entry nearest = null;
+        float best = Float.POSITIVE_INFINITY;
+        for (var entry : scene.interactionPoints()) {
+            var spec = entry.spec();
+            float ox = spec.number("interaction-offset-x", .7f), oy = spec.number("interaction-offset-y", 0);
+            float px = x + ox * c - oy * s, py = y + ox * s + oy * c;
+            float radius = spec.number("interaction-radius", .4f) + spec.number("interaction-expansion", 0);
+            if (!spec.contains(entry.x(), entry.y(), entry.rotation(), px, py, radius)) continue;
+            float distance = (float) Math.hypot(px - entry.x(), py - entry.y());
+            if (distance < best) {
+                nearest = entry;
+                best = distance;
+            }
+        }
+        if (nearest == null) return null;
+        String description = nearest.spec().text("description", "");
+        return new InteractionState(
+                0,
+                description.isEmpty() ? null : new StarterCatalog.Model(description, Map.of()),
+                nearest.spec().text("interaction-action", "Interact"),
+                nearest.key());
     }
 
     void collect(SceneEntity e, float elapsed, List<ActorState> players) {

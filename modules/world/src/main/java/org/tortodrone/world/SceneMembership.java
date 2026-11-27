@@ -34,6 +34,9 @@ public final class SceneMembership implements AutoCloseable {
     Consumer<SceneSnapshot> publish;
     boolean entered, detached, arrived;
     int interactionTarget;
+    /** Native placeable entry key of a prop interaction prompt; null for an actor prompt. */
+    String interactionEntryKey;
+
     int lift, dropAt;
     final SceneHealth health;
     float floorHeat;
@@ -132,6 +135,15 @@ public final class SceneMembership implements AutoCloseable {
             int target = interactionTarget;
             interactionTarget = 0;
             return target;
+        }
+    }
+    /** The native prop entry the last prompt addressed, consumed with {@link #takeInteraction}. */
+    public String takeInteractionEntry() {
+        synchronized (scene) {
+            check();
+            String key = interactionEntryKey;
+            interactionEntryKey = null;
+            return key;
         }
     }
 
@@ -236,9 +248,13 @@ public final class SceneMembership implements AutoCloseable {
                 lift = prompt.actorId();
                 return true;
             }
-            scene.entities.openArsenal(prompt.actorId(), stamp);
-            movement.interactionDuration(scene.entities.interactionDuration(prompt.actorId()));
+            movement.interactionDuration(scene.entities.interactionDuration(prompt));
             interactionTarget = prompt.actorId();
+            // Only a prop prompt addresses the native entry itself; an interactive entity keeps its actor.
+            if (prompt.actorId() > 0) {
+                interactionEntryKey = null;
+                scene.entities.openArsenal(prompt.actorId(), stamp);
+            } else interactionEntryKey = prompt.entryKey();
             return true;
         });
         movement.throwing(stamp -> {
@@ -310,6 +326,7 @@ public final class SceneMembership implements AutoCloseable {
             if (!entered || !portalOpen() || lift != 0 || loadout.busy() || !health.alive()) return false;
             if (!movement.teleport(x, y, rotation, SceneClock.now())) return false;
             interactionTarget = 0;
+            interactionEntryKey = null;
             scene.weapons.cancelAttacks(appearance.id());
             return true;
         }
@@ -429,6 +446,7 @@ public final class SceneMembership implements AutoCloseable {
         scene.entities.cancelClaims(appearance.id());
         if (lift != 0) scene.entities.dropLift(lift, actor(), stamp);
         lift = dropAt = interactionTarget = 0;
+        interactionEntryKey = null;
         loadout.cancelPending();
         pendingAnimated = null;
         movement.die(stamp);
