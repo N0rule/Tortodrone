@@ -74,6 +74,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -91,6 +92,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -108,6 +110,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -125,6 +128,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -1371,6 +1375,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -2638,6 +2643,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -2655,6 +2661,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -2672,6 +2679,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -2689,6 +2697,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -2706,6 +2715,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3423,6 +3433,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3440,6 +3451,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3457,6 +3469,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3474,6 +3487,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3491,6 +3505,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3508,6 +3523,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3525,6 +3541,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3578,6 +3595,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3595,6 +3613,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -3808,6 +3827,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4116,6 +4136,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4133,6 +4154,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4150,6 +4172,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4167,6 +4190,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4184,6 +4208,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4201,6 +4226,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4218,6 +4244,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4235,6 +4262,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4252,6 +4280,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4269,6 +4298,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4286,6 +4316,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4303,6 +4334,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4320,6 +4352,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4337,6 +4370,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4354,6 +4388,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4371,6 +4406,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4388,6 +4424,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4405,6 +4442,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4422,6 +4460,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4439,6 +4478,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4456,6 +4496,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4948,6 +4989,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4965,6 +5007,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -4982,6 +5025,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -5052,6 +5096,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -5085,6 +5130,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -5102,6 +5148,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6811,6 +6858,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6828,6 +6876,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6845,6 +6894,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6862,6 +6912,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6879,6 +6930,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6896,6 +6948,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6913,6 +6966,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6930,6 +6984,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6947,6 +7002,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6964,6 +7020,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6981,6 +7038,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -6998,6 +7056,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7015,6 +7074,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7096,6 +7156,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7113,6 +7174,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7130,6 +7192,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7147,6 +7210,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7164,6 +7228,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7181,6 +7246,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7198,6 +7264,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7215,6 +7282,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7232,6 +7300,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7249,6 +7318,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7266,6 +7336,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7331,6 +7402,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7348,6 +7420,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7365,6 +7438,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true
@@ -7382,6 +7456,7 @@ actors:
     bounds-min-y: -0.5
     collision-flags: 1
     collision-mask: 0
+    damage-action: destroy
     damage-mask: 3
     height: 1
     is-static: true

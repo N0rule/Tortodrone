@@ -104,7 +104,6 @@ Unsupported handler at 4514 / 0: com.threerings.tudey.config.HandlerConfig$Inter
 Unsupported handler at 4515 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 4549 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Sampled startup spawn table Block/Mineral/Generic {stc} at 4640 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
-Unsupported handler at 4947 / 0: com.threerings.projectx.config.ProjectXHandlerConfig$Interaction
 Unsupported handler at 4947 / 1: com.threerings.tudey.config.HandlerConfig$IntersectionStart
 Unsupported handler at 4947 / 2: com.threerings.tudey.config.HandlerConfig$IntersectionStop
 Unsupported handler at 4947 / 3: com.threerings.tudey.config.HandlerConfig$Reference

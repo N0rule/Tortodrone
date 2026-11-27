@@ -2198,10 +2198,7 @@ public final class SceneContentExport {
                                 : List.of()));
         }
         // Startup-state rules are option-keyed and resolved per placement above; never copied verbatim.
-        if (rules != null)
-            for (String key : rules.stringPropertyNames())
-                if (key.startsWith(rulePrefix) && !key.startsWith(rulePrefix + "startup-state."))
-                    out.put(prefix + key.substring(rulePrefix.length()), rules.getProperty(key));
+        if (rules != null) applyActorRules(out, prefix, reference.getName());
         String appended = out.get(prefix + "append-tags");
         if (appended != null)
             out.put(
@@ -2210,6 +2207,44 @@ public final class SceneContentExport {
                             + (out.getOrDefault(prefix + "tags", "").isBlank() ? "" : ",")
                             + appended);
         writeMechanism(cm, out, prefix, reference, original);
+    }
+
+    /**
+     * Apply the authored restores for one actor config. A rule key is
+     * {@code actor.<config>.field=value}; a key whose config part ends in {@code *} is a family
+     * rule covering every config with that prefix, so one shared line restores a whole native
+     * family instead of one line per map. An exact per-config rule wins over a family rule, and a
+     * family rule never replaces a value the installed client itself still exports.
+     */
+    private static void applyActorRules(Map<String, String> out, String prefix, String name) throws IOException {
+        var exact = new TreeMap<String, String>();
+        var family = new TreeMap<String, String>();
+        var familyPrefix = new TreeMap<String, Integer>();
+        for (String key : rules.stringPropertyNames()) {
+            if (!key.startsWith("actor.")) continue;
+            int dot = key.indexOf('.', "actor.".length());
+            if (dot < 0) continue;
+            String target = key.substring("actor.".length(), dot);
+            String field = key.substring(dot + 1);
+            if (target.isBlank() || field.isBlank() || field.startsWith("startup-state.")) continue;
+            if (target.equals(name)) {
+                exact.put(field, rules.getProperty(key));
+                continue;
+            }
+            if (!target.endsWith("*") || target.length() < 2) continue;
+            String familyName = target.substring(0, target.length() - 1);
+            if (!name.startsWith(familyName)) continue;
+            Integer previous = familyPrefix.get(field);
+            if (previous == null || familyName.length() > previous) {
+                familyPrefix.put(field, familyName.length());
+                family.put(field, rules.getProperty(key));
+            } else if (familyName.length() == previous)
+                throw new IOException("Ambiguous family actor rule for " + name + ": " + field);
+        }
+        // A family rule fills a field the client no longer carries; only an exact rule refines
+        // a value the config itself exports (for example a shipped damage action).
+        family.forEach((field, value) -> out.putIfAbsent(prefix + field, value));
+        exact.forEach((field, value) -> out.put(prefix + field, value));
     }
 
     /** Recover nested script bindings only from the preserved native parameter paths. */
