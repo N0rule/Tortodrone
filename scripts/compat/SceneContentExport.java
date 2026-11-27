@@ -38,6 +38,8 @@ public final class SceneContentExport {
     private static final List<Startup> startups = new ArrayList<>();
     private static final Map<String, String> actorTemplateIds = new java.util.LinkedHashMap<>();
     private static final List<ConfigReference<ActorConfig>> actorTemplates = new ArrayList<>();
+    /** The stock effect entry whose config class is {@code DungeonEffectConfig$ActorChat}. */
+    private static final String ACTOR_CHAT_EFFECT = "Feedback/Actor Chat";
     /** Fixed seed for the one sample this exporter still takes, so a bake is reproducible. */
     private static final long SAMPLE_SEED = 20261127L;
     /** The floor's recorded dungeon depth, so a depth-listed table exports its own band. */
@@ -1159,6 +1161,42 @@ public final class SceneContentExport {
                     "target",
                     logicTarget(variable.target));
         }
+        if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.ActorChat chat) {
+            // The client only renders a bubble from Feedback/Actor Chat, whose own config class
+            // is DungeonEffectConfig$ActorChat; anything else is an invented presentation.
+            if (cm == null) throw new IOException("Actor chat requires native preparation");
+            var effectReference = new ConfigReference<com.threerings.tudey.config.EffectConfig>(ACTOR_CHAT_EFFECT);
+            var effectConfig = effectReference.a(cm, com.threerings.tudey.config.EffectConfig.class);
+            if (effectConfig == null
+                    || effectConfig
+                                    .a(
+                                            effectReference,
+                                            0,
+                                            new com.threerings.tudey.data.EntityKey.Entry(1),
+                                            new com.threerings.math.Vector2f(),
+                                            0)
+                                    .getClass()
+                            != com.threerings.projectx.dungeon.data.effect.ActorChatEffect.class)
+                throw new IOException("Native actor chat effect config changed: " + ACTOR_CHAT_EFFECT);
+            if (chat.bundle == null || chat.bundle.isBlank())
+                throw new IOException("Native actor chat has no message bundle");
+            if (chat.message == null || chat.message.isBlank())
+                throw new IOException("Native actor chat has no message");
+            if (chat.style == null) throw new IOException("Native actor chat has no balloon style");
+            var target = chatLogicTarget(chat.target);
+            var graph = new TreeMap<String, Object>();
+            graph.put("kind", "actor-chat");
+            graph.put(
+                    "config",
+                    org.tortodrone.core.world.FireCatalog.modelJson(FireCatalogExport.model(effectReference)));
+            graph.put("bundle", text(chat.bundle, "chat bundle"));
+            graph.put("style", chat.style.name());
+            // A chat with no speaker still shows its bubble; the native action just omits the name.
+            graph.put("speaker", chat.speaker == null ? "" : text(chat.speaker, "chat speaker"));
+            graph.put("message", text(chat.message, "chat message"));
+            graph.put("target", Map.of("mode", target, "tag", chatLogicTag(chat.target)));
+            return graph;
+        }
         if (action instanceof com.threerings.projectx.config.ProjectXActionConfig.ClearDialog clear) {
             boolean only = clear.target instanceof com.threerings.tudey.config.TargetConfig.Activator;
             if (!only && !pawnTarget(clear.target)) throw new IOException("Unsupported native ClearDialog target");
@@ -2039,6 +2077,8 @@ public final class SceneContentExport {
                 }
             }
         }
+        if (field(original, "handlers") instanceof HandlerConfig[] actorHandlers)
+            writeActorInteractions(cm, out, prefix, reference, actorHandlers);
         if (reference.ld().get("Tag") instanceof String tag && !tag.isBlank() && !tag.startsWith("("))
             out.put(prefix + "tags", tag);
         writeArguments(out, prefix + "config.argument.", reference);
@@ -3038,6 +3078,47 @@ public final class SceneContentExport {
         put(out, prefix + "tags", String.join(",", tags));
     }
 
+    /**
+     * An actor-bound native {@code ProjectXHandlerConfig$Interaction} that is not a conversation.
+     *
+     * <p>The installed client authors the whole interaction in the actor's own handler, with the
+     * actor as its Source; Razwog's mission handler speaks an {@code ActorChat} that way. The
+     * runtime already shows an actor prompt for an authored dialogue, so only a graph without
+     * one is exported here, and it runs when the knight presses interact at that actor.
+     */
+    private static void writeActorInteractions(
+            ConfigManager cm,
+            Map<String, String> out,
+            String prefix,
+            ConfigReference<ActorConfig> reference,
+            HandlerConfig[] handlers)
+            throws Exception {
+        if (cm == null) return;
+        for (var handler : handlers) {
+            if (!(handler instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction interaction)
+                    || !conversationReferences(interaction.action, 0).isEmpty()) continue;
+            String action = interaction.actionDesc == null
+                    ? ""
+                    : interaction.actionDesc.getClass().getSimpleName();
+            if (!"Action".equals(interaction.actionableSignal)
+                    || !java.util.Set.of("Interact", "Talk", "Shop", "Lift", "Resurrect", "UnlockGold")
+                            .contains(action))
+                throw new IOException("Unsupported native actor interaction "
+                        + (interaction.actionDesc == null
+                                ? "null"
+                                : interaction.actionDesc.getClass().getName()));
+            var graph = sceneAction(interaction.action, 0, cm, true);
+            org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
+            String key = prefix + "interaction-graph";
+            if (out.containsKey(key)) throw new IOException("Duplicate native actor interaction");
+            out.put(key, org.tortodrone.core.Json.stringify(graph));
+            out.put(prefix + "interaction-action", action);
+            if (interaction.shape instanceof HandlerConfig.DefaultShape expanded && expanded.expansion != 0)
+                out.put(prefix + "interaction-expansion", safeFloat(expanded.expansion));
+            importReport.add("Bound native actor interaction " + action + " on " + reference.getName());
+        }
+    }
+
     private static void writeArguments(Map<String, String> out, String keyPrefix, Object reference) throws Exception {
         Object raw = callNoArg(reference, List.of("kW", "getArguments"));
         if (raw == null) return;
@@ -3254,6 +3335,31 @@ public final class SceneContentExport {
             throw new IOException("Malformed native scene key");
         }
         return key;
+    }
+
+    /** The native chat target as a scene logic target; anything else is refused, never guessed. */
+    private static String chatLogicTarget(com.threerings.tudey.config.TargetConfig target) throws IOException {
+        if (target instanceof com.threerings.tudey.config.TargetConfig.Source) return "source";
+        if (target instanceof com.threerings.tudey.config.TargetConfig.Activator) return "activator";
+        if (target instanceof com.threerings.tudey.config.TargetConfig.Tagged tagged && !tagged.tag.isBlank())
+            return "tagged";
+        throw new IOException("Unsupported native actor chat target "
+                + (target == null ? "null" : target.getClass().getName()));
+    }
+
+    private static String chatLogicTag(com.threerings.tudey.config.TargetConfig target) throws IOException {
+        return "tagged".equals(chatLogicTarget(target))
+                ? text(((com.threerings.tudey.config.TargetConfig.Tagged) target).tag, "chat tag")
+                : "";
+    }
+
+    /** Authored chat text: a native message key, never blank and never a control sequence. */
+    private static String text(String value, String field) throws IOException {
+        if (value == null
+                || value.isBlank()
+                || value.length() > 1024
+                || value.chars().anyMatch(Character::isISOControl)) throw new IOException("Invalid " + field);
+        return value;
     }
 
     private static String referenceName(Object reference) throws Exception {

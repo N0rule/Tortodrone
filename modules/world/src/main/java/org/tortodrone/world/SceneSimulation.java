@@ -476,6 +476,10 @@ public final class SceneSimulation {
     public synchronized boolean interact(String entryKey, int player) {
         return entities.interact(entryKey, player, entities.lastStamp());
     }
+    /** Run the interaction graph a native actor config carries on itself. */
+    public synchronized boolean interactActor(int id, int player) {
+        return entities.interactActor(id, player, entities.lastStamp());
+    }
 
     public synchronized ActorState station(String kind) {
         return entities.station(kind);

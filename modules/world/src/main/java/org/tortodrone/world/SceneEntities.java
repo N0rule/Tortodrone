@@ -885,6 +885,27 @@ public final class SceneEntities implements SceneWeapons.Targets {
         return actions.perform(action, stamp, "entry:" + entryKey, "actor:" + player);
     }
 
+    /**
+     * Run the interaction graph a native actor config carries on itself, as the knight that asked.
+     *
+     * <p>An actor is not a placeable: the stock configs that speak an {@code ActorChat} keep the
+     * handler on the actor config, whose target is the actor itself, so the actor is the source.
+     */
+    boolean interactActor(int id, int player, int stamp) {
+        var spec = specification(id);
+        if (spec == null) return false;
+        String graph = spec.text("interaction-graph", "");
+        if (graph.isEmpty()) return false;
+        if (players.stream().noneMatch(p -> p.id() == player)) return false;
+        SceneActions.Action action;
+        try {
+            action = SceneActions.parse(graph);
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid actor interaction action graph", invalid);
+        }
+        return actions.perform(action, stamp, "actor:" + id, "actor:" + player);
+    }
+
     void drainPending() {
         for (int count = pendingActors.size(); count > 0; count--) {
             var entity = pendingActors.removeFirst();

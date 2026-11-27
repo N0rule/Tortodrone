@@ -418,6 +418,11 @@ final class ScenePublisher {
                             ? "part 4a"
                             : binding.initial();
                     session.conversations().open(binding, null, source, own, initial);
+                } else if (own.interaction() != null && own.interaction().actorId() == target) {
+                    // A native actor-bound handler that is not a conversation: Razwog's mission
+                    // handler speaks an ActorChat from the actor itself, so run the exported graph.
+                    scene.simulation()
+                            .interactActor(target, session.currentProfile().worldId());
                 }
             }
             if (session.tutorialFloorDue(stamp)) return;

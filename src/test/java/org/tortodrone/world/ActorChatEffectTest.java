@@ -17,11 +17,14 @@ import org.tortodrone.support.TestWire;
  * A native {@code DungeonActionConfig$ActorChat} is the only speech-bubble mechanism the stock
  * client has: it renders an {@code ActorChatEffect} on the actor the effect targets.
  *
- * <p>The installed client's mission conversations and the Ancient Generator's Razwog handler both
- * author it as {@code bundle}, {@code style}, {@code speaker}, {@code message} and a
- * {@code TargetConfig}, so this pins the exported graph, the speaker resolution and the exact
- * streamed record (base effect fields, then {@code _bundle}, {@code _speaker}, {@code _message}
- * and the {@code ProjectXActorSpriteConfig$BalloonStyle} ordinal).
+ * <p>The installed client authors it as {@code bundle}, {@code style}, {@code speaker},
+ * {@code message} and a {@code TargetConfig}, so this pins the exported graph, the speaker
+ * resolution and the exact streamed record (base effect fields, then {@code _bundle},
+ * {@code _speaker}, {@code _message} and the
+ * {@code ProjectXActorSpriteConfig$BalloonStyle} ordinal). Only three stock actor configs carry
+ * one today and none of them is placed by a bundled floor, so the scene half is pinned on
+ * synthetic geometry: a sensor-driven sequence, and Razwog's shape of a handler that lives on the
+ * actor itself and runs when the knight presses interact.
  */
 public final class ActorChatEffectTest {
     private static final StarterCatalog.Model CONFIG = new StarterCatalog.Model("Feedback/Actor Chat", Map.of());
@@ -84,12 +87,31 @@ public final class ActorChatEffectTest {
                 0,
                 new SceneContent.Spec(
                         Map.of("config", "Fixture/Marker", "kind", "SceneAnchor", "source-tags", "boss")));
-        var content = new SceneContent(List.of(area, boss), Map.of());
+        var nativeChat = new SceneContent.Entry(
+                "30",
+                4,
+                0,
+                0,
+                new SceneContent.Spec(Map.of(
+                        "config",
+                        "Fixture/Stranger",
+                        "kind",
+                        "Stranger",
+                        "native-type",
+                        "com.threerings.projectx.data.actor.Stranger",
+                        "source-key",
+                        "30",
+                        "handler-index",
+                        "0",
+                        "interaction-graph",
+                        Json.stringify(
+                                Builder.source("m.razwog_defeated", "EMOTE").action()))));
+        var content = new SceneContent(List.of(area, boss, nativeChat), Map.of());
         var scene = new SceneEntities(content, SceneWeaponsTest.openTerrain());
         var peer = new SceneEntities(content, SceneWeaponsTest.openTerrain());
         var chats = new ArrayList<String>();
         scene.chats((bubble, config, source, stamp) -> {
-            check(config.equals(CONFIG) && stamp == 1000, "native chat effect reference and timestamp");
+            check(config.equals(CONFIG), "native chat effect reference");
             chats.add(bubble.speaker()
                     + "|"
                     + bubble.message()
@@ -98,21 +120,47 @@ public final class ActorChatEffectTest {
                     + "|"
                     + (source.entity() != null && source.entity().entrySource()
                             ? "entry:" + source.entity().key()
-                            : "actor:" + source.id()));
+                            : "actor:" + source.id())
+                    + "|"
+                    + stamp);
         });
         scene.advance(1000, List.of(player(21, 0)));
         peer.advance(1000, List.of());
         check(
-                chats.equals(List.of("|m.razwog_defeated|3|entry:10", "n.impostoclaus|m.imposto_attack|2|entry:20")),
+                chats.equals(List.of(
+                        "|m.razwog_defeated|3|entry:10|1000", "n.impostoclaus|m.imposto_attack|2|entry:20|1000")),
                 "source and tagged speakers each receive one bubble: " + chats);
-        check(peer.actors().isEmpty(), "the chat scene is isolated from its peer");
+        check(
+                peer.actors().stream()
+                        .map(actor -> actor.config().name())
+                        .toList()
+                        .equals(List.of("Fixture/Stranger")),
+                "the peer scene holds the placed actor and no chat state");
         scene.advance(1200, List.of(player(21, 0)));
         check(chats.size() == 2, "a held intersection repeats neither the chat nor its sound");
+
+        // Razwog's bubble is not a conversation step: the installed config keeps it in an
+        // Interaction handler on the actor itself, with a Source target. The actor placement
+        // carries that graph, so pressing interact on the actor speaks as the actor.
+        chats.clear();
+        var stranger = scene.actors().stream()
+                .filter(actor -> actor.config().name().equals("Fixture/Stranger"))
+                .findFirst()
+                .orElseThrow();
+        check(scene.interactActor(stranger.id(), 21, 1500), "the actor-carried interaction graph runs");
+        scene.advance(1500, List.of(player(21, 0)));
+        check(
+                chats.equals(List.of("|m.razwog_defeated|3|actor:1000000000|1500")),
+                "interacting with an actor speaks its own bubble: " + chats);
+        chats.clear();
+        check(!scene.interactActor(stranger.id(), 99, 1600), "only a knight in the scene may interact");
+        scene.advance(1600, List.of(player(21, 0)));
+        check(chats.isEmpty(), "a stranger's interaction speaks nothing");
         wire(chat(Builder.tagged("boss", "m.imposto_attack", "SHOUT")));
         System.out.println(
                 "PASS: native actor chat -> SceneActions target -> SceneEffect chat payload, with balloon ordinals,"
-                        + " source and tagged speaker resolution, refusals, streamed ActorChatEffect bytes and scene"
-                        + " isolation (synthetic geometry)");
+                        + " source and tagged speaker resolution, refusals, the actor-carried interaction graph,"
+                        + " streamed ActorChatEffect bytes and scene isolation (synthetic geometry)");
     }
 
     /** The streamed record: base effect fields, then the four balloon fields the client reads. */
