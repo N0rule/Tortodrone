@@ -12,22 +12,51 @@ final class HeartDrops {
         this.scene = scene;
     }
 
-    /** Native Treasure Health block: run the block's official heart table (Treasure/Block/
-     *  Treasure, Health (Tutorial) → Treasure/Health/Treasure Health, Hearts → Parts/Monster
-     *  Health → Treasure/Health/Value/Hearts) exactly like the TableSpawnPerMember its
-     *  destruction action carries: one value draw from the tutorial's depth entries (the
-     *  native ValueDepthListEntry rule - bounds interpolated between bands, drawn gaussian
-     *  at the spread's mean 0.43/dev 0.25, clamped, then the table's -1 value offset), spent
-     *  largest heart tier first, each tier composing its actors from its own depth band.
-     *  The tutorial floor runs at depth 0, where the bounds are both 2 and the draw is
-     *  deterministically one tier-1 Heart. */
+    /** Native Treasure Health block: run the block's official loot table (Treasure/Block/
+     *  Treasure, Health is a RandomEntry of 84 hearts, 12 health capsules and 4 vitapods, and
+     *  only the tutorial variant is the single deterministic heart). The hearts branch runs
+     *  Treasure/Health/Treasure Health, Hearts → Treasure/Health/Value/Hearts exactly like the
+     *  TableSpawnPerMember its destruction action carries: one value draw from the depth
+     *  entries (bounds interpolated between bands, drawn gaussian at the spread's mean
+     *  0.43/dev 0.25, clamped, then the table's -1 value offset), spent largest heart tier
+     *  first, each tier composing its actors from its own depth band. The vitapod branch keeps
+     *  the hearts table as its native fallback. */
     void drop(SceneEntity e, int stamp) {
-        int value = value(0);
+        // The tutorial floor runs at depth 0, where the bounds are both 2 and the draw is
+        // deterministically one tier-1 Heart.
+        if (e.config.name().endsWith("(Tutorial)")) {
+            hearts(e, stamp, 0);
+            return;
+        }
+        double roll = scene.random().nextDouble() * (HEART_WEIGHT + CAPSULE_WEIGHT + VITAPOD_WEIGHT);
+        if (roll < HEART_WEIGHT || roll >= HEART_WEIGHT + CAPSULE_WEIGHT) hearts(e, stamp, 0);
+        else capsule(e, stamp, 0);
+    }
+
+    /** Table weights as authored: 84 hearts, 12 capsules, 4 vitapods. */
+    private static final int HEART_WEIGHT = 84;
+
+    private static final int CAPSULE_WEIGHT = 12;
+
+    private static final int VITAPOD_WEIGHT = 4;
+
+    private void hearts(SceneEntity e, int stamp, int depth) {
+        int value = value(depth);
         for (int tier = HEART_TIERS; tier >= 1; tier--)
             while (value >= tier) {
                 value -= tier;
-                for (String config : heartTierActors(tier, 0)) spawnHeart(e, stamp, config);
+                for (String config : heartTierActors(tier, depth)) spawnHeart(e, stamp, config);
             }
+    }
+
+    /** Treasure/Health/Treasure Health, Capsules: one capsule by depth band. */
+    private void capsule(SceneEntity e, int stamp, int depth) {
+        spawnItem(
+                e,
+                stamp,
+                depth >= 18
+                        ? "Pickup/Capsule/Ultra Health Capsule"
+                        : depth >= 8 ? "Pickup/Capsule/Super Health Capsule" : "Pickup/Capsule/Health Capsule");
     }
     /** The tutorial table's ValueDepthEntry bands {depth, min, max}. */
     private static final int[][] HEART_DEPTH = {{0, 2, 2}, {8, 2, 5}, {9, 3, 4}, {18, 3, 6}, {19, 3, 7}, {30, 4, 9}};
@@ -78,15 +107,31 @@ final class HeartDrops {
     /** The native heart pickups: Item/Consumable/Hearts/Heart tiers heal 40/80/120 on contact. */
     private void spawnHeart(SceneEntity e, int stamp, String config) {
         int heal = config.endsWith("Heart 2") ? 80 : config.endsWith("Heart 3") ? 120 : 40;
+        var fields = pickup(e, config);
+        fields.put("pickup-heal", Integer.toString(heal));
+        spawn(e, stamp, fields);
+    }
+
+    /** A capsule pickup grants its item on claim; the claim settles like any other loot. */
+    private void spawnItem(SceneEntity e, int stamp, String config) {
+        var fields = pickup(e, config);
+        fields.put("pickup-item", config);
+        spawn(e, stamp, fields);
+    }
+
+    private TreeMap<String, String> pickup(SceneEntity e, String config) {
         var fields = new TreeMap<String, String>();
         fields.put("config", config);
         fields.put("native-type", "com.threerings.projectx.dungeon.data.actor.Pickup");
         fields.put("shape", "Circle");
         fields.put("radius", "0.4");
-        fields.put("pickup-heal", Integer.toString(heal));
         fields.put("vacuum-expansion", "0.6");
         fields.put("vacuum-speed", "8");
         fields.put("lifespan", "120000");
+        return fields;
+    }
+
+    private void spawn(SceneEntity e, int stamp, TreeMap<String, String> fields) {
         try {
             var json = org.tortodrone.core.Json.stringify(fields);
             scene.spawnPickup(new StarterCatalog.Model("Pickup", Map.of("fields", json)), e.x, e.y, e.rotation, stamp);

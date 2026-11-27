@@ -153,10 +153,10 @@ native identity, geometry, health, speed and any explicit tuning field; the refe
 itself is removed before the runtime sees the spec. The laboratory Companion Cube is
 migrated this way (`actors.yml` alias `companion_cube_1_1`), preserving its committed
 attack timings and `attack.0.blended: false` override. The exporter also surfaces
-`monster-movement` and `attack.*.impulse-*` metadata that the older placement omitted;
-those fields are not read by the current engine. `attack.*.blended` is read (attack-time
-rotation), so the placement keeps the committed value until a gameplay-reviewed change
-adopts the native one.
+`monster-movement` and `attack.*.impulse-*` metadata that the older placement omitted.
+`monster-movement` is read: a monster whose attack carries it keeps closing while the
+sequence plays. `attack.*.blended` is read too (attack-time rotation), so the placement
+keeps the committed value until a gameplay-reviewed change adopts the native one.
 
 The three Crash Site `Monster`-kind placements are scripted tutorial Spiral Knights.
 They have no `DescriptionConfig.Monster` roster entry, so they cannot become catalogue
@@ -187,10 +187,18 @@ immediately.
 
 A prepared monster may set `activation-radius` (world units); otherwise the default
 comes from its archetype (32 for melee). Damage is authoritative: any landed hit
-forces `ENGAGED` for five seconds even without a nearby player. Wander and
-party-follow behaviours are authored motion rather than combat pursuit, so they keep
-their previous every-tick integration. Scripted tutorial actors and an already-started
-attack sequence are never paused by the ladder.
+forces `ENGAGED` for five seconds even without a nearby player. The radius is also the
+acquisition distance, so a targeting monster that the ladder has woken acquires a knight
+inside it; the native shape expansion alone covers only a couple of world units.
+Party-follow behaviour is authored motion rather than combat pursuit and keeps its
+previous every-tick integration; a monster that carries both native targeting and an idle
+wander routine runs the ladder and wanders at the dormant cadence. Scripted tutorial
+actors and an already-started attack sequence are never paused by the ladder.
+
+Pursuit stops at the shortest reach any of the monster's weighted attack modes can use
+from where it stands, not at the range of the mode drawn for this beat: a charge or long
+shot no longer freezes a Retrode twelve units from the knight while it waits for its
+cadence. The drawn mode's own range still decides whether it may fire.
 
 At most 32 monsters are engaged at once. The cap is a server-side safety valve: already
 engaged monsters keep running, damage still wakes its target, and a voluntary transition

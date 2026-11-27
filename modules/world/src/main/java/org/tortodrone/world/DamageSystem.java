@@ -405,9 +405,9 @@ final class DamageSystem {
             default -> {
                 if (e.spec.text("damage-action", "").equals("destroy")) e.destroyed = stamp;
                 else if (e.config.name().startsWith("Block/Treasure, Health")) {
-                    // Native treasure blocks run a TableSpawnPerMember of hearts and
-                    // then DestroyActor. The heart table is not expressible in scene.content(),
-                    // so drop the tutorial heart and destroy the block like stock.
+                    // Native treasure blocks run a TableSpawnPerMember of health loot and
+                    // then DestroyActor. The table is not expressible in scene.content(),
+                    // so the scene's weighted health draw runs here.
                     e.destroyed = stamp;
                     scene.dropHeart(e, stamp);
                 }

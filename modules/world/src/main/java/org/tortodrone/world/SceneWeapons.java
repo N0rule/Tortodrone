@@ -544,7 +544,7 @@ public final class SceneWeapons {
         boolean result = false;
         var locations = new HashSet<Long>();
         for (int n = 0; n < count && shots.size() < MAX_ACTORS; n++) {
-            float rotation = (action.relative() ? source.rotation : 0) + action.rotation();
+            float rotation = (action.relative() || aimsFromSource(action) ? source.rotation : 0) + action.rotation();
             if (action.rotationVariance() != 0) rotation += (float) (Math.random() - .5) * action.rotationVariance();
             float c = (float) Math.cos(source.rotation), s = (float) Math.sin(source.rotation);
             float x = source.x + action.x() * c - action.y() * s, y = source.y + action.x() * s + action.y() * c;
@@ -647,6 +647,18 @@ public final class SceneWeapons {
             result = true;
         }
         return result;
+    }
+
+    /** The stock client strips {@code SpawnRotatedActor.relative} when the base action is
+     *  inlined into a monster attack graph, leaving every source-located projectile spawn at
+     *  the absolute default heading. Such a spawn is aimed along the attacker's facing; any
+     *  authored absolute heading (non-zero rotation or variance) keeps its world angle. */
+    private static boolean aimsFromSource(FireCatalog.Action action) {
+        return action.kind() == FireCatalog.Kind.EMIT_PROJECTILE
+                && "Source".equals(action.targetType())
+                && !action.relative()
+                && action.rotation() == 0
+                && action.rotationVariance() == 0;
     }
 
     private static boolean nonTargetAction(String type) {

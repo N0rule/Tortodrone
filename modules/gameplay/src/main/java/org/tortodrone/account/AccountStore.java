@@ -145,7 +145,9 @@ public final class AccountStore implements AutoCloseable {
         return new org.tortodrone.storage.AuctionHouse(database, catalog, org.tortodrone.core.town.TownCatalog.empty());
     }
 
-    /** Shares the attachment lock with login, so no live session can race the offline write. */
+    /** Shares the attachment lock with login, so no live session can race the write. A live
+     *  Knight picks the forced change up on its next world poll; the Arsenal Station rule is a
+     *  client-side gate, not a storage one. */
     public WorldProfile administrativeEquipment(
             String username,
             String knight,
@@ -160,7 +162,6 @@ public final class AccountStore implements AutoCloseable {
         if (database == null || revision < 0 || account <= 0 || world <= 0)
             throw new IOException("A current knight revision is required");
         synchronized (attachments.lock(account)) {
-            if (attachments.attached(account)) throw new IOException("Sign out of the game before changing equipment");
             return database.administrativeEquipment(
                     username, knight, account, world, revision, itemId, slot, grant, catalog, town);
         }
@@ -179,10 +180,6 @@ public final class AccountStore implements AutoCloseable {
     /** Reclaim expired inventory; the scheduled owner runs outside every session monitor. */
     public void sweepExpiredItems() throws IOException {
         if (database != null) database.sweepExpired();
-    }
-
-    public boolean gameAttached(int account) {
-        return attachments.attached(account);
     }
 
     public WorldProfile progress(

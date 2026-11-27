@@ -72,8 +72,7 @@ final class AdminViews {
             WorldProfile profile,
             List<Item> definitions,
             List<SpriteView> sprites,
-            List<Integer> unlockedSlots,
-            boolean equipmentEditable) {}
+            List<Integer> unlockedSlots) {}
 
     public record Accessory(String config, String name, String location, Set<String> blocks, String iconConfig) {}
 
@@ -240,7 +239,6 @@ final class AdminViews {
         var result = new LinkedHashMap<String, Object>();
         result.put("state", state);
         result.put("online", session != null);
-        result.put("equipmentEditable", !accounts.gameAttached(state.accountId()));
         result.put("deployed", pet == null ? null : pet.sprite().id());
         result.put("available", session == null || companion != null);
         result.put(
@@ -342,8 +340,7 @@ final class AdminViews {
                 java.util.stream.IntStream.range(0, 16)
                         .filter(i -> SlotUpgrades.unlocked(p, i))
                         .boxed()
-                        .toList(),
-                !accounts.gameAttached(p.accountId()));
+                        .toList());
     }
 
     List<Accessory> accessories(String config) throws IOException {

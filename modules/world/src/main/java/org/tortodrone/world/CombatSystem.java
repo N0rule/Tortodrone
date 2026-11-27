@@ -80,6 +80,26 @@ final class CombatSystem {
         return targetDistance(source.x, source.y, target);
     }
 
+    /** The activation ladder's radius is the monster's notice distance. A targeting monster
+     *  that the ladder has already woken must be able to acquire a knight inside it; the
+     *  native shape expansion alone only covers a couple of world units. */
+    private boolean noticed(SceneEntity e, ActorState target) {
+        return Math.hypot(target.x() - e.x, target.y() - e.y) <= e.activationRadius;
+    }
+
+    /** Distance at which pursuit stops, never the range of the mode drawn for this beat: a
+     *  charge or long shot must not freeze the monster outside the reach it can actually use
+     *  from where it stands. */
+    private float stopDistance(SceneEntity e, float attackRange) {
+        if (e.targeting == null) return attackRange;
+        float stop = Float.POSITIVE_INFINITY;
+        for (var mode : e.targeting.modes())
+            if (mode.weight() > 0)
+                stop = Math.min(
+                        stop, Math.min(mode.range(), e.meleeRangeCaps.getOrDefault(mode.attack(), Float.MAX_VALUE)));
+        return Float.isFinite(stop) ? stop : attackRange;
+    }
+
     private float targetDistance(float x, float y, ActorState target) {
         if (target.entity() == null)
             return Math.max(0, (float) Math.hypot(target.x() - x, target.y() - y) - ScenePortals.PAWN_RADIUS);
@@ -153,7 +173,12 @@ final class CombatSystem {
             e.band = next;
             e.nextThink = stamp + next.thinkInterval(e.id, e.archetype);
         }
-        if (e.band == SceneMonsterBand.DORMANT) return;
+        if (e.band == SceneMonsterBand.DORMANT) {
+            // Authored idle wandering still runs while asleep, at the dormant cadence, so a
+            // far monster patrols instead of freezing and the ladder keeps its meaning.
+            if (e.wander != null) scene.wander(e, stamp, elapsed);
+            return;
+        }
         // Alert only reacquires on its think cadence; an owned attack or an engaged
         // target keeps the unchanged every-tick integration.
         if (e.band == SceneMonsterBand.ALERT && !think) return;
@@ -184,8 +209,9 @@ final class CombatSystem {
             e.victims.keySet().removeIf(id -> players.stream().noneMatch(p -> p.id() == id && targetActive(p)));
             if (SceneClock.reached(stamp, e.nextAcquire)) {
                 for (var player : players)
-                    if (targetActive(player) && acquireIntersects(e, player) && e.victims.size() < 256)
-                        e.victims.putIfAbsent(player.id(), new SceneEntity.Threat(0, 0));
+                    if (targetActive(player)
+                            && (acquireIntersects(e, player) || noticed(e, player))
+                            && e.victims.size() < 256) e.victims.putIfAbsent(player.id(), new SceneEntity.Threat(0, 0));
                 double best = Double.NEGATIVE_INFINITY;
                 e.target = 0;
                 for (var player : players) {
@@ -317,6 +343,10 @@ final class CombatSystem {
             }
             if (stamp - e.activityStarted >= Math.round(e.spec.integer(prefix + "clear", 0) / e.attackSpeed))
                 e.activity = 0;
+            // Native AttackConfig.monsterMovement: a monster that walks while attacking keeps
+            // closing instead of standing still for the whole sequence.
+            if (e.activity >= 4 && target != null && e.spec.flag(prefix + "monster-movement", false))
+                pursue(e, stamp, elapsed, target, stopDistance(e, e.spec.number("attack-distance", 0)));
             return;
         }
         if (target == null && e.follow != null) {
@@ -362,12 +392,21 @@ final class CombatSystem {
             }
             return;
         }
-        if (e.targeting != null
-                && (e.targetMode == null || attackDistance <= attackRange && sight(e, target.x(), target.y()))) return;
-        if (target == null
-                || !e.status.state().modifiers().canMove()
-                || e.activity != 0
-                || nearest <= e.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS) return;
+        float stop = stopDistance(e, attackRange);
+        if (e.targeting != null && (e.targetMode == null || attackDistance <= stop && sight(e, target.x(), target.y())))
+            return;
+        if (target == null || e.activity != 0) return;
+        pursue(e, stamp, elapsed, target, stop);
+    }
+
+    /** Close on the target until the shortest usable reach, re-planning inside the scene's
+     *  path budget. Shared with a monster that walks while its attack plays. */
+    private void pursue(SceneEntity e, int stamp, float elapsed, ActorState target, float stop) {
+        var modifiers = e.status.state().modifiers();
+        if (!modifiers.canMove()
+                || e.activity != 0 && !e.spec.flag("attack." + (e.activity - 4) + ".monster-movement", false)) return;
+        if (Math.hypot(target.x() - e.x, target.y() - e.y) <= e.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS)
+            return;
         // Turning/attacking above still applies to stationary sentries. Pursuit
         // cannot translate them and must not search or publish MOVING for a zero step.
         if (e.speed * modifiers.speed() <= 0) return;
@@ -388,7 +427,7 @@ final class CombatSystem {
                                 e.x,
                                 e.y,
                                 (x, y) -> Math.max(
-                                        targetDistance(x, y, target) - attackRange,
+                                        targetDistance(x, y, target) - stop,
                                         sight(e, x, y, target.x(), target.y()) ? 0 : .01f),
                                 (x, y, nx, ny) -> scene.planSegment(e, x, y, nx, ny))
                         : ScenePathing.route(e.x, e.y, tx, ty, (x, y, nx, ny) -> scene.planSegment(e, x, y, nx, ny));
@@ -406,7 +445,7 @@ final class CombatSystem {
             ty = e.path.getFirst().y();
         } else e.path = List.of();
         e.rotation = e.direction = (float) Math.atan2(ty - e.y, tx - e.x);
-        nearest = (float) Math.hypot(tx - e.x, ty - e.y);
+        float nearest = (float) Math.hypot(tx - e.x, ty - e.y);
         float step = Math.min(nearest, e.speed * e.status.state().modifiers().speed() * elapsed);
         float x = e.x + (float) Math.cos(e.direction) * step, y = e.y + (float) Math.sin(e.direction) * step;
         if (scene.moveEntity(e, x, y)) e.flags |= 2;

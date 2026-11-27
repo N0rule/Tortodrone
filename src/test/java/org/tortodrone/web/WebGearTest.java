@@ -106,11 +106,26 @@ public final class WebGearTest {
             var identity = accounts.authenticate("Fixture", hash);
             Arrays.fill(hash, '\0');
             try (var lease = accounts.attach(identity, new Socket())) {
+                // An online Knight is forced through the same revision-checked write; its
+                // session picks the change up on the next world poll.
+                p = accounts.administrativeEquipment(
+                        "Fixture", "Gear-Knight", account, p.worldId(), p.revision(), id, null, "");
+                check(
+                        p.items().stream()
+                                        .filter(i -> i.id() == id)
+                                        .findFirst()
+                                        .orElseThrow()
+                                        .equippedSlot()
+                                == null,
+                        "an online knight is unequipped by an administrator");
+                int world = p.worldId();
                 refused(() -> accounts.administrativeEquipment(
-                        "Fixture", "Gear-Knight", account, before.worldId(), before.revision(), id, null, ""));
+                        "Fixture", "Gear-Knight", account, world, before.revision(), id, 6, ""));
                 var view = (AdminViews.KnightView) service.read(
                         "knight-view", new AdminService.Input(Map.of("username", "Fixture", "knight", "Gear-Knight")));
-                check(!view.equipmentEditable(), "attached account explicitly read-only for equipment");
+                check(
+                        view.profile().revision() == p.revision(),
+                        "the console publishes the forced revision while the account is attached");
             }
             p = accounts.administrativeEquipment(
                     "Fixture", "Gear-Knight", account, p.worldId(), p.revision(), id, null, "");
@@ -138,7 +153,7 @@ public final class WebGearTest {
                             == view.sprites().getFirst().skillPoints(),
                     "authoritative skill point balance");
             System.out.println(
-                    "PASS: native item/Sprite presentation, equipment grant/equip/unequip, binding, revision, ownership, rollback and online refusal");
+                    "PASS: native item/Sprite presentation, equipment grant/equip/unequip, binding, revision, ownership, rollback and a forced change on an attached account");
         } finally {
             try (var walk = Files.walk(root)) {
                 for (var p : walk.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);

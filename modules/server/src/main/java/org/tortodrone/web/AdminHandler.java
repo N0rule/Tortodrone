@@ -70,8 +70,7 @@ public final class AdminHandler implements HttpHandler {
     private static String safeValidation(String message) {
         if (message == null) return null;
         return switch (message) {
-            case "Sign out of the game before changing equipment",
-                    "Item cannot be equipped in that slot",
+            case "Item cannot be equipped in that slot",
                     "Activate a slot upgrade first",
                     "No such owned item",
                     "Invalid item level or heat",

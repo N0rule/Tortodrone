@@ -271,15 +271,13 @@ export async function mount(ctx) {
         let selected = null,
             grant = '',
             picker;
-        const canEdit = ctx.admin && view.equipmentEditable && view.unlockedSlots.includes(index);
+        const canEdit = ctx.admin && view.unlockedSlots.includes(index);
         root.append(
             el(
                 'p',
-                !view.equipmentEditable
-                    ? 'Sign out of the game before changing equipment. Online equipment is managed at an Arsenal Station.'
-                    : !view.unlockedSlots.includes(index)
-                      ? 'Activate a slot upgrade in the game to use this slot.'
-                      : 'Equip owned gear or grant a compatible item. Equipping applies the item’s binding rules.'
+                !view.unlockedSlots.includes(index)
+                    ? 'Activate a slot upgrade in the game to use this slot.'
+                    : 'Equip owned gear or grant a compatible item. Equipping applies the item’s binding rules.'
             )
         );
         if (current)
@@ -407,11 +405,7 @@ export async function mount(ctx) {
                     );
                     cache.set(index, slot);
                 }
-                const signature = JSON.stringify([
-                    item || null,
-                    view.equipmentEditable,
-                    view.unlockedSlots
-                ]);
+                const signature = JSON.stringify([item || null, view.unlockedSlots]);
                 if (slot.dataset.signature === signature) return slot;
                 slot.dataset.signature = signature;
                 slot.classList.toggle('empty-slot', !item);
@@ -913,7 +907,6 @@ export async function mount(ctx) {
             ) {
                 view.online = probe.online;
                 view.gameMaster = probe.state.gameMaster;
-                view.equipmentEditable = probe.equipmentEditable;
                 for (const sprite of view.sprites) {
                     sprite.online = probe.online;
                     sprite.active = probe.available ? sprite.state.id === probe.deployed : null;
