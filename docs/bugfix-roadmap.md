@@ -42,6 +42,45 @@ only `HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native 
 chains for loot, interaction, switches, traps, chat and behaviour never reach
 `content/`. Imported definitions alone do not prove gameplay support.
 
+## Diagnosis checklist for "it works here, not there"
+
+Most of this report is one of four causes. Check in this order before writing code.
+
+1. **Shared rule missing.** Behaviour restored per client config name in
+   `content/_internal/provenance/actor-rules.properties`. If the family has no rule, the
+   actor is inert on every floor that places it.
+2. **Scenes differ.** The two floors may place different native configs (a Haven shrub
+   versus a Sky-Island shrub), or one map's export lost a handler the other kept. Compare
+   the two maps' `native/import-report.txt`, not just the symptom.
+3. **Depth.** Tables resolve per band; a depth-0 import can never show a ranked floor's
+   drops.
+4. **Runtime kind missing.** The action is exported but the engine has no kind for it
+   (`TableSpawn`, `Bullet`, chat effects), so content lands and nothing happens.
+
+### Worked example: the Wildwoods bushes
+
+Crash Site's `Block/Breakable/Haven` breaks because of one line in the rules file:
+
+```properties
+# Original actor.xml: the Crash Site shrub blocks destroy their Source on damage.
+actor.Block/Breakable/Haven.damage-action=destroy
+```
+
+`DamageSystem.blockHit` destroys a block only when its entry carries
+`damage-action: destroy`; everything else falls through silently. The Wildwoods shrub is a
+different native config (`Block/Breakable/Shrub - Sky Islands, Night`) with no rule, so the
+field is absent and a hit does nothing. Nothing in the code is Crash-Site specific.
+
+The stock client strips these block damage actions, exactly like the stripped
+`SpawnRotatedActor.relative` behind the Scuttlebots, which is why the restore is by hand.
+The durable fix is a family rule (`Block/Breakable/*`) or exporter derivation, never a
+per-map data entry.
+
+## Plan revisions
+
+- `5f742817` — content layering rule; loot is a shared table, not per map.
+- `25c3fe29` — scene depth is a first-class loot input.
+
 ## Phase 0 — reproducible imports (do this first)
 
 Nothing later is reviewable until imports are deterministic.
