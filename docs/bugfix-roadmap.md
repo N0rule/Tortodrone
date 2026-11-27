@@ -42,76 +42,6 @@ only `HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native 
 chains for loot, interaction, switches, traps, chat and behaviour never reach
 `content/`. Imported definitions alone do not prove gameplay support.
 
-## Diagnosis checklist for "it works here, not there"
-
-Most of this report is one of four causes. Check in this order before writing code.
-
-1. **Shared rule missing.** Behaviour restored per client config name in
-   `content/_internal/provenance/actor-rules.properties`. If the family has no rule, the
-   actor is inert on every floor that places it.
-2. **Scenes differ.** The two floors may place different native configs (a Haven shrub
-   versus a Sky-Island shrub), or one map's export lost a handler the other kept. Compare
-   the two maps' `native/import-report.txt`, not just the symptom.
-3. **Depth.** Tables resolve per band; a depth-0 import can never show a ranked floor's
-   drops.
-4. **Runtime kind missing.** The action is exported but the engine has no kind for it
-   (`TableSpawn`, `Bullet`, chat effects), so content lands and nothing happens.
-
-### Worked example: the Wildwoods bushes
-
-Crash Site's `Block/Breakable/Haven` breaks because of one line in the rules file:
-
-```properties
-# Original actor.xml: the Crash Site shrub blocks destroy their Source on damage.
-actor.Block/Breakable/Haven.damage-action=destroy
-```
-
-`DamageSystem.blockHit` destroys a block only when its entry carries
-`damage-action: destroy`; everything else falls through silently. The Wildwoods shrub is a
-different native config (`Block/Breakable/Shrub - Sky Islands, Night`) with no rule, so the
-field is absent and a hit does nothing. Nothing in the code is Crash-Site specific.
-
-The stock client strips these block damage actions, exactly like the stripped
-`SpawnRotatedActor.relative` behind the Scuttlebots, which is why the restore is by hand.
-The durable fix is a family rule (`Block/Breakable/*`) or exporter derivation, never a
-per-map data entry.
-
-## Plan revisions
-
-- `5f742817` — content layering rule; loot is a shared table, not per map.
-- `25c3fe29` — scene depth is a first-class loot input.
-
-## Phase 0 — reproducible imports (do this first)
-
-Nothing later is reviewable until imports are deterministic.
-
-Measured defect: importing one unchanged scene twice gives different output.
-
-```
-item_consumable_crowns_copper_crown_2128_table_0_0
-item_consumable_crowns_copper_silver_crown_2128_table_0_0
-item_consumable_heat_ember_2_2133_table_0_0   pickup-heat: 5
-item_consumable_heat_ember_1_2133_table_0_0   pickup-heat: 1
-```
-
-Same `scene.dat`, same exporter. The stock client resolves a random spawn-table entry
-for a *placement* and names the entry after the pick, so the export bakes one random
-variant and rewrites `actors.yml`, `native/bindings.json` and the pinned
-`sha256.bindings.json` on every run.
-
-Steps:
-
-1. Stop sampling placement tables at export time. Emit the table (a runtime roll) or a
-   deterministic representative that is marked as one. Scope: `sceneTableAction`,
-   `sceneTableEntry`, `singleSceneTableActor` in `SceneContentExport`.
-2. Add a determinism check: import `ancient_generator` twice, require identical bytes.
-   `ancient_generator` is already staged in `map-sources/ancient_generator/`.
-3. Record known drift: a fresh import adds `mechanics.yml` and reorders NPC keys versus
-   the committed content. Treat `content/` as canonical and reconcile deliberately.
-
-Acceptance: two consecutive `compileMapsFromSource` runs produce no diff; `validateContent`
-and the map tests pass.
-
 ## Content layering (applies to every phase)
 
 Maps are placements. Behaviour is shared. Nothing gameplay-defining may be duplicated
@@ -148,6 +78,119 @@ the same substitution is what makes loot match the official server across floors
 Rule of thumb: if a fix would need copying into a second map, it belongs in the shared
 layer instead. Add a `validateContent` check that refuses a map which embeds a loot or
 death-action graph, so the per-map shortcut cannot come back.
+
+## Diagnosis checklist for "it works here, not there"
+
+Most of this report is one of four causes. Check in this order before writing code.
+
+1. **Shared rule missing.** Behaviour restored per client config name in
+   `content/_internal/provenance/actor-rules.properties`. If the family has no rule, the
+   actor is inert on every floor that places it.
+2. **Scenes differ.** The two floors may place different native configs (a Haven shrub
+   versus a Sky-Island shrub), or one map's export lost a handler the other kept. Compare
+   the two maps' `native/import-report.txt`, not just the symptom.
+3. **Depth.** Tables resolve per band; a depth-0 import can never show a ranked floor's
+   drops.
+4. **Runtime kind missing.** The action is exported but the engine has no kind for it
+   (`TableSpawn`, `Bullet`, chat effects), so content lands and nothing happens.
+
+### Worked example: the Wildwoods bushes
+
+Crash Site's `Block/Breakable/Haven` breaks because of one line in the rules file:
+
+```properties
+# Original actor.xml: the Crash Site shrub blocks destroy their Source on damage.
+actor.Block/Breakable/Haven.damage-action=destroy
+```
+
+`DamageSystem.blockHit` destroys a block only when its entry carries
+`damage-action: destroy`; everything else falls through silently. The Wildwoods shrub is a
+different native config (`Block/Breakable/Shrub - Sky Islands, Night`) with no rule, so the
+field is absent and a hit does nothing. Nothing in the code is Crash-Site specific.
+
+The stock client strips these block damage actions, exactly like the stripped
+`SpawnRotatedActor.relative` behind the Scuttlebots, which is why the restore is by hand.
+The durable fix is a family rule (`Block/Breakable/*`) or exporter derivation, never a
+per-map data entry.
+
+## Beyond the report (external audits, 2026-11-27)
+
+The owner's 26 items are symptoms of a partial import, not the whole gap. Three external
+sources were re-read: the local research archive notes, the KnightWire evidence bundle and
+the installed client. Findings that the report does not cover:
+
+| Gap | Consequence |
+|---|---|
+| 337 static scene ids (396 including Thetya XML) versus 17 bundled maps, 9 authored | Most dungeons do not exist; per-map bug fixes cannot cover the game |
+| 327 known conversation edges missing (172 live `within` + 155 bundle-confirmed) | Stripped `ActionConfig` jumps: NPC dialogue dead-ends, matching the inert NPC reports |
+| 70 confirmed + 32 contested constant divergences | Silent wrongness class (activity ids, flag bits, marshaller methods), never a crash |
+| 204-row depth ladder, damage ladders, hitbox geometry | We pin depth 0, so damage scaling and drops are globally approximated |
+| 243 approximation pools unvalidated against the preserved box-rate oracle, plus a six-spawn-table-name gap | Largest block of approximated content has a free independent check nobody has run |
+| `unported-handlers.tsv`, `enemy-ai-refusals.tsv`, `stripped-census.tsv` | The refusal evidence that keeps us from inventing AI or handler behaviour |
+| Shop stock and vendor rotation | Town services have thin live-derived fixtures; known stock gaps are catalogued |
+
+Evidence bundle limits, so nobody over-claims it: its class index holds only 17
+presents-level classes and no `projectx`/`tudey` message names, because payloads stay
+opaque. It is usable for *values* and packet shapes we already model (a captured sale price
+of 35,000 crowns / 500 energy for `Gear/Helm/Drake Scale Helm`, `GateSummary` configurations,
+item and combat observations), never for "which messages did we never implement".
+
+Behaviour the engine lacks, found while working rather than reported: party loot payout
+(native `TableSpawnPerMember`), native stats for wave and `/spawn` monsters (they spawn inert
+with zero health), interaction handlers, the chat/effect layer, a bullet actor, tile
+elevation, Haven's instance policy and the mission-lobby route.
+
+The archive is reference material, not a data source to commit: record findings and
+citations to its file names only, never its rows.
+
+## Phase 0 — reproducible imports (do this first)
+
+Nothing later is reviewable until imports are deterministic.
+
+Measured defect: importing one unchanged scene twice gives different output.
+
+```
+item_consumable_crowns_copper_crown_2128_table_0_0
+item_consumable_crowns_copper_silver_crown_2128_table_0_0
+item_consumable_heat_ember_2_2133_table_0_0   pickup-heat: 5
+item_consumable_heat_ember_1_2133_table_0_0   pickup-heat: 1
+```
+
+Same `scene.dat`, same exporter. The stock client resolves a random spawn-table entry
+for a *placement* and names the entry after the pick, so the export bakes one random
+variant and rewrites `actors.yml`, `native/bindings.json` and the pinned
+`sha256.bindings.json` on every run.
+
+Steps:
+
+1. Stop sampling placement tables at export time. Emit the table (a runtime roll) or a
+   deterministic representative that is marked as one. Scope: `sceneTableAction`,
+   `sceneTableEntry`, `singleSceneTableActor` in `SceneContentExport`.
+2. Add a determinism check: import `ancient_generator` twice, require identical bytes.
+   `ancient_generator` is already staged in `map-sources/ancient_generator/`.
+3. Record known drift: a fresh import adds `mechanics.yml` and reorders NPC keys versus
+   the committed content. Treat `content/` as canonical and reconcile deliberately.
+
+Acceptance: two consecutive `compileMapsFromSource` runs produce no diff; `validateContent`
+and the map tests pass.
+
+## Phase 0b — cheap external audits (before Phase 1)
+
+Independent checks that can expose existing defects without importing anything. All three
+were re-read on 2026-11-27 from the local archive notes and the evidence bundle; they found
+the Gap table above, not new code defects yet. One commit
+per audit, findings recorded in this file; no behaviour change in the same commit.
+
+1. **Box-rate oracle.** Join our 243 approximation pools against the preserved
+   `box-drop-rates.tsv` oracle (244 of 244 spawn-table names match exactly), report every
+   pool whose compiled expectation disagrees, and resolve the six spawn-table names the
+   archive flags as missing. Acceptance: a committed mismatch report, each item triaged.
+2. **Constant-divergence audit.** Walk the 70 confirmed (and 32 contested) finds against our
+   activity ids, flag bits, marshaller methods and service constants. Every hit is either
+   fixed or recorded as an accepted divergence with a reason. This is the class of bug that
+   never throws.
+3. **Scene census.** Join the archive's `scenes.jsonl` inventory to our bundled map ids and
+   produce missing/extra lists. Import nothing; this sizes Phase 9.
 
 ## Phase 1 — loot
 
@@ -240,6 +283,40 @@ walls, rockets and button work; a Wildwoods bush breaks.
 Last, because it needs loot, traps, blocks and actor export: Bramble placeables, thorn
 damage, Snarbolax parts, enemy spawn actions.
 
+## Phase 8 — legacy item entries (owner report, 2026-11-27)
+
+`docs/content.md` ("Client/server item gaps") already records five definitions the
+installed client cannot render or equip: `Weapon/Handgun/Fiery Diskgun`, `Weapon/Handgun/
+Static Diskgun`, `Weapon/Handgun/Celestial Orbitgun (OLD)`, `Weapon/Handgun/Overcharged
+Mixmaster (OLD)` and `Weapon/Sword/Amputator (Calibur)`. They stay pinned so the catalog
+hash and migration history hold. They are reference data, not supported content.
+
+Owner's refinement: they must also be **invisible outside that reference**, and the
+custom gameplay built on them must go.
+
+1. Mark them in content (a `legacy: reference-only` flag on the item record) instead of
+   relying on the documentation paragraph, so tooling can act on it.
+2. Hide flagged entries from the WebUI item picker, grant forms and any catalog listing;
+   refuse granting them server-side with a fixed message. The WebUI currently offers every
+   catalog entry, which is how a Fiery Diskgun can still be handed out.
+3. Retire the custom behaviour: `docs/content.md` describes a deliberate Diskgun deviation
+   (one Mixer-disk projectile, 2-enemy pierce for a normal shot, full pierce when charged).
+   With the item unrenderable that behaviour is dead weight; `DiskgunPierceTest` asserts an
+   invented mechanic, not the stock game.
+4. Rewrite that test as a policy test: flagged entries cannot be granted, equipped or
+   listed, and the combat catalog no longer selects the deviation for any live weapon. Keep
+   one fixture proving the pinned definitions still parse, so the hash stays stable.
+
+Acceptance: no legacy entry reachable through the WebUI or any admin grant; the stock
+handguns behave exactly as authored; the reference records still load and validate.
+
+## Phase 9 — scene coverage at scale
+
+The long pole, and deliberately last: import preserved scenes in batches (one batch per
+commit), each batch gated by the Phase 0 determinism check and the Phase 0b census. A batch
+is accepted when the map's `import-report.txt` shows no new unsupported leaves that the
+phase list does not already track, and one isolated graphical scenario loads it.
+
 ## Evidence bundle
 
 The owner's KnightWire export (`KnightWire-evidence-NormalGameplay+SupplyDepotDiscounts.zip`)
@@ -278,29 +355,8 @@ Traps when importing:
 3. Whether a large generated-content diff for an import phase is acceptable, or each map
    must land in its own commit.
 
-## Phase 8 — legacy item entries (owner report, 2026-11-27)
+## Plan revisions
 
-`docs/content.md` ("Client/server item gaps") already records five definitions the
-installed client cannot render or equip: `Weapon/Handgun/Fiery Diskgun`, `Weapon/Handgun/
-Static Diskgun`, `Weapon/Handgun/Celestial Orbitgun (OLD)`, `Weapon/Handgun/Overcharged
-Mixmaster (OLD)` and `Weapon/Sword/Amputator (Calibur)`. They stay pinned so the catalog
-hash and migration history hold. They are reference data, not supported content.
-
-Owner's refinement: they must also be **invisible outside that reference**, and the
-custom gameplay built on them must go.
-
-1. Mark them in content (a `legacy: reference-only` flag on the item record) instead of
-   relying on the documentation paragraph, so tooling can act on it.
-2. Hide flagged entries from the WebUI item picker, grant forms and any catalog listing;
-   refuse granting them server-side with a fixed message. The WebUI currently offers every
-   catalog entry, which is how a Fiery Diskgun can still be handed out.
-3. Retire the custom behaviour: `docs/content.md` describes a deliberate Diskgun deviation
-   (one Mixer-disk projectile, 2-enemy pierce for a normal shot, full pierce when charged).
-   With the item unrenderable that behaviour is dead weight; `DiskgunPierceTest` asserts an
-   invented mechanic, not the stock game.
-4. Rewrite that test as a policy test: flagged entries cannot be granted, equipped or
-   listed, and the combat catalog no longer selects the deviation for any live weapon. Keep
-   one fixture proving the pinned definitions still parse, so the hash stays stable.
-
-Acceptance: no legacy entry reachable through the WebUI or any admin grant; the stock
-handguns behave exactly as authored; the reference records still load and validate.
+- `5f742817` — content layering rule; loot is a shared table, not per map.
+- `25c3fe29` — scene depth is a first-class loot input.
+- `9f362702` — legacy item audit recorded once, with the test that pins it.
