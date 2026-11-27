@@ -128,6 +128,7 @@ public final class MonsterRosterExport {
         var unsupported = new TreeSet<String>();
         Map<String, String> supportedSpec = null, chosenSpec = null;
         String canonical = matching.getFirst().config;
+        ActorRow chosenActor = matching.getFirst();
         for (var candidate : matching) {
             var spec = export(manager, candidate);
             if (chosenSpec == null) chosenSpec = spec;
@@ -147,6 +148,7 @@ public final class MonsterRosterExport {
                 supportedSpec = spec;
                 chosenSpec = spec;
                 canonical = candidate.config;
+                chosenActor = candidate;
                 unsupported.clear();
                 break;
             }
@@ -154,6 +156,10 @@ public final class MonsterRosterExport {
         }
         type.put("supported", supportedSpec != null);
         type.put("archetype", archetype(chosenSpec));
+        // A monster with no Monster/Loot Drop handler has no catalogue loot size; the key stays
+        // absent so the reader's "unknown" default applies instead of an empty string.
+        String loot = lootSize(chosenActor);
+        if (!loot.isEmpty()) type.put("loot", loot);
         type.put("actor", canonical);
         type.put("unsupported", List.copyOf(unsupported));
         if (includeSpec && supportedSpec != null) type.put("spec", supportedSpec);
@@ -404,6 +410,59 @@ public final class MonsterRosterExport {
             this.display = display;
             this.type = type;
         }
+    }
+
+    /**
+     * The loot size a monster's native HandlerConfig$Shutdown authors. Loot Drop fires
+     * Character/NPC/Monster/Loot (Sized) with the Size argument its actor config passes, and the
+     * engine resolves that size once per type instead of per floor.
+     */
+    private static String lootSize(ActorRow actor) {
+        var sizes = new java.util.LinkedHashSet<String>();
+        lootSize(actor.monster().handlers, sizes, 0);
+        return sizes.size() == 1 ? sizes.iterator().next() : "";
+    }
+
+    private static void lootSize(
+            com.threerings.tudey.config.HandlerConfig[] handlers, java.util.Set<String> sizes, int depth) {
+        if (handlers == null || depth > 8) return;
+        for (var handler : handlers) {
+            // A monster's loot is a handler reference to Monster/Loot Drop carrying Loot and Size.
+            if (handler instanceof com.threerings.tudey.config.HandlerConfig.Reference reference
+                    && reference.handler != null) {
+                size(reference.handler, sizes);
+                continue;
+            }
+            if (handler instanceof com.threerings.tudey.config.HandlerConfig.Shutdown shutdown)
+                lootSize(shutdown.action, sizes, depth + 1);
+        }
+    }
+
+    private static void lootSize(
+            com.threerings.tudey.config.ActionConfig action, java.util.Set<String> sizes, int depth) {
+        if (action == null || depth > 8) return;
+        if (action instanceof com.threerings.tudey.config.ActionConfig.Compound compound && compound.actions != null) {
+            for (var child : compound.actions) lootSize(child, sizes, depth + 1);
+            return;
+        }
+        // Stock monsters author the loot fire behind a guard: Shutdown -> Conditional -> FireAction.
+        if (action instanceof com.threerings.tudey.config.ActionConfig.Conditional conditional) {
+            lootSize(conditional.action, sizes, depth + 1);
+            return;
+        }
+        if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.FireAction fire
+                && fire.fireAction != null) size(fire.fireAction, sizes);
+    }
+
+    /** The authored Size argument is cased ("Small"); the native switch matches lowercase. */
+    private static void size(ConfigReference<?> reference, java.util.Set<String> sizes) {
+        if (reference == null
+                || reference.getName() == null
+                || !reference.getName().contains("Loot Drop")) return;
+        Object value = reference.ld().get("Size");
+        if (!(value instanceof String text)) return;
+        String normalized = text.trim().toLowerCase(java.util.Locale.ROOT);
+        if (java.util.Set.of("mini", "small", "medium", "large").contains(normalized)) sizes.add(normalized);
     }
 
     private record ActorRow(String config, String description, DungeonActorConfig.Monster monster) {}
