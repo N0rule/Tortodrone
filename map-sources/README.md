@@ -59,7 +59,12 @@ No client export is needed: every compiled map keeps the scene it was built from
 - confirm `sha256sum map-sources/<name>/scene.dat` equals `sha256.scene.dat` before compiling, so
   an older or newer client build cannot silently replace a shipped revision;
 - add `spawn-x`/`spawn-y` only when a town scene has several `Dynamic/Portal/Destination` markers
-  and the arrival must be chosen explicitly.
+  and the arrival must be chosen explicitly;
+- add `depth` when a gate route places the scene, so loot and health resolve their native depth
+  bands: `depth = wedge index + the sum of the wheels' skip values up to that wedge` (the
+  client's own `GateSummary.eA`), read from `content/missions/<mission>/route.yml`. The importer
+  writes it to `native/metadata.properties` and `map.yml`, and refuses a map whose two depths
+  disagree. A scene no route places stays at depth 0.
 
 A *new* map is the only case that needs an export from an installed client, because no compiled
 map exists yet to supply one.

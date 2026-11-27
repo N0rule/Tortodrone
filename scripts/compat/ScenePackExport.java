@@ -11,11 +11,21 @@ import java.util.zip.*;
 /** Read-only stock configuration oracle. Exports a server map pack, never game assets. */
 public final class ScenePackExport {
     public static void main(String[] args) throws Exception {
-        boolean content = args.length > 0 && args[args.length - 1].equals("--content");
-        if (content) args = Arrays.copyOf(args, args.length - 1);
+        // Flags are stripped first, so a depth never shifts the positional arguments.
+        boolean content = Arrays.asList(args).contains("--content");
+        String depth = null;
+        var rest = new ArrayList<String>();
+        for (int i = 0; i < args.length; i++)
+            if (args[i].equals("--content")) continue;
+            else if (args[i].equals("--depth")) {
+                if (++i >= args.length || !args[i].matches("[0-9]{1,4}"))
+                    throw new IllegalArgumentException("--depth needs a non-negative integer");
+                depth = args[i];
+            } else rest.add(args[i]);
+        args = rest.toArray(new String[0]);
         if (args.length != 5 && args.length != 7)
             throw new IllegalArgumentException(
-                    "Usage: ScenePackExport game-directory scene-source output-directory zone-id zone-name [spawn-x spawn-y]");
+                    "Usage: ScenePackExport game-directory scene-source output-directory zone-id zone-name [spawn-x spawn-y] [--depth N] [--content]");
         Path source = Path.of(args[1]), out = Path.of(args[2]);
         if (Files.exists(out)) throw new IOException("Output already exists; choose a fresh map pack directory");
         byte[] layout = Files.readAllBytes(source);
@@ -51,7 +61,10 @@ public final class ScenePackExport {
         p.setProperty("spawn-x", Float.toString(spawnX));
         p.setProperty("spawn-y", Float.toString(spawnY));
         p.setProperty("scene-sha256", digest(out.resolve("scene.dat")));
-        SceneContentExport.export(Path.of(args[0]), manager, scene, out);
+        // The floor's depth comes from the operator's map source, never from a guess here.
+        int sceneDepth = depth == null ? 0 : Integer.parseInt(depth);
+        if (depth != null) p.setProperty("depth", Integer.toString(sceneDepth));
+        SceneContentExport.export(Path.of(args[0]), manager, scene, out, sceneDepth);
         SceneCollisionExport.export(manager, scene, out);
         p.setProperty("static-collision-sha256", digest(out.resolve("static-collision.properties")));
         p.setProperty("content-sha256", digest(out.resolve("content.properties")));

@@ -40,6 +40,8 @@ public final class SceneContentExport {
     private static final List<ConfigReference<ActorConfig>> actorTemplates = new ArrayList<>();
     /** Fixed seed for the one sample this exporter still takes, so a bake is reproducible. */
     private static final long SAMPLE_SEED = 20261127L;
+    /** The floor's recorded dungeon depth, so a depth-listed table exports its own band. */
+    private static int floorDepth;
 
     private static com.threerings.projectx.dungeon.data.LevelSceneConfig levelContext;
     private static final Map<String, com.threerings.projectx.config.ProjectXActionConfig.StartConversation>
@@ -58,6 +60,14 @@ public final class SceneContentExport {
 
     /** Writes deterministic content metadata next to an already-staged scene.dat. */
     public static void export(Path game, ConfigManager cm, TudeySceneModel scene, Path output) throws Exception {
+        export(game, cm, scene, output, 0);
+    }
+
+    /** {@code depth} is the floor's recorded dungeon depth; scene tables resolve their band at it. */
+    public static void export(Path game, ConfigManager cm, TudeySceneModel scene, Path output, int sceneDepth)
+            throws Exception {
+        if (sceneDepth < 0 || sceneDepth > 1000) throw new IOException("Scene depth must be from 0 to 1000");
+        floorDepth = sceneDepth;
         Objects.requireNonNull(game, "game");
         Objects.requireNonNull(cm, "config manager");
         Objects.requireNonNull(scene, "scene");
@@ -1569,11 +1579,14 @@ public final class SceneContentExport {
                         || !child.spawnTable.ld().isEmpty()
                         || !child.spawnTable.getName().equals("Treasure/Heat/Random Heat/Random Heat " + (i + 1)))
                     throw new IOException("Scaled Ember depth bands changed");
-            // At zero the first band has weight one; every other band's lower
-            // bound is strictly positive. This selection is deterministic.
-            importReport.add(
-                    "Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented");
-            return sceneTableEntry(cm, list.entries[0].entry, depth + 1);
+            // A depth list picks the last band whose depth the floor has reached, which is
+            // deterministic for a recorded floor depth.
+            int band = 0;
+            for (int i = 0; i < depths.length; i++) if (depths[i] <= floorDepth) band = i;
+            importReport.add("Prepared Scaled Ember band " + depths[band] + " for the floor's depth "
+                    + floorDepth + "; the engine has no depth-banded scene action, so the band is"
+                    + " resolved here, not at run time");
+            return sceneTableEntry(cm, list.entries[band].entry, depth + 1);
         }
         var prepared = new TreeMap<String, Object>(
                 preparedSpawn(cm, singleSceneTableActor(cm, table, reference.ld(), depth + 1), false));

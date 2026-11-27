@@ -10,9 +10,18 @@ public final class MapImport {
         for (String arg : args)
             if (arg.equals("--replace")) replace = true;
             else rest.add(arg);
+        String depth = null;
+        for (int i = 0; i < rest.size(); i++)
+            if (rest.get(i).equals("--depth") && i + 1 < rest.size()) {
+                depth = rest.get(i + 1);
+                rest.remove(i);
+                rest.remove(i);
+                break;
+            }
         if (rest.size() != 6 && rest.size() != 8)
             throw new IllegalArgumentException(
-                    "Usage: java scripts/build/MapImport.java game-directory scene.dat deployment map_name zone-id native-zone-name [spawn-x spawn-y] [--replace]");
+                    "Usage: java scripts/build/MapImport.java game-directory scene.dat deployment map_name zone-id"
+                            + " native-zone-name [spawn-x spawn-y] [--depth N] [--replace]");
         Path scratch = Files.createTempDirectory("tortodrone-native-import-");
         try {
             Path prepared = scratch.resolve("prepared");
@@ -31,6 +40,10 @@ public final class MapImport {
             if (rest.size() == 8) {
                 scene.add(rest.get(6));
                 scene.add(rest.get(7));
+            }
+            if (depth != null) {
+                scene.add("--depth");
+                scene.add(depth);
             }
             scene.add("--content");
             run(scene);

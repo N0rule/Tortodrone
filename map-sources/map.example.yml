@@ -8,3 +8,9 @@ zone-name: "%town:m.haven"    # client bundle key; must start with %
 # Optional: choose the town arrival when a scene has several Destination portals.
 # spawn-x: 1
 # spawn-y: -30.5
+# Optional: the floor's dungeon depth, recorded with the map so loot and health resolve their
+# native depth bands at it. Take it from the gate route that places this scene in
+# content/missions/<mission>/route.yml: depth = wedge index + the sum of every wheel's `skip` up
+# to and including that wedge (the client's own GateSummary.eA). Leave it out when no route
+# places the scene, rather than guessing.
+# depth: 15

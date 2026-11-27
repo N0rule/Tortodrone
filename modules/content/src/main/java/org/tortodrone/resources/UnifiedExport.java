@@ -337,6 +337,11 @@ final class UnifiedExport {
         var metadata = new Properties();
         for (String key : List.of("scene-id", "zone-id", "zone-name", "name", "image", "kind", "version"))
             metadata.setProperty(key, descriptor.getProperty(key));
+        // A floor's depth is a loot and health input, not a placement: it is recorded beside the
+        // native identity so map.yml and the imported metadata always agree. A map imported
+        // without one carries no key and stays at the artefact's own default.
+        String depth = descriptor.getProperty("depth");
+        if (depth != null) metadata.setProperty("depth", depth);
         for (String name : List.of("scene.dat", "collision.bin", "bindings.json"))
             if (Files.exists(nativeDir.resolve(name)))
                 metadata.setProperty("sha256." + name, ContentFiles.digest(nativeDir.resolve(name)));
@@ -351,6 +356,8 @@ final class UnifiedExport {
                         Integer.parseInt(descriptor.getProperty("zone-id")), descriptor.getProperty("zone-id")));
         map.put("defaultSpawn", defaultSpawn);
         map.put("instances", Integer.parseInt(descriptor.getProperty("instances")));
+        if (descriptor.getProperty("depth") != null)
+            map.put("depth", Integer.parseInt(descriptor.getProperty("depth")));
         write(target.resolve("map.yml"), map);
     }
 

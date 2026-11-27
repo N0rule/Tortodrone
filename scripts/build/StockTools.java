@@ -511,10 +511,16 @@ public final class StockTools {
                         "ScenePlayerStatsExport")) sources.add(project.resolve("scripts/compat/" + source + ".java"));
             }
             case "scene" -> {
-                int count = args.length - (args[args.length - 1].equals("--content") ? 1 : 0);
+                // Positional count, ignoring the flags a map source may add.
+                int count = 0;
+                for (int i = 0; i < args.length; i++)
+                    if (args[i].equals("--content")) continue;
+                    else if (args[i].equals("--depth")) i++;
+                    else count++;
                 if (count != 6 && count != 8)
                     throw new IllegalArgumentException(
-                            "scene expects game-directory scene-source output-directory zone-id zone-name [spawn-x spawn-y] [--content]");
+                            "scene expects game-directory scene-source output-directory zone-id zone-name"
+                                    + " [spawn-x spawn-y] [--depth N] [--content]");
                 fixture = "ScenePackExport";
                 fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
                 sources.add(project.resolve("scripts/compat/ScenePackExport.java"));

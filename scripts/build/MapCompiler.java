@@ -100,6 +100,13 @@ public final class MapCompiler {
                 command.add(text(map, "spawn-x"));
                 command.add(text(map, "spawn-y"));
             }
+            if (map.get("depth") != null) {
+                // The floor's depth is recorded evidence from its mission route, never a guess.
+                String depth = text(map, "depth");
+                if (!depth.matches("[0-9]{1,4}")) throw new IOException(name + ": depth must be from 0 to 1000");
+                command.add("--depth");
+                command.add(depth);
+            }
             if (replace) command.add("--replace");
             run(command);
             var pack = deploymentRoot.resolve("content/maps/" + type + "/" + name);
@@ -124,6 +131,9 @@ public final class MapCompiler {
                     .append('\n')
                     .append("link=")
                     .append(map.getOrDefault("link", "none"))
+                    .append('\n')
+                    .append("depth=")
+                    .append(map.getOrDefault("depth", "none"))
                     .append('\n')
                     .append("The visual scene, collision, portals and supported bindings are generated.\n")
                     .append("Routing beyond an existing portal is a design decision and is not invented.\n");
