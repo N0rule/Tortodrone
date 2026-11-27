@@ -19,10 +19,10 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 3 | No speech bubbles on mission maps | Phase 3 |
 | 17 | Camera stuck after Razwog cutscene | Phase 3 |
 | 8 | No spawn VFX | Phase 3 |
-| 10 | Pre-placed coins not pickable | Phase 1 |
-| 11 | ~99 % of enemies drop no loot | Phase 1 |
-| 13 | Green treasure boxes inert | Phase 1 |
-| 26 | Mineral crystals drop nothing | Phase 1 |
+| 10 | Pre-placed coins not pickable | Phase 1 (claim path tested; no floor-level check) |
+| 11 | ~99 % of enemies drop no loot | Fixed, Phase 1 (`45b93ded`) |
+| 13 | Green treasure boxes inert | Fixed, Phase 1 (`cfe6b92b`) |
+| 26 | Mineral crystals drop nothing | Refused, see Phase 1 notes |
 | 15 | Recon modules not interactable | Phase 2 |
 | 21 | Snipes and Lab Slime Pet inert | Phase 2 |
 | 9 | Spike wall re-seals, softlock | Phase 4 |
@@ -268,31 +268,32 @@ per audit, findings recorded in this file; no behaviour change in the same commi
    inventory keeps up to 26 captures of one id, and `native/metadata.properties` records only
    the one that was used.
 
-## Phase 1 — loot
+## Phase 1 — loot (done except item #26, `cfe6b92b`…`66d0fc11`)
 
 Runtime and export both, or loot stays invisible to the engine.
 
-1. Runtime: `TableSpawn` / `TableSpawnPerMember` as a fire-graph kind, resolving entries
+1. [x] Runtime: `TableSpawn` / `TableSpawnPerMember` as a fire-graph kind, resolving entries
    from a named shared table. Per-member awards need a real transaction —
    `SceneSpawns.pickup` refuses party item claims outside a solo instance because a claim
    has one claimant today. Do not weaken that invariant; add the per-member path.
-2. Export: the monster's native `HandlerConfig$Shutdown` resolves to a loot *size*, and
+2. [x] Export: the monster's native `HandlerConfig$Shutdown` resolves to a loot *size*, and
    the catalogue stores `loot: small|medium|large`; the graph itself lives in
    `content/loot/monster.yml`. Treasure blocks and mineral nodes reference
    `content/loot/blocks.yml` the same way. Crowns and embers stay `pickup-item` rules in
    `actor-rules.properties`. A map therefore gains drops without inheriting a table, and a
    new floor that places the same bush or monster works with no import change at all.
-3. Depth: stop collapsing bands. Record each floor's depth in `map.yml`/metadata, export
+3. [x] Depth: stop collapsing bands. Record each floor's depth in `map.yml`/metadata, export
    depth-listed tables as bands rather than the depth-zero pick, and pass the scene depth
    into loot and health resolution.
-4. Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
+4. [x] Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
    then `ironclaw_assembly`, then the Wildwoods floors.
-4. Rates come from the client config (`Treasure/Monster/*`, `Treasure/Block/Treasure,
+5. [x] Rates come from the client config (`Treasure/Monster/*`, `Treasure/Block/Treasure,
    Normal`, `Treasure/Mineral/*`). The KnightWire bundle has no loot odds and no Pickup
    records, so it cannot confirm rates.
 
 Acceptance: a deterministic unit test per table shape, then one floor where monsters,
-a green box and a mineral node all pay out.
+a green box and a mineral node all pay out. Met for the monsters and the green box on scene
+337; the mineral node is refused with its native evidence and stays open as item #26.
 
 ### Phase 1 notes
 
@@ -333,6 +334,16 @@ shape and a missing actor path, both read from the installed client:
 
 Both halves must land before #26 can move: an item-rarity node shape fed by
 `content/loot/weights.yml`, and a mineral carry slot plus its deposit action.
+
+**Floors re-imported** with depth recorded: `ancient_generator` 1, `ironclaw_assembly` 15,
+`shadow_wildwoods_path` 5, `shadow_wildwoods_ruins` 6, `shadow_wildwoods_snarbolax` 7. The
+remaining twelve maps keep no depth, so their tables resolve at the depth-zero band; towns,
+training and the lobby have no dungeon depth to record. Re-imports stay byte-identical
+(`scripts/check-map-import-determinism.sh ancient_generator` passes after the export changes).
+
+**Item #10 (pre-placed coins) is not proven fixed.** The claim path is unchanged and
+`ScenePickupClaimsTest` owns it, but nothing here shows a bundled floor's placed coin being
+claimed end to end, and the Phase 0 re-import changed only which table spawns the embers.
 
 ## Phase 2 — interaction and NPCs
 
