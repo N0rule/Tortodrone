@@ -4,5 +4,6 @@ type=level
 zone-id=33554591
 zone-name=%dungeon:m.gloaming_wildwoods_path
 link=none
+depth=5
 The visual scene, collision, portals and supported bindings are generated.
 Routing beyond an existing portal is a design decision and is not invented.

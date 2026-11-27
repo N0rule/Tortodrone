@@ -103,10 +103,17 @@ Unsupported handler at 4513 / 0: com.threerings.tudey.config.HandlerConfig$Inter
 Unsupported handler at 4514 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 4515 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 4549 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
+Sampled startup spawn table Block/Mineral/Generic {stc} at 4640 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Unsupported handler at 4947 / 0: com.threerings.projectx.config.ProjectXHandlerConfig$Interaction
 Unsupported handler at 4947 / 1: com.threerings.tudey.config.HandlerConfig$IntersectionStart
 Unsupported handler at 4947 / 2: com.threerings.tudey.config.HandlerConfig$IntersectionStop
 Unsupported handler at 4947 / 3: com.threerings.tudey.config.HandlerConfig$Reference
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4970 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4971 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4972 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4973 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4974 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 4975 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
 Unsupported handler at 1468 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 1469 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 1471 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
@@ -114,6 +121,10 @@ Unsupported handler at 1492 / 0: com.threerings.tudey.config.HandlerConfig$Inter
 Unsupported handler at 1493 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 1494 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 1496 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
+Sampled startup spawn table Block/Mineral/Generic {stc} at 4021 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 4022 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 4023 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 4024 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Restored archived Trigger/One Time Action handler at 4233 / 0
 Unsupported complete scene handler at 4233 / 0: Unsupported monster activation table root
 Restored archived Trigger/One Time Action handler at 4235 / 0
@@ -209,3 +220,4 @@ Restored archived PawnLogic area guard at 1003 / 0
 Restored archived PawnLogic area guard at 3643 / 0
 Restored archived PawnLogic area guard at 3833 / 0
 Restored archived PawnLogic area guard at 3844 / 0
+

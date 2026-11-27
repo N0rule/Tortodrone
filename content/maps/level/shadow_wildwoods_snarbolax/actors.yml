@@ -107,7 +107,7 @@ actors:
     width: 1
     x: 13.5
     y: 55.5
-  block_mineral_crimsonite_node_1630_table_0_0:
+  block_mineral_dark_matter_node_1630_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -125,7 +125,7 @@ actors:
     width: 1
     x: 19.5
     y: 55.5
-  block_mineral_crimsonite_node_1631_table_0_0:
+  block_mineral_dark_matter_node_1631_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5

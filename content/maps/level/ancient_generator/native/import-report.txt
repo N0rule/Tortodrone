@@ -9,21 +9,21 @@ Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2126 from seed 20261
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2127 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2128 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2129 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
 Native null startup actor (no spawn) at 2202
 Native null startup actor (no spawn) at 2239
 Native null startup actor (no spawn) at 2246
@@ -84,7 +84,7 @@ Restored archived Trigger/One Time Action handler at 968 / 0
 Restored archived Trigger/One Time Action handler at 969 / 0
 Restored archived Trigger/One Time Action handler at 970 / 0
 Restored archived Trigger/One Time Action handler at 3289 / 0
-Prepared Scaled Ember for the scene export's depth-zero context; higher-depth selection is not implemented
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
 Restored archived Trigger/One Time Action handler at 3328 / 0
 Restored archived Trigger/One Time Action handler at 3334 / 0
 Restored archived Trigger/One Time Action handler at 3335 / 0

@@ -55,6 +55,17 @@ Unsupported handler at 5096 / 0: com.threerings.tudey.config.HandlerConfig$Inter
 Unsupported handler at 5098 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 5099 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported handler at 5100 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
+Sampled startup spawn table Block/Mineral/Generic {stc} at 5511 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 5512 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 5514 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 5515 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Mineral/Generic {stc} at 5516 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5716 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5717 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5718 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5719 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5720 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Sampled startup spawn table Treasure/Block/Treasure Block Base at 5721 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
@@ -169,3 +180,4 @@ Restored archived PawnLogic area guard at 5602 / 0
 Restored archived PawnLogic area guard at 5712 / 0
 Restored archived PawnLogic area guard at 1985 / 0
 Restored archived PawnLogic area guard at 2032 / 0
+

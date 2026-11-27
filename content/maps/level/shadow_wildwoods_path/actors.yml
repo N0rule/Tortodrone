@@ -2646,7 +2646,7 @@ actors:
     width: 1
     x: 115.5
     y: 14.5
-  block_mineral_luminite_node_4022_table_0_0:
+  block_mineral_dark_matter_node_4022_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -2664,7 +2664,7 @@ actors:
     width: 1
     x: 116.5
     y: 9.5
-  block_mineral_moonstone_node_4023_table_0_0:
+  block_mineral_dark_matter_node_4023_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -4606,7 +4606,7 @@ actors:
     width: 1
     x: 57.5
     y: -27.5
-  block_mineral_moonstone_node_4640_table_0_0:
+  block_mineral_dark_matter_node_4640_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5

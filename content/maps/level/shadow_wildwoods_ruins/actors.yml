@@ -5497,7 +5497,7 @@ actors:
     width: 1
     x: 50.5
     y: 46.5
-  block_mineral_crimsonite_node_5511_table_0_0:
+  block_mineral_dark_matter_node_5511_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -5515,7 +5515,7 @@ actors:
     width: 1
     x: 65.5
     y: 43.5
-  block_mineral_valestone_node_5512_table_0_0:
+  block_mineral_dark_matter_node_5512_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -5533,7 +5533,7 @@ actors:
     width: 1
     x: 61.5
     y: 35.5
-  block_mineral_luminite_node_5514_table_0_0:
+  block_mineral_dark_matter_node_5514_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -5551,7 +5551,7 @@ actors:
     width: 1
     x: 32.5
     y: 43.5
-  block_mineral_luminite_node_5515_table_0_0:
+  block_mineral_dark_matter_node_5515_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -5569,7 +5569,7 @@ actors:
     width: 1
     x: 34.5
     y: 33.5
-  block_mineral_moonstone_node_5516_table_0_0:
+  block_mineral_dark_matter_node_5516_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -6667,7 +6667,7 @@ actors:
     tags: ''
     x: 43.5
     y: 31.5
-  block_treasure_rare_5716_table_0_0:
+  block_treasure_5716_table_0_0:
     block-damage: true
     bounds-max-x: 0.5
     bounds-max-y: 0.5
@@ -6735,7 +6735,7 @@ actors:
     width: 1
     x: 46.5
     y: 100.5
-  block_treasure_rare_5720_table_0_0:
+  block_treasure_5720_table_0_0:
     block-damage: true
     bounds-max-x: 0.5
     bounds-max-y: 0.5
