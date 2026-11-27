@@ -299,6 +299,10 @@ public final class SceneContentExport {
                 // The prop interaction handler is bound by collectTriggers, which owns the
                 // placeable's own shape and expansion; it is not an unsupported handler.
                 if (handler instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction) continue;
+                // The prop's own intersection is bound by collectTriggers as a native hazard
+                // (a Bramble thicket), so it is not an unsupported handler here either.
+                if (raw instanceof TudeySceneModel.PlaceableEntry && handler instanceof HandlerConfig.Intersection)
+                    continue;
                 if (!(handler instanceof HandlerConfig.Startup startup)) {
                     if (!(raw instanceof TudeySceneModel.PlaceableEntry) || !sceneHandler(handler))
                         importReport.add("Unsupported handler at " + sourceKey + " / " + hi + ": "
@@ -529,6 +533,17 @@ public final class SceneContentExport {
                         }
                         continue;
                     }
+                    if (handler instanceof HandlerConfig.Intersection intersection) {
+                        // A placeable's own Intersection handler is a native hazard: the Gloaming
+                        // Wildwoods thickets damage whatever intersects their authored shape.
+                        try {
+                            collectHazard(cm, values, indexes, entry, reference, original, hi, intersection);
+                        } catch (IOException | IllegalArgumentException unsupported) {
+                            importReport.add("Unsupported native intersection hazard at " + key(entry.getKey()) + " / "
+                                    + hi + ": " + unsupported.getMessage());
+                        }
+                        continue;
+                    }
                     if (!sceneHandler(handler)) continue;
                     if (handler != original.handlers[hi])
                         importReport.add("Restored archived " + reference.getName() + " handler at "
@@ -606,6 +621,77 @@ public final class SceneContentExport {
     }
 
     record RemovedGroup(List<String> tags, Map<String, Object> action) {}
+    /**
+     * Export a placeable's native {@code HandlerConfig$Intersection} hazard.
+     *
+     * <p>The installed client authors the Gloaming Wildwoods brambles as
+     * {@code Dynamic/Hazards/Bramble thicket/*} props whose single handler is an intersection with a
+     * {@code DungeonActionConfig$DamageRegion} action: the region is the prop's own shape at its own
+     * placement and the damage is a depth-scaled hazard value. A prop is scene geometry the client
+     * renders from the scene file, so nothing is spawned; the entry only teaches the scene where the
+     * thorns are and what they do.
+     */
+    private static void collectHazard(
+            ConfigManager cm,
+            Map<String, String> values,
+            List<String> indexes,
+            TudeySceneModel.PlaceableEntry entry,
+            ConfigReference<PlaceableConfig> reference,
+            PlaceableConfig.Original original,
+            int handlerIndex,
+            HandlerConfig.Intersection intersection)
+            throws Exception {
+        if (!(intersection.action
+                instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.DamageRegion damage))
+            throw new IOException("Unsupported native intersection action "
+                    + (intersection.action == null
+                            ? "null"
+                            : intersection.action.getClass().getName()));
+        if (intersection.mask < 0 || intersection.mask > 65535)
+            throw new IOException("Unsupported native intersection mask");
+        if (!Float.isFinite(intersection.refractoryPeriod)
+                || intersection.refractoryPeriod < 0
+                || intersection.refractoryPeriod > 3600)
+            throw new IOException("Unsupported native intersection refractory");
+        if (!(intersection.shape instanceof HandlerConfig.DefaultShape shape) || shape.expansion != 0)
+            throw new IOException("Unsupported native intersection shape");
+        // Native DamageRegion has no location of its own: the handler's own shape is the region.
+        if (!(damage.region instanceof com.threerings.tudey.config.RegionConfig.Default region)
+                || !(region.location instanceof com.threerings.tudey.config.TargetConfig.Source)
+                || region.expansion != 0) throw new IOException("Unsupported native intersection damage region");
+        var prepared = FireCatalogExport.readAction(cm, damage);
+        if (prepared.kind() != org.tortodrone.core.world.FireCatalog.Kind.DAMAGE_REGION)
+            throw new IOException("Unsupported native intersection damage");
+        String source = key(entry.getKey());
+        if (!source.matches("[0-9]+")) throw new IOException("Hazard entry key is not a native identity");
+        var point = entry.ax(cm);
+        var q = entry.transform.tL();
+        var fields = new TreeMap<String, String>();
+        fields.put("kind", "SceneHazard");
+        fields.put("config", reference.getName());
+        fields.put("source-key", source);
+        fields.put("handler-index", Integer.toString(handlerIndex));
+        fields.put("state-key", source + ":" + handlerIndex);
+        putFloat(fields, "x", finite(point.x, "hazard x"));
+        putFloat(fields, "y", finite(point.y, "hazard y"));
+        putFloat(fields, "rotation", (float) Math.IEEEremainder(
+                Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2, 2 * Math.PI));
+        fields.put(
+                "sensor",
+                org.tortodrone.core.world.FireCatalog.modelJson(new org.tortodrone.core.character.StarterCatalog.Model(
+                        "metadata", Map.of("value", FireCatalogExport.argumentValue(original.shape)))));
+        fields.put("sensor-mask", Integer.toString(intersection.mask));
+        fields.put("hazard-refractory", Integer.toString((int) (intersection.refractoryPeriod * 1000f)));
+        fields.put("hazard-damage", org.tortodrone.core.world.FireCatalog.modelJson(prepared.config()));
+        var spec = new org.tortodrone.core.world.SceneContent.Spec(fields);
+        new org.tortodrone.core.world.SceneContent.Entry(source, point.x, point.y, spec.number("rotation", 0), spec);
+        String index = Integer.toString(indexes.size());
+        indexes.add(index);
+        fields.forEach((k, v) -> values.put("entry." + index + "." + k, v));
+        importReport.add("Bound native intersection hazard at " + source + " (" + reference.getName() + ", mask "
+                + intersection.mask + ", refractory " + (int) (intersection.refractoryPeriod * 1000f) + " ms)");
+    }
+
     /**
      * Export a native {@code ProjectXHandlerConfig$Interaction} handler.
      *
@@ -1314,8 +1400,9 @@ public final class SceneContentExport {
             throw new IOException("Unsupported scene spawn location");
         }
         if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.ActivateMonster spawn) {
+            // A stripped table is a client-side omission, not a layout this exporter can guess.
+            if (spawn.spawnTable == null) throw new IOException("Native monster activation without a spawn table");
             if (cm == null
-                    || spawn.spawnTable == null
                     || spawn.warp
                     || spawn.topLevel
                     || spawn.rotation != 0
@@ -1326,7 +1413,7 @@ public final class SceneContentExport {
                 throw new IOException("Unsupported monster activation table or transform");
             var table = spawn.spawnTable.a(cm, com.threerings.projectx.dungeon.config.SpawnTableConfig.class);
             if (table == null) throw new IOException("Missing monster activation table");
-            return preparedSpawn(cm, singleTableActor(table, spawn.spawnTable.ld()), true);
+            return activatedMonster(cm, table, spawn.spawnTable.ld());
         }
         if (action != null
                 && action.getClass() == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn.class) {
@@ -1683,6 +1770,260 @@ public final class SceneContentExport {
                     "Unsupported scene spawn actor " + actor.getName() + ": " + invalid.getMessage(), invalid);
         }
         return Map.of("kind", "spawn", "fields", fields, "activate", activate);
+    }
+
+    /**
+     * Resolve a native {@code ActivateMonster} table against the floor's recorded depth.
+     *
+     * <p>A plain {@code ActorEntry} root names one monster and needs no depth. A
+     * {@code SpawnTableConfig$DepthListEntry} root (every Gloaming Wildwoods spawn marker and the
+     * Snarbolax boss trigger author one) picks a band from the floor depth: each band owns a
+     * window of depths computed from its neighbours and the list's own bottom/top limits, and the
+     * client draws among the bands whose window contains the depth, weighted by a logistic ramp
+     * near the window's edge. Both halves are re-implemented here from the client's own
+     * {@code DepthListEntry.ew(int)}/{@code f.a(DepthEntry)} and cross-checked against the native
+     * windows, so a client update that moves them is refused instead of silently mis-sampled.
+     */
+    private static Map<String, Object> activatedMonster(
+            ConfigManager cm, SpawnTableConfig table, Map<String, Object> arguments) throws IOException {
+        if (!(table instanceof SpawnTableConfig.Original original) || original.root == null)
+            throw new IOException("Unsupported monster activation table root");
+        return activatedEntry(cm, table, original.root, "root.", arguments);
+    }
+
+    /** One monster-activation entry: a single actor, a native depth band list, or a weighted draw. */
+    private static Map<String, Object> activatedEntry(
+            ConfigManager cm,
+            SpawnTableConfig table,
+            SpawnTableConfig.Entry entry,
+            String prefix,
+            Map<String, Object> arguments)
+            throws IOException {
+        if (entry.getClass() == SpawnTableConfig.ActorEntry.class)
+            return preparedSpawn(cm, tableActor(table, entry, prefix, arguments), true);
+        if (entry instanceof SpawnTableConfig.DepthListEntry list)
+            return depthBandSpawns(cm, table, list, prefix, arguments);
+        if (entry.getClass() == SpawnTableConfig.RandomEntry.class) {
+            var random = (SpawnTableConfig.RandomEntry) entry;
+            if (random.entries == null || random.entries.length == 0 || random.entries.length > 256)
+                throw new IOException("Invalid random table size");
+            var actions = new ArrayList<Object>();
+            var weights = new ArrayList<Float>();
+            for (int i = 0; i < random.entries.length; i++) {
+                var child = random.entries[i];
+                if (child == null || child.entry == null) throw new IOException("Missing random table entry");
+                float weight = tableWeight(child);
+                if (weight <= 0) {
+                    importReport.add("Skipped zero-weight spawn table entry " + i + " of " + table.getName()
+                            + " (drop modifier " + child.dropModifierTag + ")");
+                    continue;
+                }
+                actions.add(activatedEntry(cm, table, child.entry, prefix + "entries[" + i + "].entry.", arguments));
+                weights.add(weight);
+            }
+            if (actions.isEmpty()) throw new IOException("Empty random spawn table");
+            var chosen = Map.<String, Object>of("kind", "weighted-choice", "actions", actions, "weights", weights);
+            org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(chosen));
+            return chosen;
+        }
+        if (entry.getClass() == SpawnTableConfig.TableEntry.class) {
+            // A band may name another table. Its own parameters are those of the referenced
+            // config, so the outer table's arguments are rebound onto the reference first.
+            var reference = ((SpawnTableConfig.TableEntry) entry).spawnTable;
+            if (reference == null) throw new IOException("Missing nested spawn table");
+            var nested = reference.a(cm, SpawnTableConfig.class);
+            if (!(nested instanceof SpawnTableConfig.Original inner) || inner.root == null)
+                throw new IOException("Unsupported nested spawn table");
+            var rebound = new java.util.LinkedHashMap<String, Object>(reference.ld());
+            var slot = java.util.regex.Pattern.compile(
+                    java.util.regex.Pattern.quote(prefix) + "spawn_table\\[\\x22([^\\x22]+)\\x22\\]");
+            for (var parameter : table.parameters)
+                if (arguments.containsKey(parameter.name)
+                        && parameter instanceof com.threerings.config.Parameter.Direct direct
+                        && direct.paths != null)
+                    for (String raw : direct.paths) {
+                        String path =
+                                raw.startsWith("implementation.") ? raw.substring("implementation.".length()) : raw;
+                        var match = slot.matcher(path);
+                        if (match.matches() && !placeholder(arguments.get(parameter.name)))
+                            rebound.put(match.group(1), arguments.get(parameter.name));
+                    }
+            return activatedEntry(cm, nested, inner.root, "root.", rebound);
+        }
+        throw new IOException("Unsupported monster activation table root");
+    }
+
+    /** A parenthesised native value is a config placeholder, not a resolved argument. */
+    private static boolean placeholder(Object value) {
+        return value instanceof String text && text.startsWith("(") && text.endsWith(")");
+    }
+
+    /**
+     * Native {@code WeightedEntry.c}: {@code state.a(dropModifierTag, weight, null)}. A served
+     * scene carries no drop-modifier map, so the client's own state method returns the authored
+     * weight (its {@code b(tag, map)} yields 1 for a null map); calling it keeps any future
+     * default modifier from being ignored silently.
+     */
+    private static float tableWeight(SpawnTableConfig.WeightedEntry child) throws IOException {
+        if (!Float.isFinite(child.weight) || child.weight < 0) throw new IOException("Invalid spawn table weight");
+        var state = new SpawnTableConfig.a();
+        state.depth = floorDepth;
+        state.difficulty = com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM;
+        state.ble = levelContext;
+        float weight = state.a(child.dropModifierTag, child.weight, null);
+        if (!Float.isFinite(weight) || weight < 0) throw new IOException("Invalid adjusted spawn table weight");
+        return weight;
+    }
+
+    /** Native logistic that ramps a depth band's pick weight across its window edge. */
+    private static double depthRamp(float depth, int from, int to) {
+        double x = (depth - from) / (double) (to - from) * 8.0 - 4.0;
+        return 1.0 / (1.0 + Math.exp(-x));
+    }
+
+    private static Map<String, Object> depthBandSpawns(
+            ConfigManager cm,
+            SpawnTableConfig table,
+            SpawnTableConfig.DepthListEntry list,
+            String prefix,
+            Map<String, Object> arguments)
+            throws IOException {
+        var bands = list.entries;
+        if (bands == null || bands.length == 0 || bands.length > 256)
+            throw new IOException("Invalid depth table bands");
+        for (int i = 0; i < bands.length; i++) {
+            if (bands[i] == null || bands[i].entry == null) throw new IOException("Missing depth table band");
+            if (i > 0 && bands[i].depth <= bands[i - 1].depth) throw new IOException("Unsorted depth table bands");
+        }
+        if (!Float.isFinite(list.bottomLimit)
+                || !Float.isFinite(list.topLimit)
+                || list.bottomLimit < 0
+                || list.bottomLimit > 1
+                || list.topLimit < 0
+                || list.topLimit > 1) throw new IOException("Unsupported depth table limits");
+        // The authored offset is a field of this very list; an override would move every window
+        // and is reported instead of quietly applied.
+        for (var parameter : table.parameters)
+            if (arguments.containsKey(parameter.name)
+                    && parameter instanceof com.threerings.config.Parameter.Direct direct
+                    && direct.paths != null)
+                for (String raw : direct.paths) {
+                    String path = raw.startsWith("implementation.") ? raw.substring("implementation.".length()) : raw;
+                    if (!path.equals(prefix + "offset")) continue;
+                    if (!(arguments.get(parameter.name) instanceof Number number) || number.intValue() != list.offset)
+                        throw new IOException("Unsupported monster activation depth offset");
+                }
+        int depth = floorDepth, level = Math.max(depth + list.offset, 0);
+        // The native routine writes each band's window onto its own entry; read it back so this
+        // re-implementation cannot drift from the installed client unnoticed.
+        try {
+            seedTableSampling();
+        } catch (IOException | RuntimeException invalid) {
+            throw invalid;
+        } catch (Exception invalid) {
+            throw new IOException("Unreadable stock table random source", invalid);
+        }
+        list.ew(depth);
+        float top = list.topLimit + list.bottomLimit < .5f ? .5f - list.bottomLimit : list.topLimit;
+        int[] min = new int[bands.length], max = new int[bands.length];
+        for (int j = 0; j < bands.length; j++) {
+            int bottomValue, topValue;
+            if (j - 2 >= 0) {
+                int span = list.bottomLimit < .5f
+                        ? bands[j - 1].depth - bands[j].depth
+                        : bands[j - 2].depth - bands[j - 1].depth;
+                float edge = list.bottomLimit < .5f
+                        ? bands[j].depth + list.bottomLimit * 2f * span
+                        : bands[j - 1].depth + (list.bottomLimit - .5f) * 2f * span;
+                bottomValue = (int) Math.floor(edge);
+            } else if (j - 1 == 0) {
+                int span = bands[0].depth - bands[1].depth;
+                bottomValue = (int) Math.floor(bands[1].depth + list.bottomLimit * 2f * span);
+            } else bottomValue = 0;
+            if (j + 2 < bands.length) {
+                int span = top < .5f ? bands[j + 1].depth - bands[j].depth : bands[j + 2].depth - bands[j + 1].depth;
+                float edge =
+                        top < .5f ? bands[j].depth + top * 2f * span : bands[j + 1].depth + (top - .5f) * 2f * span;
+                topValue = (int) Math.ceil(edge);
+            } else if (j + 1 < bands.length) {
+                topValue = (int) Math.ceil(bands[j].depth + top * 2f * (bands[j + 1].depth - bands[j].depth));
+            } else topValue = Math.max(level, bands[j].depth);
+            min[j] = bottomValue;
+            max[j] = topValue;
+            if (bands[j].min != bottomValue || bands[j].max != topValue)
+                throw new IOException("Depth table band window changed: band " + j + " is " + bands[j].min + ".."
+                        + bands[j].max + ", expected " + bottomValue + ".." + topValue);
+        }
+        // Native f.a(DepthEntry): an exact hit is 1, a depth below the band's own depth ramps up
+        // from the window floor, a depth above it ramps down from 1, anything outside is 0.
+        var chosen = new ArrayList<Integer>();
+        var weights = new ArrayList<Float>();
+        for (int j = 0; j < bands.length; j++) {
+            double weight;
+            if (level == bands[j].depth) weight = 1;
+            else if (level >= min[j] && level < bands[j].depth) weight = depthRamp(level, min[j], bands[j].depth);
+            else if (level > bands[j].depth && level <= max[j]) weight = 1 - depthRamp(level, bands[j].depth, max[j]);
+            else weight = 0;
+            if (!(weight > 0)) continue;
+            chosen.add(j);
+            weights.add((float) weight);
+        }
+        if (chosen.isEmpty()) throw new IOException("No depth table band covers depth " + level);
+        if (chosen.size() == 1) {
+            importReport.add("Resolved monster activation table " + table.getName() + " to band " + chosen.getFirst()
+                    + " for the floor's depth " + depth);
+            return activatedEntry(
+                    cm,
+                    table,
+                    bands[chosen.getFirst()].entry,
+                    prefix + "entries[" + chosen.getFirst() + "].entry.",
+                    arguments);
+        }
+        var actions = new ArrayList<Object>();
+        for (int band : chosen)
+            actions.add(
+                    activatedEntry(cm, table, bands[band].entry, prefix + "entries[" + band + "].entry.", arguments));
+        importReport.add("Monster activation table " + table.getName() + " covers the floor's depth " + depth
+                + " with bands " + chosen + "; the scene rolls the native weights");
+        var result = Map.<String, Object>of("kind", "weighted-choice", "actions", actions, "weights", weights);
+        org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(result));
+        return result;
+    }
+
+    /**
+     * Bind a native table's direct parameters into the entry's own actor reference. A parameter
+     * path names the actor slot it edits, so only the paths under this entry's own prefix apply;
+     * the same rule covers a plain root, a random draw and a depth band inside either.
+     */
+    private static ConfigReference<ActorConfig> tableActor(
+            SpawnTableConfig table, SpawnTableConfig.Entry entry, String prefix, Map<String, Object> arguments)
+            throws IOException {
+        var actor = ((SpawnTableConfig.ActorEntry) entry).actor;
+        if (actor == null) throw new IOException("Unsupported monster activation actor");
+        var result = new ConfigReference<ActorConfig>(actor.getName());
+        result.ld().putAll(actor.ld());
+        var slot = java.util.regex.Pattern.compile(
+                java.util.regex.Pattern.quote(prefix) + "actor\\[\\x22([^\\x22]+)\\x22\\]");
+        for (var parameter : table.parameters) {
+            if (!arguments.containsKey(parameter.name)) continue;
+            // A DerivedConfigParameter only forwards a name to the config this entry references;
+            // the nested table's own parameters are bound when that table is resolved.
+            if (parameter instanceof com.threerings.config.Parameter.DerivedConfigParameter) continue;
+            if (!(parameter instanceof com.threerings.config.Parameter.Direct direct)
+                    || direct.paths == null
+                    || direct.paths.length == 0) {
+                // A parameter this export cannot address is harmless while the placement only
+                // forwards the config's own parenthesised placeholder; a real value is refused.
+                if (placeholder(arguments.get(parameter.name))) continue;
+                throw new IOException("Unsupported actor table parameter");
+            }
+            for (String raw : direct.paths) {
+                String path = raw.startsWith("implementation.") ? raw.substring("implementation.".length()) : raw;
+                var match = slot.matcher(path);
+                if (match.matches()) result.ld().put(match.group(1), arguments.get(parameter.name));
+            }
+        }
+        return result;
     }
 
     /** Actor-only tables are deterministic; never sample random/conditional tables at export time. */

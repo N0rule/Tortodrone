@@ -1,60 +1,8 @@
 Prepared native identity and default entrance retained. Supported extracted bindings were validated.
 Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
 Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
-Supported actors=497, NPC conversations=0, portal triggers=0
+Supported actors=595, NPC conversations=0, portal triggers=0
 Supported extracted actor bindings: 425
-Unsupported handler at 240 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 245 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 246 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 247 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 248 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 249 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 250 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 252 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 253 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 254 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 256 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 257 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4986 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4987 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4988 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4989 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4990 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4991 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4992 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4993 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4994 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4995 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4997 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4998 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 4999 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5000 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5001 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5002 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5003 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5005 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5006 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5007 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5008 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5009 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5010 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5012 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5013 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5014 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5015 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5017 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5053 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5054 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5055 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5056 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5069 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5070 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5071 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5094 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5096 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5098 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5099 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 5100 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Sampled startup spawn table Block/Mineral/Generic {stc} at 5511 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Mineral/Generic {stc} at 5512 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Mineral/Generic {stc} at 5514 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
@@ -66,106 +14,160 @@ Sampled startup spawn table Treasure/Block/Treasure Block Base at 5718 from seed
 Sampled startup spawn table Treasure/Block/Treasure Block Base at 5719 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
 Sampled startup spawn table Treasure/Block/Treasure Block Base at 5720 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
 Sampled startup spawn table Treasure/Block/Treasure Block Base at 5721 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Treasure: Unimplemented block damage action)
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Gold door Door/Iron Gate/Gold 3: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Restored archived Trigger/One Time Action handler at 4119 / 0
-Unsupported complete scene handler at 4119 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 4173 / 0
-Unsupported complete scene handler at 4173 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 4270 / 0
 Unsupported complete scene handler at 4270 / 0: Unsupported scene spawn actor Character/NPC/Monster/Boss/Snarbolax/Parts/Snarbolax, Rush: Unsupported scene spawn actor
+Bound native intersection hazard at 240 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 245 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 246 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 247 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 248 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 249 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 250 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 252 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 253 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 254 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 256 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 257 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
 Restored archived Trigger/One Time Action handler at 4745 / 0
 Unsupported complete scene handler at 4745 / 0: Unsupported scene spawn actor Character/NPC/Monster/Boss/Snarbolax/Parts/Snarbolax, Rush: Unsupported scene spawn actor
 Restored archived Trigger/One Time Action handler at 702 / 0
-Unsupported complete scene handler at 702 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 704 / 0
-Unsupported complete scene handler at 704 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 706 / 0
-Unsupported complete scene handler at 706 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 707 / 0
-Unsupported complete scene handler at 707 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
+Bound native intersection hazard at 4986 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4987 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4988 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4989 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4990 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4991 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4992 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4993 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4994 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4995 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4997 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4998 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 4999 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5000 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5001 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5002 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5003 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5005 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5006 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5007 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5008 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5009 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5010 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5012 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5013 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5014 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5015 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5017 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5053 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5054 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5055 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5056 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5069 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5070 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5071 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5094 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5096 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5098 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5099 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 5100 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
 Restored archived Trigger/One Time Action handler at 5143 / 0
-Unsupported complete scene handler at 5143 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5146 / 0
-Unsupported complete scene handler at 5146 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5147 / 0
-Unsupported complete scene handler at 5147 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5329 / 0
-Unsupported complete scene handler at 5329 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5330 / 0
-Unsupported complete scene handler at 5330 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5346 / 0
-Unsupported complete scene handler at 5346 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5347 / 0
-Unsupported complete scene handler at 5347 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5348 / 0
-Unsupported complete scene handler at 5348 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5349 / 0
-Unsupported complete scene handler at 5349 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3421 / 0
-Unsupported complete scene handler at 3421 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5486 / 0
-Unsupported complete scene handler at 5486 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5489 / 0
-Unsupported complete scene handler at 5489 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5490 / 0
-Unsupported complete scene handler at 5490 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5495 / 0
-Unsupported complete scene handler at 5495 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5497 / 0
-Unsupported complete scene handler at 5497 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5498 / 0
-Unsupported complete scene handler at 5498 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5499 / 0
-Unsupported complete scene handler at 5499 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5500 / 0
-Unsupported complete scene handler at 5500 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3466 / 0
-Unsupported complete scene handler at 3466 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3467 / 0
-Unsupported complete scene handler at 3467 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3469 / 0
-Unsupported complete scene handler at 3469 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3470 / 0
-Unsupported complete scene handler at 3470 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5552 / 0
-Unsupported complete scene handler at 5552 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5553 / 0
-Unsupported complete scene handler at 5553 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5555 / 0
-Unsupported complete scene handler at 5555 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5557 / 0
-Unsupported complete scene handler at 5557 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5598 / 0
-Unsupported complete scene handler at 5598 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5599 / 0
-Unsupported complete scene handler at 5599 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5648 / 0
-Unsupported complete scene handler at 5648 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5649 / 0
-Unsupported complete scene handler at 5649 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5650 / 0
-Unsupported complete scene handler at 5650 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5656 / 0
-Unsupported complete scene handler at 5656 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Alpha Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5657 / 0
-Unsupported complete scene handler at 5657 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5658 / 0
-Unsupported complete scene handler at 5658 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Construct/Scaled - Gun Puppy to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5709 / 0
-Unsupported complete scene handler at 5709 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 5710 / 0
-Unsupported complete scene handler at 5710 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Undead/Scaled - Dust Zombie to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3761 / 0
-Unsupported complete scene handler at 3761 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 3762 / 0
-Unsupported complete scene handler at 3762 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Chromalisk to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 1990 / 0
-Unsupported complete scene handler at 1990 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived Trigger/One Time Action handler at 4064 / 0
-Unsupported complete scene handler at 4064 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Wolver to band 0 for the floor's depth 6
 Restored archived PawnLogic area guard at 4117 / 0
 Restored archived PawnLogic area guard at 4133 / 0
 Restored archived PawnLogic area guard at 4280 / 0

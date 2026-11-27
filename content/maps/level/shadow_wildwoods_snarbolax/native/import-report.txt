@@ -1,20 +1,20 @@
 Prepared native identity and default entrance retained. Supported extracted bindings were validated.
 Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
 Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
-Supported actors=41, NPC conversations=1, portal triggers=0
+Supported actors=47, NPC conversations=1, portal triggers=0
 Supported extracted actor bindings: 30
 Sampled startup spawn table Block/Mineral/Generic {stc} at 1627 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Mineral/Generic {stc} at 1628 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Mineral/Generic {stc} at 1630 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Mineral/Generic {stc} at 1631 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
-Unsupported handler at 1726 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 1729 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 1731 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 1732 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
-Unsupported handler at 1790 / 0: com.threerings.tudey.config.HandlerConfig$Intersection
 Unsupported complete scene handler at 467 / 0: Unsupported scene table Treasure/Monster/Beast/Snarbolax Loot: Unsupported monster activation table root
+Bound native intersection hazard at 1726 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 1729 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 1731 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 1732 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
+Bound native intersection hazard at 1790 (Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01, mask 65535, refractory 0 ms)
 Restored archived Trigger/Repeat Action handler at 1828 / 0
-Unsupported complete scene handler at 1828 / 0: Unsupported monster activation table root
+Resolved monster activation table Monster/Single Family/Beast/Scaled - Snarbolax to band 0 for the floor's depth 7
 Bound native prop interaction at 1849 (Dynamic/Recon Module/Monstrous Codex)
 Restored archived PawnLogic area guard at 1769 / 0
 

@@ -22,6 +22,7 @@ import org.tortodrone.core.world.SceneEffect;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.core.world.SceneScript;
+import org.tortodrone.core.world.SceneShape;
 import org.tortodrone.core.world.SceneStatus;
 
 /** Instance-owned native actors, pad regeneration, movement and damage targets. */
@@ -68,6 +69,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
     private final LiftSystem lifts = new LiftSystem(this);
     private final SceneSpawns spawns = new SceneSpawns(this);
     private final SceneTick tick = new SceneTick(this);
+    /** Per-entry thorn deadlines: a native intersection hazard is gated by its own refractory. */
+    private final Map<String, Map<Integer, Integer>> hazardHits = new LinkedHashMap<>();
 
     public void elevators(SceneCallbacks.ElevatorControl control) {
         elevatorSystem.control(control);
@@ -558,7 +561,10 @@ public final class SceneEntities implements SceneWeapons.Targets {
                     throw new IllegalArgumentException("Invalid scene handler", invalid);
                 }
             } else if (binding.spec().text("kind", "").equals("SceneInteraction")) interactionPoints.add(binding);
-            else spawn(binding, binding.spec(), null, stamp);
+            else if (binding.spec().text("kind", "").equals("SceneHazard")) {
+                // A native prop hazard (the Gloaming Wildwoods brambles) is scene geometry the
+                // client already draws, so it never becomes an actor: only its damage is served.
+            } else spawn(binding, binding.spec(), null, stamp);
         }
         actions = new SceneActions(
                 rules,
@@ -1342,6 +1348,36 @@ public final class SceneEntities implements SceneWeapons.Targets {
     void damageRegion(StarterCatalog.Model region, float x, float y, float rotation, int stamp, int owner) {
         damage(region, x, y, rotation, stamp, owner, null);
     }
+    /**
+     * Native prop hazards: a placeable's own {@code HandlerConfig$Intersection} damage action.
+     *
+     * <p>The Gloaming Wildwoods brambles are {@code Dynamic/Hazards/Bramble thicket/*} props whose
+     * handler damages whatever intersects the prop's shape, gated only by the handler's authored
+     * refractory period. A prop is not an actor, so the deadline lives here rather than on an
+     * entity, and the damage goes through the same prepared-region path a landed pot uses.
+     */
+    void hazardRegion(SceneContent.Entry hazard, List<ActorState> players, int stamp) {
+        var region = hazard.spec().model("hazard-damage");
+        var sensor = hazard.spec().model("sensor");
+        if (region == null || sensor == null) return;
+        int mask = hazard.spec().integer("sensor-mask", 0),
+                pawnFlags = Math.round(content.stats().getOrDefault("player.collision-flags", 4f));
+        if ((mask & pawnFlags) == 0) return;
+        Object shape = sensor.arguments().get("value");
+        int refractory = hazard.spec().integer("hazard-refractory", 0);
+        var deadlines = hazardHits.computeIfAbsent(hazard.key(), key -> new LinkedHashMap<>());
+        float c = (float) Math.cos(hazard.rotation()), s = (float) Math.sin(hazard.rotation());
+        for (var player : players) {
+            if (!activePlayer(player.id())) continue;
+            if (!SceneClock.reached(stamp, deadlines.getOrDefault(player.id(), 0))) continue;
+            float dx = player.x() - hazard.x(), dy = player.y() - hazard.y();
+            if (!SceneShape.intersects(shape, dx * c + dy * s, -dx * s + dy * c, ScenePortals.PAWN_RADIUS)) continue;
+            damage(region, hazard.x(), hazard.y(), hazard.rotation(), stamp, 0, shape);
+            deadlines.put(player.id(), stamp + refractory);
+        }
+        deadlines.keySet().removeIf(id -> players.stream().noneMatch(player -> player.id() == id));
+    }
+
     /** Spawn a native Bomb hazard patch for a pot variant. */
     SceneEntity hazard(
             String config,

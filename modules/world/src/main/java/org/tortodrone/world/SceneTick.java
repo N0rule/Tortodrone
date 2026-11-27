@@ -194,6 +194,8 @@ final class SceneTick {
             for (var pulse : e.status.takePulses()) scene.statusPulse(e.id, pulse, e.x, e.y, stamp);
         for (var e : List.copyOf(scene.entityValues()))
             for (var action : e.status.takeActions()) scene.fireAttack(e.snapshot(), action);
+        for (var hazard : scene.content().entries())
+            if (hazard.spec().text("kind", "").equals("SceneHazard")) scene.hazardRegion(hazard, players, stamp);
         for (var sensor : scene.content().entries())
             if (sensor.spec().flag("scene-sensor", false)) {
                 int mask = sensor.spec().integer("sensor-mask", 0),

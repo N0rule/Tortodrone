@@ -5649,6 +5649,599 @@ actors:
     width: 0.85
     x: 52.5
     y: -4.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_31_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '31:0'
+    x: 33.5
+    y: -8.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_38_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '38:0'
+    x: 33.5
+    y: -10.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_39_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '39:0'
+    x: 35.5
+    y: -8.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_40_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '40:0'
+    x: 34.5
+    y: -8.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_43_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '43:0'
+    x: 33.5
+    y: -9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_45_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '45:0'
+    x: 41.5
+    y: -8.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_46_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '46:0'
+    x: 37.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_47_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '47:0'
+    x: 40.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_48_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '48:0'
+    x: 41.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_49_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '49:0'
+    x: 41.5
+    y: -3.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_50_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '50:0'
+    x: 41.5
+    y: -5.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_51_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '51:0'
+    x: 41.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_52_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '52:0'
+    x: 41.5
+    y: -7.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_53_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '53:0'
+    x: 41.5
+    y: -4.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_54_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '54:0'
+    x: 39.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_55_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '55:0'
+    x: 38.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_61_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '61:0'
+    x: 41.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_64_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '64:0'
+    x: 41.5
+    y: -9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_71_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '71:0'
+    x: 33.5
+    y: -13.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_72_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '72:0'
+    x: 33.5
+    y: -12.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_73_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '73:0'
+    x: 33.5
+    y: -11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_75_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '75:0'
+    x: 33.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_76_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '76:0'
+    x: 34.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_77_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '77:0'
+    x: 35.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_79_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '79:0'
+    x: 40.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_80_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '80:0'
+    x: 41.5
+    y: -13.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_82_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '82:0'
+    x: 63.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_83_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '83:0'
+    x: 62.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_84_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '84:0'
+    x: 63.5
+    y: -7.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_85_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '85:0'
+    x: 61.5
+    y: -14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_86_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '86:0'
+    x: 58.5
+    y: -11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_87_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '87:0'
+    x: 62.5
+    y: -13.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_88_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '88:0'
+    x: 53.5
+    y: -7.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_89_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '89:0'
+    x: 57.5
+    y: -4.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_90_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '90:0'
+    x: 58.5
+    y: -5.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_91_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '91:0'
+    x: 54.5
+    y: -8.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_92_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '92:0'
+    x: 63.5
+    y: -11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4188_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4188:0'
+    x: 81.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_93_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '93:0'
+    x: 63.5
+    y: -12.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4189_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4189:0'
+    x: 81.5
+    y: 10.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4190_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4190:0'
+    x: 81.5
+    y: 11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4191_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4191:0'
+    x: 83.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4192_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4192:0'
+    x: 82.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4193_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4193:0'
+    x: 84.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4194_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4194:0'
+    x: 85.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4197_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4197:0'
+    x: 86.5
+    y: 9.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4208_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4208:0'
+    x: 94.5
+    y: 17.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4211_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4211:0'
+    x: 96.5
+    y: 13.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4212_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4212:0'
+    x: 96.5
+    y: 12.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_117_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '117:0'
+    x: 66.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4213_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4213:0'
+    x: 96.5
+    y: 11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_118_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '118:0'
+    x: 76.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4214_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4214:0'
+    x: 96.5
+    y: 14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_120_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '120:0'
+    x: 69.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_121_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '121:0'
+    x: 66.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4217_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4217:0'
+    x: 92.5
+    y: 17.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4218_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4218:0'
+    x: 93.5
+    y: 17.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_123_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '123:0'
+    x: 77.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4219_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4219:0'
+    x: 95.5
+    y: 16.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_124_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '124:0'
+    x: 75.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4220_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4220:0'
+    x: 96.5
+    y: 15.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_125_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '125:0'
+    x: 67.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_126_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '126:0'
+    x: 74.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_127_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '127:0'
+    x: 67.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_128_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '128:0'
+    x: 74.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_129_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '129:0'
+    x: 77.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_130_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '130:0'
+    x: 76.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_131_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '131:0'
+    x: 68.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_135_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '135:0'
+    x: 69.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_136_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '136:0'
+    x: 68.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_137_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '137:0'
+    x: 70.5
+    y: -38.5
+  character_monster_generic_single_spawn_4233_0.tag.0:
+    event: signal-start
+    facing: -89.99996152334315
+    signal: activate
+    state-key: '4233:0'
+    watch-tag: spawn 2f
+    x: 85.50001
+    y: 11.499992
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_138_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '138:0'
+    x: 75.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_139_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '139:0'
+    x: 70.5
+    y: -44.5
+  character_monster_generic_single_spawn_4235_0.tag.0:
+    event: signal-start
+    facing: -84.999948862192
+    signal: activate
+    state-key: '4235:0'
+    watch-tag: spawn 2f
+    x: 93.776634
+    y: 14.4088335
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4249_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4249:0'
+    x: 100.5
+    y: 17.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4252_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4252:0'
+    x: 100.5
+    y: 18.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4253_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4253:0'
+    x: 100.5
+    y: 19.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4254_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4254:0'
+    x: 100.5
+    y: 20.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4255_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4255:0'
+    x: 100.5
+    y: 21.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4256_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4256:0'
+    x: 100.5
+    y: 22.5
+  character_monster_generic_single_spawn_4257_0.tag.0:
+    event: signal-start
+    facing: -59.99996751870626
+    signal: activate
+    state-key: '4257:0'
+    watch-tag: spawn 2f
+    x: 88.92214
+    y: 15.092142
+  character_monster_generic_single_spawn_4260_0.tag.0:
+    event: signal-start
+    facing: -135.00000034162267
+    signal: activate
+    state-key: '4260:0'
+    watch-tag: spawn 2f
+    x: 98.50001
+    y: 15.499992
+  character_monster_generic_single_spawn_4261_0.tag.0:
+    event: signal-start
+    facing: -135.00000034162267
+    signal: activate
+    state-key: '4261:0'
+    watch-tag: spawn 2f
+    x: 102.50001
+    y: 21.499992
   trigger_actor_removed_4278_0.tag.0:
     all: true
     event: removed
@@ -5657,6 +6250,401 @@ actors:
     watch-tag: wave 3g
     x: 135.5
     y: 23.5
+  character_monster_generic_wave_spawn_2255_0.tag.0:
+    event: signal-start
+    facing: -179.99990938630796
+    signal: activate
+    state-key: '2255:0'
+    watch-tag: spawn 3e
+    x: 69.499985
+    y: -41.50003
+  character_monster_generic_wave_spawn_2256_0.tag.0:
+    event: signal-start
+    facing: 9.562264838017851E-5
+    signal: activate
+    state-key: '2256:0'
+    watch-tag: spawn 3e
+    x: 75.500015
+    y: -41.499977
+  character_monster_generic_wave_spawn_4339_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4339:0'
+    watch-tag: spawn 1g
+    x: 134.5
+    y: 21.5
+  character_monster_generic_wave_spawn_4340_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4340:0'
+    watch-tag: spawn 1g
+    x: 138.5
+    y: 21.5
+  character_monster_generic_wave_spawn_4341_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4341:0'
+    watch-tag: spawn 2g
+    x: 136.5
+    y: 22.500004
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4361_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4361:0'
+    x: 136.5
+    y: 19.5
+  character_monster_generic_wave_spawn_4366_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4366:0'
+    watch-tag: spawn 2g
+    x: 139.5
+    y: 20.500004
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4461_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4461:0'
+    x: 137.5
+    y: 19.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4463_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4463:0'
+    x: 131.5
+    y: 19.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4464_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4464:0'
+    x: 132.5
+    y: 19.5
+  character_monster_generic_wave_spawn_4466_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4466:0'
+    watch-tag: spawn 2g
+    x: 134.5
+    y: 20.500004
+  character_monster_generic_wave_spawn_4467_0.tag.0:
+    event: signal-start
+    facing: -4.0981135020076506E-5
+    signal: activate
+    state-key: '4467:0'
+    watch-tag: spawn 2g
+    x: 129.50002
+    y: 17.499983
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4471_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4471:0'
+    x: 131.5
+    y: 18.5
+  character_monster_generic_wave_spawn_4473_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4473:0'
+    watch-tag: spawn 3g
+    x: 131.5
+    y: 21.500004
+  character_monster_generic_wave_spawn_4474_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4474:0'
+    watch-tag: spawn 1g
+    x: 138.5
+    y: 22.5
+  character_monster_generic_wave_spawn_4475_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4475:0'
+    watch-tag: spawn 3g
+    x: 137.5
+    y: 21.500004
+  character_monster_generic_wave_spawn_4477_0.tag.0:
+    event: signal-start
+    facing: -90.00002982523485
+    signal: activate
+    state-key: '4477:0'
+    watch-tag: spawn 3g
+    x: 139.5
+    y: 22.500004
+  character_monster_generic_wave_spawn_4479_0.tag.0:
+    event: signal-start
+    facing: -3.4150945850063755E-6
+    signal: activate
+    state-key: '4479:0'
+    watch-tag: spawn 1g
+    x: 130.50002
+    y: 16.499987
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4501_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4501:0'
+    x: 81.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4502_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4502:0'
+    x: 81.5
+    y: -42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4503_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4503:0'
+    x: 81.5
+    y: -43.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4504_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4504:0'
+    x: 81.5
+    y: -40.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4505_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4505:0'
+    x: 81.5
+    y: -41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4506_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4506:0'
+    x: 81.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4507_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4507:0'
+    x: 81.5
+    y: -39.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4508_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4508:0'
+    x: 62.5
+    y: -44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4509_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4509:0'
+    x: 62.5
+    y: -42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4510_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4510:0'
+    x: 62.5
+    y: -43.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4511_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4511:0'
+    x: 62.5
+    y: -40.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4512_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4512:0'
+    x: 62.5
+    y: -41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4513_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4513:0'
+    x: 62.5
+    y: -38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4514_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4514:0'
+    x: 62.5
+    y: -39.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4515_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4515:0'
+    x: 62.5
+    y: -45.5
+  character_monster_generic_wave_spawn_4520_0.tag.0:
+    event: signal-start
+    facing: -89.99989322145144
+    signal: activate
+    state-key: '4520:0'
+    watch-tag: spawn 3e
+    x: 72.500015
+    y: -36.500015
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4549_0:
+    hazard-refractory: 0
+    facing: -89.99998201391065
+    sensor-mask: 65535
+    state-key: '4549:0'
+    x: 137.5
+    y: 18.5
+  character_monster_generic_wave_spawn_4570_0.tag.0:
+    event: signal-start
+    facing: 89.99996152334315
+    signal: activate
+    state-key: '4570:0'
+    watch-tag: spawn 3g
+    x: 134.5
+    y: 12.500008
+  character_monster_generic_single_spawn_4594_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '4594:0'
+    watch-tag: spawn 1b
+    x: 35.5
+    y: -12.5
+  character_monster_generic_single_spawn_4595_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '4595:0'
+    watch-tag: spawn 1b
+    x: 38.5
+    y: -11.5
+  character_monster_generic_wave_spawn_4641_0.tag.0:
+    event: signal-start
+    facing: -179.99993670706462
+    signal: activate
+    state-key: '4641:0'
+    watch-tag: spawn 2e
+    x: 70.5
+    y: -43.499985
+  character_monster_generic_wave_spawn_4642_0.tag.0:
+    event: signal-start
+    facing: 7.513208738391625E-5
+    signal: activate
+    state-key: '4642:0'
+    watch-tag: spawn 2e
+    x: 74.5
+    y: -39.500015
+  character_monster_generic_wave_spawn_4643_0.tag.0:
+    event: signal-start
+    facing: -89.99993420258647
+    signal: activate
+    state-key: '4643:0'
+    watch-tag: spawn 2e
+    x: 72.49999
+    y: -38.50001
+  character_monster_generic_single_spawn_4649_0.tag.0:
+    event: signal-start
+    facing: 35.00005106201765
+    signal: activate
+    state-key: '4649:0'
+    watch-tag: spawn 1d
+    x: 56.405487
+    y: -26.340103
+  character_monster_generic_single_spawn_4650_0.tag.0:
+    event: signal-start
+    facing: -179.99993670706462
+    signal: activate
+    state-key: '4650:0'
+    watch-tag: spawn 1d
+    x: 64.49999
+    y: -23.500015
+  character_monster_generic_single_spawn_4652_0.tag.0:
+    event: signal-start
+    facing: 120.00008530157426
+    signal: activate
+    state-key: '4652:0'
+    watch-tag: spawn 1d
+    x: 61.291824
+    y: -27.909227
+  character_monster_generic_wave_spawn_4659_0.tag.0:
+    event: signal-start
+    facing: 2.0490567510038253E-5
+    signal: activate
+    state-key: '4659:0'
+    watch-tag: spawn 1e
+    x: 65.5
+    y: -40.5
+  character_monster_generic_single_spawn_999_0.tag.0:
+    event: signal-start
+    facing: 135.00000034162267
+    signal: activate
+    state-key: '999:0'
+    watch-tag: spawn 1a
+    x: 10.500002
+    y: -19.5
+  character_monster_generic_single_spawn_1000_0.tag.0:
+    event: signal-start
+    facing: -135.00000034162267
+    signal: activate
+    state-key: '1000:0'
+    watch-tag: spawn 1a
+    x: 9.499999
+    y: -13.500002
+  character_monster_generic_single_spawn_1002_0.tag.0:
+    event: signal-start
+    facing: 44.9999978371445
+    signal: activate
+    state-key: '1002:0'
+    watch-tag: spawn 1a
+    x: 1.5000029
+    y: -19.500002
+  character_monster_generic_single_spawn_1039_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1039:0'
+    watch-tag: spawn 1b
+    x: 34.5
+    y: -17.5
+  character_monster_generic_single_spawn_1040_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1040:0'
+    watch-tag: spawn 1b
+    x: 38.5
+    y: -5.5
+  character_monster_generic_single_spawn_1047_0.tag.0:
+    event: signal-start
+    facing: -4.0981135020076506E-5
+    signal: activate
+    state-key: '1047:0'
+    watch-tag: spawn 2c
+    x: 58.500004
+    y: 7.5000105
+  character_monster_generic_single_spawn_1048_0.tag.0:
+    event: signal-start
+    facing: -90.00004348561319
+    signal: activate
+    state-key: '1048:0'
+    watch-tag: spawn 2c
+    x: 61.500008
+    y: 8.499998
   trigger_one_time_action_1222_0.tag.0:
     event: signal-start
     facing: -89.99998884409983
@@ -5665,6 +6653,22 @@ actors:
     watch-tag: action 1c
     x: 57.5
     y: -0.5
+  character_monster_generic_wave_spawn_1361_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1361:0'
+    watch-tag: spawn 1e
+    x: 79.5
+    y: -40.500008
+  character_monster_generic_wave_spawn_1362_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1362:0'
+    watch-tag: spawn 1e
+    x: 78.5
+    y: -42.500008
   trigger_actor_removed_1371_0.tag.0:
     all: true
     event: removed
@@ -5689,6 +6693,71 @@ actors:
     watch-tag: wave 3e
     x: 75.5
     y: -35.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1468_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1468:0'
+    x: 6.5
+    y: -11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1469_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1469:0'
+    x: 6.5
+    y: -21.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1471_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1471:0'
+    x: 0.5
+    y: -16.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1492_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1492:0'
+    x: 8.5
+    y: -11.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1493_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1493:0'
+    x: 8.5
+    y: -12.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1494_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1494:0'
+    x: 9.5
+    y: -12.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1496_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1496:0'
+    x: 10.5
+    y: -12.5
+  character_monster_generic_wave_spawn_3814_0.tag.0:
+    event: signal-start
+    facing: -179.99993670706462
+    signal: activate
+    state-key: '3814:0'
+    watch-tag: spawn 2e
+    x: 70.5
+    y: -39.499985
+  character_monster_generic_wave_spawn_3818_0.tag.0:
+    event: signal-start
+    facing: 7.513208738391625E-5
+    signal: activate
+    state-key: '3818:0'
+    watch-tag: spawn 2e
+    x: 74.5
+    y: -43.500015
   trigger_actor_removed_2039_0.tag.0:
     all: true
     event: removed

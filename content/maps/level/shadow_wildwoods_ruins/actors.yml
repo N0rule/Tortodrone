@@ -7789,6 +7789,458 @@ actors:
     warn-time: 1
     x: 87.5
     y: 50
+  character_monster_generic_single_spawn_4119_0.tag.0:
+    event: signal-start
+    facing: -135.00000034162267
+    signal: activate
+    state-key: '4119:0'
+    watch-tag: spawn 1a
+    x: 27.234314
+    y: 11.531137
+  character_monster_generic_single_spawn_4173_0.tag.0:
+    event: signal-start
+    facing: -90.00009812712655
+    signal: activate
+    state-key: '4173:0'
+    watch-tag: spawn 1d
+    x: 20.999996
+    y: 57
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_240_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '240:0'
+    x: 39.5
+    y: -5.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_245_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '245:0'
+    x: 41.5
+    y: -3.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_246_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '246:0'
+    x: 39.5
+    y: -3.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_247_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '247:0'
+    x: 39.5
+    y: -4.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_248_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '248:0'
+    x: 40.5
+    y: -3.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_249_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '249:0'
+    x: 35.5
+    y: 0.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_250_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '250:0'
+    x: 35.5
+    y: -0.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_252_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '252:0'
+    x: 35.5
+    y: -1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_253_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '253:0'
+    x: 47.5
+    y: -1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_254_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '254:0'
+    x: 47.5
+    y: -2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_256_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '256:0'
+    x: 47.5
+    y: -3.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_257_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '257:0'
+    x: 47.5
+    y: -4.5
+  character_monster_generic_single_spawn_702_0.tag.0:
+    event: signal-start
+    facing: 135.00000034162267
+    signal: activate
+    state-key: '702:0'
+    watch-tag: spawn 3a
+    x: 41.499992
+    y: -5.500001
+  character_monster_generic_single_spawn_704_0.tag.0:
+    event: signal-start
+    facing: -179.999991348578
+    signal: activate
+    state-key: '704:0'
+    watch-tag: spawn 3a
+    x: 49.500004
+    y: -2.500011
+  character_monster_generic_single_spawn_706_0.tag.0:
+    event: signal-start
+    facing: -179.999991348578
+    signal: activate
+    state-key: '706:0'
+    watch-tag: spawn 3a
+    x: 38.500004
+    y: -0.50001097
+  character_monster_generic_single_spawn_707_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '707:0'
+    watch-tag: spawn 3a
+    x: 47.500004
+    y: -6.500011
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4986_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4986:0'
+    x: 28.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4987_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4987:0'
+    x: 28.5
+    y: 27.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4988_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4988:0'
+    x: 28.5
+    y: 28.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4989_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4989:0'
+    x: 26.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4990_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4990:0'
+    x: 25.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4991_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4991:0'
+    x: 27.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4992_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4992:0'
+    x: 20.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4993_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4993:0'
+    x: 19.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4994_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4994:0'
+    x: 21.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4995_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4995:0'
+    x: 19.5
+    y: 32.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4997_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4997:0'
+    x: 19.5
+    y: 31.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4998_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4998:0'
+    x: 26.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_4999_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '4999:0'
+    x: 25.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5000_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5000:0'
+    x: 27.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5001_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5001:0'
+    x: 28.5
+    y: 35.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5002_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5002:0'
+    x: 28.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5003_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5003:0'
+    x: 28.5
+    y: 34.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5005_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5005:0'
+    x: 28.5
+    y: 36.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5006_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5006:0'
+    x: 28.5
+    y: 37.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5007_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5007:0'
+    x: 28.5
+    y: 43.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5008_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5008:0'
+    x: 28.5
+    y: 41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5009_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5009:0'
+    x: 28.5
+    y: 42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5010_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5010:0'
+    x: 23.5
+    y: 37.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5012_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5012:0'
+    x: 24.5
+    y: 37.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5013_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5013:0'
+    x: 26.5
+    y: 41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5014_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5014:0'
+    x: 25.5
+    y: 41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5015_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5015:0'
+    x: 27.5
+    y: 41.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5017_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5017:0'
+    x: 25.5
+    y: 42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5053_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5053:0'
+    x: 19.5
+    y: 30.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5054_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5054:0'
+    x: 19.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5055_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5055:0'
+    x: 24.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5056_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5056:0'
+    x: 23.5
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5069_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5069:0'
+    x: 19.5
+    y: 36.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5070_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5070:0'
+    x: 19.5
+    y: 34.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5071_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5071:0'
+    x: 19.5
+    y: 35.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5094_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5094:0'
+    x: 26.5
+    y: 42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5096_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5096:0'
+    x: 27.5
+    y: 42.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5098_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5098:0'
+    x: 19.5
+    y: 40.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5099_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5099:0'
+    x: 19.5
+    y: 38.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_5100_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '5100:0'
+    x: 19.5
+    y: 39.5
+  character_monster_generic_single_spawn_5143_0.tag.0:
+    event: signal-start
+    facing: -139.99998568201713
+    signal: activate
+    state-key: '5143:0'
+    watch-tag: spawn 1c
+    x: 27.542122
+    y: 31.528831
+  character_monster_generic_single_spawn_5146_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '5146:0'
+    watch-tag: spawn 1c
+    x: 23.499998
+    y: 35.500004
+  character_monster_generic_single_spawn_5147_0.tag.0:
+    event: signal-start
+    facing: -54.99997193302803
+    signal: activate
+    state-key: '5147:0'
+    watch-tag: spawn 1c
+    x: 23.503345
+    y: 41.55981
+  character_monster_generic_wave_spawn_5329_0.tag.0:
+    event: signal-start
+    facing: -44.999994422049916
+    signal: activate
+    state-key: '5329:0'
+    watch-tag: spawn 1b
+    x: 45
+    y: 42
+  character_monster_generic_wave_spawn_5330_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '5330:0'
+    watch-tag: spawn 1b
+    x: 55.000004
+    y: 42.000004
   trigger_actor_removed_5341_0.tag.0:
     all: true
     event: removed
@@ -7797,6 +8249,46 @@ actors:
     watch-tag: wave 1b
     x: 50.5
     y: 44.5
+  character_monster_generic_wave_spawn_5346_0.tag.0:
+    event: signal-start
+    facing: -44.999994422049916
+    signal: activate
+    state-key: '5346:0'
+    watch-tag: spawn 1b
+    x: 45
+    y: 34
+  character_monster_generic_wave_spawn_5347_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '5347:0'
+    watch-tag: spawn 1b
+    x: 55.000004
+    y: 34.000004
+  character_monster_generic_wave_spawn_5348_0.tag.0:
+    event: signal-start
+    facing: -44.999994422049916
+    signal: activate
+    state-key: '5348:0'
+    watch-tag: spawn 1b
+    x: 47
+    y: 38
+  character_monster_generic_wave_spawn_5349_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '5349:0'
+    watch-tag: spawn 1b
+    x: 53.000004
+    y: 38.000004
+  character_monster_generic_single_spawn_3421_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '3421:0'
+    watch-tag: spawn 2a
+    x: 49.5
+    y: 14.5
   trigger_actor_removed_5482_0.tag.0:
     all: true
     event: removed
@@ -7821,6 +8313,246 @@ actors:
     watch-tag: wave 1h
     x: 49.5
     y: 90.5
+  character_monster_generic_wave_spawn_5486_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '5486:0'
+    watch-tag: spawn 1h
+    x: 50.500008
+    y: 92.5
+  character_monster_generic_wave_spawn_5489_0.tag.0:
+    event: signal-start
+    facing: -44.999994422049916
+    signal: activate
+    state-key: '5489:0'
+    watch-tag: spawn 3h
+    x: 47.500008
+    y: 91.5
+  character_monster_generic_wave_spawn_5490_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '5490:0'
+    watch-tag: spawn 3h
+    x: 53.499996
+    y: 91.50001
+  character_monster_generic_wave_spawn_5495_0.tag.0:
+    event: signal-start
+    facing: 89.99997518372149
+    signal: activate
+    state-key: '5495:0'
+    watch-tag: spawn 1h
+    x: 50.500008
+    y: 84.500015
+  character_monster_generic_wave_spawn_5497_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '5497:0'
+    watch-tag: spawn 2h
+    x: 52.500008
+    y: 92.5
+  character_monster_generic_wave_spawn_5498_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '5498:0'
+    watch-tag: spawn 2h
+    x: 48.500008
+    y: 92.5
+  character_monster_generic_wave_spawn_5499_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '5499:0'
+    watch-tag: spawn 2h
+    x: 54.500008
+    y: 91.5
+  character_monster_generic_wave_spawn_5500_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '5500:0'
+    watch-tag: spawn 2h
+    x: 46.500008
+    y: 91.5
+  character_monster_generic_single_spawn_3466_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '3466:0'
+    watch-tag: spawn 2f
+    x: 82.50002
+    y: 65.500015
+  character_monster_generic_single_spawn_3467_0.tag.0:
+    event: signal-start
+    facing: -90.0000161648565
+    signal: activate
+    state-key: '3467:0'
+    watch-tag: spawn 1f
+    x: 90.5
+    y: 59.49997
+  character_monster_generic_single_spawn_3469_0.tag.0:
+    event: signal-start
+    facing: -90.0000161648565
+    signal: activate
+    state-key: '3469:0'
+    watch-tag: spawn 1f
+    x: 77.5
+    y: 64.49997
+  character_monster_generic_single_spawn_3470_0.tag.0:
+    event: signal-start
+    facing: 179.99997768819966
+    signal: activate
+    state-key: '3470:0'
+    watch-tag: spawn 1f
+    x: 85.49998
+    y: 64.500015
+  character_monster_generic_wave_spawn_5552_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '5552:0'
+    watch-tag: spawn 1h
+    x: 54.499996
+    y: 88.50001
+  character_monster_generic_wave_spawn_5553_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '5553:0'
+    watch-tag: spawn 1h
+    x: 46.50001
+    y: 88.50001
+  character_monster_generic_wave_spawn_5555_0.tag.0:
+    event: signal-start
+    facing: -89.99998884409983
+    signal: activate
+    state-key: '5555:0'
+    watch-tag: spawn 3h
+    x: 50.5
+    y: 93.5
+  character_monster_generic_wave_spawn_5557_0.tag.0:
+    event: signal-start
+    facing: 90.00000250447816
+    signal: activate
+    state-key: '5557:0'
+    watch-tag: spawn 3h
+    x: 50.499977
+    y: 85.5
+  character_monster_generic_single_spawn_5598_0.tag.0:
+    event: signal-start
+    facing: 14.999997002318443
+    signal: activate
+    state-key: '5598:0'
+    watch-tag: spawn 2e
+    x: 42.04906
+    y: 58.153927
+  character_monster_generic_single_spawn_5599_0.tag.0:
+    event: signal-start
+    facing: -60.000001669652114
+    signal: activate
+    state-key: '5599:0'
+    watch-tag: spawn 2e
+    x: 41.889626
+    y: 64.94819
+  character_monster_generic_single_spawn_5648_0.tag.0:
+    event: signal-start
+    facing: -35.00010228843642
+    signal: activate
+    state-key: '5648:0'
+    watch-tag: spawn 1d
+    x: 15.017479
+    y: 57.212463
+  character_monster_generic_single_spawn_5649_0.tag.0:
+    event: signal-start
+    facing: -60.00009729230049
+    signal: activate
+    state-key: '5649:0'
+    watch-tag: spawn 1d
+    x: 17.498507
+    y: 60.29768
+  character_monster_generic_single_spawn_5650_0.tag.0:
+    event: signal-start
+    facing: -125.00009796272542
+    signal: activate
+    state-key: '5650:0'
+    watch-tag: spawn 1d
+    x: 27.03451
+    y: 59.42488
+  character_monster_generic_single_spawn_5656_0.tag.0:
+    event: signal-start
+    facing: -109.99999850756943
+    signal: activate
+    state-key: '5656:0'
+    watch-tag: spawn 2e
+    x: 53.56587
+    y: 65.01586
+  character_monster_generic_single_spawn_5657_0.tag.0:
+    event: signal-start
+    facing: 175.00001966856186
+    signal: activate
+    state-key: '5657:0'
+    watch-tag: spawn 2e
+    x: 55.625465
+    y: 61.40638
+  character_monster_generic_single_spawn_5658_0.tag.0:
+    event: signal-start
+    facing: 34.999982760125945
+    signal: activate
+    state-key: '5658:0'
+    watch-tag: spawn 2f
+    x: 82.5
+    y: 60.5
+  character_monster_generic_single_spawn_5709_0.tag.0:
+    event: signal-start
+    facing: -90.00009812712655
+    signal: activate
+    state-key: '5709:0'
+    watch-tag: spawn 2b
+    x: 47.999996
+    y: 45
+  character_monster_generic_single_spawn_5710_0.tag.0:
+    event: signal-start
+    facing: -90.00009812712655
+    signal: activate
+    state-key: '5710:0'
+    watch-tag: spawn 2b
+    x: 52.999996
+    y: 45
+  character_monster_generic_single_spawn_3761_0.tag.0:
+    event: signal-start
+    facing: -169.99999334703236
+    signal: activate
+    state-key: '3761:0'
+    watch-tag: spawn 1a
+    x: 29.945238
+    y: 7.581748
+  character_monster_generic_single_spawn_3762_0.tag.0:
+    event: signal-start
+    facing: -169.99999334703236
+    signal: activate
+    state-key: '3762:0'
+    watch-tag: spawn 1a
+    x: 33.945236
+    y: 10.581748
+  character_monster_generic_single_spawn_1990_0.tag.0:
+    event: signal-start
+    facing: 89.99997518372149
+    signal: activate
+    state-key: '1990:0'
+    watch-tag: spawn 2f
+    x: 89.5
+    y: 58.500015
+  character_monster_generic_single_spawn_4064_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4064:0'
+    watch-tag: spawn 2a
+    x: 42.5
+    y: 13.5
   player_enter_spawn_activate_4117_0:
     event: signal-start
     interaction-area: true

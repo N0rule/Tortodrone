@@ -542,6 +542,49 @@ actors:
     width: 1.75
     x: 17.5
     y: 59.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1726_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1726:0'
+    x: 19.4
+    y: 33.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1729_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1729:0'
+    x: 17.6
+    y: 33.36
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1731_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1731:0'
+    x: 17.2
+    y: 32.400017
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1732_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1732:0'
+    x: 18.42
+    y: 33.76
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1790_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1790:0'
+    x: 19.8
+    y: 32.65
+  trigger_repeat_action_1828_0.tag.0:
+    event: signal-start
+    facing: -50.00001391339024
+    signal: activate
+    state-key: '1828:0'
+    watch-tag: spawn boss
+    x: 11.680096
+    y: 33.863937
   dynamic_recon_module_monstrous_codex_1849_0:
     bounds-max-x: 0.49
     bounds-max-y: 0.49
