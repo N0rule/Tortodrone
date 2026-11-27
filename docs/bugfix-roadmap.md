@@ -30,7 +30,7 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 19 | Stop Rockets button dead | Phase 4, in part (`bd6d2e7b`): the press reaches the rocket blocks and holds them down; the rockets themselves are #18 |
 | 20 | Cog toggle walls dead | Phase 4, refused: the installed client keeps no link between the cog and the wall (see notes) |
 | 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`; proven by `WildwoodsShrubTest`, not seen on screen) |
-| 25 | Wildwoods thorns, Snarbolax, no spawns | Phase 4 in part (bushes, #24); thorns, Snarbolax and spawns remain Phase 7 |
+| 25 | Wildwoods thorns, Snarbolax, no spawns | Fixed in part, Phase 7 (`f32a010f`, `9e52f496`): the thickets damage a knight inside their authored shape, the three floors place their authored monsters and the Lair spawns the Snarbolax (`WildwoodsThornsTest`, `WildwoodsSpawnTest`; not seen on screen). Refused: the Snarbolax's Rush `Bullet` part, the Lair's `Snarbolax Loot` compound table, one stripped activation (Phase 7 notes) |
 | 4 | Thrown pots fly to the map bottom | Fixed, Phase 5 (`e5f60a53`; the client's own tile elevation, proven by `ThrownLiftFloorTest`) |
 | 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`; proven by `BombShellLandTest`, not seen on screen) |
 | 12 | Heat Bubbles jerky | Open decision 1: no such actor in the installed client or in `content/`; skipped, see Phase 5 notes |
@@ -595,10 +595,12 @@ the plan wants latched once per source, which needs the failing trigger identifi
 Ancient Generator floor first. `SceneTick`'s retained-actor `remaining` predicate is
 untouched.
 
-**Refused: the Wildwoods thorns (#25).** The installed client ships no thorn or bramble
-actor config at all (`--list thorn` and `--list bramble` are empty over the actor group), so
-the damaging-thorns half of #25 has no source. The bushes half is #24 above; Snarbolax and
-the missing spawns stay in Phase 7.
+**The Wildwoods thorns (#25): corrected in Phase 7, not refused.** This phase searched the
+*actor* group (`--list thorn` and `--list bramble` are empty over actors) and concluded the
+client authors no thorn. That was the wrong group: the thickets are *placeables*
+(`Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01`, `... 02`, `Bramble 3x3, 01`), and Phase 7
+now imports and applies their native intersection damage. This paragraph is kept as the
+record of the wrong search, not as a blocked item.
 
 **Not re-imported: `ironclaw_workshop`.** Its map source was staged from
 `content/maps/level/ironclaw_workshop/native/scene.dat` (sha256 matches the shipped
@@ -827,10 +829,137 @@ TORTODRONE_DEPLOYMENT=<jar> ./gradlew compileMapsFromSource -PgameDir="<install>
 `TORTODRONE_DEPLOYMENT` (default `dist/tortodrone.jar`); with a stale `dist/` the probe compiles
 against old classes and fails on a new symbol, which is a trap worth remembering.
 
-## Phase 7 — Gloaming Wildwoods
+## Phase 7 — Gloaming Wildwoods (`f32a010f`, `9e52f496`; the evidenced parts, three refusals)
 
-Last, because it needs loot, traps, blocks and actor export: Bramble placeables, thorn
-damage, Snarbolax parts, enemy spawn actions.
+Bramble placeables, thorn damage, Snarbolax parts, enemy spawn actions. Last, because it
+needs loot, traps, blocks and actor export. Phase 4 refused the thorns on a wrong premise;
+the correction is in the Phase 4 notes below.
+
+1. [x] Brambles and thorn damage: the thickets are placeables, not actors, and each one's
+   native intersection handler now lands as a `SceneHazard` the scene applies
+   (`f32a010f`, `9e52f496`; proven by `WildwoodsThornsTest`).
+2. [x] Enemy spawn actions: the floors' `ActivateMonster` tables resolve through the native
+   depth bands instead of refusing, so the Path, the Ruins and the Lair place their authored
+   monsters (`f32a010f`; proven by `WildwoodsSpawnTest`).
+3. [x] The Snarbolax: the Lair's tagged `Trigger/Repeat Action` restores its boss activation
+   and the boss arrives through the monster spawn path (`f32a010f`; proven by
+   `WildwoodsSpawnTest`).
+4. [ ] Snarbolax parts: refused, the scene spawns a `DungeonActorConfig$Bullet` and neither
+   `SceneActions` nor `SceneShots` has a path for a scene-triggered bullet (see notes).
+5. [ ] The Lair's boss loot: refused, `Treasure/Monster/Beast/Snarbolax Loot` roots in a
+   `SpawnTableConfig$CompoundEntry` the table model does not carry (see notes).
+
+Acceptance: the parts with evidence work — a knight inside a thicket's authored shape takes
+the native hazard damage on the authored refractory, and every Wildwoods floor places the
+monsters its spawn tables name, including the Lair's boss. **Met at content and scene-runtime
+level; nothing was seen on screen (no GLX in this environment).** The parts without evidence
+are refused with their native config and action named below.
+
+### Phase 7 notes
+
+**The thickets (#25, the thorns) are placeables.** Phase 4 searched the *actor* group
+(`--list thorn`, `--list bramble`) and found nothing, which was the wrong group: the three
+floors author three placeables — `Dynamic/Hazards/Bramble thicket/Bramble 1x1, 01` (53 on
+the Path), `Bramble 1x1, 02` (51) and `Bramble 3x3, 01` (3) — and the Ruins and the Lair use
+the first two as well (52 and 5 in total; `native/scene.dat`, counted by the research probe's
+placement dump; the committed counts are in each `native/bindings.json`). Each one's single
+handler is a `com.threerings.tudey.config.HandlerConfig$Intersection` — `mask` 65535,
+`refractoryPeriod` 0, `HandlerConfig$DefaultShape` with expansion 0 — around
+`DungeonActionConfig$DamageRegion` whose damage is `DamageConfig$DepthScale` on the
+`Hazard/Hazard Base -20` table and whose region is `RegionConfig$Default` (expansion 0,
+`TargetConfig$Source`); the prop's models are `world/dynamic/traps_n_hazards/thicket/*` with
+`wrapping_brambles.png`.
+
+The import publishes each as a `kind: SceneHazard` placement carrying the prop's own resolved
+`shape` as the sensor, the mask, the refractory in milliseconds and the resolved damage.
+`SceneEntities.hazardRegion` intersects that shape with each player's body (per-player
+refractory through `SceneClock`) and applies the damage action; `SceneTick` calls it before
+the actor sensors. A hazard never becomes an actor, so the actor counts, the one-claimant
+pickup invariant and `SceneActionsTest`'s retained-actor predicates are untouched.
+
+**Boundaries on the hazard.** The exported damage is the client's own resolution:
+`FireCatalogExport.readAction` runs `DamageConfig$DepthScale.a(manager, 0, rarity,
+MEDIUM)`, which is why content carries `DamageConfig$Normal {amount 5.0, flags 8, limiter
+NONE, shouldReact true, majorReact false}`. That is the depth-0 value; the exporter has no
+floor depth in hazard context, so a deeper floor's scale is not re-applied — recorded, not
+guessed. Refractory 0 against `SceneScheduler.CADENCE_MILLIS = 50` means one hit per tick,
+which is what `WildwoodsThornsTest` asserts (a hit, then the next tick bites again, and a
+knight 40 units away is untouched) rather than an invented interval.
+
+**Spawns: the tables were the gap, not the placements.** Scene 380 places 17
+`Character/Monster/Generic/Single Spawn` and 24 `Wave Spawn` markers — `PlaceableConfig$Marker`s
+derived from `Trigger/One Time Action` — and each `SignalStart` runs `Conditional(Tagged(""))`
+→ `DungeonActionConfig$ActivateMonster` with the placement's own `spawnTable`. The exporter
+required a single `SpawnTableConfig$ActorEntry` root and reported `Unsupported monster
+activation table root`, so no Wildwoods floor placed a monster. It now resolves the native
+roots: a `DepthListEntry` root (bands at depth 0/9/19, `bottomLimit`/`topLimit` 0.05, per-band
+weight from the native logramp `f.a(DepthEntry)`), a `RandomEntry` root (weight 3000 plus a
+weight-1 entry tagged `_rareM`) audited as a weighted choice, and a `TableEntry` root that
+rebinds a named spawn table. Band selection re-implements
+`SpawnTableConfig$DepthListEntry.ew(int)` and refuses if its result disagrees with the
+client's own `list.ew(depth)` bands, so a drift cannot silently change which monster a floor
+spawns; every resolution is reported ("Resolved monster activation table Monster/Single
+Family/Beast/Scaled - Wolver to band 0 for the floor's depth 5"). The Path resolves 41 tables
+(Wolver 18, Gun Puppy 8, Spookat 5, Dust Zombie 3, Lumber 2, Alpha Wolver 2, Silkwing 1,
+class-variant Silkwing 1, Chromalisk 1), the Ruins 46, the Lair 1. `WildwoodsSpawnTest` drives
+a wave tag through `SceneEntities` and asserts one monster per marker of the tag, each at its
+marker, alive at the native health it was exported with (Wolver `40.0`), in the spawning
+activity.
+
+**The Snarbolax is a table, not a marker.** The Lair (384) places no monster marker: entry
+1828 is a `Trigger/Repeat Action` tagged `spawn boss` whose `ActivateMonster` names the table
+`Monster/Single Family/Beast/Scaled - Snarbolax`, resolving to
+`Character/NPC/Monster/Boss/Snarbolax/Snarbolax` in band 0 at the Lair's depth 7, so the boss
+arrives through the ordinary monster path and keeps the family rule that answers the tag its
+defeat trigger watches (`WildwoodsSpawnTest`). `Snarbolax, Watcher` was already imported.
+
+**Refused: the Snarbolax's Rush part.** `Character/NPC/Monster/Boss/Snarbolax/Parts/Snarbolax,
+Rush` is a `com.threerings.projectx.dungeon.config.DungeonActorConfig$Bullet` (`fuse` and a
+`detonationAction`; the decompiled class is in the local client decompile as
+`dungeon/config/DungeonActorConfig$Bullet`) spawned by `ActionConfig$SpawnActor` on
+`HandlerConfig$SignalStart` entries 4486 and 4775 of the Path and 2 of the Ruins, reported as
+`Unsupported complete scene handler at 4486 / 0: Unsupported scene spawn actor
+Character/NPC/Monster/Boss/Snarbolax/Parts/Snarbolax, Rush: Unsupported scene spawn actor`.
+`SceneActions.Spawn` admits a native Monster, a cosmetic or destroy-on-hit Block, a party
+Switch platform and a heat Pickup and nothing else (`SceneActions.java`, the `Spawn`
+constructor), and `SceneShots` runs `FireCatalog.Action` graphs for a shot a weapon or a
+native UP action fired, so a scene-triggered bullet actor has no path through either. Adding
+one would invent the bullet's lifecycle, so it stays refused until the native scene-bullet
+evidence exists.
+
+**Refused: the Lair's boss loot.** Entry 467 (a `TableSpawn` of
+`Treasure/Monster/Beast/Snarbolax Loot`) reports `Unsupported scene table
+Treasure/Monster/Beast/Snarbolax Loot: Unsupported monster activation table root`: that
+table's root is a `SpawnTableConfig$CompoundEntry` (the boss token plus Crowns and Heat
+tables) and the table model carries `TableEntry`, `ActorEntry` and `RandomEntry` only. The
+boss therefore dies without its authored loot; wiring it needs a compound-table model, not a
+sampled entry.
+
+**Refused: one stripped activation.** Entry 1358 on the Path is an `ActivateMonster` whose
+`spawnTable` is literally null in the cached scene (the placement dump prints
+`"spawnTable":null`), reported as `Native monster activation without a spawn table`. There is
+nothing to resolve, and a substitute would be invented.
+
+**Unchanged by this phase** (same lines before and after the re-import): five
+`Block/Mineral/Generic {stc}` startup tables per floor are sampled instead of rolled, six
+`Treasure/Block/Treasure Block Base` placements per floor are sampled for the same reason
+(`Unimplemented block damage action`), and the Path still reports
+`HandlerConfig$Reference` / `IntersectionStart` / `IntersectionStop` at one trigger.
+
+**Verification commands for this phase.**
+
+```sh
+./gradlew build -PdeploymentOutput=/tmp/p7build --offline
+./gradlew testUnit -PunitTests=WildwoodsThornsTest,WildwoodsSpawnTest,ContentManagerTest,SceneActionsTest --offline
+./gradlew testUnit -PunitTests=SceneEntitiesTest,WildwoodsShrubTest,RocketBlockRocketsTest,MapEnemyCoverageTest,MonsterCatalogTest --offline
+for m in shadow_wildwoods_path shadow_wildwoods_ruins shadow_wildwoods_snarbolax; do
+    TORTODRONE_SKIP_BUILD=1 scripts/check-map-import-determinism.sh "$m"
+done
+```
+
+The regenerated `mechanics.yml` is not committed, the content manifest was refreshed for the
+three changed maps, and `scripts/check-map-import-determinism.sh`'s skip-build path needed its
+stale `-x serverJar` fixed to `-x buildServer` (`26f1ccee`) before it could run at all.
 
 ## Phase 8 — legacy item entries (owner report, 2026-11-27)
 
@@ -919,6 +1048,13 @@ Traps when importing:
 - `74da26c4`, `3ca254fb`, `6eb9e9d1` — Phase 6 landed the id allocation, the lobby import and the
   controller-command path. It deliberately did not answer Open decision 2: the pin was a stale
   constant, not a sharding policy, so removing it needed no choice; `instances: 1` still stands.
+- `26f1ccee`, `f32a010f`, `9e52f496` — Phase 7 closed the Wildwoods spawns, the thickets and
+  the Lair's boss, and corrected Phase 4's thorn refusal (thickets are placeables, so the
+  actor-group search could not have found them). It refused three things with their native
+  configs named rather than approximating them: the Snarbolax's Rush `Bullet` part, the
+  Lair's `CompoundEntry` loot table, and one activation whose `spawnTable` the client
+  stripped. The `-x serverJar` exclusion in the determinism script was stale and had to be
+  fixed before any import check could run.
 - `1e2d6427`, `bd6d2e7b` — Phase 4 stopped after the bushes and the Stop Rockets button:
   the rockets need a verified `Bullet` wire kind, the cog walls have no client-side link
   left, and the spike seal needs its failing trigger identified before anything is latched.
