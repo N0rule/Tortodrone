@@ -92,6 +92,20 @@ server keys drops off the actor config, never off the level.
   by the exact client config name (the mechanism the bush fix uses). When a family
   behaves one way in the client, the rule covers every map that places it.
 
+### Depth is a first-class input
+
+Drops are not only species-dependent, they are depth-dependent: the client's tables use
+`DepthListEntry` bands with bottom/top interpolation and a depth offset, and the value
+ladders (`Treasure/Heat/Scaled Ember`, `Treasure/Crowns/Scaled Crown`, monster health
+scales) change per band. Today the exporter pins every scene to depth 0 — its own import
+report says "Prepared Scaled Ember for the scene export's depth-zero context" — which is
+why a health box always resolves to the tutorial band and embers never scale.
+
+So: a floor carries a depth (from its mission rank/floor, recorded in `map.yml` and the
+map metadata), shared tables express bands, and the runtime resolves them at the scene's
+depth. `HeartDrops.value(depth)` already takes a depth and is called with a hard-coded 0;
+the same substitution is what makes loot match the official server across floors.
+
 Rule of thumb: if a fix would need copying into a second map, it belongs in the shared
 layer instead. Add a `validateContent` check that refuses a map which embeds a loot or
 death-action graph, so the per-map shortcut cannot come back.
@@ -110,7 +124,10 @@ Runtime and export both, or loot stays invisible to the engine.
    `content/loot/blocks.yml` the same way. Crowns and embers stay `pickup-item` rules in
    `actor-rules.properties`. A map therefore gains drops without inheriting a table, and a
    new floor that places the same bush or monster works with no import change at all.
-3. Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
+3. Depth: stop collapsing bands. Record each floor's depth in `map.yml`/metadata, export
+   depth-listed tables as bands rather than the depth-zero pick, and pass the scene depth
+   into loot and health resolution.
+4. Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
    then `ironclaw_assembly`, then the Wildwoods floors.
 4. Rates come from the client config (`Treasure/Monster/*`, `Treasure/Block/Treasure,
    Normal`, `Treasure/Mineral/*`). The KnightWire bundle has no loot odds and no Pickup
