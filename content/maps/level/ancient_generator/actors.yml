@@ -1722,276 +1722,6 @@ actors:
     vacuum-speed: 8
     x: 136.5
     y: 183.5
-  item_consumable_heat_ember_2_2133_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 5
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 132.5
-    y: 191.5
-  item_consumable_heat_ember_2_2136_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 5
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 133.5
-    y: 190.5
-  item_consumable_heat_ember_1_2137_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 133.5
-    y: 191.5
-  item_consumable_heat_ember_1_2138_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 134.5
-    y: 191.5
-  item_consumable_heat_ember_1_2140_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 133.5
-    y: 192.5
-  item_consumable_heat_ember_1_2141_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 135.5
-    y: 192.5
-  item_consumable_heat_ember_1_2142_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 136.5
-    y: 191.5
-  item_consumable_heat_ember_1_2143_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 137.5
-    y: 192.5
-  item_consumable_heat_ember_1_2144_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 136.5
-    y: 192.5
-  item_consumable_heat_ember_2_2145_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 5
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 136.5
-    y: 193.5
-  item_consumable_heat_ember_2_2147_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 5
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 138.5
-    y: 191.5
-  item_consumable_heat_ember_1_2150_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 139.5
-    y: 190.5
-  item_consumable_heat_ember_1_2151_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 139.5
-    y: 191.5
-  item_consumable_heat_ember_1_2152_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 140.5
-    y: 191.5
-  item_consumable_heat_ember_1_2154_table_0_0:
-    bounds-max-x: 0.4
-    bounds-max-y: 0.4
-    bounds-min-x: -0.4
-    bounds-min-y: -0.4
-    collision-flags: 16
-    collision-mask: 3
-    is-static: true
-    lifespan: 0
-    pickup-heat: 1
-    radius: 0.4
-    facing: -89.99998884409983
-    shape: Circle
-    tags: ''
-    vacuum-expansion: 2
-    vacuum-speed: 8
-    x: 139.5
-    y: 192.5
   static_stateful_props_cables_and_wires_hanging_cable_pulse_2157_-1:
     bounds-max-x: 0
     bounds-max-y: 0
@@ -2710,7 +2440,7 @@ actors:
     vacuum-speed: 8
     x: 28.5
     y: 78.5
-  item_consumable_crowns_copper_silver_crown_2987_table_0_0:
+  item_consumable_crowns_copper_crown_2987_table_0_0:
     bounds-max-x: 0.4
     bounds-max-y: 0.4
     bounds-min-x: -0.4
@@ -4202,6 +3932,141 @@ actors:
     tags: (Set Tag)
     x: 20.924126
     y: 75.48564
+  startup_2133_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2133:startup:0
+    watch-tag: startup:2133:0
+    x: 132.5
+    y: 191.5
+  startup_2136_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2136:startup:0
+    watch-tag: startup:2136:0
+    x: 133.5
+    y: 190.5
+  startup_2137_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2137:startup:0
+    watch-tag: startup:2137:0
+    x: 133.5
+    y: 191.5
+  startup_2138_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2138:startup:0
+    watch-tag: startup:2138:0
+    x: 134.5
+    y: 191.5
+  startup_2140_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2140:startup:0
+    watch-tag: startup:2140:0
+    x: 133.5
+    y: 192.5
+  startup_2141_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2141:startup:0
+    watch-tag: startup:2141:0
+    x: 135.5
+    y: 192.5
+  startup_2142_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2142:startup:0
+    watch-tag: startup:2142:0
+    x: 136.5
+    y: 191.5
+  startup_2143_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2143:startup:0
+    watch-tag: startup:2143:0
+    x: 137.5
+    y: 192.5
+  startup_2144_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2144:startup:0
+    watch-tag: startup:2144:0
+    x: 136.5
+    y: 192.5
+  startup_2145_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2145:startup:0
+    watch-tag: startup:2145:0
+    x: 136.5
+    y: 193.5
+  startup_2147_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2147:startup:0
+    watch-tag: startup:2147:0
+    x: 138.5
+    y: 191.5
+  startup_2150_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2150:startup:0
+    watch-tag: startup:2150:0
+    x: 139.5
+    y: 190.5
+  startup_2151_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2151:startup:0
+    watch-tag: startup:2151:0
+    x: 139.5
+    y: 191.5
+  startup_2152_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2152:startup:0
+    watch-tag: startup:2152:0
+    x: 140.5
+    y: 191.5
+  startup_2154_0:
+    event: signal-start
+    facing: -89.99998884409983
+    scene-startup: true
+    signal: startup
+    state-key: 2154:startup:0
+    watch-tag: startup:2154:0
+    x: 139.5
+    y: 192.5
   startup_169_0:
     event: signal-start
     facing: -89.99998201391065
