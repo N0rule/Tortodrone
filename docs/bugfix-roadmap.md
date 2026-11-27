@@ -206,6 +206,15 @@ and the map tests pass. Met for `ancient_generator` (and verified once on `haven
 - The refreshed `content/_internal/default-source.properties` also published
   `_internal/provenance/legacy-items.txt`, which `9f362702` added without refreshing the
   manifest. Unrelated to determinism; recorded here so it is not mistaken for drift.
+- Verification boundary. `validateContent`, `build`, `ContentManagerTest`,
+  `MapEnemyCoverageTest`, `SceneSimulationTest` and `LazyMapLoadTest` pass with the
+  re-imported scene, and the two import runs prove determinism. **No graphical run was
+  made**: `scripts/graphical-test.sh explore 337` was started twice and interrupted, so the
+  one runtime path this phase introduces — scene start rolls an ember table and spawns a
+  pickup — is confirmed only by load-time graph validation and scene simulation, not on
+  screen. Fifteen embers is also the only native table shape that reaches a runtime roll;
+  the pre-existing 94 startup triggers in this scene carry choice effects, not spawns, so
+  this combination is new and deserves the first look in the next graphical pass.
 - `scripts/compat/` is not compiled by any Gradle task, so the exporter changes are proven
   only by the two import runs above. Run
   `java --class-path dist/tortodrone.jar scripts/build/StockTools.java probes-compile` before
