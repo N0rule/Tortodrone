@@ -71,7 +71,6 @@ Sampled startup spawn table Block/Mineral/Generic {stc} at 4703 from seed 202611
 Sampled startup spawn table Block/Mineral/Generic {stc} at 4705 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Props/Clockworks/Valves - red wheel, 1.5unit at 675 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 4810 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
-Unsupported handler at 4923 / 0: com.threerings.projectx.config.ProjectXHandlerConfig$Interaction
 Unsupported handler at 4923 / 1: com.threerings.tudey.config.HandlerConfig$IntersectionStart
 Unsupported handler at 4923 / 2: com.threerings.tudey.config.HandlerConfig$IntersectionStop
 Unsupported handler at 4923 / 3: com.threerings.tudey.config.HandlerConfig$Reference
@@ -167,6 +166,10 @@ Unsupported complete startup at 2044 / 0: Unsupported scene table Breakable Obje
 Unsupported complete startup at 2045 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
 Unsupported complete startup at 2046 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
 Unsupported complete startup at 2047 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
+UseEnergy scene action at amount=0 retained inert with its nested action: no energy-consuming device runtime
+Bound native actor interaction Interact on Dynamic/Energy-Consuming Objects/Bodyguard/Bodyguard - sword
+UseEnergy scene action at amount=0 retained inert with its nested action: no energy-consuming device runtime
+Bound native actor interaction Interact on Dynamic/Energy-Consuming Objects/Bodyguard/Bodyguard - sword
 Native tagged signal "activate" has an empty tag and resolves no actor; exported as a no-op
 Restored native two-tag removal counter/Limit/VariableChanged at 2049
 Restored archived Trigger/Repeat Action handler at 4105 / 0

@@ -35,6 +35,13 @@ public final class SceneContentExport {
 
     private record Startup(String key, int handler, float x, float y, float rotation, Map<String, Object> action) {}
 
+    /** One-Time button configs and whether they carry the authored extra-action slot. */
+    private static final Map<String, Boolean> ONE_TIME_BUTTONS = Map.of(
+            "Dynamic/Switch/Button/One-Time", false,
+            "Dynamic/Switch/Button/One-Time (Multi)", true,
+            "Dynamic/Switch/Button/Rocket Block Control/One-Time", false,
+            "Dynamic/Switch/Button/Rocket Block Control/One-Time (Multi)", true);
+
     private static final List<Startup> startups = new ArrayList<>();
     private static final Map<String, String> actorTemplateIds = new java.util.LinkedHashMap<>();
     private static final List<ConfigReference<ActorConfig>> actorTemplates = new ArrayList<>();
@@ -715,6 +722,13 @@ public final class SceneContentExport {
                 || action != null
                         && action.getClass() == ActionConfig.SpawnActor.class
                         && ((ActionConfig.SpawnActor) action).actor == null;
+    }
+
+    /** An action the installed client stripped to its empty placeholder. */
+    private static boolean emptyAction(ActionConfig action) {
+        return noAction(action)
+                || action instanceof ActionConfig.Compound compound
+                        && (compound.actions == null || compound.actions.length == 0);
     }
 
     private static int counterThreshold(Object value) throws IOException {
@@ -1494,6 +1508,17 @@ public final class SceneContentExport {
                     conditional.elseAction == null
                             ? Map.of("kind", "sequence", "stopOnFailure", false, "actions", List.of())
                             : sceneAction(conditional.elseAction, depth + 1, cm, pawnActivator));
+        }
+        // A native UseEnergy action charges energy for a device before running its own action.
+        // The engine has no energy-consuming device runtime and no priced activation, so the whole
+        // action stays inert and is reported; running the nested action for free would invent a
+        // device that the official server charges for.
+        if (action instanceof com.threerings.projectx.config.ProjectXActionConfig.UseEnergy energy) {
+            importReport.add("UseEnergy scene action at amount=" + energy.amount
+                    + (energy.action == null
+                            ? " retained inert: no energy-consuming device runtime"
+                            : " retained inert with its nested action: no energy-consuming device runtime"));
+            return Map.of("kind", "sequence", "stopOnFailure", false, "actions", List.of());
         }
         throw new IOException("Unsupported scene action "
                 + (action == null ? "null" : action.getClass().getName()));
@@ -2603,6 +2628,38 @@ public final class SceneContentExport {
             throws Exception {
         var args = reference.ld();
         String mode = out.get(prefix + "switch-mode");
+        if (ONE_TIME_BUTTONS.containsKey(reference.getName())) {
+            // The whole One-Time button family presses once on pawn entry and signals
+            // "(On Signal)"/"On Tag" from state 1. The installed client strips the press
+            // action into that state's Signal, so the shared switch-mode rule restores it and
+            // this footprint check refuses a client that changes the shape underneath.
+            boolean multi = ONE_TIME_BUTTONS.get(reference.getName());
+            if (!(original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Switch button)
+                    || button.handlers.length != 1
+                    || !(button.handlers[0] instanceof HandlerConfig.IntersectionStart start)
+                    || start.mask != 65535
+                    || !strippedGuard(start.action)
+                    || !noAction(((ActionConfig.Conditional) start.action).action)
+                    || button.stateActions.length == 0
+                    || !noAction(button.stateActions[0])
+                    || multi != (button.stateActions.length == 2)
+                    || multi
+                            && !(button.stateActions[1] instanceof ActionConfig.Compound compound
+                                    && compound.actions != null
+                                    && compound.actions.length >= 1
+                                    && compound.actions.length <= 2
+                                    && Arrays.stream(compound.actions).allMatch(SceneContentExport::emptyAction)))
+                throw new IOException("One-time button footprint changed: " + reference.getName());
+            var config = reference.a(cm, ActorConfig.class);
+            if (multi) {
+                requirePaths(config, "On Signal", "implementation.state_actions[1].actions[0].name");
+                requirePaths(config, "On Tag", "implementation.state_actions[1].actions[0].target.tag");
+                requirePaths(config, "Actions", "implementation.state_actions[1].actions[1].actions");
+            } else {
+                requirePaths(config, "(On Signal)", "implementation.state_actions[1].name");
+                requirePaths(config, "(On Tag)", "implementation.state_actions[1].target.tag");
+            }
+        }
         if (reference.getName().equals("Dynamic/Switch/Lever/One-Time")) {
             var operation = oneTimeLever(cm, reference, original);
             mode = "damage-once";

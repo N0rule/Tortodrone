@@ -49,8 +49,7 @@ public final class WildwoodsShrubTest {
         world.damage(hit(), unbreakable.x(), unbreakable.y(), 0, stamp, 0);
         check(world.actor(shrubId) == null, "a Wildwoods bush is removed by one normal hit");
         check(world.actor(unbreakableId) != null, "an unbreakable sky-island block survives the same hit");
-        System.out.println(
-                "PASS: Wildwoods shrubs break on a hit and unbreakable sky-island blocks stay put");
+        System.out.println("PASS: Wildwoods shrubs break on a hit and unbreakable sky-island blocks stay put");
     }
 
     private static SceneContent.Entry entry(org.tortodrone.core.world.MapScene map, String config) {
@@ -67,8 +66,11 @@ public final class WildwoodsShrubTest {
         return new StarterCatalog.Model(
                 "DamageRegion",
                 Map.of(
-                        "shape", new FireCatalog.DataValue("Shape$Circle", Map.of("radius", 1f)),
-                        "damage", damage,
-                        "targets", List.of()));
+                        "shape",
+                        new FireCatalog.DataValue("Shape$Circle", Map.of("radius", 1f)),
+                        "damage",
+                        damage,
+                        "targets",
+                        List.of()));
     }
 }

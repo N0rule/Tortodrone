@@ -1806,6 +1806,11 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: activate
+    state.1.tag: action 4d
+    switch-mode: button-once
     tags: (Button Tag)
     x: 23.5
     y: 93.5
@@ -4381,6 +4386,7 @@ actors:
     bounds-min-y: -0.4
     collision-flags: 37
     collision-mask: 31
+    interaction-action: Interact
     is-static: true
     radius: 0.4
     facing: -100.0000005060238
@@ -4395,6 +4401,7 @@ actors:
     bounds-min-y: -0.4
     collision-flags: 37
     collision-mask: 31
+    interaction-action: Interact
     is-static: true
     radius: 0.4
     facing: -130.00000134084985
@@ -5448,6 +5455,11 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: DOWN
+    state.1.tag: rocketblock 2b
+    switch-mode: button-once
     tags: (Button Tag)
     x: -0.5
     y: 93.5
@@ -6139,6 +6151,11 @@ actors:
     radius: 0.4
     facing: -90.00002299504568
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: DOWN
+    state.1.tag: rocketblock 1a
+    switch-mode: button-once
     tags: (Button Tag)
     x: 13.5
     y: 40.5
@@ -6358,6 +6375,11 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: activate
+    state.1.tag: action 1b
+    switch-mode: button-once
     tags: (Button Tag)
     x: -33.5
     y: 93.5
@@ -6433,6 +6455,11 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: open
+    state.1.tag: door 2d
+    switch-mode: button-once
     tags: (Button Tag)
     x: 22.5
     y: 70.5
