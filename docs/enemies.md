@@ -78,8 +78,12 @@ excluded; see the notes.
 - `overrides.yml` — the only hand-authored file: AI scheduling knobs, never stats.
 
 Each type carries the native description config, display name, family, selected actor
-config, an archetype default and, for supported types, the prepared attack fields the scene
-runtime already understands. Unsupported types stay listed with their exact failing action
+config, an archetype default and, for supported types, the same prepared fields a placed
+monster carries: the native stat block (`health` with the `health-scale` that produced it, or
+the fixed pool a few configs author, `speed`, `targeted-speed`, `activate-time`, `react-time`,
+`death-time`, `min-react-percent`, `turn-rate`, `show-health`, `defense.*`) and the attacks the
+scene runtime already understands. A wave or GM spawn therefore arrives alive, with the health
+and speed its own config authors, and starts in the native spawning activity. Unsupported types stay listed with their exact failing action
 kinds; they cannot be spawned or referenced by a scene. The catalogue is parsed once at
 startup and shared by every scene instance. `generatedFrom` records the SHA-256 of the
 installed client's `actor.dat`, `description.dat` and `projectx-config.jar`.

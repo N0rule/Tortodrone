@@ -16,9 +16,9 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 7 | Health boxes always small hearts | Fixed, `3818f093` |
 | 14 | Enemy aggro radius too small | Fixed, `3818f093` |
 | 16 | WebUI blocks forced equipment | Fixed, `3818f093` |
-| 3 | No speech bubbles on mission maps | Phase 3 |
-| 17 | Camera stuck after Razwog cutscene | Phase 3 |
-| 8 | No spawn VFX | Phase 3 |
+| 3 | No speech bubbles on mission maps | Phase 3 mechanism (`13ae0a82`, `f62f4b0c`); refused: no bundled floor places a chat-bearing actor |
+| 17 | Camera stuck after Razwog cutscene | Phase 3 (`9356dc1a`: content + runtime pinned; the view is unverified, no GLX) |
+| 8 | No spawn VFX | Phase 3 (`e5c16fe2`: spawned monsters are alive and in the creation activity; the stock particle model is refused) |
 | 10 | Pre-placed coins not pickable | Phase 1 (claim path tested; no floor-level check) |
 | 11 | ~99 % of enemies drop no loot | Fixed, Phase 1 (`45b93ded`) |
 | 13 | Green treasure boxes inert | Fixed, Phase 1 (`cfe6b92b`) |
@@ -439,17 +439,81 @@ stays short of "fixed" until the owner runs the scenario on a machine with a GPU
 
 ## Phase 3 — presentation
 
-1. `ActorChat` effect end to end: exporter → `SceneEffect` → `SceneActorWire` → client.
-   This is the speech-bubble mechanism; mission maps currently send nothing.
-2. Camera: export `switch-states`/`startup-state` and resolve the native
-   `config.argument.Set Tag`, so a stateful cutscene camera returns to the knight.
-3. Spawn VFX: export native monster stats (health, speed, activate-time, targeting) into
-   `content/monsters/catalog.json`; set `activity = 3` at creation for every spawn path;
-   fire the stock `particle/fx_spawn_monster` model. The same catalogue gap currently
-   makes wave and `/spawn` monsters inert (health 0).
+1. [x] `ActorChat` effect end to end: exporter → `SceneEffect` → `SceneActorWire` → client.
+   The mechanism is complete and pinned; no bundled floor authors a chat yet (see notes).
+2. [x] Camera: `switch-states`/`startup-state` are exported and the native
+   `config.argument.Set Tag` resolves, so a stateful cutscene camera returns to the knight.
+   Pinned on the Ancient Generator floor; the client-side view is unverified (no GLX).
+3. [x] Spawn VFX: native monster stats (health, speed, targeted speed, activate-time, timing,
+   defense) are in `content/monsters/catalog.json`, so a wave or `/spawn` monster is no longer
+   inert and starts in the native spawning activity 3 on every creation path. The stock
+   `particle/fx_spawn_monster` model is refused (see notes): it is a `ModelConfig`, and no
+   effect config in the installed client resolves to it.
 
 Acceptance: a mission floor shows a speech bubble, the camera returns after the dialogue,
-and a spawned monster plays its creation animation.
+and a spawned monster plays its creation animation. **Partly met**: the camera returns and a
+spawned monster is alive and in its creation activity, both pinned by tests; no bundled floor
+authors a speech bubble, and nothing here was watched on screen (no working GLX).
+
+### Phase 3 notes
+
+**What landed: the bubble itself.** `DungeonActionConfig$ActorChat` is the only speech-bubble
+mechanism the client has, and it renders only when the effect config resolves to
+`DungeonEffectConfig$ActorChat` — of the 69 shipped effect configs exactly one does,
+`Feedback/Actor Chat`. So the exporter maps the action to an `actor-chat` node carrying the
+message bundle, balloon style, speaker key and target (`Source` in every shipped instance,
+`Activator` and `Tagged` supported with the same refusal discipline), `SceneActions` resolves
+the speakers, `SceneEffect` carries the four client fields and `SceneActorWire` streams a
+`com.threerings.projectx.dungeon.data.effect.ActorChatEffect` with the base effect fields
+followed by `_bundle`, `_speaker`, `_message` and the
+`ProjectXActorSpriteConfig$BalloonStyle` ordinal (`HELP, TALK, SHOUT, EMOTE, THINK`; the
+client runs with `com.threerings.io.enumPolicy=ORDINAL`).
+
+**Refused: no bundled floor can show a bubble today.** Exactly three stock actor configs
+author an `ActorChat`, and none of them is placed by a bundled map: `Character/NPC/Winterfest/
+Impostoclaus, Dungeon` (8 `SHOUT` lines), `Character/NPC/Missions/Rank/09/9.1/Arkus/Arkus,
+End` (`m.silent_legion_3a`) and `Character/NPC/Missions/Tutorial/Final Test/Mini Boss/
+Scorcher, End` (`m.razwog_defeated`). All three keep the handler on the *actor* config, not
+on a placeable, so the exporter binds an actor-owned `ProjectXHandlerConfig$Interaction` (with
+no conversation behind it) as `interaction-graph` on the actor entry, and
+`SceneEntities.interactActor` runs it with the actor as source when a knight presses interact
+(`ScenePublisher` reaches it after the station and conversation bindings decline). A
+`compileMapsFromSource --replace` re-import of `ancient_generator` is byte-identical because
+no actor on it carries such a handler. An entity-counting check is not the acceptance here: a
+bubble on a mission screen needs a floor that places one of those three actors.
+
+**The camera was already exported; what was missing was a mission-floor proof.**
+`Environment/Stateful Camera` is a `DumbSwitch` actor (2 states) placed through the
+`Camera/Toggle Camera, Global` stateful prop. `switch-states` and `startup-state` travel in
+`actors.yml` (the option-to-state mapping is authored per config option in
+`_internal/provenance/actor-rules.properties`), and the `Set Tag` *parameter* resolves through
+`sceneTags` (`implementation.tags.tags[0]`), which is why the cutscene script's tagged
+`next` signals have a target at all. `CutsceneCameraReturnTest` pins the six Ancient Generator
+cameras: five start Off (state 1, START cleared, `stateEntered` = creation tick), one is
+authored On, every `cam_*` tag is exported, and the authored `next` returns a camera to the
+free state with START re-armed (and a further `next` re-locks it, `DumbSwitchLogic` wrap).
+`StatefulCameraSessionTest` already covered the Crash Site cameras through a live session. The
+bounded-camera *rendering* (`world/environment/bounded_camera.dat`, Extent 100000 versus 0.01)
+is unverified: this environment cannot open a GL window.
+
+**Spawn VFX: the catalogue gap was the bug.** The catalogue exported only a monster's attacks,
+and a wave or `/spawn` monster takes its whole spec from there, so it arrived with `health 0`
+and `speed 0`. It now reuses the placement exporter's stat block: `health` (with the
+`health-scale` that produced it, or the fixed pool five configs author), `speed`,
+`targeted-speed`, `activate-time`, `react-time`, `death-time`, `min-react-percent`,
+`turn-rate`, `show-health` and `defense.*`. Scales resolve exactly as a placement resolves
+them (depth 0, MEDIUM), so a GM spawn and a placed monster of the same config agree.
+`MonsterSpawnStatsTest` pins all 222 exported types plus both creation paths: `activity == 3`
+at creation, health and speed non-zero, identical pools. Activity 3 needs no new code: the one
+`SceneEntities.spawn` line sets it whenever `activate-time > 0`, and waves and GM spawns now
+carry that field. 22 types natively author `activate-time 0` (they spawn through a script), so
+they correctly keep the ordinary activity.
+
+**Refused: `particle/fx_spawn_monster` is not a server effect.** The path exists in the
+installed client as `rsrc/particle/fx_spawn_monster.dat`, a `ModelConfig`. No
+`EffectConfig` in the shipped config set resolves to that model, so emitting an effect for it
+would mean inventing a config name and a wire payload. The creation animation the owner sees is
+the client's render of the spawning activity, which is what the server can actually assert.
 
 ## Phase 4 — map mechanics
 
