@@ -121,7 +121,7 @@ public final class SceneContentExport {
             putFloat(values, prefix + "y", binding.y());
             putFloat(values, prefix + "rotation", binding.rotation());
             put(values, prefix + "config", binding.actorReference().getName());
-            writeActor(cm, values, prefix, binding.actorReference());
+            writeActor(cm, values, prefix, binding.actorReference(), binding.controllerCommand());
         }
         for (var startup : startups) {
             String index = Integer.toString(indexes.size()), p = "entry." + index + ".";
@@ -257,6 +257,7 @@ public final class SceneContentExport {
             String sourceKey;
             float x, y, rotation;
             Map<String, Object> sourceArgs;
+            String placedCommand = null;
             if (raw instanceof TudeySceneModel.PlaceableEntry entry) {
                 sourceKey = key(entry.getKey());
                 if (entry.placeable == null) throw new IOException("Placeable reference missing at " + sourceKey);
@@ -273,8 +274,10 @@ public final class SceneContentExport {
                 rotation = (float) Math.IEEEremainder(
                         Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2,
                         2 * Math.PI);
+                placedCommand = placedCommand(config, sourceArgs);
                 if (implementation instanceof PlaceableConfig.StatefulProp prop && prop.actor != null)
-                    result.add(new Binding(sourceKey, -1, x, y, rotation, bindArguments(prop.actor, sourceArgs)));
+                    result.add(new Binding(
+                            sourceKey, -1, x, y, rotation, bindArguments(prop.actor, sourceArgs), placedCommand));
             } else if (raw instanceof TudeySceneModel.TileEntry entry) {
                 sourceKey = key(entry.getKey());
                 sourceArgs = entry.tile.ld();
@@ -305,7 +308,8 @@ public final class SceneContentExport {
                 var staged = new ArrayList<Binding>();
                 int startupCount = startups.size();
                 try {
-                    collectStartup(cm, staged, sourceKey, hi, x, y, rotation, startup.action, sourceArgs, 0);
+                    collectStartup(
+                            cm, staged, sourceKey, hi, x, y, rotation, startup.action, sourceArgs, placedCommand, 0);
                     result.addAll(staged);
                 } catch (IOException unsupported) {
                     startups.subList(startupCount, startups.size()).clear();
@@ -342,6 +346,7 @@ public final class SceneContentExport {
             float rotation,
             ActionConfig action,
             Map<String, Object> sourceArgs,
+            String placedCommand,
             int depth)
             throws Exception {
         if (action == null) return;
@@ -357,7 +362,18 @@ public final class SceneContentExport {
                     ? null
                     : cm.a(com.threerings.projectx.dungeon.config.FireActionConfig.class, wrapper.fireAction);
             if (fire == null) throw new IOException("Unresolved startup fire action: " + wrapper.fireAction);
-            collectStartup(cm, result, sourceKey, handlerIndex, x, y, rotation, fire.action, sourceArgs, depth + 1);
+            collectStartup(
+                    cm,
+                    result,
+                    sourceKey,
+                    handlerIndex,
+                    x,
+                    y,
+                    rotation,
+                    fire.action,
+                    sourceArgs,
+                    placedCommand,
+                    depth + 1);
             return;
         }
         if (action instanceof ActionConfig.SpawnActor spawn) {
@@ -371,7 +387,8 @@ public final class SceneContentExport {
             }
             ActorConfig actor = spawn.actor.a(cm, ActorConfig.class);
             if (actor == null) throw new IOException("Unresolved startup actor at " + sourceKey);
-            result.add(new Binding(sourceKey, handlerIndex, x, y, rotation, bindArguments(spawn.actor, sourceArgs)));
+            result.add(new Binding(
+                    sourceKey, handlerIndex, x, y, rotation, bindArguments(spawn.actor, sourceArgs), placedCommand));
         } else if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn table) {
             // The native table draws one entry per spawn, so a placement table is never sampled
             // blindly: the table itself is exported and the scene rolls it at start. A table the
@@ -402,7 +419,8 @@ public final class SceneContentExport {
                             tx,
                             ty,
                             turn,
-                            bindArguments(actors.get(i), sourceArgs)));
+                            bindArguments(actors.get(i), sourceArgs),
+                            placedCommand));
                 importReport.add("Sampled startup spawn table " + table.spawnTable.getName() + " at " + sourceKey
                         + " from seed " + SAMPLE_SEED + " because the runtime cannot roll it ("
                         + unsupported.getMessage() + ")");
@@ -422,6 +440,7 @@ public final class SceneContentExport {
                         rotation,
                         compound.actions[i],
                         sourceArgs,
+                        placedCommand,
                         depth + 1);
         } else
             throw new IOException(
@@ -632,8 +651,10 @@ public final class SceneContentExport {
         else
             throw new IOException("Unsupported native interaction shape "
                     + interaction.shape.getClass().getName());
-        var graph = sceneAction(interaction.action, 0, cm, true);
-        org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
+        // A native ForceClientAction prop forces one controller command instead of a graph.
+        String command = forceClientCommand(interaction.action);
+        var graph = command == null ? sceneAction(interaction.action, 0, cm, true) : null;
+        if (graph != null) org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
         var point = entry.ax(cm);
         var q = entry.transform.tL();
         var fields = new TreeMap<String, String>();
@@ -651,13 +672,16 @@ public final class SceneContentExport {
         putFloat(fields, "y", finite(point.y, "interaction y"));
         putFloat(fields, "rotation", (float) Math.IEEEremainder(
                 Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2, 2 * Math.PI));
-        fields.put("interaction-graph", org.tortodrone.core.Json.stringify(graph));
+        if (graph != null) fields.put("interaction-graph", org.tortodrone.core.Json.stringify(graph));
+        else fields.put("interaction-command", command);
         var spec = new org.tortodrone.core.world.SceneContent.Spec(fields);
         new org.tortodrone.core.world.SceneContent.Entry(source, point.x, point.y, spec.number("rotation", 0), spec);
         String index = Integer.toString(indexes.size());
         indexes.add(index);
         fields.forEach((k, v) -> values.put("entry." + index + "." + k, v));
-        importReport.add("Bound native prop interaction at " + source + " (" + reference.getName() + ")");
+        importReport.add("Bound native prop "
+                + (graph == null ? "force-client-action " + command : "interaction")
+                + " at " + source + " (" + reference.getName() + ")");
     }
 
     /** Every conversation reference an interaction graph can reach at its leaves. */
@@ -1994,6 +2018,18 @@ public final class SceneContentExport {
     static void writeActor(
             ConfigManager cm, Map<String, String> out, String prefix, ConfigReference<ActorConfig> reference)
             throws Exception {
+        writeActor(cm, out, prefix, reference, null);
+    }
+
+    /** {@code controllerCommand} is the native force-client-action command an enclosing
+     *  placement parameterises, or null when the actor carries no such placement. */
+    static void writeActor(
+            ConfigManager cm,
+            Map<String, String> out,
+            String prefix,
+            ConfigReference<ActorConfig> reference,
+            String controllerCommand)
+            throws Exception {
         ActorConfig config = reference.a(cm, ActorConfig.class);
         if (config == null) throw new IOException("Unresolved actor " + reference.getName());
         Object original = config.al(cm);
@@ -2103,7 +2139,7 @@ public final class SceneContentExport {
             }
         }
         if (field(original, "handlers") instanceof HandlerConfig[] actorHandlers)
-            writeActorInteractions(cm, out, prefix, reference, actorHandlers);
+            writeActorInteractions(cm, out, prefix, reference, actorHandlers, controllerCommand);
         if (reference.ld().get("Tag") instanceof String tag && !tag.isBlank() && !tag.startsWith("("))
             out.put(prefix + "tags", tag);
         writeArguments(out, prefix + "config.argument.", reference);
@@ -3259,10 +3295,34 @@ public final class SceneContentExport {
             Map<String, String> out,
             String prefix,
             ConfigReference<ActorConfig> reference,
-            HandlerConfig[] handlers)
+            HandlerConfig[] handlers,
+            String controllerCommand)
+            throws Exception {
+        writeActorInteractions(cm, out, prefix, reference, handlers, controllerCommand, 0);
+    }
+
+    /** {@code depth} follows a native {@code HandlerConfig$Reference} chain; a referenced handler
+     *  is only bound when it is a force-client-action, so an unrelated reference stays as inert
+     *  as it was before references were followed. */
+    private static void writeActorInteractions(
+            ConfigManager cm,
+            Map<String, String> out,
+            String prefix,
+            ConfigReference<ActorConfig> reference,
+            HandlerConfig[] handlers,
+            String controllerCommand,
+            int depth)
             throws Exception {
         if (cm == null) return;
+        if (depth > 8) throw new IOException("Native actor handler references exceed the limit");
         for (var handler : handlers) {
+            if (handler instanceof HandlerConfig.Reference handlerReference && handlerReference.handler != null) {
+                var referenced =
+                        cm.a(com.threerings.tudey.config.ParameterizedHandlerConfig.class, handlerReference.handler);
+                if (referenced == null) throw new IOException("Missing native actor handler reference");
+                writeActorInteractions(cm, out, prefix, reference, referenced.handlers, controllerCommand, depth + 1);
+                continue;
+            }
             if (!(handler instanceof com.threerings.projectx.config.ProjectXHandlerConfig.Interaction interaction)
                     || !conversationReferences(interaction.action, 0).isEmpty()) continue;
             String action = interaction.actionDesc == null
@@ -3270,21 +3330,110 @@ public final class SceneContentExport {
                     : interaction.actionDesc.getClass().getSimpleName();
             if (!"Action".equals(interaction.actionableSignal)
                     || !java.util.Set.of("Interact", "Talk", "Shop", "Lift", "Resurrect", "UnlockGold")
-                            .contains(action))
+                            .contains(action)) {
+                if (depth > 0) continue;
                 throw new IOException("Unsupported native actor interaction "
                         + (interaction.actionDesc == null
                                 ? "null"
                                 : interaction.actionDesc.getClass().getName()));
-            var graph = sceneAction(interaction.action, 0, cm, true);
-            org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
-            String key = prefix + "interaction-graph";
+            }
+            // A native station action (a shop, a crafting machine, an unbinder...) is served by the
+            // shared Town catalogue, whose station kinds are these very class names; the actor's
+            // config name resolves its station row.
+            String station = stationKind(interaction.action);
+            if (station != null) {
+                if (out.containsKey(prefix + "town-kind")) throw new IOException("Duplicate native station binding");
+                out.put(prefix + "interaction-action", action);
+                out.put(prefix + "town-kind", station);
+                importReport.add("Bound native station " + station + " on " + reference.getName());
+                continue;
+            }
+            // A native ForceClientAction has no server-side graph: it forces one controller command
+            // on the knight that pressed interact, so the command itself is the binding.
+            String command = forceClientCommand(interaction.action);
+            if (command == null && controllerCommand != null) {
+                // The interact node's command comes from the enclosing placement's own `Command`
+                // parameter, and the node itself authors no server-side action.
+                if (!emptyAction(interaction.action))
+                    throw new IOException(
+                            "A force-client-action node also authors a server action on " + reference.getName());
+                command = controllerCommand;
+            }
+            String key = prefix + (command == null ? "interaction-graph" : "interaction-command");
             if (out.containsKey(key)) throw new IOException("Duplicate native actor interaction");
-            out.put(key, org.tortodrone.core.Json.stringify(graph));
+            if (command == null) {
+                var graph = sceneAction(interaction.action, 0, cm, true);
+                org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
+                out.put(key, org.tortodrone.core.Json.stringify(graph));
+                importReport.add("Bound native actor interaction " + action + " on " + reference.getName());
+            } else {
+                out.put(key, command);
+                importReport.add("Bound native force-client-action " + command + " on " + reference.getName());
+            }
             out.put(prefix + "interaction-action", action);
             if (interaction.shape instanceof HandlerConfig.DefaultShape expanded && expanded.expansion != 0)
                 out.put(prefix + "interaction-expansion", safeFloat(expanded.expansion));
-            importReport.add("Bound native actor interaction " + action + " on " + reference.getName());
         }
+    }
+
+    /**
+     * The controller command of a native {@code ActionConfig$ForceClientAction}, or null when the
+     * action is anything else.
+     *
+     * <p>The node's {@code Action} parameter is a {@code ClientActionConfig$ControllerAction} whose
+     * {@code command} the placement authors (the Mission Lobby console says {@code mission}), so
+     * only an activator-targeted, argument-free, dispatchable command is accepted; everything else
+     * is refused rather than approximated.
+     */
+    /**
+     * The controller command an interact-node placement forces, read from its own {@code Command}
+     * parameter.
+     *
+     * <p>The stock editor wires that parameter to
+     * {@code implementation.placeable["Action Handler"]["Action"].action.command}, i.e. the node's
+     * action is a {@code ForceClientAction} whose command the placement authors. Only a dispatchable
+     * command is accepted; anything else is refused instead of exported as a dead string.
+     */
+    private static String placedCommand(PlaceableConfig config, Map<String, Object> arguments) throws IOException {
+        if (config == null || arguments == null || config.parameters == null) return null;
+        String command = null;
+        for (var parameter : config.parameters) {
+            if (!(parameter instanceof com.threerings.config.Parameter.Direct direct) || direct.paths == null) continue;
+            boolean action = false;
+            for (String path : direct.paths)
+                if (path != null
+                        && path.endsWith(
+                                "[" + '"' + "Action Handler" + '"' + "][" + '"' + "Action" + '"' + "].action.command"))
+                    action = true;
+            if (!action) continue;
+            if (!(arguments.get(direct.name) instanceof String value))
+                throw new IOException("Native controller command is not a placement argument: " + direct.name);
+            if (!org.tortodrone.core.world.InteractionState.CONTROLLER_COMMANDS.contains(value))
+                throw new IOException("Unsupported native controller command: " + value);
+            if (command != null && !command.equals(value)) throw new IOException("Ambiguous native controller command");
+            command = value;
+        }
+        return command;
+    }
+
+    private static String stationKind(ActionConfig action) {
+        if (action == null) return null;
+        String name = action.getClass().getSimpleName();
+        return org.tortodrone.core.town.TownCatalog.STATION_KINDS.contains(name) ? name : null;
+    }
+
+    private static String forceClientCommand(ActionConfig action) throws IOException {
+        if (!(action instanceof ActionConfig.ForceClientAction force)) return null;
+        if (!(force.action instanceof com.threerings.tudey.config.ClientActionConfig.ControllerAction controller)
+                || force.target != null
+                        && !(force.target instanceof com.threerings.tudey.config.TargetConfig.Activator))
+            throw new IOException("Unsupported native force-client-action shape");
+        if (controller.command == null
+                || !org.tortodrone.core.world.InteractionState.CONTROLLER_COMMANDS.contains(controller.command))
+            throw new IOException("Unsupported native controller command: " + controller.command);
+        if (controller.argument != null && !controller.argument.isEmpty())
+            throw new IOException("Unsupported native controller argument");
+        return controller.command;
     }
 
     private static void writeArguments(Map<String, String> out, String keyPrefix, Object reference) throws Exception {
@@ -3592,5 +3741,16 @@ public final class SceneContentExport {
             float x,
             float y,
             float rotation,
-            ConfigReference<ActorConfig> actorReference) {}
+            ConfigReference<ActorConfig> actorReference,
+            String controllerCommand) {
+        Binding(
+                String sourceKey,
+                int handlerIndex,
+                float x,
+                float y,
+                float rotation,
+                ConfigReference<ActorConfig> actorReference) {
+            this(sourceKey, handlerIndex, x, y, rotation, actorReference, null);
+        }
+    }
 }

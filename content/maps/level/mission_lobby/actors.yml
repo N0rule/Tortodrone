@@ -7,12 +7,14 @@ actors:
     collision-flags: 8
     collision-mask: 15
     description: Shop/Mission/Items 0-5
+    interaction-action: Interact
     is-static: false
     radius: 1
     facing: -50.00000708320107
     shape: Circle
     speed: 0.66
     tags: ''
+    town-kind: OpenShop
     x: -8.049337
     y: 12.945255
   dynamic_elevator_next_floor_524_-1:
@@ -41,12 +43,14 @@ actors:
     collision-flags: 8
     collision-mask: 15
     description: Shop/Haven/Alchemy Machine
+    interaction-action: Interact
     is-static: false
     radius: 1
     facing: -90.00000250447816
     shape: Circle
     speed: 6
     tags: ''
+    town-kind: OpenCrafter
     x: 5.5
     y: 13.5
   dynamic_misc_arsenal_arsenal_zone_623_-1:
@@ -70,6 +74,8 @@ actors:
     bounds-min-y: -0.49
     collision-flags: 0
     collision-mask: 0
+    interaction-action: Interact
+    interaction-command: mission
     is-static: true
     radius: 0.49
     facing: -90.00000250447816

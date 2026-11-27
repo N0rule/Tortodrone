@@ -1,0 +1,13 @@
+Prepared native identity and default entrance retained. Supported extracted bindings were validated.
+Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
+Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
+Supported actors=6, NPC conversations=0, portal triggers=0
+Supported extracted actor bindings: 5
+Sampled startup spawn table Treasure/Mission/Items at 1042 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Unsupported handler at 623 / 1: com.threerings.tudey.config.HandlerConfig$IntersectionStart
+Unsupported handler at 623 / 2: com.threerings.tudey.config.HandlerConfig$IntersectionStop
+Unsupported handler at 623 / 3: com.threerings.tudey.config.HandlerConfig$Reference
+Bound native station OpenShop on Shop/Mission/Items 0-1
+Bound native station OpenCrafter on Shop/Haven/Alchemy
+Bound native force-client-action mission on Dynamic/Misc/Interact Node/Base
+
