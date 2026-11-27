@@ -222,12 +222,42 @@ per audit, findings recorded in this file; no behaviour change in the same commi
    `box-drop-rates.tsv` oracle (244 of 244 spawn-table names match exactly), report every
    pool whose compiled expectation disagrees, and resolve the six spawn-table names the
    archive flags as missing. Acceptance: a committed mismatch report, each item triaged.
+   *Not started.* The committed form needs one decision: the oracle is cited by file name
+   only, so a "committed mismatch report" can carry our pool ids, our compiled expectation
+   and the size of the disagreement, but not the oracle's own rate rows.
 2. **Constant-divergence audit.** Walk the 70 confirmed (and 32 contested) finds against our
    activity ids, flag bits, marshaller methods and service constants. Every hit is either
    fixed or recorded as an accepted divergence with a reason. This is the class of bug that
-   never throws.
-3. **Scene census.** Join the archive's `scenes.jsonl` inventory to our bundled map ids and
-   produce missing/extra lists. Import nothing; this sizes Phase 9.
+   never throws. *Not started*; same citation constraint as the box-rate audit.
+3. **Scene census — done.** `scripts/content/scene-census.py <scenes.jsonl>` joins the
+   preserved inventory to `content/maps/*/*/map.yml` and prints the missing/extra split;
+   `--check` fails when a bundled map is not in the inventory, i.e. when the inventory is
+   older than the map set. Imported nothing, changed no behaviour.
+
+   Measured against the inventory on 2026-11-27:
+
+   | | |
+   |---|---|
+   | Inventory | 2003 captured scenes, **468 distinct scene ids**, up to 26 versions of one id |
+   | Bundled | 17 maps, all 17 present in the inventory (no extras) |
+   | Missing | **451 scene ids**, all of them unrenderable today |
+
+   | Class | Missing ids |
+   |---|---:|
+   | `LevelSceneConfig` | 392 |
+   | `GuildHallSceneConfig` (+1 alternate spelling) | 44 |
+   | `TownSceneConfig` | 5 |
+   | `TrainingSceneConfig` | 5 |
+   | `DesignSceneConfig` | 3 |
+   | `MissionSceneConfig` | 1 |
+   | `WorldSceneConfig` | 1 |
+
+   This corrects the Gap table's "337 static scene ids (396 including Thetya XML)": the
+   captured inventory alone carries 468 ids across 2003 scene versions, so Phase 9's batch
+   plan is sized at 392 combat floors plus 44 guild halls (a subsystem that is not served),
+   not 337 scenes. Version counts also mean a batch must pin the version it imported; the
+   inventory keeps up to 26 captures of one id, and `native/metadata.properties` records only
+   the one that was used.
 
 ## Phase 1 — loot
 
