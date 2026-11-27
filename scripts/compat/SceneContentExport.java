@@ -38,6 +38,9 @@ public final class SceneContentExport {
     private static final List<Startup> startups = new ArrayList<>();
     private static final Map<String, String> actorTemplateIds = new java.util.LinkedHashMap<>();
     private static final List<ConfigReference<ActorConfig>> actorTemplates = new ArrayList<>();
+    /** Fixed seed for the one sample this exporter still takes, so a bake is reproducible. */
+    private static final long SAMPLE_SEED = 20261127L;
+
     private static com.threerings.projectx.dungeon.data.LevelSceneConfig levelContext;
     private static final Map<String, com.threerings.projectx.config.ProjectXActionConfig.StartConversation>
             scriptedConversations = new TreeMap<>();
@@ -230,10 +233,6 @@ public final class SceneContentExport {
 
     private static List<Binding> collectBindings(ConfigManager cm, TudeySceneModel scene) throws Exception {
         List<Binding> result = new ArrayList<>();
-        var state = new com.threerings.projectx.dungeon.config.SpawnTableConfig.a();
-        state.depth = 0;
-        state.difficulty = com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM;
-        if (scene.aev() instanceof com.threerings.projectx.dungeon.data.LevelSceneConfig level) state.ble = level;
         for (Object raw : scene.aez()) {
             HandlerConfig[] handlers;
             String sourceKey;
@@ -284,7 +283,7 @@ public final class SceneContentExport {
                 var staged = new ArrayList<Binding>();
                 int startupCount = startups.size();
                 try {
-                    collectStartup(cm, staged, sourceKey, hi, x, y, rotation, startup.action, sourceArgs, state, 0);
+                    collectStartup(cm, staged, sourceKey, hi, x, y, rotation, startup.action, sourceArgs, 0);
                     result.addAll(staged);
                 } catch (IOException unsupported) {
                     startups.subList(startupCount, startups.size()).clear();
@@ -294,6 +293,20 @@ public final class SceneContentExport {
             }
         }
         return result;
+    }
+
+    /** Points the client's thread-local random source at a fixed seed for one deterministic sample. */
+    private static void seedTableSampling() throws Exception {
+        Class<?> randoms = Class.forName("com.samskivert.util.Randoms");
+        Object seeded = randoms.getMethod("a", java.util.Random.class).invoke(null, new java.util.Random(SAMPLE_SEED));
+        for (Field field : randoms.getDeclaredFields())
+            if (Modifier.isStatic(field.getModifiers())
+                    && java.lang.ThreadLocal.class.isAssignableFrom(field.getType())) {
+                field.setAccessible(true);
+                ((java.lang.ThreadLocal<Object>) field.get(null)).set(seeded);
+                return;
+            }
+        throw new IOException("Unreadable stock table random source");
     }
 
     /** Expand only native Startup graphs whose leaf is SpawnActor; preserve their authored path. */
@@ -307,7 +320,6 @@ public final class SceneContentExport {
             float rotation,
             ActionConfig action,
             Map<String, Object> sourceArgs,
-            com.threerings.projectx.dungeon.config.SpawnTableConfig.a state,
             int depth)
             throws Exception {
         if (action == null) return;
@@ -323,8 +335,7 @@ public final class SceneContentExport {
                     ? null
                     : cm.a(com.threerings.projectx.dungeon.config.FireActionConfig.class, wrapper.fireAction);
             if (fire == null) throw new IOException("Unresolved startup fire action: " + wrapper.fireAction);
-            collectStartup(
-                    cm, result, sourceKey, handlerIndex, x, y, rotation, fire.action, sourceArgs, state, depth + 1);
+            collectStartup(cm, result, sourceKey, handlerIndex, x, y, rotation, fire.action, sourceArgs, depth + 1);
             return;
         }
         if (action instanceof ActionConfig.SpawnActor spawn) {
@@ -340,19 +351,42 @@ public final class SceneContentExport {
             if (actor == null) throw new IOException("Unresolved startup actor at " + sourceKey);
             result.add(new Binding(sourceKey, handlerIndex, x, y, rotation, bindArguments(spawn.actor, sourceArgs)));
         } else if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn table) {
-            var config = cm.a(com.threerings.projectx.dungeon.config.SpawnTableConfig.class, table.spawnTable);
-            if (config == null) throw new IOException("Unresolved startup spawn table: " + table.spawnTable);
-            var actors = new ArrayList<ConfigReference<ActorConfig>>();
-            config.a(cm, state, null, null, actors::add);
+            // The native table draws one entry per spawn, so a placement table is never sampled
+            // blindly: the table itself is exported and the scene rolls it at start. A table the
+            // engine cannot express yet keeps a sampled representative, and that sample is seeded so
+            // an unchanged scene still imports byte-identically.
+            if (table.spawnTable == null) throw new IOException("Missing startup spawn table at " + sourceKey);
             float c = (float) Math.cos(rotation), s = (float) Math.sin(rotation);
-            for (int i = 0; i < actors.size(); i++)
-                result.add(new Binding(
-                        sourceKey + "/table." + i,
-                        handlerIndex,
-                        x + table.translation.x * c - table.translation.y * s,
-                        y + table.translation.x * s + table.translation.y * c,
-                        (table.relative ? rotation : 0) + table.rotation,
-                        bindArguments(actors.get(i), sourceArgs)));
+            float tx = x + table.translation.x * c - table.translation.y * s;
+            float ty = y + table.translation.x * s + table.translation.y * c;
+            float turn = (table.relative ? rotation : 0) + table.rotation;
+            Map<String, Object> graph;
+            try {
+                graph = sceneTableAction(cm, table.spawnTable, 0);
+            } catch (IOException unsupported) {
+                var config = cm.a(com.threerings.projectx.dungeon.config.SpawnTableConfig.class, table.spawnTable);
+                if (config == null) throw new IOException("Unresolved startup spawn table: " + table.spawnTable);
+                var state = new com.threerings.projectx.dungeon.config.SpawnTableConfig.a();
+                state.depth = 0;
+                state.difficulty = com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM;
+                state.ble = levelContext;
+                seedTableSampling();
+                var actors = new ArrayList<ConfigReference<ActorConfig>>();
+                config.a(cm, state, null, null, actors::add);
+                for (int i = 0; i < actors.size(); i++)
+                    result.add(new Binding(
+                            sourceKey + "/table." + i,
+                            handlerIndex,
+                            tx,
+                            ty,
+                            turn,
+                            bindArguments(actors.get(i), sourceArgs)));
+                importReport.add("Sampled startup spawn table " + table.spawnTable.getName() + " at " + sourceKey
+                        + " from seed " + SAMPLE_SEED + " because the runtime cannot roll it ("
+                        + unsupported.getMessage() + ")");
+                return;
+            }
+            startups.add(new Startup(sourceKey, handlerIndex, tx, ty, turn, graph));
         } else if (action instanceof ActionConfig.Compound compound) {
             if (compound.actions == null) return;
             for (int i = 0; i < compound.actions.length; i++)
@@ -366,7 +400,6 @@ public final class SceneContentExport {
                         rotation,
                         compound.actions[i],
                         sourceArgs,
-                        state,
                         depth + 1);
         } else
             throw new IOException(
