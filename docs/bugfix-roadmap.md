@@ -699,9 +699,10 @@ launch exactly when the scene raises it (the `DOWN` and later-cycle groups stay 
 checks the native fuse 8000, speed 3.5, mask 133 and the hazard detonation on every launch,
 requires a live bullet on the wire for each raised block, and requires a second launch on
 the block's next cycle. **Boundary:** the rockets' damage scales are carried in the payload
-but no test kills a monster with one, and the sampled phase leaves three blocks whose
-muzzle starts inside their own collidable, where the existing muzzle rule detonates the
-rocket on the spot — that rule is shared with every other projectile, not new here.
+but no test kills a monster with one, and at the phase the test samples a few raised
+blocks start their muzzle inside their own collidable, where the existing muzzle rule
+detonates the rocket on the spot — that rule is shared with every other projectile, not new
+here.
 
 **Not verified: the whole thing on screen.** There is still no working GLX here (`Couldn't
 create window`), so "the pot sits on the platform", "the shell detonates" and "the rocket
