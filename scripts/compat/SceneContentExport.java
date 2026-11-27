@@ -2251,7 +2251,12 @@ public final class SceneContentExport {
             if (dot < 0) continue;
             String target = key.substring("actor.".length(), dot);
             String field = key.substring(dot + 1);
-            if (target.isBlank() || field.isBlank() || field.startsWith("startup-state.")) continue;
+            // startup-state and land-action are control keys this exporter reads itself; they
+            // must not become actor fields.
+            if (target.isBlank()
+                    || field.isBlank()
+                    || field.startsWith("startup-state.")
+                    || field.equals("land-action")) continue;
             if (target.equals(name)) {
                 exact.put(field, rules.getProperty(key));
                 continue;
@@ -2522,14 +2527,29 @@ public final class SceneContentExport {
                 "snapTag",
                 "actionableSignal")) addOptional(out, prefix + kebab(name), field(lift, name));
         if (lift.description != null) out.put(prefix + "description", lift.description.getName());
-        for (var handler : lift.handlers)
-            if (handler instanceof HandlerConfig.Signal signal && signal.action != null) {
+        // A landed lift signals once, so its land action rides on either a Signal or a
+        // SignalStart handler; the Bomb Shell authors the SignalStart form, whose stripped name
+        // is empty. Two handlers would make the land action ambiguous, so refuse instead of
+        // picking one.
+        ActionConfig land = null;
+        for (var handler : lift.handlers) {
+            ActionConfig action = null;
+            if (handler instanceof HandlerConfig.Signal signal) action = signal.action;
+            else if (handler instanceof HandlerConfig.SignalStart start) action = start.action;
+            if (action == null) continue;
+            if (land != null) throw new IOException("Ambiguous native lift land action: " + reference.getName());
+            land = action;
+        }
+        if (land != null) {
+            // The engine serves the pot family's land action itself (PotSystem replays the same
+            // captured Pot (Base) handler), so publishing it again would apply the smash twice.
+            if ("engine".equals(rule("actor." + reference.getName() + ".land-action")))
+                importReport.add("Lift land action served by the engine, not exported: " + reference.getName());
+            else
                 out.put(
                         prefix + "land-action",
-                        org.tortodrone.core.world.FireCatalog.actionJson(
-                                FireCatalogExport.readAction(cm, signal.action)));
-                break;
-            }
+                        org.tortodrone.core.world.FireCatalog.actionJson(FireCatalogExport.readAction(cm, land)));
+        }
     }
 
     /**
