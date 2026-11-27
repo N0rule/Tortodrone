@@ -62,6 +62,7 @@ public final class SceneContentLoader {
                         rotation = finite(spec.number("rotation", Float.NaN));
                 spec.config();
                 if (!spec.child().fields().isEmpty()) spec.child().config();
+                controllerCommand(spec);
                 if (spec.text("kind", "").equals("SceneTrigger"))
                     SceneActions.rule(new SceneContent.Entry(key, x, y, rotation, spec));
                 if (spec.text("kind", "").equals("SceneInteraction"))
@@ -164,12 +165,28 @@ public final class SceneContentLoader {
             throw new IllegalArgumentException("Unsupported interaction action");
         if (!spec.fields().containsKey("radius") && !spec.fields().containsKey("bounds-max-x"))
             throw new IllegalArgumentException("Interaction without a native region");
+        controllerCommand(spec);
         String graph = spec.text("interaction-graph", "");
-        if (graph.isEmpty()) throw new IllegalArgumentException("Interaction without an action graph");
+        String command = spec.text("interaction-command", "");
+        if (graph.isEmpty() == command.isEmpty())
+            throw new IllegalArgumentException("Interaction without exactly one action graph or command");
+        if (graph.isEmpty()) return;
         try {
             SceneActions.parse(graph);
         } catch (java.io.IOException invalid) {
             throw new IllegalArgumentException("Invalid interaction action graph", invalid);
         }
+    }
+
+    /** A native {@code ForceClientAction}: the knight's press forces one controller command. */
+    static void controllerCommand(SceneContent.Spec spec) {
+        String command = spec.text("interaction-command", "");
+        if (command.isEmpty()) return;
+        if (!InteractionState.CONTROLLER_COMMANDS.contains(command))
+            throw new IllegalArgumentException("Unsupported controller command " + command);
+        if (!InteractionState.ACTIONS.contains(spec.text("interaction-action", "")))
+            throw new IllegalArgumentException("A controller command needs an interaction action");
+        if (spec.fields().containsKey("interaction-graph"))
+            throw new IllegalArgumentException("An interaction runs a graph or a command, not both");
     }
 }

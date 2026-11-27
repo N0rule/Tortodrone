@@ -480,6 +480,18 @@ public final class SceneSimulation {
     public synchronized boolean interactActor(int id, int player) {
         return entities.interactActor(id, player, entities.lastStamp());
     }
+    /** The controller command this actor's own prompt forces on the knight, or null. */
+    public synchronized String actorCommand(int id) {
+        return entities.controllerCommand(id);
+    }
+    /** The controller command one addressed prop entry forces on the knight, or null. */
+    public synchronized String entryCommand(String entryKey) {
+        return entities.controllerCommand(entryKey);
+    }
+    /** The published state of one live actor, for a source that has to name it on the wire. */
+    public synchronized ActorState actor(int id) {
+        return entities.actor(id);
+    }
 
     public synchronized ActorState station(String kind) {
         return entities.station(kind);

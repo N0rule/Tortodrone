@@ -95,6 +95,15 @@ final class TownHandler {
         responder.send(() -> responder.codec().townDialog(responder.oid(), place, station, source, created, service));
     }
 
+    /** A mission lobby is the pre-mission staging room: it places the same station actors a town
+     *  does, so its authored shops, crafting machines and Arsenal are served there. The mission
+     *  floors themselves are not, because only the lobby floor is authored as `LOBBY` in the
+     *  imported gate route. */
+    private boolean lobby() {
+        var run = session.currentScene().run();
+        return run != null && run.type().equals("LOBBY");
+    }
+
     private void publishShop() throws IOException {
         var knight = session.selectedKnight();
         var goods = session
@@ -293,7 +302,7 @@ final class TownHandler {
             store.worldProfile(knight.name(), session.authRevision(), profile);
             boolean staff = session.gameMasterRole();
             var map = session.currentScene().map();
-            if (!map.town() && !map.kind().equals("training") && !staff)
+            if (!map.town() && !map.kind().equals("training") && !lobby() && !staff)
                 throw new IOException("This operation requires a town");
             var town = store.services().town(rules);
             TownStore.Result result;
@@ -314,7 +323,7 @@ final class TownHandler {
                 responder.confirmed(listener.requestId());
                 return true;
             } else if (open) {
-                if (!map.town() || a.size() != 1 || request.method() < 1 || request.method() > 4)
+                if (!map.town() && !lobby() || a.size() != 1 || request.method() < 1 || request.method() > 4)
                     throw new IOException("Invalid town service");
                 String kind = switch (request.method()) {
                     case 1 -> "OpenAccessorizer";

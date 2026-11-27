@@ -211,7 +211,10 @@ final class SceneEntity {
             throw new IllegalArgumentException("Native combat behavior requires a monster actor");
         interactive = content.conversations().containsKey(spec.text("dialogue", config.name()))
                 || spec.fields().containsKey("town-station")
-                || spec.fields().containsKey("town-kind");
+                || spec.fields().containsKey("town-kind")
+                // A native ForceClientAction prompt has no dialogue and no station: the press
+                // itself is the whole interaction, so the command is what makes the actor a target.
+                || spec.fields().containsKey("interaction-command");
         x = binding.x();
         y = binding.y();
         rotation = binding.rotation();

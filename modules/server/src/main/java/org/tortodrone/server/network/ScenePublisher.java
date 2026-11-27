@@ -362,8 +362,16 @@ final class ScenePublisher {
                 // opens the conversation or applies the objective exactly as the native handler does.
                 if (own.interaction() == null
                         || !entryTarget.equals(own.interaction().entryKey())) return;
+                // A native ForceClientAction answers the press with one controller command on this
+                // connection, exactly as the stock node's authored Command parameter says.
+                String command = scene.simulation().entryCommand(entryTarget);
                 scene.simulation()
                         .interact(entryTarget, session.currentProfile().worldId());
+                if (command != null)
+                    session.responder()
+                            .send(() -> session.responder()
+                                    .codec()
+                                    .placedControllerAction(session.connectionOid(), command, entryTarget));
                 return;
             }
             int target = session.membership().takeInteraction();
@@ -421,8 +429,16 @@ final class ScenePublisher {
                 } else if (own.interaction() != null && own.interaction().actorId() == target) {
                     // A native actor-bound handler that is not a conversation: Razwog's mission
                     // handler speaks an ActorChat from the actor itself, so run the exported graph.
+                    // A ForceClientAction prompt instead forces one controller command here.
+                    String command = scene.simulation().actorCommand(target);
+                    var placement = command == null ? null : scene.simulation().actor(target);
                     scene.simulation()
                             .interactActor(target, session.currentProfile().worldId());
+                    if (command != null)
+                        session.responder()
+                                .send(() -> session.responder()
+                                        .codec()
+                                        .controllerAction(session.connectionOid(), command, placement));
                 }
             }
             if (session.tutorialFloorDue(stamp)) return;

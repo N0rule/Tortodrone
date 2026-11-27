@@ -889,9 +889,14 @@ public final class SceneEntities implements SceneWeapons.Targets {
                 .orElse(null);
         if (entry == null) return false;
         if (players.stream().noneMatch(p -> p.id() == player)) return false;
+        String graph = entry.spec().text("interaction-graph", "");
+        // A native ForceClientAction has no server-side graph: the press itself is the outcome and
+        // the connection that asked receives the command.
+        if (graph.isEmpty())
+            return !entry.spec().text("interaction-command", "").isEmpty();
         SceneActions.Action action;
         try {
-            action = SceneActions.parse(entry.spec().text("interaction-graph", ""));
+            action = SceneActions.parse(graph);
         } catch (java.io.IOException invalid) {
             throw new IllegalArgumentException("Invalid interaction action graph", invalid);
         }
@@ -908,7 +913,9 @@ public final class SceneEntities implements SceneWeapons.Targets {
         var spec = specification(id);
         if (spec == null) return false;
         String graph = spec.text("interaction-graph", "");
-        if (graph.isEmpty()) return false;
+        // A native ForceClientAction prompt: the press is answered with a client command instead
+        // of a server-side graph, so there is nothing to run here.
+        if (graph.isEmpty()) return !spec.text("interaction-command", "").isEmpty();
         if (players.stream().noneMatch(p -> p.id() == player)) return false;
         SceneActions.Action action;
         try {
@@ -917,6 +924,26 @@ public final class SceneEntities implements SceneWeapons.Targets {
             throw new IllegalArgumentException("Invalid actor interaction action graph", invalid);
         }
         return actions.perform(action, stamp, "actor:" + id, "actor:" + player);
+    }
+
+    /** The native controller command a scene actor's own prompt forces, or null. */
+    String controllerCommand(int id) {
+        var spec = specification(id);
+        return spec == null ? null : controllerCommand(spec);
+    }
+
+    /** The native controller command one addressed prop entry forces, or null. */
+    String controllerCommand(String entryKey) {
+        return interactionPoints.stream()
+                .filter(point -> point.key().equals(entryKey))
+                .map(point -> controllerCommand(point.spec()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String controllerCommand(SceneContent.Spec spec) {
+        String command = spec.text("interaction-command", "");
+        return command.isEmpty() ? null : command;
     }
 
     void drainPending() {

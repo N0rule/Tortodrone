@@ -424,6 +424,11 @@ public final class SessionCodec extends WireWriter {
         return knightCodec.controllerAction(oid, command, source);
     }
 
+    /** A placed prop forces the same client action, sourced by its native entry key. */
+    public byte[] placedControllerAction(int oid, String command, String entryKey) throws IOException {
+        return knightCodec.placedControllerAction(oid, command, entryKey);
+    }
+
     public byte[] balances(int oid, WorldProfile profile) throws IOException {
         return knightCodec.balances(oid, profile);
     }

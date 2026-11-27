@@ -254,9 +254,11 @@ public final class KnightCodec extends WireWriter {
         });
     }
 
+    /** The one client action the server forces: a native {@code ControllerAction} command whose
+     *  source is either a published actor or, for a placed prop, its own native entry key. */
     public byte[] controllerAction(int oid, String command, ActorState source) throws IOException {
-        if (!java.util.Set.of("forge", "show_arsenal_station", "auction", "new_mission")
-                .contains(command)) throw new IOException("Unsupported controller action");
+        if (!org.tortodrone.core.world.InteractionState.CONTROLLER_COMMANDS.contains(command))
+            throw new IOException("Unsupported controller action");
         return frame(out -> {
             eventHeader(out, "MessageEvent", oid);
             string(out, "forceClientAction");
@@ -266,6 +268,25 @@ public final class KnightCodec extends WireWriter {
             string(out, command);
             string(out, "");
             sourceKey(out, source);
+        });
+    }
+
+    /** The same action sourced by a native placeable entry, which has no actor to name. */
+    public byte[] placedControllerAction(int oid, String command, String entryKey) throws IOException {
+        if (!org.tortodrone.core.world.InteractionState.CONTROLLER_COMMANDS.contains(command))
+            throw new IOException("Unsupported controller action");
+        if (entryKey == null || !entryKey.matches("[0-9]+"))
+            throw new IOException("Placed controller action has no numeric entry identity");
+        return frame(out -> {
+            eventHeader(out, "MessageEvent", oid);
+            string(out, "forceClientAction");
+            out.writeBoolean(true);
+            out.writeInt(2); // MessageEvent's declared Object[] field.
+            type(out, "com.threerings.tudey.config.ClientActionConfig$ControllerAction");
+            string(out, command);
+            string(out, "");
+            type(out, "com.threerings.tudey.data.EntityKey$Entry");
+            value(out, Integer.parseInt(entryKey));
         });
     }
 
