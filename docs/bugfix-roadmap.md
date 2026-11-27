@@ -26,14 +26,14 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 15 | Recon modules not interactable | Phase 2 (`01f6aa49`, `8252bca5`; imported, not seen on screen) |
 | 21 | Snipes and Lab Slime Pet inert | Phase 2, refused in part: `Agent.behavior` has no data, Snipes needs a Haven source, the pet is in no bundled map |
 | 9 | Spike wall re-seals, softlock | Phase 4, not done: the cause is not established (see Phase 4 notes) |
-| 18 | Ironclaw rockets dead, boxes missing | Phase 4, refused: the rocket is a native `Bullet` actor the engine has no kind for |
+| 18 | Ironclaw rockets dead, boxes missing | Fixed, Phase 5 (`428d6a6c`, `eb3104af`): the trap's native UP action spawns the rocket `Bullet`; proven by `RocketBlockRocketsTest`, not seen on screen |
 | 19 | Stop Rockets button dead | Phase 4, in part (`bd6d2e7b`): the press reaches the rocket blocks and holds them down; the rockets themselves are #18 |
 | 20 | Cog toggle walls dead | Phase 4, refused: the installed client keeps no link between the cog and the wall (see notes) |
 | 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`; proven by `WildwoodsShrubTest`, not seen on screen) |
 | 25 | Wildwoods thorns, Snarbolax, no spawns | Phase 4 in part (bushes, #24); thorns, Snarbolax and spawns remain Phase 7 |
-| 4 | Thrown pots fly to the map bottom | Phase 5 |
-| 5 | Bomb Shell behaves like a statue | Phase 5 |
-| 12 | Heat Bubbles jerky | Phase 5 |
+| 4 | Thrown pots fly to the map bottom | Fixed, Phase 5 (`e5f60a53`; the client's own tile elevation, proven by `ThrownLiftFloorTest`) |
+| 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`; proven by `BombShellLandTest`, not seen on screen) |
+| 12 | Heat Bubbles jerky | Open decision 1: no such actor in the installed client or in `content/`; skipped, see Phase 5 notes |
 | 22 | Haven always instance 10 | Phase 6 |
 | 23 | Mission Lobby non-functional | Phase 6 |
 
@@ -629,17 +629,115 @@ Both commits were verified with `-PdeploymentOutput` into a disposable tree inst
 touching `dist/`. The owner's real deployment needs a fresh candidate build (or a manifest
 history refresh) before it will accept the new rules file.
 
-## Phase 5 — items and projectiles
+## Phase 5 — items and projectiles (`e5f60a53`, `d9ba48f6`, `428d6a6c`, `14b1c9ee`, `eb3104af`; two of three items)
 
-1. Export tile elevation (or derive floor Z from `collision.bin`) so a thrown lift
-   publishes `floorZ + height` and lands on the floor. Today it publishes only
-   `player.lift-height`, so pots are drawn below the map on every raised layer.
-2. Add a `Bullet` actor kind plus Bomb Shell's land action: thrown like a pot, flies like
-   a rocket (`Dynamic/Lift Objects/Parts/Bomb Shell (Bullet)`, speed 12, fuse 750),
-   detonates on impact with its native damage region and impulse.
-3. Heat Bubble: the actor appears in neither the installed client nor our content — first
-   establish which enemy the owner means, then add per-tick homing with turn-rate-limited
-   facing instead of snapped rotations.
+1. [x] Tile elevation: `collision.bin` version 3 carries the client's own per-floor tile
+   elevation, so a thrown lift publishes `floorZ + height` and lands on the floor
+   (`e5f60a53`, proven by `ThrownLiftFloorTest`).
+2. [x] `Bullet` and the Bomb Shell: the projectile wire kind already existed; what the
+   shell needed was its `SignalStart` land action, which the exporter now publishes
+   (`d9ba48f6`, `14b1c9ee`, proven by `BombShellLandTest`). The same handler export
+   reopened and closed Phase 4's #18: the rocket blocks' native `state.2.action` launches
+   their `Bullet` (`428d6a6c`, `eb3104af`, proven by `RocketBlockRocketsTest`).
+3. [ ] Heat Bubble: **skipped, open decision 1.** No such actor exists in the installed
+   client's actor configs or in `content/`, so homing would be invented (see notes; the
+   evidence that would settle it is recorded there).
+
+Acceptance: a thrown pot follows the raised floor, a landed Bomb Shell spawns its native
+bullet and that bullet detonates with the client's damage and impulse, and Ironclaw's
+rocket blocks fire again. **All three met at simulation level; nothing was seen on screen.**
+
+### Phase 5 notes
+
+**Elevation (#4).** The floor height was never missing from the client, only from our
+packs: a scene's layout authors a tile elevation per floor cell, and `collision.bin`
+version 3 now stores it (`MapCollision.floorElevation`, `SceneCollision.floorElevationAt`).
+Scene 337 has 16 275 floor cells, histogram `{1:108, 2:30, 3:1078, 4:35, 5:231, 6:5092,
+7:146, 8:117, 9:1326, 12:7609, 13:72, 15:237, 17:34, 18:117, 19:12, 21:31}`; the tile at
+(6,0) is 12 and at (2,0) is 6, which is what the test asserts. The client draws a lift at
+`elevation * elevation_scale`, and the installed build's `rsrc/config/tudey/` directory is
+empty, so nothing overrides the compiled default: `com.threerings.tudey.util.p.hl(1)`
+returns 0.5 and `hl(2)` returns 1.0, i.e. the accessor multiplies by 0.5. It is persisted
+once, as `player.elevation-scale: 0.5` in `content/shared/combat.yml`, because it is a
+property of the client, not of a map. `LiftSystem` starts a throw at
+`floorZ + player.lift-height`, clamps the fall to the floor, lands on it, and puts a dropped
+lift on it too; a cell with
+no floor tile keeps elevation 0, so nothing changes where the client had nothing to say.
+Old packs read as elevation 0 (`MapCollisionCodec` versions 1 and 2), so no shipped map
+silently changed.
+
+**Bullet and the Bomb Shell (#5).** The shell is a `DungeonLift` (speed 5, throw time 1 ms,
+fall speed 10, fuse 1500, throwable, thrown collision 512/1) whose single handler is a
+`HandlerConfig$SignalStart` around `Compound[SpawnActor(Dynamic/Lift Objects/Parts/Bomb
+Shell (Bullet))]`; the part is a `DungeonActorConfig$Bullet` (fuse 750, speed 12,
+`startMoving`, circle .4, collision 512/mask 141) that detonates with
+`DamageRegionFromPoint` (mask 129, the client-evaluated Bomb Base +10 amount, reacting
+flags 2, and a level 2 impulse of 4 units over 500 ms). Two things were in the way. The
+exporter only accepted `HandlerConfig$Signal` as a lift's land action, so a `SignalStart`
+shell would have landed silently; it now accepts either form and **refuses** a lift that
+authors two, rather than picking one. And the pot family's land graph is already served by
+`PotSystem` from the captures, so the same rule file keeps the native graph out of the
+content (`actor.<config>.land-action=engine`, reported per lift in the import report) —
+otherwise a landed pot would smash, and apply its torch or slick, twice.
+
+**Ironclaw's rockets (#18), reopened and closed.** Phase 4 refused this because the rocket
+is a native `Bullet`; the wire kind was in fact already implemented (`SceneActorWire`
+`BULLET`, `SceneShots`), so the missing half was the trigger. Ironclaw's rocket block is a
+`Trap` whose handler is a `DungeonHandlerConfig$TrapState`, i.e. an action the client runs
+when the trap enters a state: on `state = UP` it runs
+`Conditional(Tagged("")) { SpawnActor(rocket, Type=Fire) } else { same, Type=Normal }`.
+`SceneLogic` already tracked the state and set the flags for it; it now also runs an
+exported `state.<ordinal>.action` on the change, and the exporter publishes that graph only
+when every node in it is executable — an unsupported leaf is named in
+`native/import-report.txt` instead of landing in content as an inert no-op. The guard is
+`ConditionConfig$Tagged` with a blank tag: a tagged condition selects the actors carrying
+that tag, a blank tag names none, so the guard is statically false and the else branch is
+what runs. Both authored branches spawn the same rocket and the placement authors
+`Fire Probability 0.0`, so that reading is outcome-insensitive here; leaving it unresolved
+would have stalled the whole state action. `RocketBlockRocketsTest` requires the block to
+launch exactly when the scene raises it (the `DOWN` and later-cycle groups stay silent),
+checks the native fuse 8000, speed 3.5, mask 133 and the hazard detonation on every launch,
+requires a live bullet on the wire for each raised block, and requires a second launch on
+the block's next cycle. **Boundary:** the rockets' damage scales are carried in the payload
+but no test kills a monster with one, and the sampled phase leaves three blocks whose
+muzzle starts inside their own collidable, where the existing muzzle rule detonates the
+rocket on the spot — that rule is shared with every other projectile, not new here.
+
+**Not verified: the whole thing on screen.** There is still no working GLX here (`Couldn't
+create window`), so "the pot sits on the platform", "the shell detonates" and "the rocket
+flies" are simulation- and content-level facts. The rockets' speed, the shell's detonation
+and the floor heights are the client's own numbers; their appearance is not.
+
+**Heat Bubble (#12) — skipped, and what would settle it.** The name matches no actor in
+the installed client: `rsrc/config/actor.dat` (the client's actor config snapshot, gzip
+after an 8-byte header) holds 5 434 distinct slash-bearing config name strings and the only
+bubble-bearing ones are
+`Monster Attacks/Shield Bubble`, `Character/NPC/Monster/Gremlin/Parts/Bubble Shield` and the
+`Dynamic/Help Bubble` family, while the heat-bearing ones are the Ember Wells, the Ember
+consumables and the Heat treasure rows. No bundled map places an actor by that name either,
+and `content/` has never contained one, so there is nothing to make less jerky. Settling it
+needs one of: the exact config name the owner's client shows (its actor config path, e.g.
+`Dynamic/...` or `Character/NPC/Monster/...`), or the scene id/floor name it was seen on
+plus the monster it was attacking. With either, the plan already written here applies —
+per-tick homing with turn-rate-limited facing instead of snapped rotations — and it can be
+proved against that floor instead of guessed.
+
+**Verification commands for this phase.**
+
+```sh
+./gradlew build -PdeploymentOutput=/tmp/p5build --offline
+./gradlew testUnit -PunitTests=BombShellLandTest,RocketBlockRocketsTest --offline
+./gradlew testUnit -PunitTests=RocketBlockButtonTest,ThrownLiftFloorTest,SceneFloorTest,MapCollisionTest --offline
+./gradlew compileMapsFromSource -PgameDir="<install>" -Ponly=ancient_generator -PreplaceMaps -PdeploymentOutput=<disposable>
+```
+
+Both re-imports were run twice into disposable deployment trees and compared with `diff -r`
+(byte-identical); `scripts/check-map-import-determinism.sh` was not used because it builds
+into `dist/`, which still carries the manifest conflict recorded in the Phase 4 notes, so
+every build and test above ran with `-PdeploymentOutput` into a disposable tree.
+`SharedMechanicsTest` fails at `baa16a98` as well (`ancient_generator`'s `shared` list has
+no `mechanics` key, so the shared merge never runs); it is pre-existing and was not
+touched.
 
 ## Phase 6 — town and lobby
 
@@ -735,6 +833,9 @@ Traps when importing:
 - `5f742817` — content layering rule; loot is a shared table, not per map.
 - `25c3fe29` — scene depth is a first-class loot input.
 - `9f362702` — legacy item audit recorded once, with the test that pins it.
+- `e5f60a53`, `d9ba48f6`, `428d6a6c`, `14b1c9ee`, `eb3104af` — Phase 5 kept two of three
+  items. Elevation, the Bomb Shell and Phase 4's refused #18 are done; #12 stays open
+  because the installed client holds no actor by that name.
 - `1e2d6427`, `bd6d2e7b` — Phase 4 stopped after the bushes and the Stop Rockets button:
   the rockets need a verified `Bullet` wire kind, the cog walls have no client-side link
   left, and the spike seal needs its failing trigger identified before anything is latched.
