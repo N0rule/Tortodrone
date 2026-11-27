@@ -29,8 +29,10 @@ public final class SceneCollisionTool {
         System.out.println("Using client: " + game);
         var manager = config(game);
         int count = 0;
-        try (var paths = Files.list(Path.of(rest.get(1)))) {
-            for (Path folder : paths.sorted().toList()) {
+        // A maps root holds one directory per map category and each of those one per map, so the
+        // walk has to descend; listing the root alone found no scene at all.
+        for (Path folder : mapFolders(Path.of(rest.get(1)))) {
+            try {
                 Path nativeDir = folder.resolve("native");
                 if (!Files.isRegularFile(nativeDir.resolve("scene.dat"))) continue;
                 Path staticCollision = nativeDir.resolve("static-collision.properties");
@@ -47,19 +49,32 @@ public final class SceneCollisionTool {
                 SceneCollisionExport.export(manager, scene, nativeDir);
                 CollisionPackExport.export(folder);
                 Files.deleteIfExists(staticCollision);
-                var metadata = nativeDir.resolve("metadata.properties");
-                var props = new java.util.Properties();
-                try (var in = Files.newInputStream(metadata)) {
-                    props.load(in);
-                }
-                props.remove("sha256.static-collision.properties");
-                try (var out = Files.newOutputStream(metadata)) {
-                    props.store(out, "Generated exact collision");
-                }
                 count++;
+            } catch (IOException failure) {
+                throw new IOException(folder + ": " + failure.getMessage(), failure);
             }
         }
         System.out.println("PASS: generated exact collision for " + count + " map(s)");
+    }
+
+    /** Every map folder under a maps root, whether or not a category directory wraps it. */
+    private static java.util.List<Path> mapFolders(Path root) throws IOException {
+        var folders = new java.util.ArrayList<Path>();
+        try (var children = Files.list(root)) {
+            for (Path child : children.sorted().toList()) {
+                if (!Files.isDirectory(child)) continue;
+                if (Files.isRegularFile(child.resolve("native/scene.dat"))) {
+                    folders.add(child);
+                    continue;
+                }
+                try (var nested = Files.list(child)) {
+                    for (Path map : nested.sorted().toList())
+                        if (Files.isDirectory(map) && Files.isRegularFile(map.resolve("native/scene.dat")))
+                            folders.add(map);
+                }
+            }
+        }
+        return folders;
     }
 
     private static ConfigManager config(Path game) throws Exception {

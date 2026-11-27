@@ -57,16 +57,26 @@ public final class MapCollision {
     private final long[] tileKeys;
     private final int[] tileMasks;
     private final long[] floorKeys;
+    private final int[] floorElevations;
     private final List<Shape> shapes;
     private final Bounds bounds;
     private final Grid grid;
     private final String layoutHash;
 
     MapCollision(
-            long[] tileKeys, int[] tileMasks, long[] floorKeys, List<Shape> shapes, Bounds bounds, String layoutHash) {
+            long[] tileKeys,
+            int[] tileMasks,
+            long[] floorKeys,
+            int[] floorElevations,
+            List<Shape> shapes,
+            Bounds bounds,
+            String layoutHash) {
+        if (floorElevations.length != floorKeys.length)
+            throw new IllegalArgumentException("Floor elevation count does not match the floor cells");
         this.tileKeys = tileKeys;
         this.tileMasks = tileMasks;
         this.floorKeys = floorKeys;
+        this.floorElevations = floorElevations;
         this.shapes = List.copyOf(shapes);
         this.bounds = bounds;
         this.layoutHash = layoutHash;
@@ -87,6 +97,23 @@ public final class MapCollision {
 
     long[] floorKeys() {
         return floorKeys.clone();
+    }
+
+    /** Native tile elevations, parallel to {@link #floorKeys()}; zero when a cell is not a tile. */
+    int[] floorElevations() {
+        return floorElevations.clone();
+    }
+
+    /** Native elevation units of the floor tile under the point, or zero when there is none. */
+    public int floorElevation(int x, int y) {
+        int index = Arrays.binarySearch(floorKeys, key(x, y));
+        return index < 0 ? 0 : floorElevations[index];
+    }
+
+    /** Native elevation units of the floor tile under a world point, or zero when there is none. */
+    public int floorElevationAt(float x, float y) {
+        if (!Float.isFinite(x) || !Float.isFinite(y)) return 0;
+        return floorElevation(floorInt(x), floorInt(y));
     }
 
     List<Shape> shapes() {

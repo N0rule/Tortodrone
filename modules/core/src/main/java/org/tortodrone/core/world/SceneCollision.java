@@ -6,21 +6,24 @@ import java.util.*;
 
 /** Immutable native static-collision metadata for projectile profiles. */
 public final class SceneCollision {
-    private static final SceneCollision EMPTY = new SceneCollision(Map.of(), Set.of(), List.of(), false);
+    private static final SceneCollision EMPTY = new SceneCollision(Map.of(), Map.of(), List.of(), false);
     private final Map<Long, Integer> tiles;
-    private final Set<Long> floorCells;
+    /** Native floor cells by coordinate, valued with the tile's elevation in scene units. */
+    private final Map<Long, Integer> floorCells;
+
     private final List<Obstacle> floorShapes;
     private final List<Obstacle> obstacles;
     private final Grid grid;
     private final boolean present;
 
-    private SceneCollision(Map<Long, Integer> tiles, Set<Long> floorCells, List<Obstacle> obstacles, boolean present) {
+    private SceneCollision(
+            Map<Long, Integer> tiles, Map<Long, Integer> floorCells, List<Obstacle> obstacles, boolean present) {
         this(tiles, floorCells, List.of(), obstacles, present);
     }
 
     SceneCollision(
             Map<Long, Integer> tiles,
-            Set<Long> floorCells,
+            Map<Long, Integer> floorCells,
             List<Obstacle> floorShapes,
             List<Obstacle> obstacles,
             boolean present) {
@@ -29,7 +32,7 @@ public final class SceneCollision {
         // of microseconds; a monster path search performs thousands of them and stalled the scene
         // tick for seconds. HashMap/HashSet treeify the long probe chain instead of scanning it.
         this.tiles = Collections.unmodifiableMap(new HashMap<>(tiles));
-        this.floorCells = Collections.unmodifiableSet(new HashSet<>(floorCells));
+        this.floorCells = Collections.unmodifiableMap(new HashMap<>(floorCells));
         this.floorShapes = List.copyOf(floorShapes);
         this.obstacles = List.copyOf(obstacles);
         this.grid = new Grid(this.obstacles);
@@ -274,7 +277,7 @@ public final class SceneCollision {
     public boolean floorSupported(float x, float y) {
         if (!present || !Float.isFinite(x) || !Float.isFinite(y)) return false;
         try {
-            if (floorCells.contains(key(floor(x), floor(y)))) return true;
+            if (floorCells.containsKey(key(floor(x), floor(y)))) return true;
             var point = new Circle(new Point(x, y), 0);
             return floorShapes.stream()
                     .anyMatch(shape -> shape.bounds.near(x, y, 0) && intersects(shape.geometry, point));
@@ -283,14 +286,28 @@ public final class SceneCollision {
         }
     }
 
+    /** Native elevation units of the floor tile under the point, or zero when it has no tile. */
+    public int floorElevation(int x, int y) {
+        Integer elevation = floorCells.get(key(x, y));
+        return elevation == null ? 0 : elevation;
+    }
+
+    /** Native elevation units of the floor tile under a world point. */
+    public int floorElevationAt(float x, float y) {
+        if (!Float.isFinite(x) || !Float.isFinite(y)) return 0;
+        return floorElevation(floor(x), floor(y));
+    }
+
     /** Builds the projectile/entity view from the single compiled collision artifact. */
     public static SceneCollision fromMapCollision(MapCollision source) {
         var tiles = new HashMap<Long, Integer>(Math.max(16, source.tileCount() * 4 / 3));
         var keys = source.tileKeys();
         var masks = source.tileMasks();
         for (int i = 0; i < keys.length; i++) tiles.put(keys[i], masks[i]);
-        var floors = new HashSet<Long>(Math.max(16, source.floorKeys().length * 4 / 3));
-        for (long key : source.floorKeys()) floors.add(key);
+        var floorKeys = source.floorKeys();
+        var floorElevations = source.floorElevations();
+        var floors = new HashMap<Long, Integer>(Math.max(16, floorKeys.length * 4 / 3));
+        for (int i = 0; i < floorKeys.length; i++) floors.put(floorKeys[i], floorElevations[i]);
         var floorShapes = new ArrayList<Obstacle>();
         var obstacles = new ArrayList<Obstacle>();
         for (var shape : source.shapes()) {

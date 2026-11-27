@@ -183,6 +183,19 @@ public final class SceneEntities implements SceneWeapons.Targets {
     SceneCollision staticCollision() {
         return staticCollision;
     }
+    /** The client's {@code tudey/scene.properties elevation_scale} when the map omits it. The
+     *  installed build ships no such file, so the accessor default 0.5 is what it resolves. */
+    static final float DEFAULT_ELEVATION_SCALE = .5f;
+
+    /** World z of the floor under a point, from the native tile elevation of the scene pack.
+     *  Knights carry no z on the wire: the client resolves the floor itself, so a server-published
+     *  z is absolute world space and must add this. A point with no tile stays at zero. */
+    float floorZ(float x, float y) {
+        int elevation = staticCollision.floorElevationAt(x, y);
+        return elevation == 0
+                ? 0
+                : elevation * content.stats().getOrDefault("player.elevation-scale", DEFAULT_ELEVATION_SCALE);
+    }
 
     int pawnCollisionMask() {
         return pawnCollisionMask;

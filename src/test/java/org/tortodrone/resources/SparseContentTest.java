@@ -104,6 +104,10 @@ public final class SparseContentTest {
                 // prepared spawn fields omit them and the 0078b50 baseline predates the
                 // shared combat table. Their values have dedicated targeting regressions.
                 historical.keySet().removeIf(raw -> raw.toString().startsWith("monster."));
+                // The tudey elevation scale is a deliberate additive shared constant: the
+                // 0078b50 baseline predates the shared combat table. ThrownLiftFloorTest pins
+                // the value and the lift z it produces, so keep it out of the scene baseline.
+                historical.keySet().removeIf(raw -> raw.toString().equals("player.elevation-scale"));
                 // The restored native DumbSwitch startup states are a deliberate additive
                 // import. Their authored values have dedicated checks in the stateful-camera
                 // regression; keep the inherited scene baseline independent of them.

@@ -63,7 +63,9 @@ final class LiftSystem {
         e.rotation = e.direction = player.rotation();
         e.thrownAt = stamp;
         scene.moved(e);
-        e.z = scene.content().stats().getOrDefault("player.lift-height", 0f);
+        // The native launch height is relative to the floor, and the client draws a lift at the
+        // absolute z the server publishes. A raised layer therefore needs its tile elevation too.
+        e.z = scene.floorZ(e.x, e.y) + scene.content().stats().getOrDefault("player.lift-height", 0f);
     }
 
     void dropLift(int id, ActorState player, int stamp) {
@@ -79,7 +81,6 @@ final class LiftSystem {
                 : null;
         e.carrier = 0;
         e.flags &= ~6;
-        e.z = 0;
         float distance = (ScenePortals.PAWN_RADIUS + e.spec.number("radius", 0)) * 1.01f;
         var target = snapTarget(e, player);
         float x = target == null ? player.x() + (float) Math.cos(player.rotation()) * distance : target.x;
@@ -92,6 +93,7 @@ final class LiftSystem {
             e.y = player.y();
         }
         scene.moved(e);
+        e.z = scene.floorZ(e.x, e.y);
         e.dropPoint = new SceneLiftState.Point(e.x, e.y);
         e.rotation = e.direction = player.rotation();
         e.faction = player.id();
@@ -159,9 +161,10 @@ final class LiftSystem {
                 break;
             }
         }
+        float floor = scene.floorZ(e.x, e.y);
         if (stamp - e.thrownAt >= e.spec.integer("throw-time", 0))
-            e.z = Math.max(0, e.z - e.spec.number("fall-speed", 0) * elapsed);
-        if (collided || e.z <= 0 || stamp - e.thrownAt >= e.spec.integer("fuse", 0)) land(e, stamp);
+            e.z = Math.max(floor, e.z - e.spec.number("fall-speed", 0) * elapsed);
+        if (collided || e.z <= floor || stamp - e.thrownAt >= e.spec.integer("fuse", 0)) land(e, stamp);
     }
 
     private void land(SceneEntity e, int stamp) {

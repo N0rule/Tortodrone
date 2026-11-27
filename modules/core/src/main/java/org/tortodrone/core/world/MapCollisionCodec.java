@@ -28,7 +28,9 @@ import java.util.zip.GZIPOutputStream;
  */
 public final class MapCollisionCodec {
     private static final int MAGIC = 0x54444d43; // "TDMC"
-    private static final int VERSION = 2;
+    /** Version 3 adds the native per-floor-tile elevation; versions 1 and 2 read as elevation zero. */
+    private static final int VERSION = 3;
+
     private static final int MAX_TILES = 1_000_000, MAX_FLOORS = 1_000_000, MAX_SHAPES = 100_000;
     private static final int MAX_BYTES = 16 * 1024 * 1024;
 
@@ -62,12 +64,15 @@ public final class MapCollisionCodec {
             tileMasks[i] = integer(p, prefix + "mask");
         }
         var floorKeys = new long[floors];
+        var floorElevations = new int[floors];
         for (int i = 0; i < floors; i++) {
             String prefix = "floor." + i + ".";
             floorKeys[i] = MapCollision.key(integer(p, prefix + "x"), integer(p, prefix + "y"));
+            // A pre-elevation exporter omits the field; a flat floor is elevation zero.
+            floorElevations[i] = integer(p, prefix + "elevation", 0);
         }
         sort(tileKeys, tileMasks);
-        Arrays.sort(floorKeys);
+        sort(floorKeys, floorElevations);
         var shapes = new ArrayList<MapCollision.Shape>(shapeCount + 16);
         float[] extent = {
             Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY
@@ -98,6 +103,7 @@ public final class MapCollisionCodec {
                 tileKeys,
                 tileMasks,
                 floorKeys,
+                floorElevations,
                 shapes,
                 new MapCollision.Bounds(extent[0], extent[1], extent[2], extent[3]),
                 hash);
@@ -201,7 +207,11 @@ public final class MapCollisionCodec {
             }
             int floors = count(in, MAX_FLOORS);
             var floorKeys = new long[floors];
-            for (int i = 0; i < floors; i++) floorKeys[i] = in.readLong();
+            var floorElevations = new int[floors];
+            for (int i = 0; i < floors; i++) {
+                floorKeys[i] = in.readLong();
+                if (version >= 3) floorElevations[i] = in.readInt();
+            }
             int shapeCount = count(in, MAX_SHAPES);
             var shapes = new ArrayList<MapCollision.Shape>(shapeCount);
             for (int i = 0; i < shapeCount; i++) {
@@ -210,7 +220,7 @@ public final class MapCollisionCodec {
                 MapCollision.Geom geometry = readGeometry(in);
                 shapes.add(new MapCollision.Shape(id, mask, source, geometry, bounds(geometry)));
             }
-            return new MapCollision(tileKeys, tileMasks, floorKeys, shapes, bounds, hash);
+            return new MapCollision(tileKeys, tileMasks, floorKeys, floorElevations, shapes, bounds, hash);
         }
     }
 
@@ -236,8 +246,12 @@ public final class MapCollisionCodec {
                 out.writeLong(tileKeys[i]);
                 out.writeInt(tileMasks[i]);
             }
+            var floorElevations = collision.floorElevations();
             out.writeInt(floorKeys.length);
-            for (long key : floorKeys) out.writeLong(key);
+            for (int i = 0; i < floorKeys.length; i++) {
+                out.writeLong(floorKeys[i]);
+                out.writeInt(floorElevations[i]);
+            }
             out.writeInt(shapes.size());
             for (MapCollision.Shape shape : shapes) {
                 out.writeInt(shape.id());

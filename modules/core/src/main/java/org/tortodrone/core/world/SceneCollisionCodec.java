@@ -36,13 +36,15 @@ public final class SceneCollisionCodec {
         int tileCount = count(p, "tile-count", MAX_TILES),
                 floorCount = count(p, "floor-count", MAX_FLOORS),
                 shapeCount = count(p, "shape-count", MAX_SHAPES);
-        var floorCells = new HashSet<Long>(Math.max(16, floorCount * 4 / 3));
+        var floorCells = new HashMap<Long, Integer>(Math.max(16, floorCount * 4 / 3));
         for (int i = 0; i < floorCount; i++) {
             String prefix = "floor." + i + ".";
             int x = integer(p, prefix + "x"), y = integer(p, prefix + "y");
+            // A pre-elevation exporter omits the field; a flat floor is elevation zero.
+            int elevation = integer(p, prefix + "elevation", 0);
             if (Math.abs((long) x) > 1_000_000
                     || Math.abs((long) y) > 1_000_000
-                    || !floorCells.add(SceneCollision.key(x, y)))
+                    || floorCells.put(SceneCollision.key(x, y), elevation) != null)
                 throw new IOException("Invalid static collision floor cell");
         }
         var tiles = new HashMap<Long, Integer>(Math.max(16, tileCount * 4 / 3));
@@ -117,6 +119,11 @@ public final class SceneCollisionCodec {
         } catch (NumberFormatException e) {
             throw new IOException("Invalid " + key, e);
         }
+    }
+
+    private static int integer(Properties p, String key, int fallback) throws IOException {
+        if (!p.containsKey(key)) return fallback;
+        return integer(p, key);
     }
 
     private static String required(Properties p, String key) throws IOException {

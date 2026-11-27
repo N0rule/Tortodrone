@@ -10083,6 +10083,9 @@ properties:
     base-health: 200
     collision-mask: 43
     damage-mask: 13
+    # tudey elevation scale: the client multiplies a floor tile's native elevation by this to
+    # place z. Read from the installed client's accessor; it ships no overriding properties file.
+    elevation-scale: 0.5
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4

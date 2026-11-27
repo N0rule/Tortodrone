@@ -43,6 +43,11 @@ public final class ScenePlayerStatsExport {
                 cm.d(com.threerings.tudey.config.ActorConfig.class, "Character/PC/Level")
                         .al(cm);
         put(values, "player.damage-mask", Integer.toString(dungeon.damageMask));
+        // Client-only scene constant: the tudey elevation accessor multiplies a tile's native
+        // elevation by this scale to place its z. Read it from the installed client instead of
+        // restating its default, because the client falls back to that default (no
+        // rsrc/config/tudey/scene.properties is shipped).
+        put(values, "player.elevation-scale", Float.toString(com.threerings.tudey.util.p.hl(1)));
         // Server-only field: original Dungeoneer initializer and modern Training
         // thrown-vial deltas (source 144059) both establish a one-unit launch Z.
         put(values, "player.lift-height", "1.0");

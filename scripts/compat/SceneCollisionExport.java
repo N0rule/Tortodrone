@@ -32,9 +32,12 @@ public final class SceneCollisionExport {
         var nativeCells = scene.aex();
         if (nativeCells == null) throw new IOException("Native collision map is unavailable");
         var cells = new TreeMap<Long, Cell>();
-        var floors = new TreeMap<Long, Cell>();
+        var floors = new TreeMap<Long, Floor>();
         for (Coord coord : scene.aew()) {
-            if (scene.aS(coord.x, coord.y) != null) floors.put(key(coord.x, coord.y), new Cell(coord.x, coord.y, 0));
+            // Native TileEntry.elevation is the layer's height in scene elevation units; the
+            // client multiplies it by tudey/scene.properties elevation_scale to place z.
+            var tile = scene.aS(coord.x, coord.y);
+            if (tile != null) floors.put(key(coord.x, coord.y), new Floor(coord.x, coord.y, tile.elevation));
             int flags = nativeCells.ba(coord.x, coord.y);
             if (flags != 0) cells.put(key(coord.x, coord.y), new Cell(coord.x, coord.y, flags));
         }
@@ -78,10 +81,11 @@ public final class SceneCollisionExport {
         int surface = 0;
         for (String geometry : surfaces) lines.add("floor-shape." + (surface++) + ".geometry=" + geometry);
         int i = 0;
-        for (Cell cell : floors.values()) {
+        for (Floor cell : floors.values()) {
             String prefix = "floor." + (i++) + ".";
             lines.add(prefix + "x=" + cell.x);
             lines.add(prefix + "y=" + cell.y);
+            lines.add(prefix + "elevation=" + cell.elevation);
         }
         i = 0;
         for (Cell cell : cells.values()) {
@@ -219,4 +223,6 @@ public final class SceneCollisionExport {
     }
 
     private record Cell(int x, int y, int mask) {}
+    /** A floor tile: its native elevation, in scene elevation units, not world z. */
+    private record Floor(int x, int y, int elevation) {}
 }
