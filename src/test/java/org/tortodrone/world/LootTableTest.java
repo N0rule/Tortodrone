@@ -13,8 +13,20 @@ import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.resources.ContentManager;
 
 /** Shared loot: one deterministic case per table shape, then a bundled floor whose monsters and
- *  green treasure block pay their shared tables. The mineral node is refused until its item-rarity
- *  pool and Actionable mineral actor exist, and that refusal is asserted, not hidden. */
+ *  green treasure block pay their shared tables.
+ *
+ *  <p>The mineral node is refused, and the refusal is asserted rather than hidden. Its native
+ *  config is {@code Block/Mineral/Parts/Mineral (Base)}: a {@code DungeonActorConfig$StoneBlock}
+ *  (hits 3) whose only payout is a {@code HandlerConfig$Shutdown} running
+ *  {@code DungeonActionConfig$TableSpawn} of {@code Treasure/Mineral/<Mineral> Deposit}. That table
+ *  is an {@code ItemRarityListEntry} over {@code Mineral/Dungeon/<Mineral> Deposit 1..4} weighted
+ *  by the {@code Mineral Deposit} {@code ItemDepthWeightConfig} ladder, i.e. a rarity pool whose
+ *  weights are interpolated per depth — no loot node shape expresses that (a depth node selects a
+ *  child per band, it does not interpolate weights). The awarded item is an
+ *  {@code ItemConfig$MetaMineral}, which the client carries in its own slot 5 and deposits with
+ *  {@code DungeonActionConfig$EquipMetaMineral}; this engine has no mineral carry slot, so a
+ *  generic pickup claim would grant a persistent level item instead of the native carry. See
+ *  "Phase 1 notes" in docs/bugfix-roadmap.md for the exact evidence. */
 public final class LootTableTest {
     private static final float NEVER = 0f, ALWAYS = 1f;
 
@@ -187,11 +199,16 @@ public final class LootTableTest {
         var block = loot.block("Block/Treasure");
         check(block != null, "the green treasure box resolves its shared table by native config name");
         check(!block.resolve(lootContext(loot)).isEmpty(), "the green treasure box pays");
-        // The mineral tables are not authored yet: the item-rarity pool and the Actionable mineral
-        // actor are refused in the roadmap, so the catalogue must not pretend to pay them.
-        check(
-                loot.block("Block/Mineral/Moonstone Node") == null,
-                "the mineral node has no shared table until its item pool is exported");
+        // The mineral node stays refused: its payout is a rarity pool whose weights are
+        // interpolated per depth, and the awarded item is a MetaMineral the client carries in its
+        // own slot. Neither an item-rarity pool nor a mineral carry slot exists, so no mineral
+        // config may claim a shared table (see the class comment and the roadmap's Phase 1 notes).
+        for (String mineral : List.of("Crimsonite", "Valestone", "Moonstone", "Luminite", "Dark Matter")) {
+            check(
+                    loot.block("Block/Mineral/" + mineral + " Node") == null,
+                    "the " + mineral + " node has no shared table until its item-rarity pool and mineral"
+                            + " carry slot are exported");
+        }
         check(
                 loot.refusals().stream().anyMatch(r -> r.contains("AutoItem Materials")),
                 "the item-pool refusals are reported instead of dropping loot silently: " + loot.refusals());

@@ -294,6 +294,46 @@ Runtime and export both, or loot stays invisible to the engine.
 Acceptance: a deterministic unit test per table shape, then one floor where monsters,
 a green box and a mineral node all pay out.
 
+### Phase 1 notes
+
+**What pays, and how it is proven.** `LootTableTest` wires one deterministic case per node
+shape (weighted, equal, sequence, optional, first, depth, table, crowns, heat, refused) from hand
+built nodes, then breaks six green boxes on a bundled floor with a member present and counts the
+pickups the break adds, so placed pickups and the acceptance both hold. `MonsterLootSizeTest`
+kills a sized monster on bare terrain that carries no placement and no table, and shows a type
+the client authors no size for paying nothing. Party awards pay one claim per active member
+instead of refusing a party item claim.
+
+**Refused: the mineral node pays nothing (item #26).** Not a missing table name — a missing
+shape and a missing actor path, both read from the installed client:
+
+- `Block/Mineral/<Mineral> Node` is a `ConfigReference` derived from
+  `Block/Mineral/Parts/Mineral (Base)`: `DungeonActorConfig$StoneBlock`, `hits`/`block-hits` 3,
+  `damageMask` 3, `damageAction` **null**, and its only payout is `handlers[0]`
+  `HandlerConfig$Shutdown` → `DungeonActionConfig$TableSpawn` (`location` = `TargetConfig$Source`,
+  `relative` true) whose table is the `Spawn Table` parameter. `SceneContentExport` refuses a
+  block that carries handlers, and the engine's `StoneBlock` kind destroys on the last hit
+  without running a shutdown graph, so nothing can pay today.
+- The parameter resolves per mineral to the spawn table `Treasure/Mineral/<Mineral> Deposit`
+  (crimsonite, valestone, moonstone, luminite, dark matter): an `ItemRarityListEntry` over
+  `Mineral/Dungeon/<Mineral> Deposit 1`…`4` (rarities 1–4) with `depthWeight` =
+  `ItemDepthWeightConfig` **`Mineral Deposit`**: rarity 1 `weight` 200, rarity 2 100, rarity 3
+  `idealDepth` 5 / 50, rarity 4 `idealDepth` 9 / 10, plus a rarity-5 rung `idealDepth` 12 / 2
+  with no item. `DepthWeight.et(depth)` interpolates linearly from 1 to `weight` between
+  `startDepth` and `idealDepth` and holds `weight` above it, so the weights are a function of the
+  floor depth. No loot node shape expresses that: a `depth` node selects a *child* per band and
+  the value ladders interpolate *bounds*, never weights. Pre-computing one weighted band per
+  integer depth (0–12 plus a final band) would restate one shared ladder five times, so it is
+  recorded as refused instead of authored by hand.
+- The awarded item is `ItemConfig$MetaMineral extends ItemConfig.Gear`, whose `h(slot)` is true
+  only for slot 5 and whose carrying/deposit action is `DungeonActionConfig$EquipMetaMineral`.
+  `WorldProfile.Slot` has no mineral slot, so the generic claim would grant a persistent
+  `MetaMineral` directly to the arsenal — different behaviour from the native carry. This is the
+  "Actionable mineral actor" the earlier refusal comment named.
+
+Both halves must land before #26 can move: an item-rarity node shape fed by
+`content/loot/weights.yml`, and a mineral carry slot plus its deposit action.
+
 ## Phase 2 — interaction and NPCs
 
 1. Bind `PlaceableConfig$Prop/StatefulProp` carrying `ProjectXHandlerConfig$Interaction`
