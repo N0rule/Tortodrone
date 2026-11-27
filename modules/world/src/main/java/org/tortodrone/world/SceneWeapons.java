@@ -270,6 +270,24 @@ public final class SceneWeapons {
     private static final int EFFECT_TTL_MILLIS = 5000;
 
     public void effect(org.tortodrone.core.character.StarterCatalog.Model config, ActorState source, int stamp) {
+        publish(config, null, source, stamp);
+    }
+
+    /** A native actor chat: the same effect record, carrying the balloon payload. */
+    public void chat(
+            SceneEffect.Chat chat,
+            org.tortodrone.core.character.StarterCatalog.Model config,
+            ActorState source,
+            int stamp) {
+        if (chat == null) return;
+        publish(config, chat, source, stamp);
+    }
+
+    private void publish(
+            org.tortodrone.core.character.StarterCatalog.Model config,
+            SceneEffect.Chat chat,
+            ActorState source,
+            int stamp) {
         if (config == null) return;
         // These server-fired effects must reach the controlling client too;
         // _clientOid denotes a pre-executed effect that client already showed.
@@ -285,7 +303,8 @@ public final class SceneWeapons {
                 source.rotation(),
                 0,
                 entry == null ? source.id() : 0,
-                entry);
+                entry,
+                chat);
         if (effects.size() >= MAX_EFFECTS) effects.removeFirst();
         sequence++;
         effects.addLast(effect);

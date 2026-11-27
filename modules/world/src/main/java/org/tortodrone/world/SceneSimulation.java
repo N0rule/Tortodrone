@@ -399,6 +399,7 @@ public final class SceneSimulation {
             return true;
         });
         entities.effects(weapons::effect);
+        entities.chats(weapons::chat);
         entities.pawnStatuses((id, operation, stamp) -> {
             var member = members.get(id);
             if (member == null || !member.entered) return false;

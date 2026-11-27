@@ -32,6 +32,9 @@ final class SceneActorWire extends WireWriter {
             "STRONG_MEDIUM",
             "STRONG_LARGE");
 
+    /** The stock balloon-style enum the client reads its bubble art from. */
+    private static final String BALLOON_STYLE = "com.threerings.projectx.config.ProjectXActorSpriteConfig$BalloonStyle";
+
     private final ItemWire items;
 
     SceneActorWire(WireContext context, ItemCatalog catalog) {
@@ -714,7 +717,15 @@ final class SceneActorWire extends WireWriter {
     }
 
     protected void effect(DataOutputStream out, SceneEffect effect) throws IOException {
-        type(out, "com.threerings.tudey.data.effect.Effect");
+        // An actor chat is the stock ActorChatEffect subtype: the base effect record is
+        // unchanged, and the balloon fields follow it in the client's declared field order
+        // (_bundle, _speaker, _message, then the ProjectXActorSpriteConfig$BalloonStyle ordinal).
+        var chat = effect.chat();
+        type(
+                out,
+                chat == null
+                        ? "com.threerings.tudey.data.effect.Effect"
+                        : "com.threerings.projectx.dungeon.data.effect.ActorChatEffect");
         value(out, effect.config());
         out.writeInt(effect.timestamp());
         if (effect.targetEntry() != null) {
@@ -728,6 +739,13 @@ final class SceneActorWire extends WireWriter {
         vector(out, effect.x(), effect.y());
         out.writeFloat(effect.rotation());
         out.writeInt(effect.ownerOid());
+        if (chat != null) {
+            string(out, chat.bundle());
+            string(out, chat.speaker());
+            string(out, chat.message());
+            type(out, BALLOON_STYLE);
+            out.writeByte(chat.style());
+        }
     }
 
     protected void weapon(DataOutputStream out, int bag, KnightCombat.State combat) throws IOException {

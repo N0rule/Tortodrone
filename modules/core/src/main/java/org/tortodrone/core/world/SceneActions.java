@@ -25,6 +25,7 @@ public final class SceneActions {
                     VariableCondition,
                     Timer,
                     SourceEffect,
+                    ActorChat,
                     GameplayEffect,
                     Impulse,
                     ProgressEvent,
@@ -159,6 +160,47 @@ public final class SceneActions {
     public void dialogClears(DialogClears sink) {
         runner.dialogClears(sink);
     }
+    /**
+     * Native {@code DungeonActionConfig$ActorChat}: the speech bubble one actor shows.
+     *
+     * <p>The installed client renders a bubble only from a
+     * {@code com.threerings.projectx.dungeon.data.effect.ActorChatEffect} whose target is the
+     * speaking actor's {@code EntityKey}. The action names the effect config the native
+     * definition pairs it with ({@code Feedback/Actor Chat}), the message-bundle keys the
+     * config authors, and the balloon style, so nothing about the bubble is decided here.
+     */
+    public record ActorChat(
+            StarterCatalog.Model config,
+            String bundle,
+            String style,
+            String speaker,
+            String message,
+            LogicTarget target)
+            implements Action {
+        public ActorChat {
+            Objects.requireNonNull(config);
+            text(config.name());
+            text(bundle);
+            text(message);
+            Objects.requireNonNull(style);
+            Objects.requireNonNull(speaker);
+            Objects.requireNonNull(target);
+            if (SceneEffect.Chat.style(style) < 0)
+                throw new IllegalArgumentException("Unsupported native balloon style: " + style);
+            if (speaker.length() > 256 || bundle.length() > 256 || message.length() > 1024)
+                throw new IllegalArgumentException("Native actor chat is too long");
+        }
+    }
+
+    @FunctionalInterface
+    public interface Chats {
+        boolean apply(ActorChat chat, int stamp, String source, String activator);
+    }
+
+    public void chats(Chats sink) {
+        runner.chats(sink);
+    }
+
     /** A native effect's server action has a distinct, frozen source logic at its fire location. */
     public record GameplayEffect(StarterCatalog.Model config, Action action, String locationTag) implements Action {
         public GameplayEffect {
@@ -948,6 +990,21 @@ public final class SceneActions {
                     FireCatalog.modelJson(string(map.get("config"))),
                     decode(map.get("action"), depth + 1, count),
                     string(map.get("tag")));
+        if ("actor-chat".equals(kind)
+                && map.keySet().equals(Set.of("kind", "config", "bundle", "style", "speaker", "message", "target"))) {
+            var model = FireCatalog.modelJson(string(map.get("config")));
+            if (!model.name().equals("Feedback/Actor Chat")
+                    || !model.arguments().isEmpty())
+                throw new IllegalArgumentException("Unsupported native actor chat effect config");
+            String speaker = string(map.get("speaker"));
+            return new ActorChat(
+                    model,
+                    tag(map.get("bundle")),
+                    string(map.get("style")),
+                    speaker == null || speaker.isBlank() ? "" : tag(speaker),
+                    tag(map.get("message")),
+                    logicTarget(map.get("target")));
+        }
         if ("source-impulse".equals(kind) && map.keySet().equals(Set.of("kind", "config")))
             return new Impulse(FireCatalog.modelJson(string(map.get("config"))));
         if ("nearest-signal".equals(kind)

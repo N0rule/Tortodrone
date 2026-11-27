@@ -15,6 +15,7 @@ import org.tortodrone.core.world.SceneActions;
 import org.tortodrone.core.world.SceneCombatEvent;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.SceneConversation;
+import org.tortodrone.core.world.SceneEffect;
 
 /** Explicit contract between the entity model and the simulation that owns it.
  *
@@ -40,6 +41,11 @@ public final class SceneCallbacks {
     @FunctionalInterface
     public interface EffectSink {
         void fire(StarterCatalog.Model config, ActorState source, int stamp);
+    }
+    /** One native actor chat: the balloon the speaking actor shows. */
+    @FunctionalInterface
+    public interface ChatSink {
+        void fire(SceneEffect.Chat chat, StarterCatalog.Model config, ActorState source, int stamp);
     }
     /** Simulation-only request sink. Never perform storage or network work in this callback. */
     @FunctionalInterface
@@ -86,6 +92,7 @@ public final class SceneCallbacks {
     private ConversationSink conversationSink = (conversation, source, stamp, target) -> false;
     private DialogClearSink dialogClearSink = (target, stamp) -> false;
     private EffectSink effectSink = (config, source, stamp) -> {};
+    private ChatSink chatSink = (chat, config, source, stamp) -> {};
     private FloorAdvanceSink floorAdvanceSink = (player, source, stamp) -> false;
     private MemorySink memorySink = (player, operation, source, stamp) -> false;
     private ObjectiveSink objectiveSink = (player, operation, source, stamp) -> false;
@@ -141,6 +148,10 @@ public final class SceneCallbacks {
 
     public void effects(EffectSink sink) {
         effectSink = Objects.requireNonNull(sink);
+    }
+
+    public void chats(ChatSink sink) {
+        chatSink = Objects.requireNonNull(sink);
     }
 
     public void floorAdvances(FloorAdvanceSink sink) {
@@ -201,6 +212,10 @@ public final class SceneCallbacks {
 
     void fireEffect(StarterCatalog.Model config, ActorState source, int stamp) {
         effectSink.fire(config, source, stamp);
+    }
+
+    void fireChat(SceneEffect.Chat chat, StarterCatalog.Model config, ActorState source, int stamp) {
+        chatSink.fire(chat, config, source, stamp);
     }
 
     boolean requestFloorAdvance(ActorState player, ActorState source, int stamp) {

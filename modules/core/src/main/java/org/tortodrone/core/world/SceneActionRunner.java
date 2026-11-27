@@ -11,6 +11,7 @@ import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
+import org.tortodrone.core.world.SceneActions.ActorChat;
 import org.tortodrone.core.world.SceneActions.Choice;
 import org.tortodrone.core.world.SceneActions.ClearDialog;
 import org.tortodrone.core.world.SceneActions.Conversation;
@@ -122,6 +123,7 @@ final class SceneActionRunner {
     private SceneActions.VariableReads variableReads = (name, target, stamp, source, activator) -> false;
     private SceneActions.DialogClears dialogClears = (only, stamp, source, activator) -> false;
     private SceneActions.GameplayEffects gameplayEffects = (effect, stamp, source) -> false;
+    private SceneActions.Chats chats = (chat, stamp, source, activator) -> false;
     private SceneActions.Impulses impulses = (impulse, stamp, source) -> false;
     private SceneActions.NearestSignals nearestSignals = (signal, stamp, source) -> false;
     private SceneActions.Objectives objectives = (operation, stamp, source, activator) -> false;
@@ -197,6 +199,10 @@ final class SceneActionRunner {
 
     void gameplayEffects(SceneActions.GameplayEffects sink) {
         gameplayEffects = Objects.requireNonNull(sink);
+    }
+
+    void chats(SceneActions.Chats sink) {
+        chats = Objects.requireNonNull(sink);
     }
 
     void impulses(SceneActions.Impulses sink) {
@@ -388,6 +394,7 @@ final class SceneActionRunner {
             }
             case SourceEffect effect -> effects.apply(effect, Math.toIntExact(due), source);
             case GameplayEffect effect -> gameplayEffects.apply(effect, Math.toIntExact(due), source);
+            case ActorChat chat -> chats.apply(chat, Math.toIntExact(due), source, activator);
             case Impulse impulse -> impulses.apply(impulse, Math.toIntExact(due), source);
             case PawnStatus status -> pawnStatuses.apply(status, Math.toIntExact(due), source);
             case Spawn actor -> spawn.apply(actor, Math.toIntExact(due), source, activator);

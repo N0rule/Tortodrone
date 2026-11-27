@@ -18,6 +18,7 @@ import org.tortodrone.core.world.SceneCollision;
 import org.tortodrone.core.world.SceneCombatEvent;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.SceneConversation;
+import org.tortodrone.core.world.SceneEffect;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.core.world.SceneScript;
@@ -267,6 +268,10 @@ public final class SceneEntities implements SceneWeapons.Targets {
         callbacks.fireEffect(config, source, stamp);
     }
 
+    void fireChatSink(SceneEffect.Chat chat, StarterCatalog.Model config, ActorState source, int stamp) {
+        callbacks.fireChat(chat, config, source, stamp);
+    }
+
     boolean applyPawnStatusSink(int actor, SceneActions.PawnStatus operation, int stamp) {
         return callbacks.applyPawnStatus(actor, operation, stamp);
     }
@@ -434,6 +439,10 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     public void effects(SceneCallbacks.EffectSink sink) {
         callbacks.effects(sink);
+    }
+
+    public void chats(SceneCallbacks.ChatSink sink) {
+        callbacks.chats(sink);
     }
 
     public void floorAdvances(SceneCallbacks.FloorAdvanceSink sink) {
@@ -605,6 +614,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
             return callbacks.clearDialog(target, time);
         });
         actions.gameplayEffects(logic::gameplayEffect);
+        actions.chats(logic::actorChat);
         actions.impulses((operation, time, source) -> {
             var origin = logic.scriptSource(source, time);
             if (origin == null) return false;

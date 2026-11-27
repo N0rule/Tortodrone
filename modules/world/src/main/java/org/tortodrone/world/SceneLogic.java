@@ -8,6 +8,7 @@ import org.tortodrone.core.world.SceneActions;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.SceneConversation;
+import org.tortodrone.core.world.SceneEffect;
 import org.tortodrone.core.world.SceneEntityState;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.core.world.SceneStatus;
@@ -236,6 +237,46 @@ final class SceneLogic {
             for (var origin : origins) scene.fireEffectSink(operation.config(), origin, stamp);
         }
         return true; // Native FireEffect succeeds even when its Tagged selection is empty.
+    }
+
+    /**
+     * Run one native {@code DungeonActionConfig$ActorChat} against its resolved speaking actor.
+     *
+     * <p>The native action's {@code TargetConfig} selects who speaks: Source is the logic that
+     * fired the graph (a placed actor, a trigger entry or a monster's shutdown context), Activator
+     * is the knight that activated it, Tagged is every resolved tag. Each speaker gets its own
+     * bubble, exactly as the native per-target action does.
+     */
+    boolean actorChat(SceneActions.ActorChat operation, int stamp, String source, String activator) {
+        List<ActorState> speakers;
+        switch (operation.target().mode()) {
+            case "source" -> {
+                var origin = scriptSource(source, stamp);
+                if (origin == null) return false;
+                speakers = List.of(origin);
+            }
+            case "activator" -> {
+                var player = scene.occupants().stream()
+                        .filter(p -> activator.equals("actor:" + p.id()))
+                        .findFirst()
+                        .orElse(null);
+                if (player == null) {
+                    var origin = scriptSource(activator, stamp);
+                    if (origin == null) return false;
+                    speakers = List.of(origin);
+                } else speakers = List.of(player);
+            }
+            case "tagged" -> speakers = taggedSources(operation.target().tag(), stamp);
+            default -> throw new IllegalArgumentException("Invalid chat target");
+        }
+        if (speakers.size() > 256) return false;
+        var chat = new SceneEffect.Chat(
+                operation.bundle(),
+                operation.speaker(),
+                operation.message(),
+                SceneEffect.Chat.style(operation.style()));
+        for (var speaker : speakers) scene.fireChatSink(chat, operation.config(), speaker, stamp);
+        return true; // Native FireEffect succeeds even when the resolved selection is empty.
     }
 
     boolean gameplayEffect(SceneActions.GameplayEffect operation, int stamp, String source) {
