@@ -30,6 +30,8 @@
 #                   in-process players in Haven, follows them into Training and
 #                   keeps the populated party HUD on screen to watch
 #   explore <id>    load a scene by native scene id, drive free stock movement
+#   explore-interact <id>  same, then walk to the scene's imported native prop
+#                   interaction, press interact and require the native dialog
 #   manual          disposable server + fullscreen interactive client, auto-logged
 #                   in with the owner's Steam launch wrapper (sk-nopad); only for
 #                   the owner, close the game window to end the session
@@ -75,14 +77,14 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|explore|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|explore|explore-interact|manual)
             scenario=$arg
             ;;
         --*)
             extra+=("$arg")
             ;;
         *)
-            if [ "$scenario" = explore ] && [ -z "$scene" ] && [[ $arg =~ ^[0-9]+$ ]]; then
+            if { [ "$scenario" = explore ] || [ "$scenario" = explore-interact ]; } && [ -z "$scene" ] && [[ $arg =~ ^[0-9]+$ ]]; then
                 scene=$arg
             elif [ -z "$game" ]; then
                 game=$arg
@@ -115,12 +117,13 @@ case $scenario in
     playability) scenario_flags=(--playability-only) ;;
     rapid) scenario_flags=(--rapid-only) ;;
     party-hud) scenario_flags=(--party-hud-only) ;;
-    explore)
+    explore|explore-interact)
         if [ -z "$scene" ]; then
-            echo "graphical-test: explore needs a numeric scene id, e.g. scripts/graphical-test.sh explore 398" >&2
+            echo "graphical-test: $scenario needs a numeric scene id, e.g. scripts/graphical-test.sh explore 398" >&2
             exit 2
         fi
         scenario_flags=(--explore-only "--scene=$scene")
+        [ "$scenario" = explore-interact ] && scenario_flags+=(--explore-interact)
         ;;
     manual) scenario_flags=(--manual) ;;
 esac

@@ -161,7 +161,12 @@ public final class CombatRenderingCheck {
     private boolean exploreOnly;
 
     private int exploreScene;
-    private boolean exploreWorldRequested, exploreTravelRequested;
+    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract;
+    private org.tortodrone.core.world.SceneContent.Entry exploreInteractionEntry;
+    private List<float[]> exploreInteractionRoute = List.of();
+    private int exploreInteractionStep;
+    private boolean exploreInteractionPressed;
+    private long exploreInteractionPressedAt;
     private long exploreTravelAt, exploreStepAt;
     private long exploreDriftAt, lastProbeTickAt, focusLostAt, focusRequestedAt;
     private final boolean exploreTrace = System.getenv("TORTODRONE_GFX_TRACE") != null;
@@ -448,6 +453,8 @@ public final class CombatRenderingCheck {
         probe.campStoryReturn = Arrays.asList(args).contains("--camp-story-return-only");
         probe.exploreOnly = exploreOnly;
         probe.exploreScene = exploreScene;
+        probe.exploreInteract = Arrays.asList(args).contains("--explore-interact");
+        if (probe.exploreInteract) probe.exploreOnly = true;
         probe.missionOnly = missionOnly;
         probe.freshOpening = Arrays.asList(args).contains("--opening-tutorial-only");
         probe.tutorialOnly = probe.freshOpening || Arrays.asList(args).contains("--tutorial-only");
@@ -1320,6 +1327,11 @@ public final class CombatRenderingCheck {
         if (moved < 0.5)
             throw new AssertionError(
                     "Stock movement did not move the knight in scene " + exploreScene + " (" + moved + ")");
+        if (exploreInteract) {
+            // The prompt is the server's; this proves the native entry reaches the stock client.
+            exploreInteractionTick(view, own, now);
+            return;
+        }
         var rendered = view.PO().acU();
         double drift = Math.hypot(rendered.tG().x - own.tG().x, rendered.tG().y - own.tG().y);
         if (drift > .25) throw new AssertionError("Scene " + exploreScene + " prediction drift " + drift);
@@ -1331,6 +1343,77 @@ public final class CombatRenderingCheck {
                 + String.format(java.util.Locale.ROOT, "%.2f", drift) + ")");
         app.shutdown();
     }
+    /**
+     * Walk to the scene's imported native prop interaction, wait for the stock prompt and press
+     * interact. The prompt arrives on the knight's own actor state, so seeing it here is the
+     * server's interaction target reaching the unchanged client; the dialog that follows proves
+     * the authored graph ran.
+     */
+    private void exploreInteractionTick(View view, com.threerings.tudey.data.actor.Actor own, long now)
+            throws Exception {
+        if (exploreInteractionEntry == null) {
+            var map = SceneCatalog.load(Path.of("content/maps")).scene(exploreScene);
+            var entry = map.content().entries().stream()
+                    .filter(e -> e.spec().text("kind", "").equals("SceneInteraction"))
+                    .findFirst()
+                    .orElseThrow(() -> new AssertionError(
+                            "scene " + exploreScene + " exports no native prop interaction"));
+            exploreInteractionEntry = entry;
+            exploreInteractionRoute = routeTo(map, own.tG().x, own.tG().y, entry.x(), entry.y());
+            exploreInteractionStep = 0;
+            System.out.println("CHECK: native prop interaction entry " + entry.key() + " at " + entry.x() + ","
+                    + entry.y() + " (" + entry.spec().text("interaction-action", "") + ")");
+            return;
+        }
+        var entry = exploreInteractionEntry;
+        if (exploreInteractionStep < exploreInteractionRoute.size()) {
+            var point = exploreInteractionRoute.get(exploreInteractionStep);
+            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            if (Math.hypot(dx, dy) < .30) {
+                exploreInteractionStep++;
+                moveToward(view, 0, 0, false);
+            } else moveToward(view, dx, dy, true);
+            return;
+        }
+        if (!exploreInteractionPressed) {
+            Object prompt = field(own, "_actionEntity").get(own);
+            if (prompt instanceof com.threerings.tudey.data.EntityKey.Entry key
+                    && String.valueOf(key.getKey()).equals(entry.key())) {
+                moveToward(view, 0, 0, false);
+                capture("explore-" + exploreScene + "-interaction-prompt");
+                flags(view, 4);
+                exploreInteractionPressed = true;
+                exploreInteractionPressedAt = now;
+                System.out.println("CHECK: stock client shows the native interaction prompt for entry "
+                        + entry.key());
+                return;
+            }
+            if (exploreInteractionStep > 4_000)
+                throw new AssertionError("prop interaction prompt never appeared for entry " + entry.key());
+            float dx = entry.x() - own.tG().x, dy = entry.y() - own.tG().y;
+            exploreInteractionStep++;
+            if (Math.hypot(dx, dy) > .82) moveToward(view, dx, dy, true);
+            else moveToward(view, dx, dy, false);
+            return;
+        }
+        flags(view, 0);
+        var dialog = app.CZ().sceneDialog;
+        if (dialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
+            String expected = System.getenv("TORTODRONE_GFX_INTERACTION_MESSAGE");
+            if (expected != null && !expected.equals(info.message))
+                throw new AssertionError("interaction opened " + info.message + ", expected " + expected);
+            capture("explore-" + exploreScene + "-interaction-dialog");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " prop interaction entry " + entry.key()
+                    + " prompted the stock client and opened conversation " + info.message);
+            app.shutdown();
+            return;
+        }
+        if (now - exploreInteractionPressedAt > 10_000_000_000L)
+            throw new AssertionError("interaction on entry " + entry.key() + " opened no native conversation");
+    }
+
     /** Start the imported Shadow Beast mission through the native service and read the lobby bar. */
     private void missionTick(long now) throws Exception {
         if (app.CZ() == null || app.Gx() == null) return;

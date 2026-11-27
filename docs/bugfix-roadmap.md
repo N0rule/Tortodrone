@@ -23,8 +23,8 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 11 | ~99 % of enemies drop no loot | Fixed, Phase 1 (`45b93ded`) |
 | 13 | Green treasure boxes inert | Fixed, Phase 1 (`cfe6b92b`) |
 | 26 | Mineral crystals drop nothing | Refused, see Phase 1 notes |
-| 15 | Recon modules not interactable | Phase 2 |
-| 21 | Snipes and Lab Slime Pet inert | Phase 2 |
+| 15 | Recon modules not interactable | Phase 2 (`01f6aa49`, `8252bca5`; imported, not seen on screen) |
+| 21 | Snipes and Lab Slime Pet inert | Phase 2, refused in part: `Agent.behavior` has no data, Snipes needs a Haven source, the pet is in no bundled map |
 | 9 | Spike wall re-seals, softlock | Phase 4 |
 | 18 | Ironclaw rockets dead, boxes missing | Phase 4 |
 | 19 | Stop Rockets button dead | Phase 4 |
@@ -345,16 +345,97 @@ training and the lobby have no dungeon depth to record. Re-imports stay byte-ide
 `ScenePickupClaimsTest` owns it, but nothing here shows a bundled floor's placed coin being
 claimed end to end, and the Phase 0 re-import changed only which table spawns the embers.
 
-## Phase 2 — interaction and NPCs
+## Phase 2 — interaction and NPCs (`01f6aa49`, `8252bca5`; acceptance not verified on screen)
 
-1. Bind `PlaceableConfig$Prop/StatefulProp` carrying `ProjectXHandlerConfig$Interaction`
+1. [x] Bind `PlaceableConfig$Prop/StatefulProp` carrying `ProjectXHandlerConfig$Interaction`
    and map `StartConversation`, `CreateItem`, `SetObjective`. Same work unlocks recon
-   modules and the Mission Lobby stations.
-2. Export `ActorConfig$Agent.behavior`; allow `Agent`-kind actors to wander, follow and be
-   talked to (Snipes, Lab Slime Pet).
+   modules and the Mission Lobby stations. **Done for StartConversation and SetObjective;**
+   `CreateItem` stays refused (see the notes).
+2. [ ] Export `ActorConfig$Agent.behavior`; allow `Agent`-kind actors to wander, follow and be
+   talked to (Snipes, Lab Slime Pet). **Refused: the installed client carries no behavior
+   data at all.** "Be talked to" needs no new code — a placed NPC is already interactive
+   when a dialogue is authored for its config — but the two named actors cannot be finished
+   this phase (see the notes).
 
 Acceptance: interact with a recon module and with the Lab pet in one isolated graphical
-run.
+run. **Not met**: the recon-module half is implemented and imported, the Lab pet could not
+be located in any bundled map, and this environment cannot open a GL window at all.
+
+### Phase 2 notes
+
+**What landed.** A native `ProjectXHandlerConfig$Interaction` is now bound instead of being
+reported as an unsupported handler. Where the placeable owns an actor the prompt rides on
+that actor, exactly as it already did for town stations and authored NPCs; where it does not
+(the recon modules are `PlaceableConfig$Prop`), the placeable entry becomes a
+`SceneInteraction` prepared entry: the native entry key is the client's interaction target
+(`EntityKey$Entry`), the region is the placeable's own shape inflated by the handler's
+`DefaultShape.expansion`, and pressing interact runs the mapped graph on the next scene tick
+with the entry as source and the knight as activator. `SceneActions` already had
+`conversation` and `knight-objective`, so `StartConversation` (through an authored
+`@conversation/` dialogue, the path the tutorial NPCs use) and `SetObjective` reuse verified
+kinds rather than a new one.
+
+**Imported.** `ancient_generator` entry 3977 (`Dynamic/Recon Module/Monstrous Codex`,
+`Recon Module/Monstrous Codex/Codex Battlepod`) and `shadow_wildwoods_snarbolax` entry 1849
+(`Codex Snarbolax`); its entry 1829 is a help-bubble *actor*, so it keeps the actor path and
+reports nothing. Both Codex graphs are a single `part 1a` node whose response is
+`ClearDialog` at the Activator, so the authored dialogues close and hold no invented jump.
+Entry 4923 (Ironclaw) and 4947 (Wildwoods path) are Arsenal Zones, which are StatefulProps
+with an actor and an empty `Compound` action: they stay on the actor path, unchanged.
+Two consecutive imports of `ancient_generator` are byte-identical (two fresh
+`-PdeploymentOutput` trees, `diff -r`).
+
+**Refused: `ActorConfig$Agent.behavior` (item #21, wander/follow).** The field is real
+(`@c(oc=true) ConfigReference<BehaviorConfig>`, alongside `turnRate`), but the installed
+client ships **no behavior data**: the `behavior` config group exists and holds **0**
+configs, all 54 Agent-kind configs resolve with `behavior = null` (Snipes, the Haven/Garrison
+snipes, the `Walk`/`Fly`/`Sit` variants, every Stranger), and the archive's own config dump
+independently lists `behavior` as 0 rows. The KnightWire bundle cannot help either: its
+`NPC` category is empty. Wander/follow parameters would therefore be invented, so both
+`SceneWander` and `SceneFollow` stay reachable only from the authored `actor-rules.properties`
+restores that already existed. A snipe that "just stands there" is what the shipped config
+actually says.
+
+**Refused: Snipes needs a Haven re-import that would regress the map.** Snipes
+(`Character/NPC/Haven/Stranger/Snipes`) is a spawned `Stranger` whose actor config carries the
+Interaction handler (`StartConversation Haven/Strangers/Snipes`), and its conversation is two
+nodes (`m.hav_snipes_1a`, `m.hav_snipes_2a`, speaker key `n.hav_snipes`). Authoring that
+dialogue is enough for the existing runtime to make it talkable — no code change. It was
+authored, exercised and then withdrawn: `map-sources/haven/` is a stale preview (its
+`map.yml` has `spawn-x/-y` and no `defaultSpawn`/`instances`/`zone`, and a fresh import writes
+an `actors.yml`, `portals.yml` and `map.yml` that differ from the shipped Haven and drops the
+eight authored `npcs/*.yml`). Re-importing would silently rewrite the town. Stage Haven from
+`content/maps/town/haven/native/scene.dat` plus a `map.yml` carrying the shipped
+`defaultSpawn`/`instances`/`zone` before authoring `dialogue.snipes`.
+
+**Refused: the Lab Slime Pet is not in any bundled map.** No bundled scene places it: the
+Laboratory's only slime is the `Companion Cube` wave spawn, its NPCs are the eight
+`Prop/Knights/Static NPC (Conversation)` props (Biotech, Biscotti, Geo Knight, Lab Progress)
+and the alchemy/harness station actors, and no actor config named after a "slime pet" exists.
+Owner input is needed: which scene, and the creature's display name. The Laboratory's own
+static-NPC props are the natural next target — each is already a placeable Interaction with a
+`StartConversation`, so authoring those dialogues (and re-importing from a staged Laboratory)
+is the same work as the recon module.
+
+**Refused: `CreateItem` (and the station-style interaction actions).** The phase names
+`CreateItem`; the engine has no kind that grants an item from a scene graph (drops arrive
+through the per-member claim path Phase 1 built). `OpenCrafter`/`OpenExchange`/
+`OpenHarnessInstaller` interaction actions are town-content station kinds, not scene actions,
+and `Conditional`/`SpawnActor`/`FireEffect` interaction graphs are reported by class name.
+Everything unmapped is reported in `native/import-report.txt` with its native class, never
+approximated.
+
+**Not verified on screen, and the acceptance gap.** `scripts/graphical-test.sh
+explore-interact <scene-id>` now exists: it drives free movement as before, routes the knight
+to the scene's exported `SceneInteraction` entry, waits for the stock prompt
+(`Knight._actionEntity` = `EntityKey$Entry`), presses interact and requires the native
+`ConversationDialogInfo`. The probe compiles against the installed jars, but **no run
+completed**: this environment has no RGB GLX visual (`glxinfo -B` fails on `:0` and under
+`Xvfb`), so the stock client reports "Couldn't create window! / Failed to create display" and
+exits. The recon-module interaction is therefore proven by `SceneInteractionTest` (synthetic
+geometry: prompt target, region, graph execution, conversation delivery, loader refusals) and
+by the import reports, not by a client. That is weaker than Phase 0's boundary, so item #15
+stays short of "fixed" until the owner runs the scenario on a machine with a GPU.
 
 ## Phase 3 — presentation
 

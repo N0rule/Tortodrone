@@ -23,7 +23,7 @@ public final class CheckCombatRendering {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             throw new IllegalArgumentException(
-                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id>|--mission-only|--manual]");
+                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact]|--mission-only|--manual]");
         }
         boolean campProgression = Arrays.asList(args).contains("--camp-progression-only");
         boolean campStory = campProgression || Arrays.asList(args).contains("--camp-story-only");
@@ -55,6 +55,7 @@ public final class CheckCombatRendering {
         boolean rapidOnly = Arrays.asList(args).contains("--rapid-only");
         boolean equipmentGroups = Arrays.asList(args).contains("--equipment-groups");
         boolean exploreOnly = Arrays.asList(args).contains("--explore-only");
+        boolean exploreInteract = Arrays.asList(args).contains("--explore-interact");
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
@@ -346,7 +347,10 @@ public final class CheckCombatRendering {
                             "MANUAL: launcher wrapper not found at " + wrapper + "; starting the client directly");
             }
             if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
-            else if (exploreOnly) graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
+            else if (exploreOnly) {
+                graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
+                if (exploreInteract) graphical.add("--explore-interact");
+            }
             else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
             else if (trainingOnly)
@@ -445,7 +449,7 @@ public final class CheckCombatRendering {
                     partyHudOnly
                             ? 1500
                             : exploreOnly
-                                    ? 120
+                                    ? (exploreInteract ? 300 : 120)
                                     : playabilityOnly
                                             ? 240
                                             : rapidOnly
