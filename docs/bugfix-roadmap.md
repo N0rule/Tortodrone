@@ -73,17 +73,43 @@ Steps:
 Acceptance: two consecutive `compileMapsFromSource` runs produce no diff; `validateContent`
 and the map tests pass.
 
+## Content layering (applies to every phase)
+
+Maps are placements. Behaviour is shared. Nothing gameplay-defining may be duplicated
+per map, because the same monster, bush or box appears on many floors and the official
+server keys drops off the actor config, never off the level.
+
+- `content/maps/<type>/<name>/` — where things are: placements, portals, NPC bindings,
+  per-scene tags and timers. No drop tables, no damage policy, no conversation text
+  duplication.
+- `content/monsters/catalog.json` — the global monster catalogue (already the source for
+  waves and `/spawn`); a type gains `loot: small|medium|large` once, and every floor that
+  spawns it inherits the drop behaviour.
+- `content/loot/` — shared loot definitions: `monster.yml` (the three native sizes),
+  `blocks.yml` (treasure boxes, mineral deposits), `pickups.yml` (crowns, heat embers).
+  Weights come from the client's `Treasure/*` tables, not from a map.
+- `content/_internal/provenance/actor-rules.properties` — shared per-config restores keyed
+  by the exact client config name (the mechanism the bush fix uses). When a family
+  behaves one way in the client, the rule covers every map that places it.
+
+Rule of thumb: if a fix would need copying into a second map, it belongs in the shared
+layer instead. Add a `validateContent` check that refuses a map which embeds a loot or
+death-action graph, so the per-map shortcut cannot come back.
+
 ## Phase 1 — loot
 
 Runtime and export both, or loot stays invisible to the engine.
 
-1. Runtime: `TableSpawn` / `TableSpawnPerMember` as a fire-graph kind. Per-member awards
-   need a real transaction — `SceneSpawns.pickup` refuses party item claims outside a solo
-   instance because a claim has one claimant today. Do not weaken that invariant; add the
-   per-member path.
-2. Export: monster `HandlerConfig$Shutdown` → `death-action`; block `damageAction` for
-   treasure boxes; mineral node `Shutdown` for crystal deposits; crown `pickup-item` via
-   the existing `actor-rules.properties` rules.
+1. Runtime: `TableSpawn` / `TableSpawnPerMember` as a fire-graph kind, resolving entries
+   from a named shared table. Per-member awards need a real transaction —
+   `SceneSpawns.pickup` refuses party item claims outside a solo instance because a claim
+   has one claimant today. Do not weaken that invariant; add the per-member path.
+2. Export: the monster's native `HandlerConfig$Shutdown` resolves to a loot *size*, and
+   the catalogue stores `loot: small|medium|large`; the graph itself lives in
+   `content/loot/monster.yml`. Treasure blocks and mineral nodes reference
+   `content/loot/blocks.yml` the same way. Crowns and embers stay `pickup-item` rules in
+   `actor-rules.properties`. A map therefore gains drops without inheriting a table, and a
+   new floor that places the same bush or monster works with no import change at all.
 3. Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
    then `ironclaw_assembly`, then the Wildwoods floors.
 4. Rates come from the client config (`Treasure/Monster/*`, `Treasure/Block/Treasure,
