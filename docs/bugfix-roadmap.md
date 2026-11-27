@@ -143,9 +143,11 @@ elevation, Haven's instance policy and the mission-lobby route.
 The archive is reference material, not a data source to commit: record findings and
 citations to its file names only, never its rows.
 
-## Phase 0 — reproducible imports (do this first)
+## Phase 0 — reproducible imports (done, `c58130e6`…`ed0e0fd9`)
 
-Nothing later is reviewable until imports are deterministic.
+Nothing later is reviewable until imports are deterministic. **Status: complete.**
+`ancient_generator` and a staged `haven` both import byte-identically twice; see
+`scripts/check-map-import-determinism.sh` and the notes below.
 
 Measured defect: importing one unchanged scene twice gives different output.
 
@@ -163,16 +165,51 @@ variant and rewrites `actors.yml`, `native/bindings.json` and the pinned
 
 Steps:
 
-1. Stop sampling placement tables at export time. Emit the table (a runtime roll) or a
-   deterministic representative that is marked as one. Scope: `sceneTableAction`,
-   `sceneTableEntry`, `singleSceneTableActor` in `SceneContentExport`.
-2. Add a determinism check: import `ancient_generator` twice, require identical bytes.
-   `ancient_generator` is already staged in `map-sources/ancient_generator/`.
-3. Record known drift: a fresh import adds `mechanics.yml` and reorders NPC keys versus
-   the committed content. Treat `content/` as canonical and reconcile deliberately.
+1. [x] Stop sampling placement tables at export time. A `DungeonActionConfig$TableSpawn`
+   placement now becomes a scene-startup trigger carrying the table, so the scene rolls it
+   at start exactly as the native placement did (`c58130e6`). A table the engine cannot
+   express yet keeps one sampled representative from a fixed seed, and the sample is named
+   in `native/import-report.txt` with its seed and the reason. Scope was
+   `collectStartup`, not `sceneTableAction`/`sceneTableEntry`/`singleSceneTableActor`: those
+   already emulated tables as typed runtime graphs.
+2. [x] Determinism check, `scripts/check-map-import-determinism.sh [map] [game-dir]`,
+   committed with this entry. It imports one staged map twice and
+   requires byte-identical output, then removes the regenerated deployment map so a later
+   `prepareContent` is not refused.
+3. [x] Drift recorded and reconciled for the staged map; see "Phase 0 notes".
 
 Acceptance: two consecutive `compileMapsFromSource` runs produce no diff; `validateContent`
-and the map tests pass.
+and the map tests pass. Met for `ancient_generator` (and verified once on `haven`).
+
+### Phase 0 notes
+
+- Two independent defects, not one. Beyond the baked table sample, two *unspecified orders*
+  also rewrote the map on every run: `Yaml.write` dumps a map in iteration order while
+  `Map.of` randomises it per JVM (`6a79c2c7`, `UnifiedExport`), and
+  `Class.getDeclaredFields()`/`FireCatalog.DataValue(Map)` field order did the same inside
+  `native/bindings.json` (`d54b49d4`, `FireCatalogExport` + `FireCatalog`). All three are
+  fixed; each alone left the map still rewriting itself.
+- The baked sample was `Treasure/Crowns/Scaled Crown` resolving *items*, which the engine
+  cannot roll: those placements keep a seeded representative. Fifteen heat embers in scene
+  337 resolved a `RandomEntry` root and are now true runtime rolls with the native 100/10/1
+  weights. This is the Phase 1 `TableSpawn` gap showing through, not a Phase 0 workaround:
+  `content/loot/` plus an item-table kind is what removes the remaining samples.
+- A fresh import still writes a per-map `mechanics.yml` restating shared data: 1405 `gear.*`
+  rows keyed by native config path, 1033 `status.*` rows, plus `player.collision-flags` and
+  `actor-templates`. `UnifiedExport.exportMap` compares those keys against
+  `shared/combat.yml` (readable item ids) and `shared/statuses.yml` (empty on purpose,
+  values come from `_internal/statuses.json`), so every shared value looks map-local. The
+  re-import reconciled by not committing the file, following `254ab852`, which deleted ten
+  such copies. Durable fix, for the loot phase: compare in one namespace (translate the
+  shared gear table to native configs, or seed the status map from `_internal/statuses.json`)
+  and refuse a map `mechanics.yml` that restates a shared value.
+- The refreshed `content/_internal/default-source.properties` also published
+  `_internal/provenance/legacy-items.txt`, which `9f362702` added without refreshing the
+  manifest. Unrelated to determinism; recorded here so it is not mistaken for drift.
+- `scripts/compat/` is not compiled by any Gradle task, so the exporter changes are proven
+  only by the two import runs above. Run
+  `java --class-path dist/tortodrone.jar scripts/build/StockTools.java probes-compile` before
+  trusting any probe report.
 
 ## Phase 0b — cheap external audits (before Phase 1)
 
@@ -335,6 +372,7 @@ does not validate rates or NPC behaviour.
 env -u LD_LIBRARY_PATH /usr/bin/node --test src/test/webui/*-test.mjs   # WebUI
 ./gradlew compileMapsFromSource -PgameDir="/home/n0rule/.local/share/Steam/steamapps/common/Spiral Knights" \
     -Ponly=ancient_generator -PreplaceMaps --offline
+scripts/check-map-import-determinism.sh ancient_generator               # two imports, identical bytes
 scripts/graphical-test.sh explore ancient_generator                     # one scenario only
 ```
 
@@ -357,6 +395,9 @@ Traps when importing:
 
 ## Plan revisions
 
+- `c58130e6`, `6a79c2c7`, `d54b49d4`, `ed0e0fd9` — Phase 0 closed. Table sampling, YAML key
+  order and reflected field order were three separate sources of drift; the staged map is
+  re-imported and its per-map `mechanics.yml` is reconciled away.
 - `5f742817` — content layering rule; loot is a shared table, not per map.
 - `25c3fe29` — scene depth is a first-class loot input.
 - `9f362702` — legacy item audit recorded once, with the test that pins it.
