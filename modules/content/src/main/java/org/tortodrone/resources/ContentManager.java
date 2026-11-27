@@ -88,9 +88,11 @@ public final class ContentManager {
                     if (definitions.items().find(grant.config()) == null)
                         throw new IOException("Mission " + entry.id() + " grants missing item: " + grant.config());
             var monsters = MonsterCatalog.load(content.resolve("monsters"));
+            var loot = org.tortodrone.core.world.LootCatalog.load(content.resolve("loot"));
             if (monsters.size() == 0)
                 warnings.add("Monster catalogue is missing; monster spawns cannot resolve type ids");
-            var catalog = loadMaps(content.resolve("maps"), settings.startupMap(), town, definitions.items(), monsters);
+            var catalog =
+                    loadMaps(content.resolve("maps"), settings.startupMap(), town, definitions.items(), monsters, loot);
             GearStats.validate(catalog.entry().content().stats());
             var controls = new HashSet<String>();
             for (var weapon : definitions.weapons().weapons()) {
@@ -135,7 +137,12 @@ public final class ContentManager {
                 ? ItemYaml.load(maps.getParent().resolve("items"))
                 : null;
         return loadMaps(
-                maps, start, town, items, MonsterCatalog.load(maps.getParent().resolve("monsters")));
+                maps,
+                start,
+                town,
+                items,
+                MonsterCatalog.load(maps.getParent().resolve("monsters")),
+                org.tortodrone.core.world.LootCatalog.load(maps.getParent().resolve("loot")));
     }
 
     private static SceneCatalog loadMaps(
@@ -143,7 +150,8 @@ public final class ContentManager {
             String start,
             org.tortodrone.core.town.TownCatalog town,
             org.tortodrone.core.character.ItemCatalog items,
-            MonsterCatalog monsters)
+            MonsterCatalog monsters,
+            org.tortodrone.core.world.LootCatalog loot)
             throws IOException {
         try {
             var folders = MapYaml.folders(maps);
@@ -154,10 +162,10 @@ public final class ContentManager {
             Path startFolder = startEntry.getValue();
             Integer entry = startEntry.getKey();
             Path shared = maps.getParent().resolve("shared");
-            var entryScene = loadMap(startFolder, shared, town, items, monsters);
+            var entryScene = loadMap(startFolder, shared, town, items, monsters, loot);
             if (!entryScene.town()) throw new IOException("Entry scene must be a town");
             return SceneCatalog.lazy(
-                    folders, entry, entryScene, folder -> loadMap(folder, shared, town, items, monsters));
+                    folders, entry, entryScene, folder -> loadMap(folder, shared, town, items, monsters, loot));
         } catch (IllegalArgumentException invalid) {
             throw new IOException(maps + ": " + invalid.getMessage(), invalid);
         }
@@ -168,7 +176,8 @@ public final class ContentManager {
             Path shared,
             org.tortodrone.core.town.TownCatalog town,
             org.tortodrone.core.character.ItemCatalog items,
-            MonsterCatalog monsters)
+            MonsterCatalog monsters,
+            org.tortodrone.core.world.LootCatalog loot)
             throws IOException {
         var prepared = MapYaml.prepare(folder, shared, items);
         var p = prepared.descriptor();
@@ -238,7 +247,9 @@ public final class ContentManager {
                 actors,
                 SceneCollision.fromMapCollision(exact),
                 exact,
-                monsters);
+                monsters,
+                loot,
+                Integer.parseInt(p.getProperty("depth", "0")));
     }
 
     private static void requireItem(org.tortodrone.core.character.ItemCatalog items, String config) throws IOException {

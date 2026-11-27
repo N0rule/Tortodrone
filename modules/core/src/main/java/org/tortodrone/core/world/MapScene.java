@@ -21,7 +21,9 @@ public record MapScene(
         SceneContent content,
         SceneCollision staticCollision,
         MapCollision exactCollision,
-        MonsterCatalog monsters) {
+        MonsterCatalog monsters,
+        LootCatalog loot,
+        int depth) {
     public MapScene(
             int id,
             int zone,
@@ -57,7 +59,9 @@ public record MapScene(
                 content,
                 staticCollision,
                 null,
-                MonsterCatalog.empty());
+                MonsterCatalog.empty(),
+                LootCatalog.empty(),
+                0);
     }
 
     public MapScene(
@@ -94,7 +98,9 @@ public record MapScene(
                 content,
                 SceneCollision.empty(),
                 null,
-                MonsterCatalog.empty());
+                MonsterCatalog.empty(),
+                LootCatalog.empty(),
+                0);
     }
 
     public MapScene(
@@ -130,12 +136,16 @@ public record MapScene(
                 SceneContent.empty(),
                 SceneCollision.empty(),
                 null,
-                MonsterCatalog.empty());
+                MonsterCatalog.empty(),
+                LootCatalog.empty(),
+                0);
     }
 
     public MapScene {
         layout = layout.clone();
         Objects.requireNonNull(monsters, "monsters");
+        Objects.requireNonNull(loot, "loot");
+        if (depth < 0 || depth > 1000) throw new IllegalArgumentException("Invalid scene depth");
     }
 
     @Override

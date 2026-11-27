@@ -22,15 +22,17 @@ final class HeartDrops {
      *  first, each tier composing its actors from its own depth band. The vitapod branch keeps
      *  the hearts table as its native fallback. */
     void drop(SceneEntity e, int stamp) {
+        // Every value on this path resolves at the floor's depth, never a fixed band.
+        int depth = scene.depth();
         // The tutorial floor runs at depth 0, where the bounds are both 2 and the draw is
         // deterministically one tier-1 Heart.
         if (e.config.name().endsWith("(Tutorial)")) {
-            hearts(e, stamp, 0);
+            hearts(e, stamp, depth);
             return;
         }
         double roll = scene.random().nextDouble() * (HEART_WEIGHT + CAPSULE_WEIGHT + VITAPOD_WEIGHT);
-        if (roll < HEART_WEIGHT || roll >= HEART_WEIGHT + CAPSULE_WEIGHT) hearts(e, stamp, 0);
-        else capsule(e, stamp, 0);
+        if (roll < HEART_WEIGHT || roll >= HEART_WEIGHT + CAPSULE_WEIGHT) hearts(e, stamp, depth);
+        else capsule(e, stamp, depth);
     }
 
     /** Table weights as authored: 84 hearts, 12 capsules, 4 vitapods. */

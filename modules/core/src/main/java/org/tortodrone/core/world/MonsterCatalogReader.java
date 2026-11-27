@@ -77,6 +77,7 @@ final class MonsterCatalogReader {
                 ? List.<String>of()
                 : strings(value.get("configs"), "monster configs " + id);
         String archetype = text(value.get("archetype"), "monster archetype " + id);
+        String loot = value.get("loot") == null ? "" : text(value.get("loot"), "monster loot " + id);
         boolean supported = flag(value.get("supported"), "monster supported " + id);
         var capabilities = strings(value.get("capabilities"), "monster capabilities " + id);
         var unsupported = strings(value.get("unsupported"), "monster refusals " + id);
@@ -86,7 +87,18 @@ final class MonsterCatalogReader {
                 spec.put(String.valueOf(field.getKey()), String.valueOf(field.getValue()));
         try {
             return new MonsterType(
-                    id, display, family, config, actor, configs, archetype, supported, capabilities, unsupported, spec);
+                    id,
+                    display,
+                    family,
+                    config,
+                    actor,
+                    configs,
+                    archetype,
+                    loot,
+                    supported,
+                    capabilities,
+                    unsupported,
+                    spec);
         } catch (IllegalArgumentException invalid) {
             throw new IOException(invalid.getMessage(), invalid);
         }

@@ -191,6 +191,8 @@ public final class SceneSimulation {
                 true,
                 SceneClock.now(),
                 instance.map().monsters());
+        // The floor's shared loot catalogue and depth decide what a kill or a broken box pays.
+        entities.world(instance.map().loot(), instance.map().depth());
         // Tutorial instances refuse every party change, so party rewards have one recipient.
         entities.soloRewards(instance.tutorial() != null);
         weapons = new SceneWeapons(instance.map().collision());

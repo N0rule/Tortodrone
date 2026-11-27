@@ -2,6 +2,7 @@ package org.tortodrone.core.world;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One immutable, generated monster definition from {@code content/monsters/catalog.json}.
@@ -17,6 +18,7 @@ public record MonsterType(
         String actor,
         List<String> configs,
         String archetype,
+        String loot,
         boolean supported,
         List<String> capabilities,
         List<String> unsupported,
@@ -34,6 +36,10 @@ public record MonsterType(
             throw new IllegalArgumentException("Invalid monster actor config");
         if (!MonsterArchetype.known(archetype))
             throw new IllegalArgumentException("Invalid monster archetype: " + archetype);
+        // Native HandlerConfig$Shutdown resolves the size once, for every floor that spawns it.
+        if (loot == null) loot = "";
+        if (!loot.isEmpty() && !Set.of("mini", "small", "medium", "large").contains(loot))
+            throw new IllegalArgumentException("Invalid monster loot size: " + loot);
         configs = List.copyOf(configs);
         if (supported && (actor == null || !configs.contains(actor)))
             throw new IllegalArgumentException("Supported monster actor is not one of its native configs: " + id);

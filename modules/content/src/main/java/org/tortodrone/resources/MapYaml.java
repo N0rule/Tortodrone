@@ -108,7 +108,7 @@ public final class MapYaml {
         for (String key : nativeMetadata.stringPropertyNames())
             if (!key.startsWith("sha256.")) p.setProperty(key, nativeMetadata.getProperty(key));
         var map = read(folder.resolve("map.yml"));
-        fields(map, folder + " map", "id", "name", "type", "zone", "defaultSpawn", "instances");
+        fields(map, folder + " map", "id", "name", "type", "zone", "defaultSpawn", "instances", "depth");
         if (integer(map.get("id"), "id") != Integer.parseInt(p.getProperty("scene-id")))
             throw new IOException(folder + ": map ID differs from native scene; reimport required");
         String kind = text(map.get("type"), "type");
@@ -119,6 +119,12 @@ public final class MapYaml {
         text(map.get("name"), "name");
         text(map.get("zone"), "zone");
         p.setProperty("instances", String.valueOf(integer(map.getOrDefault("instances", 1), "instances")));
+        // Depth is a first-class loot/health input: tables resolve their band at this number.
+        int depth = integer(map.getOrDefault("depth", 0), "depth");
+        if (depth < 0 || depth > 1000) throw new IOException(folder + ": depth must be from 0 to 1000");
+        if (nativeMetadata.containsKey("depth") && Integer.parseInt(nativeMetadata.getProperty("depth")) != depth)
+            throw new IOException(folder + ": map depth differs from the imported native depth; reimport required");
+        p.setProperty("depth", Integer.toString(depth));
         p.setProperty("scene-sha256", nativeMetadata.getProperty("sha256.scene.dat"));
         if (nativeMetadata.containsKey("sha256.static-collision.properties"))
             p.setProperty("static-collision-sha256", nativeMetadata.getProperty("sha256.static-collision.properties"));

@@ -403,7 +403,12 @@ final class DamageSystem {
                 } else e.destroyed = stamp;
             }
             default -> {
-                if (e.spec.text("damage-action", "").equals("destroy")) e.destroyed = stamp;
+                // A shared block table pays its own loot; the map carries only the placement.
+                var shared = scene.loot().block(e.config.name());
+                if (shared != null) {
+                    e.destroyed = stamp;
+                    scene.dropBlockLoot(e, stamp);
+                } else if (e.spec.text("damage-action", "").equals("destroy")) e.destroyed = stamp;
                 else if (e.config.name().startsWith("Block/Treasure, Health")) {
                     // Native treasure blocks run a TableSpawnPerMember of health loot and
                     // then DestroyActor. The table is not expressible in scene.content(),
@@ -452,6 +457,9 @@ final class DamageSystem {
             e.activityStarted = stamp;
             e.destroyed = stamp + e.spec.integer("death-time", 100);
             e.flags = 0;
+            // A sized monster pays its shared table for every member; no map carries the table.
+            String size = scene.monsters.loot(e.monsterType, e.config.name());
+            if (!size.isEmpty()) scene.dropLoot("monster_primary_" + size, e.x, e.y, e.rotation, stamp, true);
             String death = e.spec.text("death-action", "");
             if (!death.isBlank()) scene.fireDeathAction(e, death);
         } else if (shouldReact(e, react, major, stamp)) {

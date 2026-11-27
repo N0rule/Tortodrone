@@ -93,6 +93,24 @@ public final class MonsterCatalog {
     }
 
     /**
+     * Loot size for a placed monster: the catalogue type owns the size once, so every floor that
+     * places the same actor inherits it and no map carries a drop table.
+     */
+    public String loot(String monsterTypeId, String nativeConfig) {
+        MonsterType type = types.get(monsterTypeId);
+        if (type == null && nativeConfig != null && !nativeConfig.isBlank()) {
+            for (var candidate : types.values())
+                if (candidate.config().equals(nativeConfig)
+                        || candidate.configs().contains(nativeConfig)
+                        || nativeConfig.equals(candidate.actor())) {
+                    if (type != null) return ""; // ambiguous: refuse rather than guess
+                    type = candidate;
+                }
+        }
+        return type == null ? "" : type.loot();
+    }
+
+    /**
      * Resolve an administrative reference without accepting arbitrary config data. Catalogue
      * ids are exact; legacy chat and the stock panel may also use a native description or actor
      * config name, which is matched only when exactly one catalogue type owns it.

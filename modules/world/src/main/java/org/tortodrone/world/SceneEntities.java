@@ -8,6 +8,7 @@ import org.tortodrone.core.world.CollisionMap;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.InteractionState;
 import org.tortodrone.core.world.KnightCombat;
+import org.tortodrone.core.world.LootCatalog;
 import org.tortodrone.core.world.MonsterArchetype;
 import org.tortodrone.core.world.MonsterCatalog;
 import org.tortodrone.core.world.PreparedActor;
@@ -275,6 +276,30 @@ public final class SceneEntities implements SceneWeapons.Targets {
         callbacks.combatEvent(event);
     }
 
+    /** Resolve shared loot for this floor: the catalogue and the floor's depth. */
+    void world(LootCatalog loot, int depth) {
+        this.loot = java.util.Objects.requireNonNull(loot);
+        this.depth = depth;
+    }
+
+    LootCatalog loot() {
+        return loot;
+    }
+
+    int depth() {
+        return depth;
+    }
+
+    /** Run a shared loot table: one award set, or one per member for a native per-member spawn. */
+    boolean dropLoot(String table, float x, float y, float rotation, int stamp, boolean perMember) {
+        return spawns.loot(table, x, y, rotation, stamp, perMember);
+    }
+
+    /** A destroyed block's shared loot, keyed by its native config name. */
+    void dropBlockLoot(SceneEntity block, int stamp) {
+        spawns.blockLoot(block, stamp);
+    }
+
     void fireDeathAction(SceneEntity entity, String graph) {
         try {
             callbacks.fireAttack(entity.snapshot(), FireCatalog.actionJson(graph));
@@ -332,6 +357,10 @@ public final class SceneEntities implements SceneWeapons.Targets {
     private final java.util.random.RandomGenerator random;
     /** Catalogue for wave spawns; an empty catalogue refuses every type id. */
     final MonsterCatalog monsters;
+    /** Shared loot graphs; an empty catalogue leaves every drop rule inactive. */
+    private LootCatalog loot = LootCatalog.empty();
+    /** The floor's depth; loot bands and health values resolve at this number. */
+    private int depth;
 
     private long generation = 1;
 

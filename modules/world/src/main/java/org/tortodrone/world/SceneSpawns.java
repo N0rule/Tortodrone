@@ -81,6 +81,81 @@ final class SceneSpawns {
             throw new IllegalArgumentException("Invalid prepared loot actor", invalid);
         }
     }
+    /** Run one shared loot table. A native per-member table pays every member its own award set,
+     *  each with its own claim, so the one-claimant invariant stays intact outside a solo
+     *  instance. Returns whether any entity was created. */
+    boolean loot(String table, float x, float y, float rotation, int stamp, boolean perMember) {
+        var shared = scene.loot().table(table);
+        if (shared == null) return false;
+        var resolved = shared.resolve(
+                new org.tortodrone.core.world.LootTable.Context(scene.depth(), scene.random(), scene.loot()::table));
+        if (resolved.isEmpty()) return false;
+        boolean created = false;
+        if (perMember) {
+            for (var player : scene.occupants())
+                if (scene.activePlayer(player.id())) created |= awards(resolved, x, y, rotation, stamp, player.id());
+        } else created = awards(resolved, x, y, rotation, stamp, 0);
+        return created;
+    }
+
+    /** A destroyed block's shared loot, resolved by the block's native config name. */
+    void blockLoot(SceneEntity block, int stamp) {
+        var table = scene.loot().block(block.config.name());
+        if (table == null) return;
+        var resolved = table.resolve(
+                new org.tortodrone.core.world.LootTable.Context(scene.depth(), scene.random(), scene.loot()::table));
+        awards(
+                resolved,
+                block.x + (float) Math.cos(block.rotation) * LOOT_OFFSET,
+                block.y + (float) Math.sin(block.rotation) * LOOT_OFFSET,
+                block.rotation,
+                stamp,
+                0);
+    }
+    /** Native loot lands just in front of the actor that paid it. */
+    private static final float LOOT_OFFSET = 0.4f;
+
+    private boolean awards(
+            List<org.tortodrone.core.world.LootTable.Award> awards,
+            float x,
+            float y,
+            float rotation,
+            int stamp,
+            int member) {
+        boolean created = false;
+        int index = 0;
+        for (var award : awards) {
+            // Fan the awards around the source so a stack never hides a pickup under another.
+            float angle = rotation + (float) (Math.PI * 2 * index / Math.max(1, awards.size()));
+            if (index++ > 0) {
+                x += (float) Math.cos(angle) * LOOT_SPREAD;
+                y += (float) Math.sin(angle) * LOOT_SPREAD;
+            }
+            var fields = new TreeMap<String, String>();
+            var profile = scene.loot().pickup(award.config());
+            if (profile == null) continue;
+            fields.putAll(profile);
+            fields.put("config", award.config());
+            fields.put("kind", "Pickup");
+            fields.put("is-static", "true");
+            fields.put("tags", "");
+            if (award.isItem()) fields.put("pickup-item", award.item());
+            else if (award.isHeat()) fields.put("pickup-heat", Integer.toString(award.heat()));
+            else if (award.isHeal()) {
+                fields.put("pickup-heal", Integer.toString(award.heal()));
+                fields.put("pickup-item", award.config());
+            }
+            if (member > 0) fields.put("pickup-member", Integer.toString(member));
+            var spec = new SceneContent.Spec(fields);
+            scene.spawn(
+                    new SceneContent.Entry("loot:" + scene.nextEntityId(), x, y, rotation, spec), spec, null, stamp);
+            created = true;
+        }
+        return created;
+    }
+    /** Native awards sit one pickup radius apart. */
+    private static final float LOOT_SPREAD = 0.5f;
+
     /** A lifecycle graph may request a prepared entity, never an arbitrary native class.
      * Stage the actor: death callbacks may run while the damage target set is being iterated. */
     Object sceneActorSource(int source) {

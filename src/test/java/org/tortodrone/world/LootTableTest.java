@@ -1,0 +1,238 @@
+package org.tortodrone.world;
+
+import static org.tortodrone.support.TestWire.check;
+
+import java.nio.file.Path;
+import java.util.*;
+import org.tortodrone.core.character.StarterCatalog;
+import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.LootTable;
+import org.tortodrone.core.world.SceneClock;
+import org.tortodrone.core.world.SceneContent;
+import org.tortodrone.resources.ContentManager;
+
+/** Shared loot: one deterministic case per table shape, then a bundled floor whose monsters and
+ *  green treasure block pay their shared tables. The mineral node is refused until its item-rarity
+ *  pool and Actionable mineral actor exist, and that refusal is asserted, not hidden. */
+public final class LootTableTest {
+    private static final float NEVER = 0f, ALWAYS = 1f;
+
+    public static void main(String[] args) throws Exception {
+        weightedPicksOneChild();
+        equalPicksOneChild();
+        sequenceRunsEveryChild();
+        optionalRespectsItsChance();
+        firstStopsAtTheFirstAward();
+        depthResolvesTheSceneBand();
+        tableRepeatsItsCount();
+        crownsSpendTheValueLadder();
+        heatDrawsItsBand();
+        refusedShapesResolveNothing();
+        bundledFloorPays();
+        System.out.println("PASS: every shared loot shape resolves deterministically; monsters and the green"
+                + " treasure box pay on a bundled floor; the mineral node stays refused");
+    }
+
+    private static LootTable.Node item(String config) {
+        return LootTable.Node.item(config, config);
+    }
+
+    private static LootTable.Node nothing() {
+        return LootTable.Node.empty(LootTable.Shape.NOTHING);
+    }
+
+    private static LootTable.Context context(int depth, double... rolls) {
+        var random = new Queue(rolls);
+        return new LootTable.Context(depth, random, name -> null);
+    }
+
+    /** A recorded RandomGenerator so every draw is exact. */
+    private static final class Queue implements java.util.random.RandomGenerator {
+        private final ArrayDeque<Double> doubles = new ArrayDeque<>();
+        private final ArrayDeque<Double> gaussians = new ArrayDeque<>();
+
+        Queue(double... rolls) {
+            for (int i = 0; i < rolls.length; i += 2) {
+                if (rolls[i] >= 0) doubles.add(rolls[i]);
+                if (i + 1 < rolls.length && rolls[i + 1] >= 0) gaussians.add(rolls[i + 1]);
+            }
+        }
+
+        @Override
+        public double nextDouble() {
+            return doubles.isEmpty() ? 0 : doubles.poll();
+        }
+
+        @Override
+        public double nextGaussian(double mean, double dev) {
+            return gaussians.isEmpty() ? mean : gaussians.poll();
+        }
+
+        @Override
+        public long nextLong() {
+            return 0;
+        }
+    }
+
+    private static void weightedPicksOneChild() {
+        var table = new LootTable(
+                "weighted", LootTable.Node.weighted(List.of(item("first"), item("second")), List.of(0.25f, 0.75f)));
+        check(table.resolve(context(0, 0.1)).getFirst().config().equals("first"), "weighted picks by weight");
+        check(table.resolve(context(0, 0.9)).getFirst().config().equals("second"), "weighted picks the heavier tail");
+    }
+
+    private static void equalPicksOneChild() {
+        var table = new LootTable("equal", LootTable.Node.of(LootTable.Shape.EQUAL, List.of(item("a"), item("b"))));
+        check(table.resolve(context(0, 0.0)).getFirst().config().equals("a"), "equal starts at the first child");
+    }
+
+    private static void sequenceRunsEveryChild() {
+        var table =
+                new LootTable("sequence", LootTable.Node.of(LootTable.Shape.SEQUENCE, List.of(item("a"), item("b"))));
+        check(table.resolve(context(0)).size() == 2, "a sequence runs every child");
+    }
+
+    private static void optionalRespectsItsChance() {
+        var table = new LootTable("optional", LootTable.Node.optional(0.25f, item("gated")));
+        check(table.resolve(context(0, 0.24)).size() == 1, "an optional child inside its chance yields");
+        check(table.resolve(context(0, 0.26)).isEmpty(), "an optional child past its chance yields nothing");
+    }
+
+    private static void firstStopsAtTheFirstAward() {
+        var table = new LootTable(
+                "first",
+                LootTable.Node.of(LootTable.Shape.FIRST, List.of(nothing(), item("fallback"), item("unreached"))));
+        var awards = table.resolve(context(0));
+        check(awards.size() == 1 && awards.getFirst().config().equals("fallback"), "first stops at the first award");
+    }
+
+    private static void depthResolvesTheSceneBand() {
+        var table = new LootTable(
+                "depth",
+                LootTable.Node.depth(
+                        List.of(
+                                new LootTable.DepthBand(0, item("shallow")),
+                                new LootTable.DepthBand(9, item("deep")),
+                                new LootTable.DepthBand(19, item("deeper"))),
+                        0.05f,
+                        0.05f));
+        check(table.resolve(context(0)).getFirst().config().equals("shallow"), "depth 0 uses the first band");
+        check(table.resolve(context(8)).getFirst().config().equals("shallow"), "depth 8 stays in the first band");
+        check(table.resolve(context(9)).getFirst().config().equals("deep"), "depth 9 enters the second band");
+        check(table.resolve(context(40)).getFirst().config().equals("deeper"), "a deeper floor keeps the last band");
+    }
+
+    private static void tableRepeatsItsCount() {
+        var tables = new HashMap<String, LootTable>();
+        tables.put("leaf", new LootTable("leaf", item("leaf")));
+        var table = new LootTable("root", LootTable.Node.table("leaf", 3));
+        var context = new LootTable.Context(0, new Queue(), tables::get);
+        check(table.resolve(context).size() == 3, "a table node repeats its count");
+    }
+
+    private static void crownsSpendTheValueLadder() {
+        var table = new LootTable(
+                "crowns",
+                LootTable.Node.value(
+                        LootTable.Shape.CROWNS,
+                        List.of(new LootTable.Band(0, 3, 4)),
+                        0.35f,
+                        0.25f,
+                        -1,
+                        List.of(
+                                new LootTable.ValueStep(1, "copper", "copper"),
+                                new LootTable.ValueStep(5, "silver", "silver"))));
+        // Bounds 3..4 at depth 0; the recorded draw lands on 4, minus the table's -1 value offset.
+        var awards = table.resolve(context(0, -1, 4));
+        check(
+                awards.size() == 3
+                        && awards.stream().allMatch(award -> award.config().equals("copper")),
+                "crowns spend the value largest tier first, three ones for three crowns: " + awards);
+    }
+
+    private static void heatDrawsItsBand() {
+        var table = new LootTable(
+                "heat",
+                LootTable.Node.value(
+                        LootTable.Shape.HEAT,
+                        List.of(new LootTable.Band(0, 5, 5)),
+                        0.35f,
+                        0.25f,
+                        -1,
+                        List.of(new LootTable.ValueStep(1, "ember", "ember"))));
+        var awards = table.resolve(context(0, -1, 5));
+        // The band draws 5, the table's offset takes one, and the ladder spends four Ember 1s.
+        check(
+                awards.size() == 4 && awards.stream().allMatch(award -> award.heat() == 1),
+                "heat draws the band, applies its offset and spends the ladder: " + awards);
+    }
+
+    private static void refusedShapesResolveNothing() {
+        var table = new LootTable(
+                "refused", LootTable.Node.refused("Treasure/Item Loot/AutoItem Materials: needs item pools"));
+        check(table.resolve(context(0)).isEmpty(), "a refused native shape resolves nothing");
+        check(table.refusals().size() == 1, "a refused native shape is reported");
+    }
+
+    /** The floor proof: bundled content resolves a monster, a green box and a mineral node. */
+    private static void bundledFloorPays() throws Exception {
+        var content = ContentManager.load(Path.of("."));
+        var loot = content.scenes().scene(337).loot();
+        check(loot.tables().containsKey("monster_primary_small"), "the shared monster sizes are loaded");
+        var monster = loot.table("monster_primary_small");
+        check(
+                monster != null && !monster.resolve(lootContext(loot)).isEmpty(),
+                "a small monster pays its shared primary drop");
+        var block = loot.block("Block/Treasure");
+        check(block != null, "the green treasure box resolves its shared table by native config name");
+        check(!block.resolve(lootContext(loot)).isEmpty(), "the green treasure box pays");
+        // The mineral tables are not authored yet: the item-rarity pool and the Actionable mineral
+        // actor are refused in the roadmap, so the catalogue must not pretend to pay them.
+        check(
+                loot.block("Block/Mineral/Moonstone Node") == null,
+                "the mineral node has no shared table until its item pool is exported");
+        check(
+                loot.refusals().stream().anyMatch(r -> r.contains("AutoItem Materials")),
+                "the item-pool refusals are reported instead of dropping loot silently: " + loot.refusals());
+
+        // The same drops reach the scene: a killed monster and a broken green box both leave pickups.
+        var map = content.scenes().scene(337);
+        var terrain = SceneWeaponsTest.openTerrain();
+        var entities = new SceneEntities(map.content(), terrain);
+        entities.world(map.loot(), map.depth());
+        var boxFields = new TreeMap<String, String>();
+        boxFields.put("config", "Block/Treasure");
+        boxFields.put("kind", "Block");
+        boxFields.put("native-type", "com.threerings.projectx.dungeon.data.actor.Block");
+        boxFields.put("radius", "0.4");
+        boxFields.put("shape", "Circle");
+        var binding = new SceneContent.Entry("box", 0, 0, 0, new SceneContent.Spec(boxFields));
+        var box = entities.spawn(binding, binding.spec(), null, SceneClock.now());
+        check(box != null, "the green box spawns as a scene block");
+        int stamp = SceneClock.now() + 100;
+        entities.damage(
+                new StarterCatalog.Model(
+                        "DamageRegion",
+                        Map.of(
+                                "shape",
+                                new FireCatalog.DataValue("Shape$Circle", Map.of("radius", 2f)),
+                                "damage",
+                                new FireCatalog.DataValue(
+                                        "com.threerings.projectx.dungeon.config.DamageConfig$Normal",
+                                        Map.of("flags", 2, "amount", 1f, "shouldReact", true, "majorReact", true)))),
+                0,
+                0,
+                0,
+                stamp,
+                219);
+        entities.advance(stamp + 1, List.of());
+        long pickups = entities.actors().stream()
+                .filter(a -> a.entity() != null && a.entity().kind().equals("Pickup"))
+                .count();
+        check(pickups > 0, "breaking the green box leaves loot pickups in the scene: " + pickups);
+    }
+
+    private static LootTable.Context lootContext(org.tortodrone.core.world.LootCatalog loot) {
+        return new LootTable.Context(0, new Queue(-1, -1), loot::table);
+    }
+}

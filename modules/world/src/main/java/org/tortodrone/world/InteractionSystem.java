@@ -161,7 +161,10 @@ final class InteractionSystem {
     void collect(SceneEntity e, float elapsed, List<ActorState> players) {
         boolean heal = e.spec.integer("pickup-heal", 0) > 0;
         if (e.spec.text("pickup-item", "").isEmpty() && e.spec.integer("pickup-heat", 0) == 0 && !heal) return;
+        // A native per-member award carries its owner: only that member may claim it.
+        int owner = e.spec.integer("pickup-member", 0);
         for (var player : players) {
+            if (owner > 0 && player.id() != owner) continue;
             if (!scene.activePlayer(player.id()) || !scene.pickupEligible(player.id(), e.spec)) continue;
             float dx = player.x() - e.x, dy = player.y() - e.y, distance = (float) Math.hypot(dx, dy);
             float reach = e.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS;

@@ -1,0 +1,27 @@
+# Treasure blocks and mineral nodes, shared by every floor.
+#
+# Keyed by the native actor config name, so a map carries only the placement: a new floor that
+# places the same green box or node needs no import change at all. The graph below is what the
+# client's damage action runs (Block/Parts/Treasure Base authors Damage Action on
+# implementation.damage_action.actions[1]).
+#
+# Source: Treasure/Block/Treasure, Normal, from the installed client's config:
+#   30 Treasure/Crowns/Treasure Crown   30 Treasure/Heat/Treasure Heat   30 Scaled Pickups
+#    6 Treasure/Health/Vitapods          3 AutoItem Materials (Treasure)  1 AutoItem Tokens
+#    0.00333 AutoItem Gear   + Treasure/Rarities, Normal  + 0.0025 Special Family Loot
+# The crown and heat ladders are Treasure/Crowns/Value/Base and Treasure/Heat/Value/Base with the
+# mission-entry bands Treasure Crown passes, offset 0.
+format: 1
+tables:
+  treasure_normal:
+    # Native actor configs whose damage action runs this table.
+    blocks: [Block/Treasure]
+    root:
+        weighted:
+        - {weight: 30, then: {crowns: {mean: 0.35, dev: 0.25, offset: 0, bands: [{depth: 0, min: 3, max: 10}, {depth: 7, min: 7, max: 50}, {depth: 8, min: 4, max: 40}, {depth: 13, min: 6.77, max: 45}, {depth: 17, min: 9, max: 65}, {depth: 18, min: 5, max: 40}, {depth: 23, min: 7.08, max: 50}, {depth: 30, min: 10, max: 85}], steps: [{value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}, {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}, {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}, {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}, {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}, {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}]}}}
+        - {weight: 30, then: {heat: {mean: 0.35, dev: 0.25, offset: 0, bands: [{depth: 0, min: 3, max: 10}, {depth: 7, min: 7, max: 50}, {depth: 8, min: 4, max: 40}, {depth: 13, min: 6.77, max: 45}, {depth: 17, min: 9, max: 65}, {depth: 18, min: 5, max: 40}, {depth: 23, min: 7.08, max: 50}, {depth: 30, min: 10, max: 85}], steps: [{value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}, {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}, {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}, {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}, {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}]}}}
+        - {weight: 30, then: {table: {name: monster_pickups}}}
+        - {weight: 6, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
+        - {weight: 3, then: {refused: 'Treasure/Item Loot/AutoItem Materials (Treasure): the item pool is selected by rarity and depth weight'}}
+        - {weight: 1, then: {refused: 'Treasure/Item Loot/AutoItem Tokens: the item pool is selected by rarity and depth weight'}}
+        - {weight: 0.00333, then: {refused: 'Treasure/Item Loot/AutoItem Gear: the item pool is selected by rarity and depth weight'}}

@@ -1,0 +1,117 @@
+# Native pickup actors the shared loot tables spawn.
+#
+# Fields come from the installed client's actor config (DungeonActorConfig$Pickup): every loot
+# pickup is a Circle of radius 0.4 with collision-flags 16 / collision-mask 3, and the generic item
+# drop has vacuum-expansion 0.6 while crown and heat pickups are party pickups with 2.0.
+# `default` applies to any awarded config without its own row, so a new item needs no loot edit.
+format: 1
+pickups:
+  default:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 0.6
+    vacuum-speed: 8
+    lifespan: 0
+  # Treasure/Crowns/Value/Base: party pickups pay every party member.
+  Item/Consumable/Crowns/Copper Crown:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Crowns/Copper-Silver Crown:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Crowns/Silver Crown:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Crowns/Silver-Gold Crown:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Crowns/Gold Crown:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Golden Slime Coin:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  # Treasure/Heat/Value/Base: embers are party pickups that credit floor heat.
+  Item/Consumable/Heat/Ember 1:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Heat/Ember 2:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Heat/Ember 3:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Heat/Ember 4:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true
+  Item/Consumable/Heat/Ember 5:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0
+    pickup-party: true

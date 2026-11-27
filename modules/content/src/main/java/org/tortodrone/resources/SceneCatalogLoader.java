@@ -130,7 +130,9 @@ final class SceneCatalogLoader {
                     content,
                     SceneCollision.fromMapCollision(exact),
                     exact,
-                    MonsterCatalog.empty());
+                    MonsterCatalog.empty(),
+                    LootCatalog.empty(),
+                    0);
             if (scenes.putIfAbsent(id, scene) != null) throw new IOException("Duplicate scene ID");
         }
         return scenes;

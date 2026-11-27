@@ -1,0 +1,332 @@
+# Monster loot, shared by every floor.
+#
+# A monster's native HandlerConfig$Shutdown fires Character/NPC/Monster/Loot Drop with the size its
+# actor config authors (Loot=Primary, Size=Small). content/monsters/catalog.json records that size
+# once per type as `loot`, and the engine runs monster_primary_<size> here: no map carries a table.
+#
+# Sources, all from the installed client's config:
+#   Character/NPC/Monster/Loot Drop       primary = loot, crowns, health, heat, boost, event drop
+#   Treasure/Monster/Monster Loot, <size> weighted 0.18 pickups / 0.02 vitapods / 0.80 materials
+#   Treasure/Crowns/Monster Crowns, <size> the crown value ladder per size
+#   Treasure/Heat/Monster Heat, <size>   the heat value ladder per size (crownHeatModifier)
+#   Treasure/Pickups/Pickups 1..3        weighted Capsule/Vial/Barrier, one tier per depth band
+#
+# Branches this phase cannot express keep a `refused` node naming the native table, so validation
+# reports them instead of dropping loot silently.
+format: 1
+tables:
+  # --- pickups: Treasure/Pickups/Scaled Pickups, bands at depth 0, 9 and 19 -------------
+  monster_pickups:
+    root:
+      depth:
+        bottom: 0.05
+        top: 0.05
+        bands:
+          - {depth: 0, then: {table: {name: pickup_tier_1}}}
+          - {depth: 9, then: {table: {name: pickup_tier_2}}}
+          - {depth: 19, then: {table: {name: pickup_tier_3}}}
+  pickup_tier_1:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_1}}}
+        - {weight: 50, then: {table: {name: vial_tier_1}}}
+        - {weight: 20, then: {table: {name: barrier_tier_1}}}
+  pickup_tier_2:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_2}}}
+        - {weight: 50, then: {table: {name: vial_tier_2}}}
+        - {weight: 20, then: {table: {name: barrier_tier_2}}}
+  pickup_tier_3:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_3}}}
+        - {weight: 50, then: {table: {name: vial_tier_3}}}
+        - {weight: 20, then: {table: {name: barrier_tier_3}}}
+  capsule_tier_1:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Capsule/Health Capsule', config: 'Pickup/Capsule/Health Capsule'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Capsule/Remedy Capsule', config: 'Pickup/Capsule/Remedy Capsule'}}}
+        - {weight: 5, then: {table: {name: rare_capsule}}}
+  capsule_tier_2:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Capsule/Super Health Capsule', config: 'Pickup/Capsule/Super Health Capsule'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Capsule/Remedy Capsule', config: 'Pickup/Capsule/Remedy Capsule'}}}
+        - {weight: 5, then: {table: {name: rare_capsule}}}
+  capsule_tier_3:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Capsule/Ultra Health Capsule', config: 'Pickup/Capsule/Ultra Health Capsule'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Capsule/Remedy Capsule', config: 'Pickup/Capsule/Remedy Capsule'}}}
+        - {weight: 5, then: {table: {name: rare_capsule}}}
+  rare_capsule:
+    root:
+      equal:
+        - {item: {item: 'Pickup/Capsule/Mecha Knight Kit', config: 'Pickup/Capsule/Mecha Knight Kit'}}
+        - {item: {item: 'Pickup/Capsule/Artillery Beacon', config: 'Pickup/Capsule/Artillery Beacon'}}
+        - {item: {item: 'Pickup/Capsule/Ranger Signal Flare', config: 'Pickup/Capsule/Ranger Signal Flare'}}
+        - {item: {item: 'Pickup/Capsule/Auto Turret Kit', config: 'Pickup/Capsule/Auto Turret Kit'}}
+  vial_tier_1:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Freeze Vial', config: 'Pickup/Vial/Freeze Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Fire Vial', config: 'Pickup/Vial/Fire Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Stun Vial', config: 'Pickup/Vial/Stun Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Shock Vial', config: 'Pickup/Vial/Shock Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Poison Vial', config: 'Pickup/Vial/Poison Vial'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Vial/Sleep Vial', config: 'Pickup/Vial/Sleep Vial'}}}
+        - {weight: 25, then: {item: {item: 'Pickup/Vial/Curse Vial', config: 'Pickup/Vial/Curse Vial'}}}
+  vial_tier_2:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Super Freeze Vial', config: 'Pickup/Vial/Super Freeze Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Super Fire Vial', config: 'Pickup/Vial/Super Fire Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Super Stun Vial', config: 'Pickup/Vial/Super Stun Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Super Shock Vial', config: 'Pickup/Vial/Super Shock Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Super Poison Vial', config: 'Pickup/Vial/Super Poison Vial'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Vial/Super Sleep Vial', config: 'Pickup/Vial/Super Sleep Vial'}}}
+        - {weight: 25, then: {item: {item: 'Pickup/Vial/Super Curse Vial', config: 'Pickup/Vial/Super Curse Vial'}}}
+  vial_tier_3:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Ultra Freeze Vial', config: 'Pickup/Vial/Ultra Freeze Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Ultra Fire Vial', config: 'Pickup/Vial/Ultra Fire Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Ultra Stun Vial', config: 'Pickup/Vial/Ultra Stun Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Ultra Shock Vial', config: 'Pickup/Vial/Ultra Shock Vial'}}}
+        - {weight: 100, then: {item: {item: 'Pickup/Vial/Ultra Poison Vial', config: 'Pickup/Vial/Ultra Poison Vial'}}}
+        - {weight: 50, then: {item: {item: 'Pickup/Vial/Ultra Sleep Vial', config: 'Pickup/Vial/Ultra Sleep Vial'}}}
+        - {weight: 25, then: {item: {item: 'Pickup/Vial/Ultra Curse Vial', config: 'Pickup/Vial/Ultra Curse Vial'}}}
+  barrier_tier_1:
+    root:
+      equal:
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Fire Barrier', config: 'Pickup/Capsule/Orbital Barrier/Fire Barrier'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier', config: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Shock Barrier', config: 'Pickup/Capsule/Orbital Barrier/Shock Barrier'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Poison Barrier', config: 'Pickup/Capsule/Orbital Barrier/Poison Barrier'}}
+  barrier_tier_2:
+    root:
+      equal:
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Fire Barrier, Super', config: 'Pickup/Capsule/Orbital Barrier/Fire Barrier, Super'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier, Super', config: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier, Super'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Super', config: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Super'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Super', config: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Super'}}
+  barrier_tier_3:
+    root:
+      equal:
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra'}}
+        - {item: {item: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra'}}
+
+  # --- crowns: Treasure/Crowns/Monster Crowns, <size> ----------------------------------
+  monster_crowns_small:
+    root:
+      crowns:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 0, max: 5}
+          - {depth: 7, min: 1, max: 58}
+          - {depth: 8, min: 0, max: 15}
+          - {depth: 13, min: 1.11, max: 40.22}
+          - {depth: 17, min: 2, max: 66}
+          - {depth: 18, min: 0, max: 25}
+          - {depth: 23, min: 1.25, max: 36}
+          - {depth: 30, min: 3, max: 71}
+        steps:
+          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+  monster_crowns_medium:
+    root:
+      crowns:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 0, max: 9}
+          - {depth: 7, min: 2, max: 61}
+          - {depth: 8, min: 1, max: 35}
+          - {depth: 13, min: 1.66, max: 45.66}
+          - {depth: 17, min: 3, max: 71}
+          - {depth: 18, min: 1, max: 40}
+          - {depth: 23, min: 1.66, max: 46.75}
+          - {depth: 30, min: 4, max: 87}
+        steps:
+          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+  monster_crowns_large:
+    root:
+      crowns:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 4, max: 25}
+          - {depth: 7, min: 8, max: 100}
+          - {depth: 8, min: 5, max: 60}
+          - {depth: 13, min: 6.7, max: 76}
+          - {depth: 17, min: 9, max: 110}
+          - {depth: 18, min: 6, max: 60}
+          - {depth: 23, min: 7, max: 76}
+          - {depth: 30, min: 10, max: 125}
+        steps:
+          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+
+  # --- heat: Treasure/Heat/Monster Heat, <size> (same ladders, crownHeatModifier) -------
+  monster_heat_small:
+    root:
+      heat:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 0, max: 5}
+          - {depth: 7, min: 1, max: 58}
+          - {depth: 8, min: 0, max: 15}
+          - {depth: 13, min: 1.11, max: 40.22}
+          - {depth: 17, min: 2, max: 66}
+          - {depth: 18, min: 0, max: 25}
+          - {depth: 23, min: 1.25, max: 36}
+          - {depth: 30, min: 3, max: 71}
+        steps:
+          - {value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}
+          - {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}
+          - {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}
+          - {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}
+          - {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}
+  monster_heat_medium:
+    root:
+      heat:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 0, max: 9}
+          - {depth: 7, min: 2, max: 61}
+          - {depth: 8, min: 1, max: 35}
+          - {depth: 13, min: 1.66, max: 45.66}
+          - {depth: 17, min: 3, max: 71}
+          - {depth: 18, min: 1, max: 40}
+          - {depth: 23, min: 1.66, max: 46.75}
+          - {depth: 30, min: 4, max: 87}
+        steps:
+          - {value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}
+          - {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}
+          - {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}
+          - {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}
+          - {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}
+  monster_heat_large:
+    root:
+      heat:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 4, max: 25}
+          - {depth: 7, min: 8, max: 100}
+          - {depth: 8, min: 5, max: 60}
+          - {depth: 13, min: 6.7, max: 76}
+          - {depth: 17, min: 9, max: 110}
+          - {depth: 18, min: 6, max: 60}
+          - {depth: 23, min: 7, max: 76}
+          - {depth: 30, min: 10, max: 125}
+        steps:
+          - {value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}
+          - {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}
+          - {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}
+          - {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}
+          - {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}
+
+  # --- drops: Treasure/Monster/Monster Loot, small | medium | large --------------------
+  monster_loot_small:
+    root:
+      weighted:
+        - {weight: 0.18, then: {table: {name: monster_pickups}}}
+        - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
+        - weight: 0.8
+          then: {optional: {chance: 0.3125, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
+  monster_loot_medium:
+    root:
+      weighted:
+        - {weight: 0.18, then: {table: {name: monster_pickups}}}
+        - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
+        - weight: 0.8
+          then: {optional: {chance: 0.3125, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
+  monster_loot_large:
+    root:
+      weighted:
+        - {weight: 0.2, then: {table: {name: monster_pickups}}}
+        - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
+        - weight: 0.78
+          then: {optional: {chance: 0.3205, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
+
+  # --- the native primary drop: Character/NPC/Monster/Loot Drop ------------------------
+  monster_primary_small:
+    root:
+      sequence:
+        - {table: {name: monster_loot_small}}
+        - {table: {name: monster_crowns_small}}
+        - {refused: 'Treasure/Health/Monster Health, small: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        - {table: {name: monster_heat_small}}
+        - {refused: 'Treasure/Boost Orbs/Monster Boost, small: optional 0.1 effect pickup is not modelled'}
+        - {refused: 'Event/Monster Drop: a map-scoped event table'}
+  monster_primary_medium:
+    root:
+      sequence:
+        - {table: {name: monster_loot_medium}}
+        - {table: {name: monster_crowns_medium}}
+        - {refused: 'Treasure/Health/Monster Health, medium: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        - {table: {name: monster_heat_medium}}
+        - {refused: 'Treasure/Boost Orbs/Monster Boost, medium: optional 0.1 effect pickup is not modelled'}
+        - {refused: 'Event/Monster Drop: a map-scoped event table'}
+  monster_primary_large:
+    root:
+      sequence:
+        - {table: {name: monster_loot_large}}
+        - {table: {name: monster_crowns_large}}
+        - {refused: 'Treasure/Health/Monster Health, large: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        - {table: {name: monster_heat_large}}
+        - {refused: 'Treasure/Boost Orbs/Monster Boost, large: optional 0.1 effect pickup is not modelled'}
+        - {refused: 'Event/Monster Drop: a map-scoped event table'}
+  monster_heat_mini:
+    root:
+      heat:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        bands:
+          - {depth: 0, min: 0, max: 1.6}
+          - {depth: 7, min: 0.3, max: 19.3}
+          - {depth: 8, min: 0, max: 4.9}
+          - {depth: 13, min: 0.36, max: 40.22}
+          - {depth: 17, min: 2, max: 13.3}
+          - {depth: 18, min: 0, max: 8.3}
+          - {depth: 23, min: 0.4, max: 10.8}
+          - {depth: 30, min: 0.9, max: 23.6}
+        steps:
+          - {value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}
+          - {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}
+          - {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}
+          - {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}
+          - {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}
+  monster_primary_mini:
+    root:
+      sequence:
+        - {table: {name: monster_heat_mini}}
+        - {refused: 'Treasure/Crowns/Monster Crowns, mini: the mini crown ladder is not exported'}
