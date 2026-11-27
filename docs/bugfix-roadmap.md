@@ -277,3 +277,30 @@ Traps when importing:
 2. Haven: shard by population, or keep one instance but stop pinning id 10.
 3. Whether a large generated-content diff for an import phase is acceptable, or each map
    must land in its own commit.
+
+## Phase 8 — legacy item entries (owner report, 2026-11-27)
+
+`docs/content.md` ("Client/server item gaps") already records five definitions the
+installed client cannot render or equip: `Weapon/Handgun/Fiery Diskgun`, `Weapon/Handgun/
+Static Diskgun`, `Weapon/Handgun/Celestial Orbitgun (OLD)`, `Weapon/Handgun/Overcharged
+Mixmaster (OLD)` and `Weapon/Sword/Amputator (Calibur)`. They stay pinned so the catalog
+hash and migration history hold. They are reference data, not supported content.
+
+Owner's refinement: they must also be **invisible outside that reference**, and the
+custom gameplay built on them must go.
+
+1. Mark them in content (a `legacy: reference-only` flag on the item record) instead of
+   relying on the documentation paragraph, so tooling can act on it.
+2. Hide flagged entries from the WebUI item picker, grant forms and any catalog listing;
+   refuse granting them server-side with a fixed message. The WebUI currently offers every
+   catalog entry, which is how a Fiery Diskgun can still be handed out.
+3. Retire the custom behaviour: `docs/content.md` describes a deliberate Diskgun deviation
+   (one Mixer-disk projectile, 2-enemy pierce for a normal shot, full pierce when charged).
+   With the item unrenderable that behaviour is dead weight; `DiskgunPierceTest` asserts an
+   invented mechanic, not the stock game.
+4. Rewrite that test as a policy test: flagged entries cannot be granted, equipped or
+   listed, and the combat catalog no longer selects the deviation for any live weapon. Keep
+   one fixture proving the pinned definitions still parse, so the hash stays stable.
+
+Acceptance: no legacy entry reachable through the WebUI or any admin grant; the stock
+handguns behave exactly as authored; the reference records still load and validate.
