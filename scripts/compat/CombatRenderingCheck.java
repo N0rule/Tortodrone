@@ -1356,8 +1356,8 @@ public final class CombatRenderingCheck {
             var entry = map.content().entries().stream()
                     .filter(e -> e.spec().text("kind", "").equals("SceneInteraction"))
                     .findFirst()
-                    .orElseThrow(() -> new AssertionError(
-                            "scene " + exploreScene + " exports no native prop interaction"));
+                    .orElseThrow(
+                            () -> new AssertionError("scene " + exploreScene + " exports no native prop interaction"));
             exploreInteractionEntry = entry;
             exploreInteractionRoute = routeTo(map, own.tG().x, own.tG().y, entry.x(), entry.y());
             exploreInteractionStep = 0;
@@ -1384,8 +1384,7 @@ public final class CombatRenderingCheck {
                 flags(view, 4);
                 exploreInteractionPressed = true;
                 exploreInteractionPressedAt = now;
-                System.out.println("CHECK: stock client shows the native interaction prompt for entry "
-                        + entry.key());
+                System.out.println("CHECK: stock client shows the native interaction prompt for entry " + entry.key());
                 return;
             }
             if (exploreInteractionStep > 4_000)

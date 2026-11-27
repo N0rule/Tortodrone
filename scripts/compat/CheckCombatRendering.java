@@ -350,8 +350,7 @@ public final class CheckCombatRendering {
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");
-            }
-            else if (manual) graphical.add("--manual");
+            } else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
             else if (trainingOnly)
                 graphical.add(
