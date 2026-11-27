@@ -254,14 +254,20 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     /** The entry instance is created once at startup; encoding reads it without the monitor. */
     private final Instance entry;
 
-    private int nextOid = 10;
+    // Static places end before 138; player/trade objects start at 1000. Keep
+    // active solo interior places and their party objects in disjoint ranges.
+    /** Template places take the ids below the private-interior range, in allocation order. The
+     *  catalogue caps the configured instances at 128, so 1..139 holds every one of them; the
+     *  former pin at 10 handed that id to whatever template booted first (the entry town) and
+     *  left the number meaningless. */
+    private static final int FIRST_INSTANCE_OID = 1, LAST_INSTANCE_OID = 139;
+
+    private int nextOid = FIRST_INSTANCE_OID;
 
     private record InteriorKey(int scene, int worldId) {}
 
     private final Map<InteriorKey, Instance> interiors = new HashMap<>();
     private final Map<Instance, Set<Integer>> interiorLeases = new IdentityHashMap<>();
-    // Static places end before 138; player/trade objects start at 1000. Keep
-    // active solo interior places and their party objects in disjoint ranges.
     private final ArrayDeque<Integer> interiorOids = new ArrayDeque<>();
 
     /** Compose a live registry from a validated content snapshot; content never reaches back into world. */
@@ -332,7 +338,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         var map = catalog.scene(scene);
         var created = new ArrayList<Instance>(map.instances());
         for (int i = 0; i < map.instances(); i++) {
-            var instance = monitor(new Instance(nextOid++, i, map, 0, tutorial));
+            var instance = monitor(new Instance(allocateOid(), i, map, 0, tutorial));
             instance.simulation().fires(fires);
             instance.simulation().petFires(petFires);
             instance.simulation().town(town);
@@ -341,6 +347,12 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         copies = List.copyOf(created);
         instances.put(scene, copies);
         return copies;
+    }
+    /** The next unused template place id; an exhausted range refuses instead of colliding with
+     *  the private-interior or client-object ranges. */
+    private int allocateOid() throws IOException {
+        if (nextOid > LAST_INSTANCE_OID) throw new IOException("Scene instance identity space is exhausted");
+        return nextOid++;
     }
     /** Install the failure owner so a dead lane recycles its private instance and oid. */
     private Instance monitor(Instance instance) {
