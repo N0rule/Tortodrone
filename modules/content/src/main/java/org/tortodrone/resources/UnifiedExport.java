@@ -298,15 +298,11 @@ final class UnifiedExport {
         if (defaultSpawn == null) {
             defaultSpawn = "default_spawn";
             if (entrances.containsKey(defaultSpawn)) throw new IOException("Ambiguous default_spawn entrance");
-            entrances.put(
-                    defaultSpawn,
-                    Map.of(
-                            "x",
-                            Float.parseFloat(descriptor.getProperty("spawn-x")),
-                            "y",
-                            Float.parseFloat(descriptor.getProperty("spawn-y")),
-                            "facing",
-                            Math.toDegrees(Float.parseFloat(descriptor.getProperty("spawn-rotation", "0")))));
+            var spawn = new LinkedHashMap<String, Object>();
+            spawn.put("x", Float.parseFloat(descriptor.getProperty("spawn-x")));
+            spawn.put("y", Float.parseFloat(descriptor.getProperty("spawn-y")));
+            spawn.put("facing", Math.toDegrees(Float.parseFloat(descriptor.getProperty("spawn-rotation", "0"))));
+            entrances.put(defaultSpawn, spawn);
         }
         var triggers = new LinkedHashMap<String, Object>();
         var geometry = new LinkedHashMap<String, Object>();
@@ -322,11 +318,17 @@ final class UnifiedExport {
                             "portal " + id + " dropped: destination scene " + destination + " is not in the map set");
                     continue;
                 }
-                triggers.put(id, Map.of("destination", names.get(destination), "entrance", entrance));
+                var trigger = new LinkedHashMap<String, Object>();
+                trigger.put("destination", names.get(destination));
+                trigger.put("entrance", entrance);
+                triggers.put(id, trigger);
                 geometry.put(id, raw);
             }
         bindings.put("portals", geometry);
-        write(target.resolve("portals.yml"), Map.of("entrances", entrances, "portals", triggers));
+        var portalFile = new LinkedHashMap<String, Object>();
+        portalFile.put("entrances", entrances);
+        portalFile.put("portals", triggers);
+        write(target.resolve("portals.yml"), portalFile);
         var npcs = new LinkedHashMap<String, Object>();
         for (String id : original.getProperty("dialogues", "").split(","))
             if (!id.isBlank()) npcs.put(id, exportNpc(original, id, target));
@@ -411,7 +413,11 @@ final class UnifiedExport {
             }
             nr.put("responses", nativeResponses);
             nativeNodes.put(name, nr);
-            nodes.put(name, Map.of("text", text, "responses", responses));
+            // YAML keeps map iteration order, and Map.of's order is randomized per JVM run.
+            var editableNode = new LinkedHashMap<String, Object>();
+            editableNode.put("text", text);
+            editableNode.put("responses", responses);
+            nodes.put(name, editableNode);
         }
         String file = id;
         if (game != null && fixed.get("name") instanceof String nameKey && !nameKey.equals("~")) {
@@ -421,9 +427,13 @@ final class UnifiedExport {
                 if (Files.exists(target.resolve("npcs/" + file + ".yml"))) file += "_" + slug(id);
             }
         }
-        write(
-                target.resolve("npcs/" + file + ".yml"),
-                Map.of("id", id, "dialogue", Map.of("initial", properties.get("initial"), "nodes", nodes)));
+        var dialogue = new LinkedHashMap<String, Object>();
+        dialogue.put("initial", properties.get("initial"));
+        dialogue.put("nodes", nodes);
+        var npc = new LinkedHashMap<String, Object>();
+        npc.put("id", id);
+        npc.put("dialogue", dialogue);
+        write(target.resolve("npcs/" + file + ".yml"), npc);
         return Map.of("properties", fixed, "nodes", nativeNodes);
     }
 
