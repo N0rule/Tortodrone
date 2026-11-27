@@ -1,0 +1,197 @@
+# Bug-report roadmap
+
+Working plan for the owner's bug report of 2026-11-27. It records what is fixed, what
+remains, the order the rest has to land in, and the traps already paid for. Update the
+status column as work lands; do not restart the investigation from scratch.
+
+Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
+
+## Status
+
+| # | Reported bug | State |
+|---|---|---|
+| 1 | Scuttlebots attack to the right | Fixed, `3818f093` |
+| 2 | Retrodes rarely move, charge spam | Fixed, `3818f093` |
+| 6 | Dust Bunnies stationary | Fixed, `3818f093` |
+| 7 | Health boxes always small hearts | Fixed, `3818f093` |
+| 14 | Enemy aggro radius too small | Fixed, `3818f093` |
+| 16 | WebUI blocks forced equipment | Fixed, `3818f093` |
+| 3 | No speech bubbles on mission maps | Phase 3 |
+| 17 | Camera stuck after Razwog cutscene | Phase 3 |
+| 8 | No spawn VFX | Phase 3 |
+| 10 | Pre-placed coins not pickable | Phase 1 |
+| 11 | ~99 % of enemies drop no loot | Phase 1 |
+| 13 | Green treasure boxes inert | Phase 1 |
+| 26 | Mineral crystals drop nothing | Phase 1 |
+| 15 | Recon modules not interactable | Phase 2 |
+| 21 | Snipes and Lab Slime Pet inert | Phase 2 |
+| 9 | Spike wall re-seals, softlock | Phase 4 |
+| 18 | Ironclaw rockets dead, boxes missing | Phase 4 |
+| 19 | Stop Rockets button dead | Phase 4 |
+| 20 | Cog toggle walls dead | Phase 4 |
+| 24 | Wildwoods bushes indestructible | Phase 4 |
+| 25 | Wildwoods thorns, Snarbolax, no spawns | Phase 4, then 7 |
+| 4 | Thrown pots fly to the map bottom | Phase 5 |
+| 5 | Bomb Shell behaves like a statue | Phase 5 |
+| 12 | Heat Bubbles jerky | Phase 5 |
+| 22 | Haven always instance 10 | Phase 6 |
+| 23 | Mission Lobby non-functional | Phase 6 |
+
+Most of the unfixed list is one cause: `scripts/compat/SceneContentExport.java` exports
+only `HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native handler
+chains for loot, interaction, switches, traps, chat and behaviour never reach
+`content/`. Imported definitions alone do not prove gameplay support.
+
+## Phase 0 — reproducible imports (do this first)
+
+Nothing later is reviewable until imports are deterministic.
+
+Measured defect: importing one unchanged scene twice gives different output.
+
+```
+item_consumable_crowns_copper_crown_2128_table_0_0
+item_consumable_crowns_copper_silver_crown_2128_table_0_0
+item_consumable_heat_ember_2_2133_table_0_0   pickup-heat: 5
+item_consumable_heat_ember_1_2133_table_0_0   pickup-heat: 1
+```
+
+Same `scene.dat`, same exporter. The stock client resolves a random spawn-table entry
+for a *placement* and names the entry after the pick, so the export bakes one random
+variant and rewrites `actors.yml`, `native/bindings.json` and the pinned
+`sha256.bindings.json` on every run.
+
+Steps:
+
+1. Stop sampling placement tables at export time. Emit the table (a runtime roll) or a
+   deterministic representative that is marked as one. Scope: `sceneTableAction`,
+   `sceneTableEntry`, `singleSceneTableActor` in `SceneContentExport`.
+2. Add a determinism check: import `ancient_generator` twice, require identical bytes.
+   `ancient_generator` is already staged in `map-sources/ancient_generator/`.
+3. Record known drift: a fresh import adds `mechanics.yml` and reorders NPC keys versus
+   the committed content. Treat `content/` as canonical and reconcile deliberately.
+
+Acceptance: two consecutive `compileMapsFromSource` runs produce no diff; `validateContent`
+and the map tests pass.
+
+## Phase 1 — loot
+
+Runtime and export both, or loot stays invisible to the engine.
+
+1. Runtime: `TableSpawn` / `TableSpawnPerMember` as a fire-graph kind. Per-member awards
+   need a real transaction — `SceneSpawns.pickup` refuses party item claims outside a solo
+   instance because a claim has one claimant today. Do not weaken that invariant; add the
+   per-member path.
+2. Export: monster `HandlerConfig$Shutdown` → `death-action`; block `damageAction` for
+   treasure boxes; mineral node `Shutdown` for crystal deposits; crown `pickup-item` via
+   the existing `actor-rules.properties` rules.
+3. Content: re-import `ancient_generator` first (pinned opening floor, smallest risk),
+   then `ironclaw_assembly`, then the Wildwoods floors.
+4. Rates come from the client config (`Treasure/Monster/*`, `Treasure/Block/Treasure,
+   Normal`, `Treasure/Mineral/*`). The KnightWire bundle has no loot odds and no Pickup
+   records, so it cannot confirm rates.
+
+Acceptance: a deterministic unit test per table shape, then one floor where monsters,
+a green box and a mineral node all pay out.
+
+## Phase 2 — interaction and NPCs
+
+1. Bind `PlaceableConfig$Prop/StatefulProp` carrying `ProjectXHandlerConfig$Interaction`
+   and map `StartConversation`, `CreateItem`, `SetObjective`. Same work unlocks recon
+   modules and the Mission Lobby stations.
+2. Export `ActorConfig$Agent.behavior`; allow `Agent`-kind actors to wander, follow and be
+   talked to (Snipes, Lab Slime Pet).
+
+Acceptance: interact with a recon module and with the Lab pet in one isolated graphical
+run.
+
+## Phase 3 — presentation
+
+1. `ActorChat` effect end to end: exporter → `SceneEffect` → `SceneActorWire` → client.
+   This is the speech-bubble mechanism; mission maps currently send nothing.
+2. Camera: export `switch-states`/`startup-state` and resolve the native
+   `config.argument.Set Tag`, so a stateful cutscene camera returns to the knight.
+3. Spawn VFX: export native monster stats (health, speed, activate-time, targeting) into
+   `content/monsters/catalog.json`; set `activity = 3` at creation for every spawn path;
+   fire the stock `particle/fx_spawn_monster` model. The same catalogue gap currently
+   makes wave and `/spawn` monsters inert (health 0).
+
+Acceptance: a mission floor shows a speech bubble, the camera returns after the dialogue,
+and a spawned monster plays its creation animation.
+
+## Phase 4 — map mechanics
+
+1. Switch export: `switch-mode`, `switch-states`, `state.N.tag/signal` → cog toggle walls
+   and the Stop Rockets button.
+2. Trap export: sensors and `state.N.action` → moving rockets, hazard lifetime, pad
+   regeneration for respawnable boxes.
+3. Block export: `damage-action` → breakable bushes and damaging thorns.
+4. Spike seal: add a per-source once latch for Spawn-Activate in the importer (or export
+   `signal-stop` from `IntersectionStop`). Do **not** "fix" it by ignoring retained dead
+   actors in `SceneTick`'s `remaining` predicate: `SceneActionsTest` proves that retention
+   is what makes an all-target removal fire exactly once.
+
+Acceptance: Ancient Generator's gate stays open after the wave is cleared; Ironclaw's
+walls, rockets and button work; a Wildwoods bush breaks.
+
+## Phase 5 — items and projectiles
+
+1. Export tile elevation (or derive floor Z from `collision.bin`) so a thrown lift
+   publishes `floorZ + height` and lands on the floor. Today it publishes only
+   `player.lift-height`, so pots are drawn below the map on every raised layer.
+2. Add a `Bullet` actor kind plus Bomb Shell's land action: thrown like a pot, flies like
+   a rocket (`Dynamic/Lift Objects/Parts/Bomb Shell (Bullet)`, speed 12, fuse 750),
+   detonates on impact with its native damage region and impulse.
+3. Heat Bubble: the actor appears in neither the installed client nor our content — first
+   establish which enemy the owner means, then add per-tick homing with turn-rate-limited
+   facing instead of snapped rotations.
+
+## Phase 6 — town and lobby
+
+1. Haven: decide the policy (real sharding by population versus simply not reusing id 10),
+   then change `SceneRegistry` (`nextOid = 10`) and `content/maps/town/haven/map.yml`
+   (`instances: 1`).
+2. Mission Lobby: station kinds, the mission menu tab in `KnightCodec.controllerAction`'s
+   allowlist, and lobby → mission floor advance.
+
+## Phase 7 — Gloaming Wildwoods
+
+Last, because it needs loot, traps, blocks and actor export: Bramble placeables, thorn
+damage, Snarbolax parts, enemy spawn actions.
+
+## Evidence bundle
+
+The owner's KnightWire export (`KnightWire-evidence-NormalGameplay+SupplyDepotDiscounts.zip`)
+is ground truth for wire shapes and observed values. Read `/tmp/kw-evidence/README.md`
+first; only `indexes/*.json`, `reports/*.json` and `manifest.json` are extracted there, the
+JSONL chunks stay in the zip. Use it to confirm what the retail client received for a
+class of message before implementing that phase (effects, chat, pickup claims, item use,
+camera state, scene payloads). It carries no drop odds and an empty NPC category, so it
+does not validate rates or NPC behaviour.
+
+## Verification commands
+
+```sh
+./gradlew build --offline
+./gradlew testUnit -PunitTests=MonsterApproachTest,HealthBoxLootTest --offline
+env -u LD_LIBRARY_PATH /usr/bin/node --test src/test/webui/*-test.mjs   # WebUI
+./gradlew compileMapsFromSource -PgameDir="/home/n0rule/.local/share/Steam/steamapps/common/Spiral Knights" \
+    -Ponly=ancient_generator -PreplaceMaps --offline
+scripts/graphical-test.sh explore ancient_generator                     # one scenario only
+```
+
+Traps when importing:
+
+- `map-sources/` is untracked; a shipped map must be staged from
+  `content/maps/<type>/<name>/native/scene.dat` plus a `map.yml` built from
+  `native/metadata.properties` (`id`, `type`, `zone-id`, `zone-name`).
+- `compileMapsFromSource` writes into `dist/content`, not `content/`. After a run, a later
+  `prepareContent` refuses because the deployment map differs from source; delete the
+  regenerated `dist/content/maps/...` directory before rerunning.
+- Never run the full `testAll` suite for this work; it needs owner authorization.
+
+## Open decisions
+
+1. Which enemy the "Heat Bubble" is (name or the floor it was seen on).
+2. Haven: shard by population, or keep one instance but stop pinning id 10.
+3. Whether a large generated-content diff for an import phase is acceptable, or each map
+   must land in its own commit.
