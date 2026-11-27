@@ -2472,7 +2472,21 @@ public final class SceneContentExport {
             }
     }
 
-    private static void writeMonster(ConfigManager cm, Map<String, String> out, String prefix, Object original)
+    /**
+     * The same native stat block a placement carries, for the shared catalogue.
+     *
+     * <p>A wave or admin spawn has no placement to read from, so it must get the values the
+     * installed config authors. Health and defense scales are evaluated exactly as a placement
+     * evaluates them (depth zero, MEDIUM difficulty), so a catalogue spawn and a placed monster of
+     * the same config agree byte for byte.
+     */
+    static void writeCatalogueStats(ConfigManager cm, Map<String, String> out, Object original) throws Exception {
+        writeMonster(cm, out, "", original);
+        for (String name : List.of("speed", "targetedSpeed"))
+            addOptionalNumber(out, kebab(name), field(original, name));
+    }
+
+    static void writeMonster(ConfigManager cm, Map<String, String> out, String prefix, Object original)
             throws Exception {
         SceneMonsterExport.export(
                 cm,

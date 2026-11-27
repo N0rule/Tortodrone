@@ -173,7 +173,7 @@ public final class MonsterRosterExport {
             spec.put("config", actor.config);
             spec.put("kind", "Monster");
             spec.put("native-type", "com.threerings.projectx.dungeon.data.actor.Monster");
-            SceneMonsterExport.export(manager, spec, "", actor.monster);
+            SceneContentExport.writeCatalogueStats(manager, spec, actor.monster);
         } catch (Exception refused) {
             spec.clear();
             spec.put("config", actor.config);
