@@ -542,14 +542,14 @@ actors:
     width: 1.75
     x: 17.5
     y: 59.5
-  dynamic_hazards_bramble_thicket_bramble_1x1_01_1726_0:
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1726_0:
     hazard-refractory: 0
     facing: -90.00000250447816
     sensor-mask: 65535
     state-key: '1726:0'
     x: 19.4
     y: 33.5
-  dynamic_hazards_bramble_thicket_bramble_1x1_01_1729_0:
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1729_0:
     hazard-refractory: 0
     facing: -90.00000250447816
     sensor-mask: 65535

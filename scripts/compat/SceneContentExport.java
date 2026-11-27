@@ -668,7 +668,9 @@ public final class SceneContentExport {
         var q = entry.transform.tL();
         var fields = new TreeMap<String, String>();
         fields.put("kind", "SceneHazard");
-        fields.put("config", reference.getName());
+        // A thicket variant derives its base config; the placement's own name is the one the
+        // scene authored, and 1x1 versus 3x3 is exactly the difference a reader needs.
+        fields.put("config", entry.placeable.getName());
         fields.put("source-key", source);
         fields.put("handler-index", Integer.toString(handlerIndex));
         fields.put("state-key", source + ":" + handlerIndex);
@@ -688,7 +690,7 @@ public final class SceneContentExport {
         String index = Integer.toString(indexes.size());
         indexes.add(index);
         fields.forEach((k, v) -> values.put("entry." + index + "." + k, v));
-        importReport.add("Bound native intersection hazard at " + source + " (" + reference.getName() + ", mask "
+        importReport.add("Bound native intersection hazard at " + source + " (" + entry.placeable.getName() + ", mask "
                 + intersection.mask + ", refractory " + (int) (intersection.refractoryPeriod * 1000f) + " ms)");
     }
 
