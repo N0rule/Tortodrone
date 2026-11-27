@@ -46,7 +46,7 @@ staged() {
 }
 
 build=()
-if [ "${TORTODRONE_SKIP_BUILD:-0}" = "1" ]; then build=(--offline -x serverJar -x prepareContent); fi
+if [ "${TORTODRONE_SKIP_BUILD:-0}" = "1" ]; then build=(--offline -x buildServer -x prepareContent); fi
 
 for run in 1 2; do
     rm -rf "$regenerated"
