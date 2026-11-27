@@ -34,8 +34,8 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 4 | Thrown pots fly to the map bottom | Fixed, Phase 5 (`e5f60a53`; the client's own tile elevation, proven by `ThrownLiftFloorTest`) |
 | 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`; proven by `BombShellLandTest`, not seen on screen) |
 | 12 | Heat Bubbles jerky | Open decision 1: no such actor in the installed client or in `content/`; skipped, see Phase 5 notes |
-| 22 | Haven always instance 10 | Phase 6 |
-| 23 | Mission Lobby non-functional | Phase 6 |
+| 22 | Haven always instance 10 | Fixed, Phase 6 (`74da26c4`; proven by `SceneInstanceIdTest` — the sharding policy itself is still Open decision 2) |
+| 23 | Mission Lobby non-functional | Fixed, Phase 6 (`3ca254fb`, `6eb9e9d1`; console and stations proven by `MissionLobbyConsoleTest`, the floor advance by `MissionRouteSessionTest` / `MissionFloorSessionTest`; the vendor table keeps one seeded sample, not seen on screen) |
 
 Most of the unfixed list is one cause: `scripts/compat/SceneContentExport.java` exports
 only `HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native handler
@@ -138,7 +138,8 @@ item and combat observations), never for "which messages did we never implement"
 Behaviour the engine lacks, found while working rather than reported: party loot payout
 (native `TableSpawnPerMember`), native stats for wave and `/spawn` monsters (they spawn inert
 with zero health), interaction handlers, the chat/effect layer, a bullet actor, tile
-elevation, Haven's instance policy and the mission-lobby route.
+elevation, Haven's instance policy and the mission-lobby route. All but the instance *policy*
+(Open decision 2, still the owner's) have landed by Phase 6.
 
 The archive is reference material, not a data source to commit: record findings and
 citations to its file names only, never its rows.
@@ -740,13 +741,91 @@ every build and test above ran with `-PdeploymentOutput` into a disposable tree.
 no `mechanics` key, so the shared merge never runs); it is pre-existing and was not
 touched.
 
-## Phase 6 — town and lobby
+## Phase 6 — town and lobby (`74da26c4`, `3ca254fb`, `6eb9e9d1`; sharding still open)
 
-1. Haven: decide the policy (real sharding by population versus simply not reusing id 10),
-   then change `SceneRegistry` (`nextOid = 10`) and `content/maps/town/haven/map.yml`
-   (`instances: 1`).
-2. Mission Lobby: station kinds, the mission menu tab in `KnightCodec.controllerAction`'s
-   allowlist, and lobby → mission floor advance.
+1. [x] Haven's stale instance id: `SceneRegistry` allocates template place ids from 1..139 in
+   allocation order instead of pinning `nextOid = 10`, so a fresh Haven instance is the first
+   allocated id and not 10 (`74da26c4`, proven by `SceneInstanceIdTest`). `instances: 1` is
+   unchanged; **the sharding policy stays open decision 2** (see notes for what each option
+   costs).
+2. [x] Mission Lobby: the import binds its two station kinds and its console, the console's
+   `mission` command is in the controller-action allowlist, and the lobby → mission floor
+   advance was already landed and is re-verified (`3ca254fb`, `6eb9e9d1`; proven by
+   `MissionLobbyConsoleTest`, `MissionRouteSessionTest` and `MissionFloorSessionTest`).
+
+Acceptance: a fresh Haven instance id is not 10 and the Mission Lobby can start a mission
+floor. **Both met at content, codec and session level; nothing was seen on screen.**
+
+### Phase 6 notes
+
+**Instance ids (#22).** The pin was a leftover constant, not a policy: the constructor allocated
+the entry template first, so Haven took 10 on every start and the number meant nothing. Template
+places now draw 1..139, which is the range the catalogue's 128-instance cap needs, and the
+allocator refuses rather than colliding with the private-interior range (140..499), the
+interior-party fixture ids (500 + interior oid = 640..999) or client objects (1000+). What the
+id *looks like* on retail is worth one honest caution: the KnightWire evidence bundle's Haven
+session records `instanceId` 1 for the town and 0 for interiors (`local/sniffed/`, file
+`evidence/protocol/session-f23559ab-…-chunk-000001.jsonl`), which a single Haven instance makes
+indistinguishable from "the first allocated place id", and sharding would decide which reading
+survives.
+
+**Open decision 2 — still open, now with a price tag.** Shard by population: set
+`instances: N` in `content/maps/town/haven/map.yml`, `SceneRegistry.destination` already spreads
+worlds by `worldId % N`, and `instanceId` becomes the shard number the client's instance-select
+list shows; the cost is N times Haven's tick and body memory against a solo-friendly population,
+plus a bug report every time a friend lands on another shard unless the client's own instance
+list is trusted to explain it. Keep one instance: today's behaviour, and the id becomes a stable
+"1". Nothing in this phase chooses between them; the allocation is the only part that was ever
+mechanical.
+
+**What the lobby was missing (#23), and what it now serves.** The stock scene 351 places
+`Shop/Mission/Lobby Vendor` (a `Treasure/Mission/Items` table that still keeps one seeded sample),
+`Shop/Haven/Alchemy`, an `Arsenal Zone` and `Dynamic/Misc/Interact Node/Force Client Action (No
+Limit)`. The import dropped all three interactions: the two shops were
+`ShopActionConfig$OpenShop` / `CraftActionConfig$OpenCrafter` scene actions, which the exporter
+reported as unsupported, and the console's command was never read. `3ca254fb` follows a
+`HandlerConfig$Reference` into its parameterized handler, binds a native station action as
+`town-kind` (the Town catalogue's kinds *are* those class names), and binds
+`ActionConfig$ForceClientAction` as `interaction-command`; the console's command lives on the
+placement's `Command` parameter, whose declared path is
+`implementation.placeable["Action Handler"]["Action"].action.command`, so the placement threads it
+to the actor it spawns. `6eb9e9d1` serves both: a command prompt is interactive, the press is
+answered with the native `ControllerAction` message to that one connection (placed props source it
+with `EntityKey$Entry`, actors keep their published identity), and a mission-lobby floor serves
+its authored station kinds like a town. The command vocabulary is
+`InteractionState.CONTROLLER_COMMANDS`, shared by content loading and the codec so a
+non-dispatchable command cannot be authored; `mission` was added for this console, and the client
+handles it at `projectx.client.dv.a(Object, String, Object)` (it opens the mission panel).
+
+**Lobby → mission floor was already there.** `MissionFloorSessionTest` drives
+351 → 380 → 382 → 384 through the authored elevator and settles once; `MissionRouteSessionTest`
+shows the gate start forcing 351. Both were re-run against the new content and still pass, so this
+phase added no second path.
+
+**Boundaries.** The lobby's vendor is still one seeded sample of `Treasure/Mission/Items`
+(`native/import-report.txt`, seed 20261127): rolling that table needs an item-table kind the
+engine does not have. The Arsenal Zone keeps its `Unsupported handler at 623 / 1..3` lines — its
+`SetEquipPolicy` intersections stay client-side policy, unchanged by this phase. Re-imports are
+byte-identical (two fresh `-PdeploymentOutput` trees, `diff -r`), the regenerated `mechanics.yml`
+is not committed, and the content manifest was refreshed for the changed map. **Nothing was
+watched on screen**: this environment still cannot create a GL window, so "press the console and
+the mission panel opens" is a content/codec/session fact, not an observation. The `mission`
+scenario in `scripts/graphical-test.sh` is the check the owner can run on a machine with a GPU.
+
+**Verification commands for this phase.**
+
+```sh
+./gradlew build -PdeploymentOutput=/tmp/p6build --offline
+./gradlew testUnit -PunitTests=SceneInstanceIdTest,MissionLobbyConsoleTest,InteriorRegistryTest,SceneCatalogTest --offline
+./gradlew testUnit -PunitTests=MissionFloorSessionTest,MissionRouteSessionTest,TownServicesSessionTest,ConfettiSessionTest --offline
+./gradlew testUnit -PunitTests=SceneActionsTest,SceneEntitiesTest,SceneConversationBindingTest,ContentManagerTest --offline
+TORTODRONE_DEPLOYMENT=<jar> ./gradlew compileMapsFromSource -PgameDir="<install>" \
+    -Ponly=mission_lobby -PreplaceMaps -PdeploymentOutput=<disposable>   # twice, then `diff -r`
+```
+
+`compileMapsFromSource` compiles `scripts/compat` probes against the JAR at
+`TORTODRONE_DEPLOYMENT` (default `dist/tortodrone.jar`); with a stale `dist/` the probe compiles
+against old classes and fails on a new symbol, which is a trap worth remembering.
 
 ## Phase 7 — Gloaming Wildwoods
 
@@ -837,6 +916,9 @@ Traps when importing:
 - `e5f60a53`, `d9ba48f6`, `428d6a6c`, `14b1c9ee`, `eb3104af` — Phase 5 kept two of three
   items. Elevation, the Bomb Shell and Phase 4's refused #18 are done; #12 stays open
   because the installed client holds no actor by that name.
+- `74da26c4`, `3ca254fb`, `6eb9e9d1` — Phase 6 landed the id allocation, the lobby import and the
+  controller-command path. It deliberately did not answer Open decision 2: the pin was a stale
+  constant, not a sharding policy, so removing it needed no choice; `instances: 1` still stands.
 - `1e2d6427`, `bd6d2e7b` — Phase 4 stopped after the bushes and the Stop Rockets button:
   the rockets need a verified `Bullet` wire kind, the cog walls have no client-side link
   left, and the spike seal needs its failing trigger identified before anything is latched.
