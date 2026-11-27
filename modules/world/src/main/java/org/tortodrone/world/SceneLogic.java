@@ -42,8 +42,22 @@ final class SceneLogic {
         if (e.state != state) {
             e.state = state;
             e.stateEntered = stamp;
+            // A native DungeonHandlerConfig$TrapState action runs as the trap enters its state.
+            // The Ironclaw rocket blocks fire their rocket here, on state = UP.
+            stateAction(e, state);
         }
         e.flags = state == 2 ? e.flags | 2 : e.flags & ~2;
+    }
+
+    /** Run the exported action of an actor state, if the client authored one for it. */
+    private void stateAction(SceneEntity e, int state) {
+        String graph = e.spec.text("state." + state + ".action", "");
+        if (graph.isBlank()) return;
+        try {
+            scene.fireAttack(e.snapshot(), FireCatalog.actionJson(graph));
+        } catch (java.io.IOException invalid) {
+            throw new IllegalStateException("Invalid prepared trap state action", invalid);
+        }
     }
 
     void switches(SceneEntity e, int stamp, List<ActorState> players) {

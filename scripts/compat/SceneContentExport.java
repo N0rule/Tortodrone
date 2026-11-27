@@ -2820,6 +2820,7 @@ public final class SceneContentExport {
             if (args.get("Delay") instanceof Number delay) out.put(prefix + "switch-delay", delay.toString());
         }
         if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Trap trap) {
+            writeTrapStates(cm, out, prefix, reference, trap);
             for (var handler : trap.handlers)
                 if (handler instanceof HandlerConfig.Intersection intersection
                         && intersection.action instanceof ActionConfig.Conditional conditional
@@ -2910,6 +2911,47 @@ public final class SceneContentExport {
             if (scale == null) throw new IOException("Unresolved defense scale " + name);
             putFloat(out, prefix + "defense." + type, evaluateScale(cm, scale));
         }
+    }
+
+    /**
+     * A trap's {@code DungeonHandlerConfig$TrapState} action: the client runs it when the trap
+     * enters that state, so the Ironclaw rocket blocks spawn their rocket on {@code state = UP}.
+     * The graph is exported only when every node is executable; anything else is named in the
+     * import report instead of landing in content as an inert no-op.
+     */
+    private static void writeTrapStates(
+            ConfigManager cm,
+            Map<String, String> out,
+            String prefix,
+            ConfigReference<ActorConfig> reference,
+            com.threerings.projectx.dungeon.config.DungeonActorConfig.Trap trap)
+            throws Exception {
+        for (var handler : trap.handlers) {
+            if (!(handler instanceof com.threerings.projectx.dungeon.config.DungeonHandlerConfig.TrapState state)
+                    || state.action == null) continue;
+            var graph = FireCatalogExport.readSceneAction(cm, state.action);
+            String unsupported = unsupportedNode(graph, 0);
+            if (unsupported != null) {
+                importReport.add(
+                        "Trap " + state.state + " action retained inert (" + unsupported + "): " + reference.getName());
+                continue;
+            }
+            out.put(
+                    prefix + "state." + state.state.ordinal() + ".action",
+                    org.tortodrone.core.world.FireCatalog.actionJson(graph));
+        }
+    }
+
+    /** The first non-executable kind in a fire graph, or null when the whole graph runs. */
+    private static String unsupportedNode(org.tortodrone.core.world.FireCatalog.Action action, int depth) {
+        if (action == null || depth > 32) return "invalid";
+        if (action.kind() == org.tortodrone.core.world.FireCatalog.Kind.UNSUPPORTED)
+            return action.unsupportedType().isBlank() ? "unsupported action" : action.unsupportedType();
+        for (var child : action.children()) {
+            String found = unsupportedNode(child, depth + 1);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static void writeTrap(Map<String, String> out, String prefix, Object original) throws Exception {

@@ -707,6 +707,13 @@ public final class SceneWeapons {
             Boolean result = condition(SceneDamage.field(raw, "condition"), source, stamp, depth + 1);
             return result == null ? null : !result;
         }
+        if (type.equals("Tagged")) {
+            // A Tagged condition selects the actors carrying a tag. An empty tag names no actor,
+            // so the guard is statically false and the else branch runs; the Ironclaw rocket
+            // blocks author exactly that guard, and both of their branches spawn the same rocket.
+            Object tag = SceneDamage.field(raw, "tag");
+            return tag instanceof String name && name.isBlank() ? false : null;
+        }
         if (type.equals("FlagSet")) {
             Boolean set = shots.flag(source.actorId, (String) SceneDamage.field(raw, "flagName"));
             return set == null ? null : set == !Boolean.FALSE.equals(SceneDamage.field(raw, "set"));
