@@ -2420,8 +2420,12 @@ public final class FireCatalogExport {
             var hierarchy = new ArrayList<Class<?>>();
             for (Class<?> c = value.getClass(); c != null && c != Object.class; c = c.getSuperclass()) hierarchy.add(c);
             Collections.reverse(hierarchy);
-            for (Class<?> c : hierarchy)
-                for (Field field : c.getDeclaredFields())
+            // getDeclaredFields() order is unspecified and changed between JVM runs, so the exported
+            // field list is sorted by name to keep an unchanged scene byte-identical on every import.
+            for (Class<?> c : hierarchy) {
+                var declared = new ArrayList<>(Arrays.asList(c.getDeclaredFields()));
+                declared.sort(Comparator.comparing(Field::getName));
+                for (Field field : declared)
                     if (!Modifier.isStatic(field.getModifiers())
                             && !Modifier.isTransient(field.getModifiers())
                             && !field.isSynthetic()
@@ -2438,6 +2442,7 @@ public final class FireCatalogExport {
                             throw new IOException("Unreadable stock argument field " + field, inaccessible);
                         }
                     }
+            }
             return new FireCatalog.DataValue(value.getClass().getName(), fields);
         } finally {
             visiting.remove(value);

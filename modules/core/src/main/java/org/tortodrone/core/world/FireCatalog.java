@@ -60,12 +60,16 @@ public final class FireCatalog {
     }
 
     public record DataValue(String type, List<FieldValue> fields) {
+        /** Sorted so a spec built from an unordered map exports byte-identically on every run. */
         public DataValue(String type, Map<String, Object> fields) {
-            this(
-                    type,
-                    fields.entrySet().stream()
-                            .map(e -> new FieldValue(e.getKey(), "java.lang.Object", e.getValue()))
-                            .toList());
+            this(type, ordered(fields));
+        }
+
+        private static List<FieldValue> ordered(Map<String, Object> fields) {
+            var values = new ArrayList<FieldValue>();
+            for (var entry : new java.util.TreeMap<>(fields).entrySet())
+                values.add(new FieldValue(entry.getKey(), "java.lang.Object", entry.getValue()));
+            return values;
         }
 
         public DataValue {
