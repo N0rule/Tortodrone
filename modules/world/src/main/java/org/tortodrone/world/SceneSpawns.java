@@ -66,7 +66,7 @@ final class SceneSpawns {
                 fields.put(key, value);
             }
             var spec = new SceneContent.Spec(fields);
-            if (!spec.text("native-type", "").equals("com.threerings.projectx.dungeon.data.actor.Pickup")) return false;
+            if (!spec.text("native-type", "").equals(PICKUP_NATIVE_TYPE)) return false;
             boolean item = !spec.text("pickup-item", "").isBlank(), heat = spec.integer("pickup-heat", 0) > 0;
             int heal = spec.integer("pickup-heal", 0);
             if ((item ? 1 : 0) + (heat ? 1 : 0) + (heal > 0 ? 1 : 0) != 1 || heal < 0 || heal > 1_000_000) return false;
@@ -131,30 +131,49 @@ final class SceneSpawns {
                 x += (float) Math.cos(angle) * LOOT_SPREAD;
                 y += (float) Math.sin(angle) * LOOT_SPREAD;
             }
-            var fields = new TreeMap<String, String>();
             var profile = scene.loot().pickup(award.config());
             if (profile == null) continue;
-            fields.putAll(profile);
-            fields.put("config", award.config());
-            fields.put("kind", "Pickup");
-            fields.put("is-static", "true");
-            fields.put("tags", "");
-            if (award.isItem()) fields.put("pickup-item", award.item());
-            else if (award.isHeat()) fields.put("pickup-heat", Integer.toString(award.heat()));
-            else if (award.isHeal()) {
-                fields.put("pickup-heal", Integer.toString(award.heal()));
-                fields.put("pickup-item", award.config());
+            // A native party pickup (crowns, embers) pays every member, so outside a solo instance
+            // each member gets its own claim. One claim still has exactly one claimant.
+            boolean party = award.isItem() && "true".equals(profile.getOrDefault("pickup-party", "false"));
+            var claimants = member > 0 ? List.of(member) : party && !soloRewards ? activeMembers() : List.of(0);
+            for (int claimant : claimants) {
+                var fields = new TreeMap<String, String>(profile);
+                fields.put("native-type", PICKUP_NATIVE_TYPE);
+                fields.put("config", award.config());
+                fields.put("kind", "Pickup");
+                fields.put("is-static", "true");
+                fields.put("tags", "");
+                if (award.isItem()) fields.put("pickup-item", award.item());
+                else if (award.isHeat()) fields.put("pickup-heat", Integer.toString(award.heat()));
+                else if (award.isHeal()) {
+                    fields.put("pickup-heal", Integer.toString(award.heal()));
+                    fields.put("pickup-item", award.config());
+                }
+                if (claimant > 0) fields.put("pickup-member", Integer.toString(claimant));
+                var spec = new SceneContent.Spec(fields);
+                scene.spawn(
+                        new SceneContent.Entry("loot:" + scene.nextEntityId(), x, y, rotation, spec),
+                        spec,
+                        null,
+                        stamp);
+                created = true;
             }
-            if (member > 0) fields.put("pickup-member", Integer.toString(member));
-            var spec = new SceneContent.Spec(fields);
-            scene.spawn(
-                    new SceneContent.Entry("loot:" + scene.nextEntityId(), x, y, rotation, spec), spec, null, stamp);
-            created = true;
         }
         return created;
     }
     /** Native awards sit one pickup radius apart. */
     private static final float LOOT_SPREAD = 0.5f;
+
+    /** The native actor class every loot pickup is prepared as. */
+    static final String PICKUP_NATIVE_TYPE = "com.threerings.projectx.dungeon.data.actor.Pickup";
+
+    /** Members that may hold a claim right now; a party award pays each of them. */
+    private List<Integer> activeMembers() {
+        var members = new ArrayList<Integer>();
+        for (var player : scene.occupants()) if (scene.activePlayer(player.id())) members.add(player.id());
+        return members;
+    }
 
     /** A lifecycle graph may request a prepared entity, never an arbitrary native class.
      * Stage the actor: death callbacks may run while the damage target set is being iterated. */

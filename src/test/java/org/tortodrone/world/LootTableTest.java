@@ -5,6 +5,7 @@ import static org.tortodrone.support.TestWire.check;
 import java.nio.file.Path;
 import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
+import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.LootTable;
 import org.tortodrone.core.world.SceneClock;
@@ -205,31 +206,64 @@ public final class LootTableTest {
         boxFields.put("kind", "Block");
         boxFields.put("native-type", "com.threerings.projectx.dungeon.data.actor.Block");
         boxFields.put("radius", "0.4");
+        // A placed block also carries the damage types it accepts; without it nothing can break it.
+        boxFields.put("damage-mask", "3");
         boxFields.put("shape", "Circle");
-        var binding = new SceneContent.Entry("box", 0, 0, 0, new SceneContent.Spec(boxFields));
-        var box = entities.spawn(binding, binding.spec(), null, SceneClock.now());
-        check(box != null, "the green box spawns as a scene block");
+        // Six boxes, so the weighted draw is not a single coin flip on one branch.
+        for (int index = 0; index < 6; index++) {
+            var binding = new SceneContent.Entry("box" + index, -5 + index * 2, 0, 0, new SceneContent.Spec(boxFields));
+            check(
+                    entities.spawn(binding, binding.spec(), null, SceneClock.now()) != null,
+                    "the green box spawns as a scene block");
+        }
+        // The floor may already carry placed pickups, so the proof is the increase the break adds.
+        long placed = pickups(entities);
         int stamp = SceneClock.now() + 100;
+        var member = List.of(knight(219, stamp));
+        entities.advance(stamp - 1, member);
         entities.damage(
                 new StarterCatalog.Model(
                         "DamageRegion",
                         Map.of(
                                 "shape",
-                                new FireCatalog.DataValue("Shape$Circle", Map.of("radius", 2f)),
+                                new FireCatalog.DataValue("Shape$Circle", Map.of("radius", 20f)),
                                 "damage",
                                 new FireCatalog.DataValue(
                                         "com.threerings.projectx.dungeon.config.DamageConfig$Normal",
-                                        Map.of("flags", 2, "amount", 1f, "shouldReact", true, "majorReact", true)))),
+                                        Map.of("flags", 2, "amount", 500f, "shouldReact", true, "majorReact", true)))),
                 0,
                 0,
                 0,
                 stamp,
                 219);
-        entities.advance(stamp + 1, List.of());
-        long pickups = entities.actors().stream()
+        entities.advance(stamp + 1, member);
+        long paid = pickups(entities) - placed;
+        check(paid > 0, "breaking the green boxes adds loot pickups to the scene: " + paid);
+    }
+
+    /** The one member a solo instance carries: a per-member award needs a claimant. */
+    private static ActorState knight(int id, int now) {
+        return new ActorState(
+                id,
+                1001,
+                "Knight",
+                0,
+                now,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                now,
+                new StarterCatalog.Model("Character/PC/Level", Map.of()),
+                false);
+    }
+
+    private static long pickups(SceneEntities entities) {
+        return entities.actors().stream()
                 .filter(a -> a.entity() != null && a.entity().kind().equals("Pickup"))
                 .count();
-        check(pickups > 0, "breaking the green box leaves loot pickups in the scene: " + pickups);
     }
 
     private static LootTable.Context lootContext(org.tortodrone.core.world.LootCatalog loot) {
