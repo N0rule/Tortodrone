@@ -1,0 +1,13 @@
+# Catalog configs the installed client cannot resolve, recorded once by
+# scripts/compat/ItemGapProbe.java and enforced by LegacyItemGapTest.
+# These stay in the pinned catalogs so the item hash and migration history hold.
+# They are reference data: never grant, equip or list them.
+# Regenerate only after a client update:
+#   javac --release 25 -cp "$(ls "$SK"/code/*.jar | tr '\n' ':')" -d /tmp/item-gap \
+#       scripts/compat/NativeConfig.java scripts/compat/ItemGapProbe.java
+#   java -cp "/tmp/item-gap:$(ls "$SK"/code/*.jar | tr '\n' ':')" ItemGapProbe "$SK" .
+Weapon/Handgun/Celestial Orbitgun (OLD)
+Weapon/Handgun/Fiery Diskgun
+Weapon/Handgun/Overcharged Mixmaster (OLD)
+Weapon/Handgun/Static Diskgun
+Weapon/Sword/Amputator (Calibur)
