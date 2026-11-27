@@ -71,6 +71,11 @@ Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3782 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3783 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
 Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 3784 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
 Gold door Door/Iron Gate/Gold 5: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
 Restored archived Trigger/One Time Action handler at 2338 / 0
 Restored archived Trigger/One Time Action handler at 2342 / 0

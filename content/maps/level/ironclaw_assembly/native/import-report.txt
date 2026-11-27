@@ -166,6 +166,9 @@ Unsupported complete startup at 2044 / 0: Unsupported scene table Breakable Obje
 Unsupported complete startup at 2045 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
 Unsupported complete startup at 2046 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
 Unsupported complete startup at 2047 / 0: Unsupported scene table Breakable Objects/Clockworks/Factory/Mortar shell: Unsupported scene spawn actor Dynamic/Breakable Objects/Clockworks/Factory/Munitions/Mortar Shell (inert): Unsupported scene spawn actor
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
 UseEnergy scene action at amount=0 retained inert with its nested action: no energy-consuming device runtime
 Bound native actor interaction Interact on Dynamic/Energy-Consuming Objects/Bodyguard/Bodyguard - sword
 UseEnergy scene action at amount=0 retained inert with its nested action: no energy-consuming device runtime
