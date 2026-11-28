@@ -176,6 +176,8 @@ public final class CombatRenderingCheck {
     private int exploreInteractionStep;
     private boolean exploreInteractionPressed;
     private long exploreInteractionPressedAt;
+    private long exploreInteractionLogAt, exploreInteractionStallAt;
+    private float exploreInteractionBest;
     private org.tortodrone.core.world.ScenePortals.Trigger exploreExitTrigger;
     private List<float[]> exploreExitRoute = List.of();
     private int exploreExitStep, exploreExitDestination;
@@ -1463,18 +1465,43 @@ public final class CombatRenderingCheck {
             exploreInteractionEntry = entry;
             exploreInteractionRoute = routeTo(map, own.tG().x, own.tG().y, entry.x(), entry.y());
             exploreInteractionStep = 0;
+            exploreInteractionBest = Float.MAX_VALUE;
+            double length = 0;
+            float lastX = own.tG().x, lastY = own.tG().y;
+            for (var waypoint : exploreInteractionRoute) {
+                length += Math.hypot(waypoint[0] - lastX, waypoint[1] - lastY);
+                lastX = waypoint[0];
+                lastY = waypoint[1];
+            }
             System.out.println("CHECK: native prop interaction entry " + entry.key() + " at " + entry.x() + ","
-                    + entry.y() + " (" + entry.spec().text("interaction-action", "") + ")");
+                    + entry.y() + " (" + entry.spec().text("interaction-action", "") + "), route "
+                    + exploreInteractionRoute.size() + " waypoints over "
+                    + String.format(java.util.Locale.ROOT, "%.1f", length) + " units");
             return;
         }
         var entry = exploreInteractionEntry;
         if (exploreInteractionStep < exploreInteractionRoute.size()) {
             var point = exploreInteractionRoute.get(exploreInteractionStep);
             float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
-            if (Math.hypot(dx, dy) < .30) {
+            double distance = Math.hypot(dx, dy);
+            if (distance < .30) {
                 exploreInteractionStep++;
                 moveToward(view, 0, 0, false);
             } else moveToward(view, dx, dy, true);
+            // A blocked or dead walk used to surface only as the probe's own watchdog, which
+            // named neither the position nor the waypoint it never reached.
+            if (distance < exploreInteractionBest - .15) {
+                exploreInteractionBest = (float) distance;
+                exploreInteractionStallAt = now;
+            } else if (now - exploreInteractionStallAt > 15_000_000_000L)
+                throw new AssertionError("interaction walk stalled at " + own.tG() + " on waypoint "
+                        + exploreInteractionStep + "/" + exploreInteractionRoute.size() + " toward " + point[0] + ","
+                        + point[1] + " (distance " + distance + ")");
+            if (now - exploreInteractionLogAt > 5_000_000_000L) {
+                exploreInteractionLogAt = now;
+                System.out.println("NAV: interaction waypoint=" + exploreInteractionStep + "/"
+                        + exploreInteractionRoute.size() + " at=" + own.tG());
+            }
             return;
         }
         if (!exploreInteractionPressed) {
