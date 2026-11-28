@@ -76,6 +76,11 @@ final class OpeningHandler {
                             || !mission.requirement().type().equals("conversation")
                                     && !mission.requirement().type().equals("gate_conversation"))
                         throw new IOException("m.internal_error");
+                    // The Rescue Camp briefing is a scene conversation with Rhendon, not a comlink,
+                    // so the stock client answers a board attempt with its own hint for that case
+                    // ("Find and talk to Rhendon to gain access to missions.") instead of an error.
+                    if (missionId.equals(OpeningMission.SECURING_CAMP.id()) && session.comlink(missionId) == null)
+                        throw new IOException("m.find_rhendon");
                     session.conversations().openComlink(missionId);
                     session.clearArrivalComlink();
                     responder.confirmed(listener.requestId());

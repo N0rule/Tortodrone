@@ -271,6 +271,32 @@ public final class OpeningComlinkSessionTest {
                         owner.worldProfile(generic.name(), 1).equals(genericAfter) && node(world) == null,
                         "a completed generic comlink cannot restart or pay twice");
             }
+            // Rank 1.1 is the Rescue Camp briefing: a scene conversation with Rhendon, not a
+            // comlink. A knight standing in Haven who presses START on that card must get the
+            // stock client's own hint for the attempt, not an internal error and not a phantom
+            // comlink.
+            var briefingStore = new CharacterStore(
+                    db, db.create("BriefingOwner", protection, false), "BriefingOwner", content.items());
+            var briefing = briefingStore.create(knight("Briefing-Haven"));
+            var briefingSocket = new RecordingSocket();
+            try (var output = new SessionOutput(briefingSocket);
+                    var world = new WorldSession(
+                            briefingSocket,
+                            briefingStore,
+                            output,
+                            new SessionCodec(),
+                            1401,
+                            1,
+                            message -> {},
+                            registry)) {
+                world.select(briefing.name(), RECEIVERS, true);
+                enterScene(world, registry, 1);
+                world.townInvocation(start(OpeningMission.SECURING_CAMP.id(), 130));
+                await(() -> briefingSocket.contains("m.find_rhendon"));
+                check(
+                        node(world) == null && !briefingSocket.contains("m.internal_error"),
+                        "the scene-bound Rescue Camp briefing answers with its own hint instead of a comlink or an internal error");
+            }
         } finally {
             SceneRegistry.install(previous);
             try (var files = Files.walk(home)) {

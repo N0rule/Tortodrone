@@ -556,7 +556,13 @@ gating) and the imported runtime tables. `grants.yml` resolves every rank reward
 reference to its concrete stock item, count, binding and explicit variants;
 `comlinks.yml` holds the 28 rank conversation graphs that use deterministic
 message/item/response nodes. The stock client draws and orders its own mission
-cards from the shipped definitions and the completion set.
+cards from the shipped definitions and the completion set. Rank 1.1 is the Rescue
+Camp briefing with Rhendon, a scene conversation rather than a comlink, so the
+importer deliberately skips `securing_camp`; a mission-board attempt on that card
+answers with the stock `m.find_rhendon` hint ("Find and talk to Rhendon to gain
+access to missions.") instead of opening a comlink or failing with an internal
+error.
+
 The Activities HUD shows its `Missions` entry only when the client's mission panel
 is enabled, which it decides from the player's `progressFlags` bit 16 or a
 `securing_camp` completion in `completedMissions`. Tortodrone sets bit 16 for
