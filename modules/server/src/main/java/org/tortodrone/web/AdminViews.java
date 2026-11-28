@@ -115,6 +115,9 @@ final class AdminViews {
         var catalog = accounts.catalog();
         var rules = accounts.townRules();
         var gear = rules.gear().gear(e.config());
+        // A reference-only record stays inspectable by exact config but never reads as
+        // grantable, so a deep link cannot talk an operator into a refused grant.
+        boolean legacy = catalog.legacy(e);
         return new Item(
                 e.config(),
                 catalog.displayName(e),
@@ -122,8 +125,8 @@ final class AdminViews {
                 catalog.subcategory(e),
                 e.type(),
                 e.rarity(),
-                e.grantable(),
-                e.unavailableReason(),
+                e.grantable() && !legacy,
+                legacy ? ItemCatalog.LEGACY_REFUSAL : e.unavailableReason(),
                 e.stackable(),
                 e.slot(),
                 e.permanent(),
@@ -154,6 +157,7 @@ final class AdminViews {
             if (slot < 0 || slot > 15) throw new IllegalArgumentException("Invalid equipment slot");
             String search = p.optional("search").toLowerCase(Locale.ROOT);
             var entries = catalog.entries().stream()
+                    .filter(e -> !catalog.legacy(e))
                     .filter(e -> e.slot() != null && e.slot().accepts(slot))
                     .filter(e -> !grantableOnly || e.grantable())
                     .filter(e -> category.isEmpty() || catalog.category(e).equals(category))

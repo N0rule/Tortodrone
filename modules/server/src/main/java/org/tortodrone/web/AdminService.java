@@ -128,6 +128,7 @@ public final class AdminService implements AutoCloseable {
             case "metrics" -> history.read(p.optional("minutes").isEmpty() ? 5 : p.integer("minutes"));
             case "items" ->
                 accounts.catalog().entries().stream()
+                        .filter(e -> !accounts.catalog().legacy(e))
                         .filter(e -> (e.config() + " " + e.displayName())
                                 .toLowerCase(Locale.ROOT)
                                 .contains(p.optional("search").toLowerCase(Locale.ROOT)))

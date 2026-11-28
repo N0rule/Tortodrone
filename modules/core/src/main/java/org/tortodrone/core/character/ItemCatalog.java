@@ -221,13 +221,18 @@ public final class ItemCatalog {
     private final Map<String, String> displayNames;
     private final Map<String, String> referenceIds;
     private final Map<String, String> configsByReference;
+    private final Set<String> legacy;
+
+    /** The one refusal every legacy grant meets, so the console and the WebUI say the same thing. */
+    public static final String LEGACY_REFUSAL =
+            "Reference-only legacy item: it stays in the pinned catalogue and cannot be granted, equipped or listed";
 
     public ItemCatalog(Collection<Entry> entries) {
         this(entries, Map.of());
     }
 
     private ItemCatalog(Collection<Entry> entries, Map<String, String> displayNames) {
-        this(entries, displayNames, Map.of(), Map.of());
+        this(entries, displayNames, Map.of(), Map.of(), Set.of());
     }
 
     private ItemCatalog(
@@ -235,6 +240,16 @@ public final class ItemCatalog {
             Map<String, String> displayNames,
             Map<String, String> referenceIds,
             Map<String, Labels> labels) {
+        this(entries, displayNames, referenceIds, labels, Set.of());
+    }
+
+    private ItemCatalog(
+            Collection<Entry> entries,
+            Map<String, String> displayNames,
+            Map<String, String> referenceIds,
+            Map<String, Labels> labels,
+            Set<String> legacy) {
+        this.legacy = Set.copyOf(legacy);
         this.labels = Map.copyOf(labels);
         this.referenceIds = Map.copyOf(referenceIds);
         var reverseReferences = new TreeMap<String, String>();
@@ -284,7 +299,7 @@ public final class ItemCatalog {
                     || e.getValue().isBlank()
                     || e.getValue().length() > 512)
                 throw new IOException("Invalid native item discovery name: " + e.getKey());
-        return new ItemCatalog(entries(), names, referenceIds, labels);
+        return new ItemCatalog(entries(), names, referenceIds, labels, legacy);
     }
 
     public String category(Entry entry) {
@@ -301,6 +316,23 @@ public final class ItemCatalog {
         return labels.containsKey(entry.config());
     }
 
+    /** Flagged reference data: listed nowhere, granted and equipped by nobody. */
+    public boolean legacy(Entry entry) {
+        return entry != null && legacy.contains(entry.config());
+    }
+
+    public Set<String> legacyConfigs() {
+        return legacy;
+    }
+
+    /** Mark reference-only records; they stay in {@link #entries()} so the digest cannot drift. */
+    public ItemCatalog withLegacy(Set<String> configs) throws IOException {
+        for (var config : configs)
+            if (find(config) == null || !find(config).config().equals(config))
+                throw new IOException("Reference-only item flag names no catalogue entry: " + config);
+        return new ItemCatalog(entries(), displayNames, referenceIds, labels, new TreeSet<>(configs));
+    }
+
     public ItemCatalog withLabels(Map<String, Labels> values) throws IOException {
         for (var e : values.entrySet())
             if (find(e.getKey()) == null
@@ -311,7 +343,7 @@ public final class ItemCatalog {
                     || e.getValue().subcategory() == null
                     || e.getValue().subcategory().length() > 512)
                 throw new IOException("Invalid item category labels: " + e.getKey());
-        return new ItemCatalog(entries(), displayNames, referenceIds, values);
+        return new ItemCatalog(entries(), displayNames, referenceIds, values, legacy);
     }
     /** Explicit administrator identities; native paths and existing aliases remain accepted. */
     public ItemCatalog withReferenceIds(Map<String, String> ids) throws IOException {
@@ -327,7 +359,7 @@ public final class ItemCatalog {
             if (reverse.putIfAbsent(e.getValue(), e.getKey()) != null)
                 throw new IOException("Duplicate item ID: " + e.getValue());
         }
-        return new ItemCatalog(entries(), displayNames, ids, labels);
+        return new ItemCatalog(entries(), displayNames, ids, labels, legacy);
     }
 
     public String referenceId(Entry entry) {
@@ -392,9 +424,11 @@ public final class ItemCatalog {
         return sorted;
     }
 
+    /** Discovery never lists reference-only records; {@link #inspect} still resolves them. */
     public List<Entry> search(String query) {
         String key = query.toLowerCase(Locale.ROOT);
         return entries().stream()
+                .filter(e -> !legacy(e))
                 .filter(e -> Integer.toString(e.stockId()).equals(key)
                         || e.config().toLowerCase(Locale.ROOT).contains(key)
                         || displayName(e).toLowerCase(Locale.ROOT).contains(key)
@@ -472,6 +506,7 @@ public final class ItemCatalog {
         if (reference.strip().matches("[+-]?0+"))
             throw new IOException("Catalogue ID 0 is reserved for base definitions; use an exact reference");
         var entry = inspect(reference);
+        if (legacy(entry)) throw new IOException(LEGACY_REFUSAL + ": " + entry.config());
         if (!entry.grantable())
             throw new IOException(
                     "This item type is indexed but not supported for grants yet: " + entry.unavailableReason());

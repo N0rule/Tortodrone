@@ -52,6 +52,7 @@ public final class ItemYaml {
         var shields = new ArrayList<WeaponCatalog.Shield>();
         var equipment = new ArrayList<EquipmentCatalog.Entry>();
         var labels = new TreeMap<String, ItemCatalog.Labels>();
+        var legacy = new TreeSet<String>();
         var names = new TreeMap<String, String>();
         var ids = new TreeMap<String, String>();
         var seen = new HashSet<String>();
@@ -98,6 +99,7 @@ public final class ItemYaml {
                         "stackable",
                         "permanent",
                         "locked",
+                        "legacy",
                         "combat",
                         "shield",
                         "modifiers");
@@ -106,6 +108,10 @@ public final class ItemYaml {
                 String subcategory =
                         m.containsKey("subcategory") ? ItemFields.label(m.get("subcategory"), "subcategory", at) : "";
                 String config = text(b.get("config"), at), type = text(b.get("type"), at);
+                // Reference-only records stay pinned for the catalogue digest, migration history
+                // and tooling; they are held outside the published entry so that digest holds.
+                if (m.containsKey("legacy") && ItemFields.referenceOnly(m.get("legacy"), at + " → legacy"))
+                    legacy.add(config);
                 names.put(config, name);
                 labels.put(config, new ItemCatalog.Labels(category, subcategory));
                 var row = new LinkedHashMap<>(b);
@@ -157,7 +163,8 @@ public final class ItemYaml {
                 ItemCatalog.fromData(Map.of("format", "tortodrone-items", "version", 2, "items", rows))
                         .withDisplayNames(names)
                         .withReferenceIds(ids)
-                        .withLabels(labels),
+                        .withLabels(labels)
+                        .withLegacy(legacy),
                 new WeaponCatalog(weapons, shields, dodgeCooldown),
                 new EquipmentCatalog(equipment));
     }

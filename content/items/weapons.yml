@@ -339,6 +339,7 @@ items:
     category: Sword
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
     combat:
       movement:
         whileAttacking: 1
@@ -2604,6 +2605,7 @@ items:
     category: Handgun
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
     combat:
       movement:
         whileAttacking: 0.75
@@ -4519,6 +4521,7 @@ items:
     category: Handgun
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
     combat:
       movement:
         whileAttacking: 0.75
@@ -10707,6 +10710,7 @@ items:
     category: Handgun
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
     combat:
       movement:
         whileAttacking: 0.75
@@ -15014,6 +15018,7 @@ items:
     category: Handgun
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
     combat:
       movement:
         whileAttacking: 0.75

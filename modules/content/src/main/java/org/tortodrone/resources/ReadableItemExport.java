@@ -64,6 +64,9 @@ final class ReadableItemExport {
             ItemFields.put(row, "stackable", e.stackable());
             ItemFields.put(row, "permanent", e.permanent());
             ItemFields.put(row, "locked", e.locked());
+            // Reference-only records survive a re-export; the marker is administrator metadata,
+            // never derived from the native catalogue.
+            if (items.legacy(e)) row.put("legacy", ItemFields.REFERENCE_ONLY);
             var weapon = source.weapons().find(config);
             if (weapon != null) row.put("combat", ReadableCombat.weapon(weapon, e.type()));
             var shield = source.weapons().findShield(config);

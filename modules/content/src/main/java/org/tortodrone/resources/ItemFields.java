@@ -50,6 +50,15 @@ public final class ItemFields {
                 "all items");
         field("permanent", "Permanent items must remain locked", "boolean", false, 0, 1, "all items");
         field("locked", "Existing locked-item restriction", "boolean", false, 0, 1, "all items");
+        field(
+                "legacy",
+                "Reference-only marker: the entry stays pinned for tooling, migration history and the catalogue"
+                        + " digest, and is never granted, equipped or listed",
+                "flag",
+                "absent",
+                0,
+                0,
+                "all items");
         duration("effectStartsAfterMs", "Effect activation offset; fire graph delays remain additional");
         duration("nextAttackAfterMs", "Earliest rearm threshold, subject to input, charge and sequence rules");
         duration("actionEndsAfterMs", "Attack state clears at this offset if uninterrupted");
@@ -214,6 +223,16 @@ public final class ItemFields {
         return flag(m.getOrDefault(key, FIELDS.get(key).fallback()), where + " → " + key);
     }
 
+    /** The only accepted value of {@code legacy}: the entry is reference data, never live content. */
+    public static final String REFERENCE_ONLY = "reference-only";
+
+    public static boolean referenceOnly(Object value, String where) throws IOException {
+        String text = text(value, where);
+        if (!text.equals(REFERENCE_ONLY))
+            throw new IOException(where + ": the only supported value is " + REFERENCE_ONLY);
+        return true;
+    }
+
     private static void range(double n, Field f, String where) throws IOException {
         if (n < f.min() || n > f.max())
             throw new IOException(where + " → " + f.name() + ": must be "
@@ -245,9 +264,7 @@ public final class ItemFields {
                                     ? "shield adjustment for shields; 0 otherwise"
                                     : f.fallback())
                     .append(" | ")
-                    .append(f.min())
-                    .append("…")
-                    .append(f.max())
+                    .append(f.unit().equals("flag") ? "`" + REFERENCE_ONLY + "`" : f.min() + "…" + f.max())
                     .append(" | ")
                     .append(f.applies())
                     .append(" |\n");

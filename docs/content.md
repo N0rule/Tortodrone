@@ -409,6 +409,7 @@ noncontiguous/duplicate steps report the file → item → stage → field.
 | `stackable` | Use existing stack handling; does not add support for unsupported variants | boolean | false | 0.0…1.0 | all items |
 | `permanent` | Permanent items must remain locked | boolean | false | 0.0…1.0 | all items |
 | `locked` | Existing locked-item restriction | boolean | false | 0.0…1.0 | all items |
+| `legacy` | Reference-only marker: the entry stays pinned for tooling, migration history and the catalogue digest, and is never granted, equipped or listed | flag | absent | `reference-only` | all items |
 | `effectStartsAfterMs` | Effect activation offset; fire graph delays remain additional | ms | 0 | 0.0…600000.0 | combat / shield action |
 | `nextAttackAfterMs` | Earliest rearm threshold, subject to input, charge and sequence rules | ms | 0 | 0.0…600000.0 | combat / shield action |
 | `actionEndsAfterMs` | Attack state clears at this offset if uninterrupted | ms | 0 | 0.0…600000.0 | combat / shield action |
@@ -510,10 +511,20 @@ five server-only entries below, so they cannot be rendered or equipped:
 | `Weapon/Sword/Amputator (Calibur)` | Amputator | Sword |
 
 They stay in the pinned item, combat, progression and fire catalogs so the
-existing catalog hash and migration history remain stable. Treat them as legacy
-reference data, not supported content, and do not grant them to players. The
-machine-readable record with stock IDs, live keys and fire activities is
-`docs/data/orphaned-items.json`.
+existing catalog hash and migration history remain stable. Each record carries the
+administrator marker `legacy: reference-only` in `content/items/weapons.yml`; that
+flag is what tooling acts on, so no paragraph has to be remembered:
+
+- the catalogue lists them nowhere — the WebUI item picker, the grant forms, the
+  `/admin/` catalogue and search routes and the console `items` command skip them,
+  while `items info <config>` still resolves the exact reference;
+- every grant and grant-and-equip path refuses them through `ItemCatalog.require`
+  with the fixed message `Reference-only legacy item: it stays in the pinned
+  catalogue and cannot be granted, equipped or listed`;
+- the marker is administrator metadata, not part of the published entry, so
+  `catalog-baseline.json` and the migration history keep their digests. The
+  machine-readable record with stock IDs, live keys and fire activities is
+  `docs/data/orphaned-items.json`.
 
 The reverse gap also exists: 99 client item definitions, mostly recolored
 accessories and costumes plus a few upgrades, are not in the server catalog yet.
