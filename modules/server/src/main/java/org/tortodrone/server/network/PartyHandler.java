@@ -21,6 +21,9 @@ final class PartyHandler {
     private final SessionResponder responder;
     private int subscribedPartyOid;
     private int announcedPartyOid;
+    /** The scene kind the announced party object was encoded for. */
+    private String announcedPartyKind = "";
+
     private PartyView.View publishedParty;
     /** The scene whose party attributes the subscribed party object currently reflects. */
     private SceneInstanceView publishedPartyScene;
@@ -156,24 +159,18 @@ final class PartyHandler {
         var member = session.partyMember();
         var view = session.sceneRegistry().parties().view(member);
         if (session.sceneEntered()) session.partyPresence(view);
-        // A private solo bookkeeping party is not an active dungeon party in Haven.
-        // Publishing it there makes the stock command handler ask to abandon a mission.
+        // Every knight keeps a party seat, and a town announces its party like any other scene.
+        // The stock client invites only through the subscribed party object (the invite action
+        // reads PartyObject.partyService), so hiding a Haven party of one leaves the client with
+        // no way to form a party there at all.
         var scene = session.currentScene();
-        int visibleParty = session.inReadyRoom()
-                ? 0
-                : scene.map().town()
-                                && view.members().size() == 1
-                                && session.sceneRegistry()
-                                                .parties()
-                                                .owner(
-                                                        member,
-                                                        session.currentProfile().worldId())
-                                        == 0
-                        ? 0
-                        : view.oid();
+        var now = session.sceneNowForParty();
+        int visibleParty = session.inReadyRoom() ? 0 : view.oid();
+        var kind = partyKind(now);
         if (visibleParty != announcedPartyOid) {
             boolean changed = announcedPartyOid != 0;
             announcedPartyOid = visibleParty;
+            announcedPartyKind = kind;
             subscribedPartyOid = 0;
             publishedParty = null;
             publishedPartyScene = null;
@@ -183,12 +180,22 @@ final class PartyHandler {
                     && !traveling
                     && !session.inReadyRoom()
                     && (!scene.map().town() || session.sceneTravelPending())) session.forcePartyExit();
+        } else if (visibleParty != 0 && !kind.equals(announcedPartyKind)) {
+            // The stock PartyDirector subscribes once per party identity and keeps the payload it
+            // received then, so the object class (MissionPartyObject against LevelPartyObject) and
+            // the per-scene fields only change when the identity is dropped and re-announced.
+            announcedPartyKind = kind;
+            subscribedPartyOid = 0;
+            publishedParty = null;
+            publishedPartyScene = null;
+            publishedPartyVisited = null;
+            responder.send(() -> responder.codec().partyOid(responder.oid(), 0));
+            responder.send(() -> responder.codec().partyOid(responder.oid(), visibleParty));
         } else if (subscribedPartyOid == view.oid() && publishedParty != null && !publishedParty.equals(view)) {
             var before = publishedParty;
             responder.send(() -> responder.codec().partyChanges(before, view));
             publishedParty = view;
         }
-        var now = session.sceneNowForParty();
         if (subscribedPartyOid == view.oid()
                 && publishedPartyScene != null
                 && !samePartyScene(publishedPartyScene, now)) {
@@ -260,6 +267,14 @@ final class PartyHandler {
                 publishedPartyVisited = null;
             }
         }
+    }
+
+    /** The scene-derived payload kind: it selects the party object class and its fixed fields. */
+    private static String partyKind(SceneInstanceView scene) {
+        return scene.map().kind()
+                + (scene.hasMission() ? "/mission" : "")
+                + (scene.hasTutorial() ? "/tutorial" : "")
+                + (scene.map().town() ? "/town" : "");
     }
 
     private static boolean samePartyScene(SceneInstanceView a, SceneInstanceView b) {

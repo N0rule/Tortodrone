@@ -145,6 +145,10 @@ Party identity is announced only when `partyOid` changes, before interior travel
 Location and profile refreshes must not repeat that attribute: the stock PartyDirector
 resubscribes even for an unchanged value, replacing the object while the HUD still listens
 to the old instance. HP and status updates then reach a different object from the HUD.
+Towns announce their party too. The stock client's invite action invokes
+`PartyObject.partyService`, so a Haven party that is never published leaves the client with
+no way to form a party there at all; the Ready Room stays the only place without a party
+object.
 
 Fire catalog v4 resolves full damage-scale references, including arguments and weapon
 rarity, at depth zero/MEDIUM during stock export. Same-type damage is accumulated before
