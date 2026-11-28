@@ -175,7 +175,8 @@ public final class CombatRenderingCheck {
             exploreInteract,
             exploreExit,
             exploreBreak,
-            exploreRocket;
+            exploreRocket,
+            exploreShell;
     private int exploreBreakTarget;
     private String exploreBreakName = "";
     private List<float[]> exploreBreakRoute = List.of();
@@ -183,6 +184,10 @@ public final class CombatRenderingCheck {
     private long exploreBreakAt;
     private int exploreRocketBlock;
     private long exploreRocketAt;
+    private long exploreShellAt;
+    private boolean exploreShellStarted;
+    private static final String SHELL = "Dynamic/Lift Objects/Bomb Shell";
+    private static final String SHELL_BULLET = "Dynamic/Lift Objects/Parts/Bomb Shell (Bullet)";
     private static final String ROCKET_BLOCK = "Dynamic/Traps and Hazards/Rocket Block/Rocket Block";
     private static final String ROCKET_SHOT = "Bullet/Dynamic Objects/Rocket Block/Rocket Block Rocket";
     private org.tortodrone.core.world.SceneContent.Entry exploreInteractionEntry;
@@ -489,6 +494,8 @@ public final class CombatRenderingCheck {
         if (probe.exploreBreak) probe.exploreOnly = true;
         probe.exploreRocket = Arrays.asList(args).contains("--explore-rocket");
         if (probe.exploreRocket) probe.exploreOnly = true;
+        probe.exploreShell = Arrays.asList(args).contains("--explore-shell");
+        if (probe.exploreShell) probe.exploreOnly = true;
         probe.exploreExit = Arrays.asList(args).contains("--explore-exit");
         if (probe.exploreExit) probe.exploreOnly = true;
         probe.missionOnly = missionOnly;
@@ -1462,6 +1469,10 @@ public final class CombatRenderingCheck {
             exploreRocketTick(view, own, now);
             return;
         }
+        if (exploreShell) {
+            exploreShellTick(view, own, now);
+            return;
+        }
         var rendered = view.PO().acU();
         double drift = Math.hypot(rendered.tG().x - own.tG().x, rendered.tG().y - own.tG().y);
         if (drift > .25) throw new AssertionError("Scene " + exploreScene + " prediction drift " + drift);
@@ -1615,6 +1626,52 @@ public final class CombatRenderingCheck {
         moveToward(view, dx, dy, false);
         boolean swing = (now - exploreBreakAt) % 1_200_000_000L < 220_000_000L;
         flags(view, swing ? 4 : 0);
+    }
+
+    /**
+     * Thrown Bomb Shell (#5): the floor's own respawn pad drops the shell, the stock attack button
+     * throws it, and the landing has to run the authored land action well enough to spawn its
+     * {@code (Bullet)} part. A shell that behaves like a statue never produces that part.
+     */
+    private void exploreShellTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
+        if (!exploreShellStarted) {
+            exploreShellStarted = true;
+            exploreShellAt = now;
+            capture("explore-" + exploreScene + "-shell-before");
+        }
+        var bullet = authoritative.values().stream()
+                .filter(a -> a.MX() != null && SHELL_BULLET.equals(a.MX().getName()))
+                .findFirst();
+        if (bullet.isPresent()) {
+            var part = bullet.get();
+            capture("explore-" + exploreScene + "-shell-bullet");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " threw " + SHELL + " and its authored"
+                    + " landing spawned " + SHELL_BULLET + " at " + part.tG() + " (knight at " + own.tG() + ")");
+            app.shutdown();
+            return;
+        }
+        var shell = authoritative.values().stream()
+                .filter(a -> a.MX() != null && SHELL.equals(a.MX().getName()))
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)));
+        if (shell.isPresent()) {
+            var target = shell.get();
+            float dx = target.tG().x - own.tG().x, dy = target.tG().y - own.tG().y;
+            if (Math.hypot(dx, dy) > 1.2) moveToward(view, dx, dy, true);
+            else {
+                moveToward(view, dx, dy, false);
+                flags(view, (now - exploreShellAt) % 1_000_000_000L < 200_000_000L ? 4 : 0);
+            }
+            return;
+        }
+        moveToward(view, 0, 0, false);
+        if (now - exploreShellAt > 40_000_000_000L)
+            throw new AssertionError("no Bomb Shell was placed or thrown in scene " + exploreScene + "; knight at "
+                    + own.tG() + " shells=" + authoritative.values().stream()
+                            .filter(a -> a.MX() != null && a.MX().getName().contains("Lift Objects"))
+                            .map(a -> a.MX().getName() + "@" + a.tG())
+                            .toList());
     }
 
     /**

@@ -23,7 +23,7 @@ public final class CheckCombatRendering {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             throw new IllegalArgumentException(
-                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break|--explore-rocket]|--mission-only|--manual]");
+                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break|--explore-rocket|--explore-shell]|--mission-only|--manual]");
         }
         boolean campProgression = Arrays.asList(args).contains("--camp-progression-only");
         boolean campStory = campProgression || Arrays.asList(args).contains("--camp-story-only");
@@ -59,6 +59,7 @@ public final class CheckCombatRendering {
         boolean exploreExit = Arrays.asList(args).contains("--explore-exit");
         boolean exploreBreak = Arrays.asList(args).contains("--explore-break");
         boolean exploreRocket = Arrays.asList(args).contains("--explore-rocket");
+        boolean exploreShell = Arrays.asList(args).contains("--explore-shell");
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
@@ -164,6 +165,7 @@ public final class CheckCombatRendering {
             if (rapidOnly) rapidFixture(maps);
             if (sharedWorldOnly) vortexShieldFixture(maps, true);
             if (hazardsOnly) hazardFixture(maps);
+            if (exploreShell) shellFixture(maps);
             if (vortexShieldOnly) vortexShieldFixture(maps);
             Files.createDirectories(scratch.resolve("data"));
             Files.createDirectories(scratch.resolve("home/prefs"));
@@ -361,6 +363,7 @@ public final class CheckCombatRendering {
                 if (exploreExit) graphical.add("--explore-exit");
                 if (exploreBreak) graphical.add("--explore-break");
                 if (exploreRocket) graphical.add("--explore-rocket");
+                if (exploreShell) graphical.add("--explore-shell");
             } else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
             else if (trainingOnly)
@@ -459,7 +462,9 @@ public final class CheckCombatRendering {
                     partyHudOnly
                             ? 1500
                             : exploreOnly
-                                    ? (exploreInteract || exploreExit ? 300 : exploreBreak || exploreRocket ? 180 : 120)
+                                    ? (exploreInteract || exploreExit
+                                                    ? 300
+                                                    : exploreBreak || exploreRocket || exploreShell ? 180 : 120)
                                     : playabilityOnly
                                             ? 240
                                             : rapidOnly
@@ -672,6 +677,25 @@ public final class CheckCombatRendering {
                 editable.put("y", y);
             }
         }
+        Files.delete(file);
+        Yaml.write(file, yaml);
+    }
+
+    /**
+     * The Ancient Generator's Bomb Shell pad sits 67 units down the floor, past a walk the probe's
+     * point-collision router cannot solve; the disposable copy moves the pad beside the arrival
+     * point so the shell's own throw and landing can be watched. No shipped content changes.
+     */
+    private static void shellFixture(Path content) throws Exception {
+        Path map = content.resolve("maps/level/ancient_generator"), file = map.resolve("actors.yml");
+        var prepared = MapYaml.prepare(map, content.resolve("shared"));
+        var yaml = Yaml.read(file);
+        var actors = Yaml.map(yaml.get("actors"), "actors");
+        float x = Float.parseFloat(prepared.descriptor().getProperty("spawn-x")),
+                y = Float.parseFloat(prepared.descriptor().getProperty("spawn-y"));
+        var pad = Yaml.map(actors.get("dynamic_misc_respawn_pad_3175_0"), "pad");
+        pad.put("x", x + 3);
+        pad.put("y", y + 2);
         Files.delete(file);
         Yaml.write(file, yaml);
     }
