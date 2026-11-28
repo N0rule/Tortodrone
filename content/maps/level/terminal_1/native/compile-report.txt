@@ -1,0 +1,9 @@
+source=map-sources/terminal_1
+scene-id=327
+type=level
+zone-id=33554551
+zone-name=%dungeon:m.terminal_1
+link=none
+depth=none
+The visual scene, collision, portals and supported bindings are generated.
+Routing beyond an existing portal is a design decision and is not invented.

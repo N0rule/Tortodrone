@@ -121,7 +121,7 @@ the installed client. Findings that the report does not cover:
 
 | Gap | Consequence |
 |---|---|
-| 337 static scene ids (396 including Thetya XML) versus 17 bundled maps, 9 authored | Most dungeons do not exist; per-map bug fixes cannot cover the game |
+| 337 static scene ids (396 including Thetya XML) versus 18 bundled maps, 9 authored | Most dungeons do not exist; per-map bug fixes cannot cover the game |
 | 327 known conversation edges missing (172 live `within` + 155 bundle-confirmed) | Stripped `ActionConfig` jumps: NPC dialogue dead-ends, matching the inert NPC reports |
 | 70 confirmed + 32 contested constant divergences | Silent wrongness class (activity ids, flag bits, marshaller methods), never a crash |
 | 204-row depth ladder, damage ladders, hitbox geometry | We pin depth 0, so damage scaling and drops are globally approximated |
@@ -1051,12 +1051,104 @@ The content manifest was refreshed for the changed `content/items/weapons.yml`; 
 combat, progression or fire file changed. The browser `polish` acceptance group now expects a
 live Celestial Orbitgun in weapon slot 7, because a fixture can no longer own a Fiery Diskgun.
 
-## Phase 9 — scene coverage at scale
+## Phase 9 — scene coverage at scale (in progress: `terminal_1` landed)
 
 The long pole, and deliberately last: import preserved scenes in batches (one batch per
 commit), each batch gated by the Phase 0 determinism check and the Phase 0b census. A batch
 is accepted when the map's `import-report.txt` shows no new unsupported leaves that the
 phase list does not already track, and one isolated graphical scenario loads it.
+
+Steps:
+
+1. [x] Settle where a zone comes from, because `map.yml` cannot be compiled without
+   `zone-id`/`zone-name` and a cached scene establishes neither by itself. Both are derived
+   from evidence now (see notes), never typed: `zone-name` is the scene's own name bundle key,
+   `zone-id` is `ZoneUtil.qualifyZoneId(2, levelId)` for the reference level row whose
+   `defaultSceneId` is that scene. A scene no level row names is refused.
+2. [x] Export the installed client's cached scenes into `map-sources/<name>/` and read each
+   `import-report.txt` against the bundled reports before committing anything. Nine of the
+   fourteen cached ids are not bundled (281, 327, 328, 330, 349, 361, 374, 376, 442); five
+   (1, 2, 294, 351, 398) already are.
+3. [x] Batch 1: scene 327 `terminal_1`. Determinism PASS, census 18/18, no untracked leaf.
+4. [ ] Batch 2: the next candidate is scene 376 `jigsaw_valley_the_jade_tangle`, whose report
+   is the only other one in the cached set with no untracked leaf.
+5. [ ] Refused or deferred, with their missing evidence in the notes: 442 (no zone), 349 and
+   374 (the exporter refuses them), 328, 361, 330 and 281 (one untracked unsupported leaf each).
+6. [ ] **Graphical acceptance is unverified for every batch.** This host has no working GLX, so
+   `scripts/graphical-test.sh` cannot create a window and the second half of the acceptance
+   criterion is not met by anyone yet.
+
+### Phase 9 notes
+
+**Zone ownership: derived, not typed.** A cached scene gives a scene id and its own name key,
+so the phase first asked what else exists:
+
+- `zone-name` is the scene's own name. `LevelSceneConfig` inherits `ProjectXSceneConfig.name`,
+  which the exporter already pins as `native/metadata.properties` `name`
+  (`%dungeon:m.<internal id>`). Every bundled level map carries exactly that value as its
+  `zone-name` (`ancient_generator`, both `ironclaw_*`, `mission_lobby`, the three
+  `shadow_wildwoods_*` floors), so a new floor copies the key it was exported with.
+- `zone-id` is not in the client at all. `javap` on `LevelSceneConfig` shows tile, spawn and
+  loot caches only — no zone field — and `zoneId` exists solely on `PlayerObject`,
+  `PartyObject`, `Whereabouts$Online` and `ZoneSummary`, i.e. it is whatever the server tells
+  the client. The one evidence-backed rule is the one `docs/MAP-PIPELINE.md` already states
+  for `mission_lobby`: a level zone is `ZoneUtil.qualifyZoneId(2, levelId)`
+  (`zoneType << 24 | zoneId`, verified against the library source). The reference level table
+  (`deployed-levels.tsv`, the `levels` rows of the owner's last pre-deploy dump) names each
+  scene as `defaultSceneId` against a `levelId`. Eight bundled maps carry a level-type zone
+  id and six of them reproduce exactly (111, 113, 114, 159, 160, 161 for scenes 320, 324, 351,
+  380, 382, 384); the two that do not are covered next.
+- The two other bundled level maps are Haven sub-areas (`hall_of_heroes`, `laboratory`), and
+  they carry the Haven zone (`1`, `%town:m.haven`) rather than a zone of their own — the same
+  treatment a Haven-linked floor would get.
+- Neither exception is a rule to copy. `ancient_generator` carries 173, which that table now
+  gives to another level (189 serves the scene, and live traffic shows the official server
+  using `(2,332)` for scene 337); `crash_site` carries a type-3 mission zone (`50332041`) taken
+  from the 2026-09-10 capture. The number is a server allocation, not a client fact: the same
+  capture shows scene 294 served at `(2,288)` while this tree keeps it in the Haven zone
+  (`1`), and the Rescue Camp exactly as this tree has it (`(1,5)` for scene 217, `(1,6)` for
+  218). Anything that *does* depend on the number — chat channels, zone summaries — groups by
+  whatever we send, so a new floor only has to be consistent with our own table.
+- Consequence for the owner: a new floor's zone id is our numbering of *the level that serves
+  it*, so if the reference table is re-derived, zone ids can move. A scene with no `levels`
+  row stays refused instead of being assigned one.
+
+**Accepted: `terminal_1` (scene 327, version 367, `%dungeon:m.terminal_1`, zone 33554551,
+level 119).** The stock scene is the Clockwork Terminal crossroads behind the Haven terminal:
+seven supported actors and no hostiles — the `Dynamic/Elevator/Next Floor`, a help bubble
+carrying `m.terminal_1`, two heal pads, an Arsenal Box, the Traveler terminal shop and the
+Spiral Quartermaster. Arrival is the authored `Dynamic/Elevator/Start Platform` at
+`(0.5, 6.5)`, entrance 275; no `spawn-x`/`spawn-y` and no `depth` were supplied, because no
+mission route places the scene and the arrival was unambiguous.
+
+Its `import-report.txt` adds no untracked leaf. Each line was checked against the bundled
+reports:
+
+| Report line | Verdict |
+|---|---|
+| `Sampled startup spawn table Special Encounter/Terminal Traveler … (Unsupported monster activation table root)` | tracked: Phase 0 step 1's sampling mechanism, and the same reason string already appears in bundled reports |
+| `Unsupported complete area handler at 298 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$Conditional` | tracked: the same action class and reason are refused in `ancient_generator`'s report; only the handler position (area instead of scene) is new |
+| `Unresolved conversation for placed NPC 293: Shop/Haven/Spiral Quartermaster` | tracked: the report's documented localization category, same shape as the Rescue Camp's eight |
+| `Restored archived PawnLogic area guard at 298 / 0`, `Bound native station OpenShop …`, `Bound native actor interaction Interact …` | restores/bindings, not refusals (`Restored … area guard` appears 80 times in bundled reports) |
+
+Verified: `scripts/check-map-import-determinism.sh terminal_1` PASS (two imports
+byte-identical), `scripts/content/scene-census.py … --check` PASS (18 maps, all inventoried,
+450 missing), `validateContent` (18 maps), `build`, and the tests listed at the end of this
+section. **No graphical run: nothing was seen on screen.**
+
+**Refusals in this batch, with the missing evidence.**
+
+- **442 `%dungeon:m.punkin_king`** — no `levels` row names scene 442, so its level (and with it
+  the zone id) cannot be established; the scene's own name key is only half of the pair. No
+  import was attempted, and no zone id was invented. Evidence needed: a level row whose
+  `defaultSceneId` is 442, or a live capture showing the zone the official server uses.
+- **349 `%dungeon:m.emberlight`** — the exporter refuses it: `Expected exactly one native
+  default entrance, found 2` (`Dynamic/Elevator/Haven` and `Dynamic/Elevator/Next Floor
+  (Subtown)`). Picking one is a routing decision, so no `spawn-x`/`spawn-y` was supplied.
+  Evidence needed: which arrival the floor is meant to use.
+- **374 `%dungeon:m.jigsaw_valley_perimeter_promenade_2`** — the exporter fails during
+  extraction with `Empty config argument name`, before any import report exists. Evidence
+  needed: the native config argument name the packed scene lost.
 
 ## Evidence bundle
 

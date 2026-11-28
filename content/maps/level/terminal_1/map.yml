@@ -1,0 +1,6 @@
+id: 327
+name: Clockwork Terminal|The Crossroads of Adventure
+type: level
+zone: '33554551'
+defaultSpawn: level_start
+instances: 1

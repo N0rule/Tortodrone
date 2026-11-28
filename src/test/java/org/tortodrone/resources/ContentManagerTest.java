@@ -18,7 +18,7 @@ public final class ContentManagerTest {
     public static void main(String[] args) throws Exception {
         var baseline = ContentManager.load(Path.of("."));
         check(
-                baseline.scenes().scenes().size() == 17
+                baseline.scenes().scenes().size() == 18
                         && baseline.items().entries().size() == 9355,
                 "all verified maps and items retained");
         var opening = org.tortodrone.world.SceneRegistry.create(baseline).tutorial();

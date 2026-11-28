@@ -10,7 +10,7 @@ public final class LazyMapLoadTest {
     public static void main(String[] args) throws Exception {
         var content = ContentManager.load(Path.of(""));
         var catalog = content.scenes();
-        check(catalog.sceneCount() == 17, "all seventeen maps are indexed");
+        check(catalog.sceneCount() == 18, "all eighteen maps are indexed");
         check(catalog.loadedCount() == 1, "only the entry scene is loaded at startup");
         catalog.scene(318);
         check(catalog.loadedCount() == 2, "addressing a scene loads exactly that body");
