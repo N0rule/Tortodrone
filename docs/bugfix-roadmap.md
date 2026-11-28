@@ -29,7 +29,7 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 18 | Ironclaw rockets dead, boxes missing | Fixed, Phase 5 (`428d6a6c`, `eb3104af`): the trap's native UP action spawns the rocket `Bullet`; proven by `RocketBlockRocketsTest`, not seen on screen |
 | 19 | Stop Rockets button dead | Phase 4, in part (`bd6d2e7b`): the press reaches the rocket blocks and holds them down; the rockets themselves are #18 |
 | 20 | Cog toggle walls dead | Phase 4, refused: the installed client keeps no link between the cog and the wall (see notes) |
-| 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`; proven by `WildwoodsShrubTest`, not seen on screen) |
+| 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`): `WildwoodsShrubTest` plus `explore-break 380`, which breaks a Gloaming Wildwoods Path shrub in the stock client |
 | 25 | Wildwoods thorns, Snarbolax, no spawns | Fixed in part, Phase 7 (`f32a010f`, `9e52f496`): the thickets damage a knight inside their authored shape, the three floors place their authored monsters and the Lair spawns the Snarbolax (`WildwoodsThornsTest`, `WildwoodsSpawnTest`; not seen on screen). Refused: the Snarbolax's Rush `Bullet` part, the Lair's `Snarbolax Loot` compound table, one stripped activation (Phase 7 notes) |
 | 4 | Thrown pots fly to the map bottom | Fixed, Phase 5 (`e5f60a53`; the client's own tile elevation, proven by `ThrownLiftFloorTest`) |
 | 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`; proven by `BombShellLandTest`, not seen on screen) |
@@ -674,7 +674,7 @@ installed client as `rsrc/particle/fx_spawn_monster.dat`, a `ModelConfig`. No
 would mean inventing a config name and a wire payload. The creation animation the owner sees is
 the client's render of the spawning activity, which is what the server can actually assert.
 
-## Phase 4 — map mechanics (`1e2d6427`, `bd6d2e7b`; two of three acceptance items)
+## Phase 4 — map mechanics (`1e2d6427`, `bd6d2e7b`; the bush break now seen on screen)
 
 1. [x] Switch export: `switch-mode`, `switch-states`, `state.N.tag/signal`. The One-Time
    button family is restored and the Stop Rockets button now reaches its rocket blocks
@@ -692,10 +692,14 @@ the client's render of the spawning activity, which is what the server can actua
    predicate, which stays load-bearing for `SceneActionsTest`.
 
 Acceptance: Ancient Generator's gate stays open after the wave is cleared; Ironclaw's
-walls, rockets and button work; a Wildwoods bush breaks. **One of three met**: the bush
-breaks (`WildwoodsShrubTest`), and the Stop Rockets button now stops its rocket blocks
-(`RocketBlockButtonTest`) although the blocks fire no rockets yet. The gate (#9) and the
-walls (#20) stay open.
+walls, rockets and button work; a Wildwoods bush breaks. **Two of three met**: the bush breaks
+in the stock client (`explore-break 380` — the probe walks to the nearest `Block/Breakable`
+actor, swings with the stock controller and requires it to leave the client's world, with
+before/after captures; `WildwoodsShrubTest` pins the same hit headlessly and the unbreakable
+sky-island block staying), and the Stop Rockets button stops its rocket blocks
+(`RocketBlockButtonTest`) although the blocks fire no rockets yet. Ironclaw's Ironclaw-floor
+part is still unobserved: no scenario drives the trap that fires a rocket. The gate (#9) and
+the walls (#20) stay open.
 
 ### Phase 4 notes
 
