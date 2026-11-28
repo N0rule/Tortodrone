@@ -29,14 +29,26 @@ public final class PartyPlayers {
     private static final String PASSWORD = "lan-test-password";
     private static final int TRAINING = 294;
     private static final String[] NAMES = {
-        "Hud-Knight-One",
-        "Hud-Knight-Two",
-        "Hud-Knight-Three",
-        "Hud-Knight-Four",
-        "Hud-Knight-Five",
-        "Hud-Knight-Six",
-        "Hud-Knight-Seven",
-        "Hud-Knight-Eight"
+        "Hud-One",
+        "Hud-Two",
+        "Hud-Three",
+        "Hud-Four",
+        "Hud-Five",
+        "Hud-Six",
+        "Hud-Seven",
+        "Hud-Eight",
+        "Hud-Nine",
+        "Hud-Ten",
+        "Hud-Eleven",
+        "Hud-Twelve",
+        "Hud-Thirteen",
+        "Hud-Fourteen",
+        "Hud-Fifteen",
+        "Hud-Sixteen",
+        "Hud-Seventeen",
+        "Hud-Eighteen",
+        "Hud-Nineteen",
+        "Hud-Twenty"
     };
     private static final SessionDecoder.Listener CONFIRM = new SessionDecoder.Listener(
             "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 20);

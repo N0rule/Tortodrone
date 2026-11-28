@@ -76,8 +76,8 @@ public final class CheckCombatRendering {
                 } catch (NumberFormatException invalid) {
                     throw new IllegalArgumentException("Invalid --party-bots value: " + arg);
                 }
-        // PartyPlayers carries eight seeded knights; the stock client draws eight party slots.
-        if (partyBots < 1 || partyBots > 8) throw new IllegalArgumentException("--party-bots must be 1 to 8");
+        // PartyPlayers carries twenty seeded knights; the stock client draws eight portraits.
+        if (partyBots < 1 || partyBots > 19) throw new IllegalArgumentException("--party-bots must be 1 to 19");
         if (exploreOnly && exploreScene <= 0) throw new IllegalArgumentException("--explore-only needs --scene=<id>");
         boolean trainingOnly = playabilityOnly
                 || rapidOnly

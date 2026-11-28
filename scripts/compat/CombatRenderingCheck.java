@@ -297,7 +297,7 @@ public final class CombatRenderingCheck {
         if (args.length == 2 && args[0].equals("--seed-party-hud")) {
             seed(Path.of(args[1]));
             try (var store = new AccountStore(Path.of(args[1]))) {
-                for (int i = 1; i <= 8; i++) {
+                for (int i = 1; i <= 20; i++) {
                     String user = "HudPlayer" + i;
                     store.create(user, "lan-test-password".toCharArray());
                     char[] password = AccountStore.transform("lan-test-password".toCharArray());
@@ -610,9 +610,21 @@ public final class CombatRenderingCheck {
             case 6 -> "Six";
             case 7 -> "Seven";
             case 8 -> "Eight";
+            case 9 -> "Nine";
+            case 10 -> "Ten";
+            case 11 -> "Eleven";
+            case 12 -> "Twelve";
+            case 13 -> "Thirteen";
+            case 14 -> "Fourteen";
+            case 15 -> "Fifteen";
+            case 16 -> "Sixteen";
+            case 17 -> "Seventeen";
+            case 18 -> "Eighteen";
+            case 19 -> "Nineteen";
+            case 20 -> "Twenty";
             default -> throw new IllegalArgumentException("No party knight name for " + index);
         };
-        return "Hud-Knight-" + part;
+        return "Hud-" + part;
     }
 
     private static void seed(Path data) throws Exception {
@@ -4401,8 +4413,8 @@ public final class CombatRenderingCheck {
             if (now - started > 600_000_000_000L) {
                 finishImages();
                 passed = done = true;
-                System.out.println(
-                        "PASS: the real client draws a " + expected + "-knight party in the Training Hall HUD");
+                System.out.println("PASS: the real client lists a " + expected
+                        + "-knight party in the Training Hall HUD, one row per member");
                 app.shutdown();
             }
         }
@@ -4431,7 +4443,7 @@ public final class CombatRenderingCheck {
                 }
             int expected = partyBots + 1;
             if (party.members.size() >= expected) {
-                capture("party-eight-haven");
+                capture("party-full-haven");
                 System.out.println("CHECK: " + party.members.size()
                         + "-knight party formed in Haven; the stock client draws them");
                 started = now;
