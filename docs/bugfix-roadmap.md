@@ -25,8 +25,8 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 26 | Mineral crystals drop nothing | Refused, see Phase 1 notes |
 | 15 | Recon modules not interactable | Fixed, Phase 2 (`01f6aa49`, `8252bca5`; opened on screen by `explore-interact 384`, after the prop-command crash in `SceneEntities` was fixed) |
 | 21 | Snipes and Lab Slime Pet inert | Phase 2, refused in part: `Agent.behavior` has no data, Snipes needs a Haven source, the pet is in no bundled map |
-| 9 | Spike wall re-seals, softlock | Phase 4, not done: the cause is not established (see Phase 4 notes) |
-| 18 | Ironclaw rockets dead, boxes missing | Fixed, Phase 5 (`428d6a6c`, `eb3104af`): the trap's native UP action spawns the rocket `Bullet`; proven by `RocketBlockRocketsTest`, not seen on screen |
+| 9 | Spike wall re-seals, softlock | Phase 4, open with the trigger identified: entry 3317 (`Player Enter/Spawn Activate`) closes `door 1b` on entry, and the handler that re-opens it (3473) is refused — its native signal names are stripped (see Phase 4 notes) |
+| 18 | Ironclaw rockets dead, boxes missing | Fixed, Phase 5 (`428d6a6c`, `eb3104af`): the trap's native UP action spawns the rocket `Bullet`; proven by `RocketBlockRocketsTest` and delivered to the stock client by `explore-rocket 320` |
 | 19 | Stop Rockets button dead | Phase 4, in part (`bd6d2e7b`): the press reaches the rocket blocks and holds them down; the rockets themselves are #18 |
 | 20 | Cog toggle walls dead | Phase 4, refused: the installed client keeps no link between the cog and the wall (see notes) |
 | 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`): `WildwoodsShrubTest` plus `explore-break 380`, which breaks a Gloaming Wildwoods Path shrub in the stock client |
@@ -699,9 +699,13 @@ in the stock client (`explore-break 380` — the probe walks to the nearest `Blo
 actor, swings with the stock controller and requires it to leave the client's world, with
 before/after captures; `WildwoodsShrubTest` pins the same hit headlessly and the unbreakable
 sky-island block staying), and the Stop Rockets button stops its rocket blocks
-(`RocketBlockButtonTest`) although the blocks fire no rockets yet. Ironclaw's Ironclaw-floor
-part is still unobserved: no scenario drives the trap that fires a rocket. The gate (#9) and
-the walls (#20) stay open.
+(`RocketBlockButtonTest`). The rockets themselves now reach the client too: `explore-rocket 320`
+waits beside the assembly floor's nearest rocket block, lets the block's own authored cycle raise
+it, and requires the trap's native `Bullet/Dynamic Objects/Rocket Block/Rocket Block Rocket` in
+the stock client's subscribed world (it arrived at the launch point, 25 units from the arrival
+point — the walk to that block crosses closed factory doors, so the scenario witnesses delivery
+rather than an in-frame rocket). The gate (#9) and the walls (#20) stay open, #9 now with its
+trigger named.
 
 ### Phase 4 notes
 
@@ -751,13 +755,31 @@ closes a wall, and the KnightWire bundle records no such observation, so restori
 be invented data. What the client does say is exported already: `start-open` from `open`, so
 a wall that starts open stays walkable.
 
-**Open: the spike seal (#9).** Not started, and the cause is not established here. What was
-checked: every area sensor already distinguishes `IntersectionStart` (`signal-start`),
-`Intersection` (`signal`) and `IntersectionStop` (`signal-stop`), so the export half the
-plan mentions exists for areas; the missing piece is the specific Spawn-Activate footprint
-the plan wants latched once per source, which needs the failing trigger identified on the
-Ancient Generator floor first. `SceneTick`'s retained-actor `remaining` predicate is
-untouched.
+**Open: the spike seal (#9). The trigger is now identified.** The Ancient Generator's own
+export says exactly which footprint seals the arena: entry **3317**, config
+`Player Enter/Spawn Activate`, a polygon at about (-0.5, 64.5) whose authored action is
+`sequence[signal activate "spawn 1b", signal close "door 1b"]`. `door 1b` is the
+`Door/Iron Gate/Monster 3` at (0.5, 74.5) that starts open, so stepping into the arena is what
+closes the gate behind the party — the reported re-seal, authored, not invented.
+
+Two halves decide whether it can land, and only one of them has evidence:
+
+1. **The closing half exists and is not imported.** The imported `actors.yml` keeps entry 3317
+   only as an area sensor (`event: signal-start`, `signal: intersection`, `watch-tag:
+   area:3317:0`) with no action, so the served floor never closes that gate at all: a party can
+   walk back out today. `SceneActions` already has `signal`, so attaching the authored action is
+   importer work, not new gameplay.
+2. **The re-opening half is refused.** The signals that would release the party again are
+   `activate outro_start-doors` / `outro_cutscene0` / `outro_start-lockwarp` reaching the
+   handlers at 3473, and the import report records those two handlers as refused — "Native
+   signal name is stripped or empty". Nothing in the installed client names their signal, so
+   which one opens `door 1b` cannot be read from the data.
+
+Landing (1) alone would replace today's permissive floor with a guaranteed softlock, so #9
+stays open until (2) has evidence. The once-per-source latch the plan describes is still the
+right shape for (1) — a footprint that fires on every entry would re-close a gate an admin
+deliberately re-opened — but it cannot be verified without (2).
+`SceneTick`'s retained-actor `remaining` predicate stays untouched.
 
 **The Wildwoods thorns (#25): corrected in Phase 7, not refused.** This phase searched the
 *actor* group (`--list thorn` and `--list bramble` are empty over actors) and concluded the
