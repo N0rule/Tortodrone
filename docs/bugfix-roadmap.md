@@ -185,7 +185,12 @@ recorded as "nothing seen on screen", so these had never been reached:
    map), and `crash_site`, `hall_of_heroes`, `laboratory`, `mission_lobby`, `haven`, `arcade`,
    `bazaar`, `garrison`, `rescue_camp`, `advanced_training` keep no `native/compile-report.txt`,
    which is where a rebuild reads a map's `zone-id`/`zone-name`; those ten need their zone
-   identity recovered before they can be re-imported without inventing it.
+   identity recovered before they can be re-imported without inventing it. Re-exporting them
+   from their committed `native/scene.dat` also runs today's exporter validation, which refuses
+   at least `advanced_training` outright (`Ambiguous native lift land action: Dynamic/Lift
+   Objects/Heavy Statue`), so each of the ten is its own small investigation, not a mechanical
+   re-import. A placeholder zone does work for a *bindings-only* install, because the zone lands
+   in `map.yml`, which such an install never takes.
 
 **First real client-visible acceptance (2026-11-28).** With the place-id fix and the
 re-imported bindings, `scripts/graphical-test.sh explore 337` passes against the unmodified
