@@ -961,7 +961,7 @@ The regenerated `mechanics.yml` is not committed, the content manifest was refre
 three changed maps, and `scripts/check-map-import-determinism.sh`'s skip-build path needed its
 stale `-x serverJar` fixed to `-x buildServer` (`26f1ccee`) before it could run at all.
 
-## Phase 8 — legacy item entries (owner report, 2026-11-27)
+## Phase 8 — legacy item entries (done, `366e6bf9`, `9042ca64`; owner report, 2026-11-27)
 
 `docs/content.md` ("Client/server item gaps") already records five definitions the
 installed client cannot render or equip: `Weapon/Handgun/Fiery Diskgun`, `Weapon/Handgun/
@@ -972,21 +972,84 @@ hash and migration history hold. They are reference data, not supported content.
 Owner's refinement: they must also be **invisible outside that reference**, and the
 custom gameplay built on them must go.
 
-1. Mark them in content (a `legacy: reference-only` flag on the item record) instead of
-   relying on the documentation paragraph, so tooling can act on it.
-2. Hide flagged entries from the WebUI item picker, grant forms and any catalog listing;
-   refuse granting them server-side with a fixed message. The WebUI currently offers every
-   catalog entry, which is how a Fiery Diskgun can still be handed out.
-3. Retire the custom behaviour: `docs/content.md` describes a deliberate Diskgun deviation
-   (one Mixer-disk projectile, 2-enemy pierce for a normal shot, full pierce when charged).
-   With the item unrenderable that behaviour is dead weight; `DiskgunPierceTest` asserts an
-   invented mechanic, not the stock game.
-4. Rewrite that test as a policy test: flagged entries cannot be granted, equipped or
-   listed, and the combat catalog no longer selects the deviation for any live weapon. Keep
-   one fixture proving the pinned definitions still parse, so the hash stays stable.
+1. [x] Mark them in content (a `legacy: reference-only` flag on the item record) instead of
+   relying on the documentation paragraph, so tooling can act on it (`366e6bf9`; proven by
+   `LegacyItemGapTest`, which now requires the flag on exactly the recorded five).
+2. [x] Hide flagged entries from the WebUI item picker, grant forms and any catalog listing;
+   refuse granting them server-side with a fixed message (`366e6bf9`; proven by
+   `LegacyItemPolicyTest`, which walks the `catalogue`, `items`, `item`, `item-grant` and
+   `equipment` routes).
+3. [x] Retire the custom behaviour: the deliberate Diskgun deviation (one Mixer-disk
+   projectile, 2-enemy pierce for a normal shot, full pierce when charged) is gone together
+   with `DiskgunPolicy` and its pierce budget (`9042ca64`; `docs/content.md` no longer
+   documents it as live).
+4. [x] Rewrite that test as a policy test: `DiskgunPierceTest` became `LegacyItemPolicyTest`,
+   which proves flagged entries cannot be granted, equipped or listed, that every weapon
+   resolves only its own authored fire graph, and that the pinned catalogue digest and the
+   five reference records are unchanged.
 
 Acceptance: no legacy entry reachable through the WebUI or any admin grant; the stock
-handguns behave exactly as authored; the reference records still load and validate.
+handguns behave exactly as authored; the reference records still load and validate. **Met at
+content, WebUI and scene-runtime level; nothing was seen on screen (no GLX).**
+
+### Phase 8 notes
+
+**The marker is administrator metadata, not part of the published entry.** The five records
+keep their bindings in `content/_internal/item-bindings.json`, their readable entries in
+`content/items/weapons.yml`, their controls in `content/shared/combat.yml` and their forge
+rows in `content/town/progression.yml`; nothing was deleted, renumbered or re-bound. The new
+key sits on the YAML record (`legacy: reference-only`, the only accepted value, owned by
+`ItemFields`), and `ItemYaml` collects the flagged configs into `ItemCatalog` beside the
+labels and display names rather than into `ItemCatalog.Entry`. That is deliberate: the pinned
+`catalog-baseline.json` digest is taken over the *written* entry, so a serialized flag would
+have moved the hash and the migration history with it. `LegacyItemPolicyTest` re-writes the
+whole 9,355-entry catalogue and compares the digest, which is the check that keeps a future
+refactor from "simplifying" the flag into the entry.
+
+**Hiding is one predicate, refused in one place.** `ItemCatalog.search` and `page` skip
+reference-only records, which covers the WebUI catalogue, the item picker, the slot grant
+forms and the console `items` search in one edit; `AdminViews.items(slot)` filters the slot
+branch that bypasses search, `AdminService`'s `items` route filters its own listing, and
+`AdminViews.item` reports `grantable: false` with the fixed reason so a deep link cannot
+advertise a grant the server will refuse. `ItemCatalog.require` is the single gate every
+grant path uses — console `giveitem`, the WebUI `item-grant` route, `equipment` with a grant
+and the character/administration grants — and it refuses with
+`Reference-only legacy item: it stays in the pinned catalogue and cannot be granted, equipped
+or listed`. `inspect` and `items info` still resolve the exact config, which is what the
+reference records are for and what `RestorationCombatTest` exercises.
+
+**What was retired.** `DiskgunPolicy` remapped the two Diskgun configs onto the live
+Orbitgun/Mixmaster shot graph, collapsed `MultiSpawnPrespawned` to its first child, forced
+the orbital disk to stay in its outward phase and gave the shot a pierce budget
+(`SceneWeapons.Run`, `SceneShots.Shot`, `Pose`). All of that is gone: `SceneWeapons.attack`
+now resolves `catalog.find(start.config(), start.activity())`, `SceneShots.destroy` always
+detonates as the stock fuse does, and `Pose` carries no pierce state. Every branch was gated
+on a `PiercePolicy` that was `NONE` for every other weapon, so no live weapon gained or lost
+behaviour; the eight combat regressions listed below were run to prove it rather than
+asserted. What the reference records still fire is their own authored carrier: activity 292
+spawns `Bullet/Handgun/Parts/Mixer/Parts/Mixer (Core Bullet)` plus its native startup
+orbitals, while the live Orbitgun spawns its authored two-disk volley and four charged disks.
+
+**Where a reference record can still be reached.** A hand-edited shop, depot, box or mail
+definition that names one of the five would still load: those validators ask
+`Entry.grantable()`, which is a property of the entry and cannot see a catalogue-level flag,
+and no shipped definition names a legacy config. No WebUI route can produce such a
+definition any more, so this is content-authoring risk, not a reachable path; it is recorded
+here instead of widening the phase into the shop, depot, box and mail stores.
+
+**Verification commands for this phase.**
+
+```sh
+./gradlew build --offline
+./gradlew testUnit -PunitTests=LegacyItemGapTest,LegacyItemPolicyTest,SparseContentTest,ItemCatalogTest,ContentManagerTest --offline
+./gradlew testUnit -PunitTests=SceneWeaponsTest,RestorationCombatTest,EnemyItemStatusTest,BombShellLandTest,ShieldActionsTest,VortexBombTest,PetCombatTest,RocketBlockRocketsTest --offline
+./gradlew testUnit -PunitTests=WebGearTest,ItemGrantTest,AdministrationTest,AdminServiceTest --offline
+env -u LD_LIBRARY_PATH /usr/bin/node --test src/test/webui/*-test.mjs
+```
+
+The content manifest was refreshed for the changed `content/items/weapons.yml`; no catalog,
+combat, progression or fire file changed. The browser `polish` acceptance group now expects a
+live Celestial Orbitgun in weapon slot 7, because a fixture can no longer own a Fiery Diskgun.
 
 ## Phase 9 — scene coverage at scale
 
@@ -1042,6 +1105,10 @@ Traps when importing:
 - `5f742817` — content layering rule; loot is a shared table, not per map.
 - `25c3fe29` — scene depth is a first-class loot input.
 - `9f362702` — legacy item audit recorded once, with the test that pins it.
+- `366e6bf9`, `9042ca64` — Phase 8 turned that audit into content: the five records carry
+  `legacy: reference-only`, the catalog (not a paragraph) hides and refuses them, and the
+  invented Diskgun saw is gone with its test. The marker stays outside the written entry
+  on purpose, so `catalog-baseline.json` and the migration history keep their digests.
 - `e5f60a53`, `d9ba48f6`, `428d6a6c`, `14b1c9ee`, `eb3104af` — Phase 5 kept two of three
   items. Elevation, the Bomb Shell and Phase 4's refused #18 are done; #12 stays open
   because the installed client holds no actor by that name.
@@ -1107,7 +1174,9 @@ Known traps (already paid for, do not rediscover)
 - Do not "fix" the spike-seal softlock by ignoring retained dead actors in SceneTick's
   remaining predicate; SceneActionsTest proves that retention is load-bearing.
 - The five legacy item configs stay pinned (see content/_internal/provenance/legacy-items.txt
-  and LegacyItemGapTest). Do not grant, list or equip them, and do not delete them.
+  and LegacyItemGapTest). Do not grant, list or equip them, and do not delete them: they
+  carry `legacy: reference-only` in content, `ItemCatalog.require` refuses their grants, and
+  that marker must stay out of the written entry or `catalog-baseline.json` moves.
 - The local research archive is reference material: cite its file names, never commit its rows.
 - The KnightWire evidence bundle cannot enumerate un-implemented messages (its index holds 17
   presents-level classes only); use it for values and packet shapes.
