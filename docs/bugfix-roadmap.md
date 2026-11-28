@@ -241,10 +241,12 @@ CHECK: scene 337 loaded at [0.5, 0.5]
 PASS: native scene 337 loaded and the controlled knight moved freely (1.98 units, drift 0.00)
 ```
 
-`explore-interact 337` gets as far as loading the floor (349 actors, prediction drift 0.00) and
-then stops in the harness's own router: `AssertionError: No collision-walkable native route to
-Konway`, i.e. the imported floor's collision does not connect the arrival point to the authored
-prop interaction. That is the next thing to look at, not a client-visible refusal.
+`explore-interact 337` loads the floor (349 actors, prediction drift 0.00) and now reaches the
+authored prop interaction too: the router's hard ±320-cell box, which used to report `No
+collision-walkable native route to Konway` for anything past 80 units, sizes its search from the
+two endpoints instead. That floor's module at 126.5,137.5 sits across a monster-filled hall, so
+the acceptance above is carried by `explore-interact 384`, whose module is 36.7 units from the
+arrival point; `explore-break 380` covers the prop-damage side.
 
 **Completability, proven on the client (2026-11-28).** `scripts/graphical-test.sh explore-exit
 <scene-id>` walks the imported collision route from the arrival point into a native exit portal
