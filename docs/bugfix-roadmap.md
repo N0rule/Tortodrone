@@ -32,7 +32,7 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`): `WildwoodsShrubTest` plus `explore-break 380`, which breaks a Gloaming Wildwoods Path shrub in the stock client |
 | 25 | Wildwoods thorns, Snarbolax, no spawns | Fixed in part, Phase 7 (`f32a010f`, `9e52f496`): the thickets damage a knight inside their authored shape, the three floors place their authored monsters and the Lair spawns the Snarbolax (`WildwoodsThornsTest`, `WildwoodsSpawnTest`; not seen on screen). Refused: the Snarbolax's Rush `Bullet` part, the Lair's `Snarbolax Loot` compound table, one stripped activation (Phase 7 notes) |
 | 4 | Thrown pots fly to the map bottom | Fixed, Phase 5 (`e5f60a53`; the client's own tile elevation, proven by `ThrownLiftFloorTest`) |
-| 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`; proven by `BombShellLandTest`, not seen on screen) |
+| 5 | Bomb Shell behaves like a statue | Fixed, Phase 5 (`d9ba48f6`, `14b1c9ee`, `eb3104af`): `BombShellLandTest` plus `explore-shell 337`, which throws the shell in the stock client and spawns its landing part at the knight's feet |
 | 12 | Heat Bubbles jerky | Open decision 1: no such actor in the installed client or in `content/`; skipped, see Phase 5 notes |
 | 22 | Haven always instance 10 | Fixed, Phase 6 (`74da26c4`; proven by `SceneInstanceIdTest` — the sharding policy itself is still Open decision 2) |
 | 23 | Mission Lobby non-functional | Fixed, Phase 6 (`3ca254fb`, `6eb9e9d1`; console and stations proven by `MissionLobbyConsoleTest`, the floor advance by `MissionRouteSessionTest` / `MissionFloorSessionTest`; the vendor table keeps one seeded sample, not seen on screen) |
@@ -55,8 +55,8 @@ action class or evidence in its phase notes.
 | 1 loot | Done for monsters and treasure blocks; mineral deposits refused (#26) |
 | 2 interaction | Done for prop interaction and recon modules; `Agent.behavior` refused (no data) |
 | 3 presentation | Chat and cutscene camera carried end to end; spawn particle refused; visuals unverified |
-| 4 map mechanics | Breakable blocks, One-Time buttons and Stop Rockets landed; cog walls refused; #9 not established |
-| 5 items and projectiles | Lift elevation, Bomb Shell and the rocket `Bullet` landed; Heat Bubble needs the owner's identification |
+| 4 map mechanics | Breakable blocks, One-Time buttons, Stop Rockets and the bush break landed on screen; cog walls refused; #9's trigger named |
+| 5 items and projectiles | Lift elevation, Bomb Shell and the rocket `Bullet` landed, the shell and rocket seen in the client; Heat Bubble needs the owner's identification |
 | 6 town and lobby | Instance ids allocate instead of pinning 10; Lobby stations and console serve the mission route |
 | 7 Wildwoods | Thickets damage, floors spawn their monsters and the Lair spawns Snarbolax; three refusals |
 | 8 legacy items | Five entries flagged reference-only, unlisted and ungrantable; invented Diskgun saw retired |
@@ -834,7 +834,12 @@ history refresh) before it will accept the new rules file.
 
 Acceptance: a thrown pot follows the raised floor, a landed Bomb Shell spawns its native
 bullet and that bullet detonates with the client's damage and impulse, and Ironclaw's
-rocket blocks fire again. **All three met at simulation level; nothing was seen on screen.**
+rocket blocks fire again. **All three met, and two of them now on screen:** `explore-shell 337`
+throws the shell with the stock attack button and requires its authored landing to spawn
+`Dynamic/Lift Objects/Parts/Bomb Shell (Bullet)` (it lands at the knight's own feet, with
+before/after captures), and `explore-rocket 320` receives the trap's rocket `Bullet` in the
+client's subscribed world. The thrown-pot elevation is still simulation-level only
+(`ThrownLiftFloorTest`).
 
 ### Phase 5 notes
 
