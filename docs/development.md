@@ -168,7 +168,16 @@ setsid nohup env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore
 ```
 
 `manual` is the owner's interactive variant: disposable server, fullscreen client, auto-logged in,
-ending when the game window is closed. Do not start it unattended.
+ending when the game window is closed. Do not start it unattended. It also opens the server's log in
+a terminal window — `alacritty`, else `foot`, `kitty` or `xterm`, overridable with
+`TORTODRONE_MANUAL_TERMINAL` — so the server output is readable while you play:
+
+```
+MANUAL: server console in alacritty -t Tortodrone disposable server -e
+```
+
+That window only follows `session/server.log`. The server itself stays a child of the harness, so its
+console is still the harness's stdin and the window closes with the session.
 
 Every client the harness starts — an automated scenario, its peer, an opening reconnect, and the
 owner's `manual` session — goes through `/home/n0rule/.local/bin/sk-nopad`, the same wrapper as the

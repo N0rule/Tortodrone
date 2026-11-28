@@ -273,6 +273,7 @@ public final class CheckCombatRendering {
             Process server = ClientCheckHarness.start(scratch, serverCommand, serverLog, scratch);
             server.getOutputStream().close();
             String port = ClientCheckHarness.ready(server, serverLog, Duration.ofSeconds(120));
+            if (manual) serverConsole(scratch, serverLog);
             Path publicKey = scratch.resolve("data/keys/public.txt");
             long keyDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
             while (!Files.isRegularFile(publicKey) && System.nanoTime() < keyDeadline) Thread.sleep(50);
@@ -537,6 +538,42 @@ public final class CheckCombatRendering {
                         + "  <entry key=\"control_scheme\" value=\"WASD_MOVE\"/>\n"
                         + "</map>\n");
         System.out.println("MANUAL: control scheme WASD_MOVE");
+    }
+
+    /**
+     * Mirror the disposable server's output in a terminal window for the owner's manual session.
+     * The server stays a child of this process, so its console is still the harness's stdin and
+     * the window only follows the log; it closes with the session.
+     */
+    private static void serverConsole(Path scratch, Path log) throws IOException {
+        String title = "Tortodrone disposable server";
+        var follow = List.of("tail", "-n", "+1", "-F", log.toString());
+        var command = new ArrayList<String>();
+        String configured = System.getenv("TORTODRONE_MANUAL_TERMINAL");
+        if (configured != null && !configured.isBlank())
+            command.addAll(List.of(configured.trim().split("\\s+")));
+        else if (onPath("alacritty")) command.addAll(List.of("alacritty", "-t", title, "-e"));
+        else if (onPath("foot")) command.addAll(List.of("foot", "-T", title, "-e"));
+        else if (onPath("kitty")) command.addAll(List.of("kitty", "-T", title, "-e"));
+        else if (onPath("xterm")) command.addAll(List.of("xterm", "-T", title, "-e"));
+        if (command.isEmpty()) {
+            System.out.println(
+                    "MANUAL: no terminal emulator found (set TORTODRONE_MANUAL_TERMINAL); server log " + log);
+            return;
+        }
+        int terminal = command.size();
+        command.addAll(follow);
+        ClientCheckHarness.start(scratch, command, scratch.resolve("console.log"), scratch);
+        System.out.println("MANUAL: server console in " + String.join(" ", command.subList(0, terminal)));
+    }
+
+    /** Whether {@code name} resolves to an executable on this process's PATH. */
+    private static boolean onPath(String name) {
+        String path = System.getenv("PATH");
+        if (path == null) return false;
+        for (String directory : path.split(File.pathSeparator))
+            if (!directory.isEmpty() && Files.isExecutable(Path.of(directory, name))) return true;
+        return false;
     }
 
     /** The client's own launch, prefixed by the owner's {@code sk-nopad} wrapper for every run. */
