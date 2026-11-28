@@ -608,7 +608,15 @@ Objective *progress*, prestige/expansion mission completion, the gate-conversati
 lobbies and a per-mission `objectives.yml` are not implemented: the shipped
 catalogue carries no per-mission objective table, and the stock client defines
 objectives through scene actions, so the schema stays closed until that progress
-evidence exists. A deployment without `content/missions/` keeps an empty catalogue
+evidence exists. Measured on the installed client: `rsrc/i18n/mission.properties`
+holds 264 `o.` keys for 264 missions — exactly one objective line per mission, with
+no staged or counted variants — and `ObjectiveConfig` declares only `Simple` (one
+text key) and `ReadSystemMail`, so no counter can be rendered even if one were
+invented. No bundled level scene authors a `SetObjective`: the only
+`knight-objective` bindings in `content/` are the Rescue Camp story conversations.
+`MissionFloorSessionTest` therefore pins the one honest behaviour — the single
+native line rides the bar from the lobby through every floor and leaves once the run
+is settled and the knight is back in town. A deployment without `content/missions/` keeps an empty catalogue
 and logs a startup warning.
 
 The checked-in import contains 273 missions (108 rank, 147 prestige, 3 expansion and
