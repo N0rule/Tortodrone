@@ -5475,6 +5475,32 @@ public final class CombatRenderingCheck {
             float x,
             float y,
             org.tortodrone.core.world.ScenePortals.Trigger goal) {
+        float goalX = (goal.minX() + goal.maxX()) / 2, goalY = (goal.minY() + goal.maxY()) / 2;
+        var route = walkRoute(
+                map,
+                x,
+                y,
+                goalX,
+                goalY,
+                (px, py) -> goal.intersects(px, py) || Math.hypot(px - goalX, py - goalY) <= .5,
+                goal);
+        return route == null ? List.of() : route;
+    }
+
+    /** One collision route across the map's native walkable cells.
+     *
+     * <p>The search box comes from the two endpoints and is retried one margin wider: a fixed
+     * cell bound truncated long floors, so a destination past it looked unreachable while the
+     * unchanged client walks there without complaint.
+     */
+    private static List<float[]> walkRoute(
+            org.tortodrone.core.world.MapScene map,
+            float x,
+            float y,
+            float goalX,
+            float goalY,
+            java.util.function.BiPredicate<Float, Float> reached,
+            org.tortodrone.core.world.ScenePortals.Trigger goal) {
         record Cell(int x, int y) {
             float wx() {
                 return x * .25f;
@@ -5484,37 +5510,63 @@ public final class CombatRenderingCheck {
                 return y * .25f;
             }
         }
-        float goalX = (goal.minX() + goal.maxX()) / 2, goalY = (goal.minY() + goal.maxY()) / 2;
         Cell start = new Cell(Math.round(x * 4), Math.round(y * 4));
-        var previous = new HashMap<Cell, Cell>();
-        var pending = new ArrayDeque<Cell>();
-        previous.put(start, null);
-        pending.add(start);
-        Cell end = null;
-        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (!pending.isEmpty()) {
-            Cell here = pending.removeFirst();
-            if (goal.intersects(here.wx(), here.wy()) || Math.hypot(here.wx() - goalX, here.wy() - goalY) <= .5) {
-                end = here;
-                break;
-            }
-            for (var d : directions) {
-                Cell next = new Cell(here.x() + d[0], here.y() + d[1]);
-                float nx = next.wx(), ny = next.wy();
-                if (Math.abs(next.x()) > 320
-                        || Math.abs(next.y()) > 320
-                        || previous.containsKey(next)
-                        || !map.collision().walkable(nx, ny)
-                        || map.portals().triggers().stream().anyMatch(t -> !t.equals(goal) && t.intersects(nx, ny)))
-                    continue;
-                previous.put(next, here);
-                pending.addLast(next);
-            }
+        if (!map.collision().walkable(start.wx(), start.wy())) {
+            // A native arrival can leave the pawn a fraction outside the walkable floor, and a
+            // search started in an unwalkable cell expands nowhere and reports no route.
+            Cell nearest = null;
+            double closest = Double.MAX_VALUE;
+            for (int i = -40; i <= 40; i++)
+                for (int j = -40; j <= 40; j++) {
+                    var candidate = new Cell(start.x() + i, start.y() + j);
+                    if (!map.collision().walkable(candidate.wx(), candidate.wy())) continue;
+                    double distance = Math.hypot(candidate.wx() - x, candidate.wy() - y);
+                    if (distance < closest) {
+                        closest = distance;
+                        nearest = candidate;
+                    }
+                }
+            if (nearest != null) start = nearest;
         }
-        if (end == null) return List.of();
-        var cells = new ArrayList<Cell>();
-        for (Cell p = end; p != null; p = previous.get(p)) cells.add(p);
-        Collections.reverse(cells);
+        Cell target = new Cell(Math.round(goalX * 4), Math.round(goalY * 4));
+        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        List<Cell> cells = null;
+        for (int margin : new int[] {48, 192, 768}) {
+            int minX = Math.min(start.x(), target.x()) - margin, maxX = Math.max(start.x(), target.x()) + margin;
+            int minY = Math.min(start.y(), target.y()) - margin, maxY = Math.max(start.y(), target.y()) + margin;
+            var previous = new HashMap<Cell, Cell>();
+            var pending = new ArrayDeque<Cell>();
+            previous.put(start, null);
+            pending.add(start);
+            Cell end = null;
+            while (!pending.isEmpty()) {
+                Cell here = pending.removeFirst();
+                if (reached.test(here.wx(), here.wy())) {
+                    end = here;
+                    break;
+                }
+                for (var d : directions) {
+                    Cell next = new Cell(here.x() + d[0], here.y() + d[1]);
+                    float nx = next.wx(), ny = next.wy();
+                    if (next.x() < minX
+                            || next.x() > maxX
+                            || next.y() < minY
+                            || next.y() > maxY
+                            || previous.containsKey(next)
+                            || !map.collision().walkable(nx, ny)
+                            || map.portals().triggers().stream()
+                                    .anyMatch(t -> !t.equals(goal) && t.intersects(nx, ny))) continue;
+                    previous.put(next, here);
+                    pending.addLast(next);
+                }
+            }
+            if (end == null) continue;
+            cells = new ArrayList<>();
+            for (Cell p = end; p != null; p = previous.get(p)) cells.add(p);
+            Collections.reverse(cells);
+            break;
+        }
+        if (cells == null) return null;
         var result = new ArrayList<float[]>();
         float px = x, py = y;
         for (int i = 1; i < cells.size(); ) {
@@ -5552,62 +5604,12 @@ public final class CombatRenderingCheck {
 
     private static List<float[]> routeTo(
             org.tortodrone.core.world.MapScene map, float x, float y, float targetX, float targetY) {
-        record Cell(int x, int y) {
-            float wx() {
-                return x * .25f;
-            }
-
-            float wy() {
-                return y * .25f;
-            }
-        }
-        Cell start = new Cell(Math.round(x * 4), Math.round(y * 4));
-        var previous = new HashMap<Cell, Cell>();
-        var pending = new ArrayDeque<Cell>();
-        previous.put(start, null);
-        pending.add(start);
-        Cell end = null;
-        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        while (!pending.isEmpty()) {
-            Cell here = pending.removeFirst();
-            if (Math.hypot(here.wx() - targetX, here.wy() - targetY) <= 1.9) {
-                end = here;
-                break;
-            }
-            for (var d : directions) {
-                Cell next = new Cell(here.x() + d[0], here.y() + d[1]);
-                float nx = next.wx(), ny = next.wy();
-                if (Math.abs(next.x()) > 320
-                        || Math.abs(next.y()) > 320
-                        || previous.containsKey(next)
-                        || !map.collision().walkable(nx, ny)
-                        || map.portals().triggers().stream().anyMatch(t -> t.intersects(nx, ny))) continue;
-                previous.put(next, here);
-                pending.addLast(next);
-            }
-        }
-        if (end == null) throw new AssertionError("No collision-walkable native route to Konway");
-        var cells = new ArrayList<Cell>();
-        for (Cell p = end; p != null; p = previous.get(p)) cells.add(p);
-        Collections.reverse(cells);
-        var result = new ArrayList<float[]>();
-        float px = x, py = y;
-        for (int i = 1; i < cells.size(); ) {
-            int far = i;
-            for (int j = i; j < cells.size(); j++) {
-                Cell candidate = cells.get(j);
-                if (Math.hypot(candidate.wx() - px, candidate.wy() - py) > 1.25
-                        || !map.collision().walkableSegment(px, py, candidate.wx(), candidate.wy())
-                        || !clearOfPortals(map, px, py, candidate.wx(), candidate.wy())) break;
-                far = j;
-            }
-            Cell point = cells.get(far);
-            result.add(new float[] {point.wx(), point.wy()});
-            px = point.wx();
-            py = point.wy();
-            i = far + 1;
-        }
-        return List.copyOf(result);
+        var route = walkRoute(
+                map, x, y, targetX, targetY, (px, py) -> Math.hypot(px - targetX, py - targetY) <= 1.9, null);
+        if (route == null)
+            throw new AssertionError(
+                    "No collision-walkable native route from " + x + "," + y + " to " + targetX + "," + targetY);
+        return route;
     }
 
     private String konwayState(Actor own) {
@@ -5655,16 +5657,6 @@ public final class CombatRenderingCheck {
             headings.add(new Heading(action.rotation(), action.rotationVariance()));
         }
         for (var child : action.children()) collectNeedleHeadings(child, headings);
-    }
-
-    private static boolean clearOfPortals(
-            org.tortodrone.core.world.MapScene map, float ax, float ay, float bx, float by) {
-        int steps = Math.max(1, (int) Math.ceil(Math.hypot(bx - ax, by - ay) / .05));
-        for (int i = 0; i <= steps; i++) {
-            float f = (float) i / steps, x = ax + (bx - ax) * f, y = ay + (by - ay) * f;
-            if (map.portals().triggers().stream().anyMatch(t -> t.intersects(x, y))) return false;
-        }
-        return true;
     }
 
     private boolean assignVialQuickbar(long now) throws Exception {
