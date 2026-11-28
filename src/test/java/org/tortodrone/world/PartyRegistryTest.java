@@ -89,6 +89,8 @@ public class PartyRegistryTest {
             }
         }
         var capacity = new PartyRegistry();
+        // The shipped default is four; this case measures the eight-portrait bound itself.
+        capacity.capacity(org.tortodrone.core.party.PartyView.CAPACITY);
         var members = new ArrayList<PartyRegistry.Member>();
         var tutorial = new PartyRegistry();
         try (var a = member(tutorial, 1);

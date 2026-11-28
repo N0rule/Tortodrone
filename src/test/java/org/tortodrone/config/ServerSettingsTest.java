@@ -251,7 +251,12 @@ public final class ServerSettingsTest {
             Path policy = home.resolve("party.yml");
             Files.writeString(policy, "party-max-players: 2\n");
             check(ServerSettings.read(policy).partyMaxPlayers() == 2, "the party cap is configurable");
-            Files.writeString(policy, "party-max-players: 17\n");
+            Files.writeString(policy, "party-max-players: 20\n");
+            check(
+                    ServerSettings.read(policy).partyMaxPlayers() == 20,
+                    "an admin can ask for more players than the client draws portraits");
+            Files.writeString(
+                    policy, "party-max-players: " + (org.tortodrone.core.party.PartyView.MAX_CAPACITY + 1) + "\n");
             try {
                 ServerSettings.read(policy);
                 throw new AssertionError("Party size above the server ceiling accepted");

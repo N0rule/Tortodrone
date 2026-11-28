@@ -585,7 +585,9 @@ public final class SceneMembership implements AutoCloseable {
                     || !scene.entities.elevatorEntry(key)) return false;
             if (expectedMembers == null
                     || expectedMembers.isEmpty()
-                    || expectedMembers.size() > PartyView.CAPACITY
+                    // The riding set is the party the client sends, so the bound is admission
+                    // policy rather than the number of portraits the client can draw.
+                    || expectedMembers.size() > PartyView.MAX_CAPACITY
                     || !expectedMembers.contains(appearance.id())
                     || expectedMembers.stream().anyMatch(id -> id == null || id <= 0)) return false;
             elevatorEntry = key;

@@ -8,7 +8,7 @@ server-port: 47624
 max-clients: 16
 
 # --- Players ---
-# Knights per party: default 4, the client renders eight at most.
+# Knights per party: default 4, up to 64; the client lists every member it gets.
 party-max-players: 4
 # Folder name under content/maps; the existing startup flow requires a town.
 startup-map: haven

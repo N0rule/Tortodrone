@@ -9,12 +9,14 @@ import org.tortodrone.core.world.SceneStatus;
 
 /** Party events and read views shared by the live registry and the wire codec. */
 public final class PartyView {
-    /** Slot count the party encoders advertise; the stock client draws this many portraits at most.
-     *  Eight was measured with the graphical party-hud scenario, not chosen here. */
+    /** Value the party encoders put in {@code memberLimit}. The stock client lists every member it
+     *  receives instead of clipping to this count: the graphical party scenario formed twenty
+     *  knights and the HUD drew a row for each, overflowing the window rather than dropping rows. */
     public static final int CAPACITY = 8;
 
-    /** Highest admission cap the server will accept; above {@link #CAPACITY} has no HUD slot. */
-    public static final int MAX_CAPACITY = 16;
+    /** Highest admission cap the server will accept. A larger party costs one published member row
+     *  per knight and no client-side limit was measured, so this is a sanity bound, not a drawn one. */
+    public static final int MAX_CAPACITY = 64;
 
     public sealed interface Event permits Refresh, Invitation, Chat {}
 
