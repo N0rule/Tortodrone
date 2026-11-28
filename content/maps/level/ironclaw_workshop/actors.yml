@@ -7631,6 +7631,11 @@ actors:
     radius: 0.4
     facing: -90.00007763655904
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: open
+    state.1.tag: door 3d
+    switch-mode: button-once
     tags: (Button Tag)
     x: 10.5
     y: 105.5
@@ -7960,6 +7965,11 @@ actors:
     radius: 0.4
     facing: -90.00002299504568
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: increment
+    state.1.tag: victory 1e
+    switch-mode: button-once
     tags: (Button Tag)
     x: 48.5
     y: 142.5
@@ -7974,6 +7984,11 @@ actors:
     radius: 0.4
     facing: -90.00002299504568
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: increment
+    state.1.tag: victory 1e
+    switch-mode: button-once
     tags: (Button Tag)
     x: 26.5
     y: 142.5
@@ -8622,6 +8637,11 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: DOWN
+    state.1.tag: rocketblock 5d
+    switch-mode: button-once
     tags: (Button Tag)
     x: -2.5
     y: 90.5
@@ -9748,7 +9768,7 @@ actors:
     width: 3
     x: 37.5
     y: 143.5
-  block_mineral_valestone_node_6757_table_0_0:
+  block_mineral_dark_matter_node_6757_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -9766,7 +9786,7 @@ actors:
     width: 1
     x: 25.5
     y: 136.5
-  block_mineral_luminite_node_6758_table_0_0:
+  block_mineral_dark_matter_node_6758_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -9784,7 +9804,7 @@ actors:
     width: 1
     x: 22.5
     y: 133.5
-  block_mineral_crimsonite_node_6759_table_0_0:
+  block_mineral_dark_matter_node_6759_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -9993,10 +10013,15 @@ actors:
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: DOWN
+    state.1.tag: rocketblock 6d
+    switch-mode: button-once
     tags: (Button Tag)
     x: 17.5
     y: 94.5
-  block_mineral_valestone_node_6818_table_0_0:
+  block_mineral_dark_matter_node_6818_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -10014,7 +10039,7 @@ actors:
     width: 1
     x: 11.5
     y: 52.5
-  block_mineral_valestone_node_6821_table_0_0:
+  block_mineral_dark_matter_node_6821_table_0_0:
     block-damage: true
     block-hits: 3
     bounds-max-x: 0.5
@@ -10151,6 +10176,11 @@ actors:
     radius: 0.4
     facing: -90.00015276863991
     shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: activate
+    state.1.tag: action 2d
+    switch-mode: button-once
     tags: (Button Tag)
     x: -8.5
     y: 110.5
@@ -11867,6 +11897,38 @@ actors:
     warn-time: 0
     x: 10.5
     y: -19
+  character_monster_generic_single_spawn_6500_0.tag.0:
+    event: signal-start
+    facing: -15.000024323075122
+    signal: activate
+    state-key: '6500:0'
+    watch-tag: spawn 1a
+    x: 2.5583982
+    y: 4.513545
+  character_monster_generic_single_spawn_6502_0.tag.0:
+    event: signal-start
+    facing: 49.999996837917315
+    signal: activate
+    state-key: '6502:0'
+    watch-tag: spawn 2a
+    x: -14.478197
+    y: -9.549943
+  character_monster_generic_single_spawn_6503_0.tag.0:
+    event: signal-start
+    facing: -114.99999067815307
+    signal: activate
+    state-key: '6503:0'
+    watch-tag: spawn 3a
+    x: -0.87287474
+    y: -5.344898
+  character_monster_generic_single_spawn_6504_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '6504:0'
+    watch-tag: spawn 3a
+    x: -2.2013552
+    y: -5.063094
   trigger_one_time_action_6804_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -11899,6 +11961,22 @@ actors:
     watch-tag: multitriggeraction 1a
     x: 6.5
     y: -25.5
+  character_monster_generic_single_spawn_6815_0.tag.0:
+    event: signal-start
+    facing: -104.99999950679661
+    signal: activate
+    state-key: '6815:0'
+    watch-tag: spawn 1c
+    x: -20.495943
+    y: 69.42317
+  character_monster_generic_single_spawn_6816_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '6816:0'
+    watch-tag: spawn 1c
+    x: -22.465462
+    y: 70.39657
   trigger_one_time_action_6824_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -11907,6 +11985,70 @@ actors:
     watch-tag: action 1d
     x: -41.5
     y: 108.5
+  character_monster_generic_single_spawn_6827_0.tag.0:
+    event: signal-start
+    facing: -159.99999534548672
+    signal: activate
+    state-key: '6827:0'
+    watch-tag: spawn 2d
+    x: -7.5341663
+    y: 99.54042
+  character_monster_generic_single_spawn_6830_0.tag.0:
+    event: signal-start
+    facing: 135.00000034162267
+    signal: activate
+    state-key: '6830:0'
+    watch-tag: spawn 3d
+    x: 5.499998
+    y: 101.50001
+  character_monster_generic_single_spawn_4816_0.tag.0:
+    event: signal-start
+    facing: 135.00000034162267
+    signal: activate
+    state-key: '4816:0'
+    watch-tag: spawn 1d
+    x: -17.500002
+    y: 97.50001
+  character_monster_generic_single_spawn_6881_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '6881:0'
+    watch-tag: spawn 1b
+    x: 2.500008
+    y: 72.50001
+  character_monster_generic_single_spawn_5333_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '5333:0'
+    watch-tag: spawn 2b
+    x: 0.5000081
+    y: 70.50001
+  character_monster_generic_single_spawn_5334_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '5334:0'
+    watch-tag: spawn 2b
+    x: -4.499992
+    y: 65.50001
+  character_monster_generic_single_spawn_3571_0.tag.0:
+    event: signal-start
+    facing: -2.049056913848225E-5
+    signal: activate
+    state-key: '3571:0'
+    watch-tag: spawn 1c
+    x: -35.5
+    y: 68.5
+  character_monster_generic_single_spawn_3578_0.tag.0:
+    event: signal-start
+    facing: 90.00005031580235
+    signal: activate
+    state-key: '3578:0'
+    watch-tag: spawn 3c
+    x: -39.499992
+    y: 67.5
   trigger_one_time_action_5690_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -11915,6 +12057,22 @@ actors:
     watch-tag: action 2d
     x: -12.5
     y: 114.5
+  character_monster_generic_single_spawn_5723_0.tag.0:
+    event: signal-start
+    facing: -135.00000034162267
+    signal: activate
+    state-key: '5723:0'
+    watch-tag: spawn 4d
+    x: 6.499981
+    y: 106.50001
+  character_monster_generic_single_spawn_5725_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '5725:0'
+    watch-tag: spawn 4d
+    x: 10.500003
+    y: 104.5
   trigger_actor_removed_3690_0.tag.0:
     all: true
     event: removed
@@ -11955,6 +12113,46 @@ actors:
     watch-tag: victory 1e
     x: 41.5
     y: 138.5
+  character_monster_generic_single_spawn_5993_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '5993:0'
+    watch-tag: spawn 3a
+    x: 9.983348
+    y: -19.807362
+  character_monster_generic_single_spawn_5994_0.tag.0:
+    event: signal-start
+    facing: 175.00000600818353
+    signal: activate
+    state-key: '5994:0'
+    watch-tag: spawn 3a
+    x: 14.179
+    y: -25.023108
+  character_monster_generic_single_spawn_5998_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '5998:0'
+    watch-tag: spawn 3a
+    x: 1.6924057
+    y: -18.563282
+  character_monster_generic_single_spawn_5999_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '5999:0'
+    watch-tag: spawn 3a
+    x: 2.4915876
+    y: -19.856756
+  character_monster_generic_single_spawn_6000_0.tag.0:
+    event: signal-start
+    facing: 6.83018998423475E-6
+    signal: activate
+    state-key: '6000:0'
+    watch-tag: spawn 3a
+    x: -1.1394967
+    y: -22.08806
   player_enter_spawn_activate_2116_0:
     event: signal-start
     interaction-area: true

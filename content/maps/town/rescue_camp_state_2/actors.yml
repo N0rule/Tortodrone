@@ -516,6 +516,17 @@ actors:
     width: 1
     x: 2.5
     y: -3.5
+  dynamic_gates_control_panel_mission_4174_0:
+    bounds-max-x: 1.5
+    bounds-max-y: 2
+    bounds-min-x: -1.5
+    bounds-min-y: 0
+    interaction-action: Interact
+    interaction-expansion: 0
+    facing: -90.00000250447816
+    shape: Transformed
+    x: 7.5
+    y: 67.5
   trigger_actor_removed_4893_0.tag.0:
     all: true
     event: removed

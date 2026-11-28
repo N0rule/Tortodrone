@@ -7332,6 +7332,14 @@ actors:
     watch-tag: action 1d
     x: 9.5
     y: 70.5
+  character_monster_generic_wave_spawn_4263_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '4263:0'
+    watch-tag: spawn 5c
+    x: 43.499996
+    y: 83.50001
   trigger_one_time_action_4290_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7340,6 +7348,38 @@ actors:
     watch-tag: action 4c
     x: 53.5
     y: 95.5
+  character_monster_generic_single_spawn_4311_0.tag.0:
+    event: signal-start
+    facing: -94.99999467506181
+    signal: activate
+    state-key: '4311:0'
+    watch-tag: spawn 4b
+    x: -7.171047
+    y: 75.51809
+  character_monster_generic_single_spawn_4312_0.tag.0:
+    event: signal-start
+    facing: -94.99999467506181
+    signal: activate
+    state-key: '4312:0'
+    watch-tag: spawn 4b
+    x: -6.0284276
+    y: 74.65684
+  character_monster_generic_single_spawn_4313_0.tag.0:
+    event: signal-start
+    facing: -94.99999467506181
+    signal: activate
+    state-key: '4313:0'
+    watch-tag: spawn 5b
+    x: -6.0615425
+    y: 75.717476
+  character_monster_generic_single_spawn_4315_0.tag.0:
+    event: signal-start
+    facing: -94.99999467506181
+    signal: activate
+    state-key: '4315:0'
+    watch-tag: spawn 5b
+    x: -7.129099
+    y: 74.29256
   trigger_repeat_action_4337_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7348,6 +7388,118 @@ actors:
     watch-tag: actionround 2ee
     x: 17.5
     y: 118.5
+  character_monster_generic_wave_spawn_4339_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4339:0'
+    watch-tag: spawn 2ee
+    x: 15.5
+    y: 126.5
+  character_monster_generic_single_spawn_4564_0.tag.0:
+    event: signal-start
+    facing: -179.9999640278213
+    signal: activate
+    state-key: '4564:0'
+    watch-tag: spawn 1c
+    x: 39.5161
+    y: 59.452026
+  character_monster_generic_single_spawn_4723_0.tag.0:
+    event: signal-start
+    facing: 6.83018998423475E-6
+    signal: activate
+    state-key: '4723:0'
+    watch-tag: spawn 2b
+    x: -28.500008
+    y: 56.499996
+  character_monster_generic_wave_spawn_4724_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '4724:0'
+    watch-tag: spawn 1ee
+    x: 17.5
+    y: 125.5
+  character_monster_generic_wave_spawn_4733_0.tag.0:
+    event: signal-start
+    facing: 80.00003182368921
+    signal: activate
+    state-key: '4733:0'
+    watch-tag: spawn 3ee
+    x: 12.717642
+    y: 112.75881
+  character_monster_generic_wave_spawn_4740_0.tag.0:
+    event: signal-start
+    facing: -139.99998568201713
+    signal: activate
+    state-key: '4740:0'
+    watch-tag: spawn 3e
+    x: 22.951488
+    y: 121.196915
+  character_monster_generic_wave_spawn_4741_0.tag.0:
+    event: signal-start
+    facing: -164.9999806858812
+    signal: activate
+    state-key: '4741:0'
+    watch-tag: spawn 3e
+    x: 20.27101
+    y: 118.80304
+  character_monster_generic_single_spawn_4744_0.tag.0:
+    event: signal-start
+    facing: 6.83018998423475E-6
+    signal: activate
+    state-key: '4744:0'
+    watch-tag: spawn 1b
+    x: -17.500008
+    y: 54.499996
+  character_monster_generic_single_spawn_4747_0.tag.0:
+    event: signal-start
+    facing: -89.999995674289
+    signal: activate
+    state-key: '4747:0'
+    watch-tag: spawn 2b
+    x: -23.50001
+    y: 62.500015
+  character_monster_generic_single_spawn_4752_0.tag.0:
+    event: signal-start
+    facing: -99.99999367583463
+    signal: activate
+    state-key: '4752:0'
+    watch-tag: spawn 3b
+    x: -1.3068477
+    y: 74.93034
+  character_monster_generic_single_spawn_4755_0.tag.0:
+    event: signal-start
+    facing: -49.999993422822726
+    signal: activate
+    state-key: '4755:0'
+    watch-tag: spawn 4b
+    x: -12.702386
+    y: 73.94773
+  character_monster_generic_single_spawn_4760_0.tag.0:
+    event: signal-start
+    facing: -174.99997868742685
+    signal: activate
+    state-key: '4760:0'
+    watch-tag: spawn 4b
+    x: 2.7817225
+    y: 72.07115
+  character_monster_generic_single_spawn_4767_0.tag.0:
+    event: signal-start
+    facing: -49.999990007728144
+    signal: activate
+    state-key: '4767:0'
+    watch-tag: spawn 5b
+    x: -11.537736
+    y: 74.441284
+  character_monster_generic_wave_spawn_4783_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '4783:0'
+    watch-tag: spawn 3c
+    x: 53.50001
+    y: 86.50001
   trigger_one_time_action_4788_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7388,6 +7540,22 @@ actors:
     watch-tag: action 4d
     x: 25.5
     y: 93.5
+  character_monster_generic_wave_spawn_4805_0.tag.0:
+    event: signal-start
+    facing: 95.00004931657517
+    signal: activate
+    state-key: '4805:0'
+    watch-tag: spawn 3ee
+    x: 20.518192
+    y: 112.61194
+  character_monster_generic_single_spawn_4812_0.tag.0:
+    event: signal-start
+    facing: 175.00001966856186
+    signal: activate
+    state-key: '4812:0'
+    watch-tag: spawn 5b
+    x: 2.7914557
+    y: 72.03293
   trigger_one_time_action_4859_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7620,6 +7788,14 @@ actors:
     watch-tag: action 3c
     x: 49.5
     y: 95.5
+  character_monster_generic_single_spawn_3386_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '3386:0'
+    watch-tag: spawn 2c
+    x: 71.5
+    y: 75.5
   trigger_one_time_action_3396_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7628,6 +7804,30 @@ actors:
     watch-tag: action 2d
     x: 19.5
     y: 69.5
+  character_monster_generic_wave_spawn_3859_0.tag.0:
+    event: signal-start
+    facing: -74.99999867197056
+    signal: activate
+    state-key: '3859:0'
+    watch-tag: spawn 1e
+    x: 18.462854
+    y: 119.46433
+  character_monster_generic_wave_spawn_3860_0.tag.0:
+    event: signal-start
+    facing: -114.99999067815307
+    signal: activate
+    state-key: '3860:0'
+    watch-tag: spawn 1e
+    x: 14.491729
+    y: 119.43858
+  character_monster_generic_wave_spawn_3931_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '3931:0'
+    watch-tag: spawn 4c
+    x: 45.499996
+    y: 86.50001
   trigger_multi_trigger_action_3937_0.tag.0:
     event: signal
     facing: -90.00000250447816
@@ -7644,6 +7844,14 @@ actors:
     watch-tag: action 3d
     x: 20.5
     y: 67.5
+  character_monster_generic_wave_spawn_3957_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '3957:0'
+    watch-tag: spawn 2ee
+    x: 16.5
+    y: 126.5
   trigger_repeat_action_3993_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -7652,6 +7860,14 @@ actors:
     watch-tag: rocketblock e
     x: 25.5
     y: 124.5
+  character_monster_generic_single_spawn_4049_0.tag.0:
+    event: signal-start
+    facing: -94.99999467506181
+    signal: activate
+    state-key: '4049:0'
+    watch-tag: spawn 3b
+    x: -6.4999943
+    y: 75.50001
   trigger_repeat_action_4058_0.tag.0:
     event: signal-start
     facing: -90.00000250447816

@@ -60,6 +60,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut clearing
     x: -13.5
     y: -60.5
@@ -91,6 +92,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut fighting
     x: -1.5
     y: -67.5
@@ -585,6 +587,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut explosive2
     x: -16.5
     y: -11.5
@@ -736,6 +739,8 @@ actors:
     is-static: true
     facing: -169.99996602627567
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: (Set Tag)
     x: 51.357
     y: 62.765488
@@ -749,6 +754,8 @@ actors:
     is-static: true
     facing: 79.99996352179753
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: (Set Tag)
     x: 52.835133
     y: 59.939884
@@ -762,6 +769,8 @@ actors:
     is-static: true
     facing: -135.00000034162267
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: (Set Tag)
     x: 39.853035
     y: 63.457333
@@ -775,6 +784,8 @@ actors:
     is-static: true
     facing: -144.9999983431683
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: (Set Tag)
     x: 25.86636
     y: 83.35973
@@ -839,6 +850,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut move
     x: -21
     y: -69.5
@@ -1198,6 +1210,8 @@ actors:
     is-static: true
     facing: -90.00002299504568
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: rhendonCam
     x: -4.499998
     y: -6.499998
@@ -1374,6 +1388,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut shield
     x: 6.5
     y: 47.5
@@ -1508,6 +1523,8 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: boss cam 1
     x: 23.5
     y: 57.5
@@ -1521,6 +1538,8 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    startup-state: 1
+    switch-states: 2
     tags: boss cam 2
     x: 24.5
     y: 57.5
@@ -1584,6 +1603,7 @@ actors:
     radius: 0.333333
     react-time: 567
     facing: 89.99989322145144
+    script.activate-signal: activate
     script.goal: waypoint_sk2
     script.max-path: 10
     script.rotation: 4.712389
@@ -1640,6 +1660,7 @@ actors:
     radius: 0.333333
     react-time: 567
     facing: 44.9999978371445
+    script.activate-signal: activate
     script.goal: waypoint_sk3
     script.max-path: 10
     script.rotation: 3.7524579
@@ -1679,6 +1700,7 @@ actors:
     radius: 0.333333
     react-time: 567
     facing: 135.00000034162267
+    script.activate-signal: activate
     script.goal: waypoint_sk1
     script.max-path: 10
     script.rotation: 4.712389
@@ -1787,6 +1809,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut weapons
     x: -21.5
     y: -19.5
@@ -1800,6 +1823,7 @@ actors:
     is-static: true
     facing: -90.00000250447816
     shape: Point
+    switch-states: 2
     tags: tut hearts
     x: -24.5
     y: -27.5
