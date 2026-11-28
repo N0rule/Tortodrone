@@ -17,7 +17,7 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 14 | Enemy aggro radius too small | Fixed, `3818f093` |
 | 16 | WebUI blocks forced equipment | Fixed, `3818f093` |
 | 3 | No speech bubbles on mission maps | Phase 3 mechanism (`13ae0a82`, `f62f4b0c`); refused: no bundled floor places a chat-bearing actor |
-| 17 | Camera stuck after Razwog cutscene | Phase 3 (`9356dc1a`: content + runtime pinned; the view is unverified, no GLX) |
+| 17 | Camera stuck after Razwog cutscene | Phase 3 (`9356dc1a`: content + runtime pinned; the view is unverified) |
 | 8 | No spawn VFX | Phase 3 (`e5c16fe2`: spawned monsters are alive and in the creation activity; the stock particle model is refused) |
 | 10 | Pre-placed coins not pickable | Phase 1 (claim path tested; no floor-level check) |
 | 11 | ~99 % of enemies drop no loot | Fixed, Phase 1 (`45b93ded`) |
@@ -62,9 +62,14 @@ action class or evidence in its phase notes.
 | 8 legacy items | Five entries flagged reference-only, unlisted and ungrantable; invented Diskgun saw retired |
 | 9 scene coverage | Two batches imported (327, 376); six further scenes refused or deferred with reasons |
 
-Nothing in Phases 2–9 has been seen on screen: this environment has no working GLX, so every
-acceptance that needs the stock client window is simulation-level only and is marked as such in
-its Status row and phase notes.
+Nothing in Phases 2–9 has been seen on screen, so every acceptance that needs the stock client
+window is simulation-level only and is marked as such in its Status row and phase notes. The
+reason recorded during those phases ("no working GLX") was wrong: the client renders on this host
+once the inherited `LD_LIBRARY_PATH` is cleared, but the client also aborted at login on two wire
+bugs (a place oid that aliased the `ServerObject`, and config objects streamed in name order), both
+fixed on 2026-11-28. Only scene 337 has been walked since — `explore 337` passes; see
+[Development](development.md#opening-the-real-client-for-a-graphical-check) for the launch
+procedure.
 
 ## Content layering (applies to every phase)
 
@@ -281,8 +286,11 @@ and the map tests pass. Met for `ancient_generator` (and verified once on `haven
   manifest. Unrelated to determinism; recorded here so it is not mistaken for drift.
 - Verification boundary. `validateContent`, `build`, `ContentManagerTest`,
   `MapEnemyCoverageTest`, `SceneSimulationTest` and `LazyMapLoadTest` pass with the
-  re-imported scene, and the two import runs prove determinism. **No graphical run was
-  made**: `scripts/graphical-test.sh explore 337` was started twice and interrupted, so the
+  re-imported scene, and the two import runs prove determinism. **No graphical run completed at
+  this point**: `scripts/graphical-test.sh explore 337` was started twice and interrupted (the
+  "no GLX" reading of those attempts was wrong — an inherited `LD_LIBRARY_PATH` broke the client's
+  GL loading, see [Development](development.md#opening-the-real-client-for-a-graphical-check)),
+  so the
   one runtime path this phase introduces — scene start rolls an ember table and spawns a
   pickup — is confirmed only by load-time graph validation and scene simulation, not on
   screen. Fifteen embers is also the only native table shape that reaches a runtime roll;
@@ -502,13 +510,17 @@ approximated.
 explore-interact <scene-id>` now exists: it drives free movement as before, routes the knight
 to the scene's exported `SceneInteraction` entry, waits for the stock prompt
 (`Knight._actionEntity` = `EntityKey$Entry`), presses interact and requires the native
-`ConversationDialogInfo`. The probe compiles against the installed jars, but **no run
-completed**: this environment has no RGB GLX visual (`glxinfo -B` fails on `:0` and under
-`Xvfb`), so the stock client reports "Couldn't create window! / Failed to create display" and
-exits. The recon-module interaction is therefore proven by `SceneInteractionTest` (synthetic
-geometry: prompt target, region, graph execution, conversation delivery, loader refusals) and
-by the import reports, not by a client. That is weaker than Phase 0's boundary, so item #15
-stays short of "fixed" until the owner runs the scenario on a machine with a GPU.
+`ConversationDialogInfo`. The probe compiles against the installed jars, but **no run of this
+scenario has completed**: the "Couldn't create window! / Failed to create display" failures first
+blamed here came from an inherited `LD_LIBRARY_PATH`, not from a missing GLX visual — with
+`env -u LD_LIBRARY_PATH`, `glxinfo -B` reports the Intel renderer and OpenGL 4.6, and the client
+does start. What that uncovered instead was the login abort and the name-ordered config fields
+(see "Beyond the report"). `explore-interact 337` now loads its floor (349 actors, prediction
+drift 0.00) and stops in the harness's own router with `No collision-walkable native route to
+Konway`, so the interaction itself is still proven only by `SceneInteractionTest` (synthetic
+geometry: prompt target, region, graph execution, conversation delivery, loader refusals) and by
+the import reports. Item #15 therefore stays short of "fixed" until a floor's prop interaction is
+actually opened in the client.
 
 ## Phase 3 — presentation
 
@@ -516,7 +528,9 @@ stays short of "fixed" until the owner runs the scenario on a machine with a GPU
    The mechanism is complete and pinned; no bundled floor authors a chat yet (see notes).
 2. [x] Camera: `switch-states`/`startup-state` are exported and the native
    `config.argument.Set Tag` resolves, so a stateful cutscene camera returns to the knight.
-   Pinned on the Ancient Generator floor; the client-side view is unverified (no GLX).
+   Pinned on the Ancient Generator floor; the client-side view is still unverified — that floor
+   now loads and moves in the stock client (`explore 337`), but no cutscene camera return has been
+   watched.
 3. [x] Spawn VFX: native monster stats (health, speed, targeted speed, activate-time, timing,
    defense) are in `content/monsters/catalog.json`, so a wave or `/spawn` monster is no longer
    inert and starts in the native spawning activity 3 on every creation path. The stock
@@ -526,7 +540,7 @@ stays short of "fixed" until the owner runs the scenario on a machine with a GPU
 Acceptance: a mission floor shows a speech bubble, the camera returns after the dialogue,
 and a spawned monster plays its creation animation. **Partly met**: the camera returns and a
 spawned monster is alive and in its creation activity, both pinned by tests; no bundled floor
-authors a speech bubble, and nothing here was watched on screen (no working GLX).
+authors a speech bubble, and nothing here has been watched on screen.
 
 ### Phase 3 notes
 
@@ -779,10 +793,11 @@ blocks start their muzzle inside their own collidable, where the existing muzzle
 detonates the rocket on the spot — that rule is shared with every other projectile, not new
 here.
 
-**Not verified: the whole thing on screen.** There is still no working GLX here (`Couldn't
-create window`), so "the pot sits on the platform", "the shell detonates" and "the rocket
-flies" are simulation- and content-level facts. The rockets' speed, the shell's detonation
-and the floor heights are the client's own numbers; their appearance is not.
+**Not verified: the whole thing on screen.** No graphical scenario has been run for this phase,
+so "the pot sits on the platform", "the shell detonates" and "the rocket flies" are simulation-
+and content-level facts. The rockets' speed, the shell's detonation and the floor heights are the
+client's own numbers; their appearance is not. (The `Couldn't create window` failures first
+blamed here were an inherited `LD_LIBRARY_PATH`, not a missing GLX; the client renders.)
 
 **Heat Bubble (#12) — skipped, and what would settle it.** The name matches no actor in
 the installed client: `rsrc/config/actor.dat` (the client's actor config snapshot, gzip
@@ -924,7 +939,7 @@ the correction is in the Phase 4 notes below.
 Acceptance: the parts with evidence work — a knight inside a thicket's authored shape takes
 the native hazard damage on the authored refractory, and every Wildwoods floor places the
 monsters its spawn tables name, including the Lair's boss. **Met at content and scene-runtime
-level; nothing was seen on screen (no GLX in this environment).** The parts without evidence
+level; nothing was seen on screen.** The parts without evidence
 are refused with their native config and action named below.
 
 ### Phase 7 notes
@@ -1062,7 +1077,7 @@ custom gameplay built on them must go.
 
 Acceptance: no legacy entry reachable through the WebUI or any admin grant; the stock
 handguns behave exactly as authored; the reference records still load and validate. **Met at
-content, WebUI and scene-runtime level; nothing was seen on screen (no GLX).**
+content, WebUI and scene-runtime level; nothing was seen on screen.**
 
 ### Phase 8 notes
 
@@ -1147,9 +1162,11 @@ Steps:
 5. [ ] Refused or deferred, with their missing evidence in the notes: 442 (no level row, so
    no zone), 349 and 374 (the exporter refuses them), 328, 361, 330 and 281 (each adds one
    unsupported leaf the bundled reports do not carry).
-6. [ ] **Graphical acceptance is unverified for every batch.** This host has no working GLX, so
-   `scripts/graphical-test.sh` cannot create a window and the second half of the acceptance
-   criterion is not met by anyone yet.
+6. [ ] **Graphical acceptance is unverified for every batch.** The host renders fine once
+   `LD_LIBRARY_PATH` is cleared (`env -u LD_LIBRARY_PATH DISPLAY=:0`), but of these batches only
+   scene 337 (`ancient_generator`) has been run: `explore 337` passes, while 376, 327 and the
+   deferred floors have not been walked yet, so the second half of the acceptance criterion is
+   still open.
 
 ### Phase 9 notes
 
@@ -1321,7 +1338,9 @@ Traps when importing:
   `zone-id` is `ZoneUtil.qualifyZoneId(2, levelId)` for the reference level row that serves
   the scene. 442 has no such row and is refused; 349/374 are refused by the exporter; 328,
   330, 361 and 281 each add one unsupported leaf the bundled reports do not carry. Neither
-  batch has graphical acceptance — no GLX here.
+  batch has graphical acceptance yet; the "no GLX here" note that stood here was wrong (see
+  [Development](development.md#opening-the-real-client-for-a-graphical-check)), and only scene
+  337 has since been walked.
 - `c58130e6`, `6a79c2c7`, `d54b49d4`, `ed0e0fd9` — Phase 0 closed. Table sampling, YAML key
   order and reflected field order were three separate sources of drift; the staged map is
   re-imported and its per-map `mechanics.yml` is reconciled away.

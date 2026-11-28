@@ -101,6 +101,82 @@ java scripts/build/StockTools.java previews "/path/to/Spiral Knights"
 
 `scripts/compat/` also contains narrower handshake, account, scene, portal, inspection, trade, item, emote, weapon, fire and protocol fixtures. Read each tool's source/usage before running it: some launch temporary servers and clients; some only inspect installed classes/configs. Probes in the unnamed package share `Harness.java` (assertions and native frame appends) and `NativeConfig.java` (installed-client config bootstrap); `java scripts/compat/SomeProbe.java` resolves those sibling sources automatically, and `StockTools` adds them to its explicit `javac` run. The exporter `scripts/build/StockTools.java` handles `scene`, `items`, `weapons`, `fires`, `fire-compact`, `equipment` and current source-maintainer scene/capture subcommands in read-only game input mode with a fresh output directory. `previews`/`items` require a built server JAR.
 
+### Opening the real client for a graphical check
+
+`scripts/graphical-test.sh` runs the **unmodified installed client** against a disposable server,
+so it can prove things no network fixture can: that the stock client decodes our objects, renders
+the scene and accepts our input. Every run creates its own account, preferences, home, tmp
+directory and server, and the client is launched with `-Duser.home`, `-Djava.util.prefs.userRoot`
+and `-Djava.io.tmpdir` pointing into that sandbox. The owner's deployment, saves and preferences
+are never opened, so do not "helpfully" point it at real ones.
+
+```sh
+scripts/graphical-test.sh list                     # every scenario, one line each
+scripts/graphical-test.sh explore 337              # load a scene by native scene id, drive movement
+scripts/graphical-test.sh explore-interact 337     # ...then walk to the authored prop and interact
+scripts/graphical-test.sh playability              # Haven -> /training -> /haven smoke
+```
+
+`<scenario>` comes first; `explore`/`explore-interact` then take a numeric scene id, then an
+optional game directory, then an output directory. The game directory defaults to
+`$SPIRAL_KNIGHTS_DIR` or the Linux Steam library path; the output directory must not exist yet and
+defaults to `/tmp/tortodrone-graphical-<scenario>-<timestamp>`. A run builds `dist/tortodrone.jar`
+first unless `TORTODRONE_SKIP_BUILD=1` is set, and the deployment can be moved with
+`TORTODRONE_DEPLOYMENT`.
+
+**A display is required, and the client inherits the shell environment.** Two traps, both paid for:
+
+- `DISPLAY` or `WAYLAND_DISPLAY` must be set, otherwise the script exits with "a display is
+  required". The scenario runs windowed; only `manual` goes fullscreen.
+- **Strip `LD_LIBRARY_PATH`.** An inherited `LD_LIBRARY_PATH` (an agent runtime or tool bundle
+  exporting its own `_internal` directory, for example) puts foreign GL/AL libraries ahead of the
+  client's own and the client dies at startup with `Couldn't create window` — which looks exactly
+  like "no working GLX on this machine". It is not: check the display first with
+  `env -u LD_LIBRARY_PATH glxinfo -B` (Mesa's `mesa-utils`), which should name a renderer and an
+  OpenGL version, then prefix the run:
+
+```sh
+env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore 337 "/path/to/Spiral Knights" /tmp/gfx-337
+```
+
+**Read the artifacts, not the exit code alone.** Each run writes `run.log` (script plus the full
+fixture output), `session/client.log` (the stock client), `session/server.log` (the disposable
+server) and `session/captures/` (screenshots). Success ends with
+`RESULT PASS scenario=... exit=0`; a failure ends with `RESULT FAIL` and an exit status. When a
+run fails, the client log is the authority on whether the *client* refused something: a
+`ClassCastException` in a queued task, a `Failure reading streamable field` stack or a
+`m.disconnected` logon window means our wire data is wrong, while an `AssertionError` naming the
+harness's own helper (a route, a prompt, a capture) means the scenario could not finish its walk.
+Both are worth reading; only the first is a client-visible defect.
+
+Timeouts are generous, not fixed lengths — a scenario ends as soon as it asserts. Budget roughly
+two minutes for `explore`, up to five for `explore-interact`, three to four for `playability` and
+`rapid`, seven for `training` and up to twenty-five for the tutorial scenarios.
+
+Run **one scenario at a time**: neighbouring runs share the Gradle build slot and the display, and
+a second client window fights the first for focus (the stock client stops sampling input and
+animation while unfocused). Before starting another, confirm the previous process is gone with
+`pgrep -fa CheckCombatRendering`. In a long agent turn, launch it detached and poll the artifacts
+instead of blocking the session:
+
+```sh
+setsid nohup env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore 337 \
+  "/path/to/Spiral Knights" /tmp/gfx-337 > /tmp/gfx-337.log 2>&1 < /dev/null &
+```
+
+`manual` is the owner's interactive variant: disposable server, fullscreen client, auto-logged in
+through the `sk-nopad` Steam launch wrapper (override with `SK_NOPAD`), ending when the game window
+is closed. Do not start it unattended.
+
+Opt-in knobs, all off by default: `TORTODRONE_GFX_TRACE=1` prints the `explore` scenario's
+rendered-versus-authoritative drift every 250 ms, `TORTODRONE_GFX_LAG=<stallMs>:<intervalMs>[:<startDelayMs>]`
+inserts a loopback stall proxy, `TORTODRONE_GFX_JFR=<file>` records a JFR profile of the client and
+`TORTODRONE_GFX_INTERACTION_MESSAGE` pins the conversation an interaction scenario must open.
+
+A passing scenario is the only evidence for "seen on screen". Do not describe a scene as visually
+verified from content, codec or session tests, and do not claim a scenario passed without quoting
+its `RESULT`/`PASS` line and the layer it proves.
+
 No Gradle task compiles `scripts/compat/`: a probe is compiled when it is run, so one that stopped
 matching the code is indistinguishable from a working one until someone needs it. Run
 `java --class-path dist/tortodrone.jar scripts/build/StockTools.java probes-compile "/path/to/Spiral Knights"`
