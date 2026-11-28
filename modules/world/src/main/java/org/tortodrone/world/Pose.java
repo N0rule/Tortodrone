@@ -3,7 +3,6 @@ package org.tortodrone.world;
 import java.util.HashMap;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.GearStats;
-import org.tortodrone.world.DiskgunPolicy.PiercePolicy;
 
 /** Resolved origin of a fire action or projectile: world pose, owning knight and the
  *  client prediction oid the effect is attributed to. */
@@ -12,30 +11,6 @@ final class Pose {
     final int ownerId, ownerOid, actorId;
     final Object shape, sceneSource;
     final GearStats.Damage damage;
-    final PiercePolicy pierce;
-
-    Pose(
-            float x,
-            float y,
-            float rotation,
-            int ownerId,
-            int ownerOid,
-            Object shape,
-            int actorId,
-            GearStats.Damage damage,
-            Object sceneSource,
-            PiercePolicy pierce) {
-        this.x = x;
-        this.y = y;
-        this.rotation = rotation;
-        this.ownerId = ownerId;
-        this.ownerOid = ownerOid;
-        this.shape = shape;
-        this.actorId = actorId;
-        this.damage = damage;
-        this.sceneSource = sceneSource;
-        this.pierce = pierce;
-    }
 
     Pose(
             float x,
@@ -47,7 +22,15 @@ final class Pose {
             int actorId,
             GearStats.Damage damage,
             Object sceneSource) {
-        this(x, y, rotation, ownerId, ownerOid, shape, actorId, damage, sceneSource, PiercePolicy.NONE);
+        this.x = x;
+        this.y = y;
+        this.rotation = rotation;
+        this.ownerId = ownerId;
+        this.ownerOid = ownerOid;
+        this.shape = shape;
+        this.actorId = actorId;
+        this.damage = damage;
+        this.sceneSource = sceneSource;
     }
 
     Pose(

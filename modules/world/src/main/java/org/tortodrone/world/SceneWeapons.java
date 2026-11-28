@@ -10,7 +10,6 @@ import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneCollision;
 import org.tortodrone.core.world.SceneDamage;
 import org.tortodrone.core.world.SceneEffect;
-import org.tortodrone.world.DiskgunPolicy.PiercePolicy;
 
 /** Scene-owned stock fire actions, with contact and damage resolved by instance entities. */
 public final class SceneWeapons {
@@ -132,18 +131,12 @@ public final class SceneWeapons {
         final int[] loops;
         final boolean[] done;
         final GearStats.Damage damage;
-        final PiercePolicy pierce;
         final Set<Integer> hit = new HashSet<>();
 
-        Run(
-                KnightCombat.AttackStart start,
-                FireCatalog.AttackFire attack,
-                GearStats.Damage damage,
-                PiercePolicy pierce) {
+        Run(KnightCombat.AttackStart start, FireCatalog.AttackFire attack, GearStats.Damage damage) {
             this.start = start;
             this.attack = attack;
             this.damage = damage;
-            this.pierce = pierce;
             loops = new int[attack.fireRefs().size()];
             done = new boolean[loops.length];
         }
@@ -210,29 +203,18 @@ public final class SceneWeapons {
     }
 
     public void attack(int owner, KnightCombat.AttackStart start) {
-        var attack = catalog.find(DiskgunPolicy.resolvedFire(start.config()), start.activity());
-        if (attack == null) attack = catalog.find(start.config(), start.activity());
-        attack(
-                owner,
-                start,
-                attack,
-                damageModifiers.apply(owner, start),
-                DiskgunPolicy.policy(start.config(), start.activity()));
+        attack(owner, start, catalog.find(start.config(), start.activity()), damageModifiers.apply(owner, start));
     }
 
     public void attack(int owner, KnightCombat.AttackStart start, FireCatalog.AttackFire attack) {
-        attack(owner, start, attack, GearStats.Damage.NONE, PiercePolicy.NONE);
+        attack(owner, start, attack, GearStats.Damage.NONE);
     }
 
     private void attack(
-            int owner,
-            KnightCombat.AttackStart start,
-            FireCatalog.AttackFire attack,
-            GearStats.Damage damage,
-            PiercePolicy pierce) {
+            int owner, KnightCombat.AttackStart start, FireCatalog.AttackFire attack, GearStats.Damage damage) {
         if (attack == null) return;
         var list = runs.computeIfAbsent(owner, k -> new ArrayList<>());
-        if (list.size() < MAX_RUNS) list.add(new Run(start, attack, damage, pierce));
+        if (list.size() < MAX_RUNS) list.add(new Run(start, attack, damage));
     }
 
     public void cancel(int owner) {
@@ -351,8 +333,7 @@ public final class SceneWeapons {
                         null,
                         actor.id(),
                         run.damage,
-                        null,
-                        run.pierce);
+                        null);
                 int cutoff = run.start.started() + run.start.clear();
                 if (actor.activityStarted() > run.start.started()) cutoff = Math.min(cutoff, actor.activityStarted());
                 for (int i = 0; i < run.loops.length; i++) {
@@ -458,8 +439,6 @@ public final class SceneWeapons {
             }
             return false;
         }
-        if (action.kind() == FireCatalog.Kind.MULTI_PRESPAWNED && source.pierce.singleProjectile())
-            return action.children().isEmpty() || execute(action.children().getFirst(), source, stamp, depth + 1, seed);
         if (action.kind() == FireCatalog.Kind.COMPOUND || action.kind() == FireCatalog.Kind.MULTI_PRESPAWNED) {
             boolean result = true;
             int index = 0;
@@ -619,7 +598,6 @@ public final class SceneWeapons {
                         spec.activation(),
                         spec.activatesAttachments());
             }
-            if (source.pierce.forwardOnly() && spec.orbit() != null) spec = DiskgunPolicy.forwardOnly(spec);
             float rc = (float) Math.cos(rotation), rs = (float) Math.sin(rotation);
             float ox = spec.offsetX() * rc - spec.offsetY() * rs, oy = spec.offsetX() * rs + spec.offsetY() * rc;
             var controller = action.config() != null && action.config().name().equals("ServerSpawned")
@@ -632,10 +610,9 @@ public final class SceneWeapons {
                             source.shape,
                             source.actorId,
                             source.damage,
-                            source.sceneSource,
-                            source.pierce)
+                            source.sceneSource)
                     : source;
-            var shot = shots.create(spec, controller, stamp, x, y, rotation, source.pierce);
+            var shot = shots.create(spec, controller, stamp, x, y, rotation);
             shots.add(shot);
             if (spec.startup() != null) execute(spec.startup(), shots.pose(shot), stamp, depth + 1, seed);
             // Actor-born projectiles use the native offset directly. Sweeping

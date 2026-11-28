@@ -10,7 +10,6 @@ import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.ProjectileState;
 import org.tortodrone.core.world.SceneEntityState;
-import org.tortodrone.world.DiskgunPolicy.PiercePolicy;
 
 /** Scene-owned live projectile set: identity allocation, per-tick kinematics, contact,
  *  attachment and destruction. Owns {@link Shot} state only; the fire-action interpreter
@@ -64,28 +63,14 @@ final class SceneShots {
         final int created;
         final float originX, originY, rotation;
         final IdentityHashMap<FireCatalog.Action, Set<Integer>> hits = new IdentityHashMap<>();
-        final PiercePolicy pierce;
-        final Set<Integer> pierced = new HashSet<>();
         final int[] timers;
         float x, y, relativeX, relativeY;
         Object contactShape;
         int advanced, followId;
-        int destroyed = Integer.MAX_VALUE, collided, pierceRemaining;
+        int destroyed = Integer.MAX_VALUE, collided;
         boolean fizzle, returning;
 
         Shot(int id, FireCatalog.ActorSpec spec, Pose pose, int created, float x, float y, float rotation) {
-            this(id, spec, pose, created, x, y, rotation, PiercePolicy.NONE);
-        }
-
-        Shot(
-                int id,
-                FireCatalog.ActorSpec spec,
-                Pose pose,
-                int created,
-                float x,
-                float y,
-                float rotation,
-                PiercePolicy pierce) {
             this.id = id;
             this.spec = spec;
             source = pose;
@@ -93,8 +78,6 @@ final class SceneShots {
             originX = this.x = x;
             originY = this.y = y;
             this.rotation = rotation;
-            this.pierce = pierce;
-            pierceRemaining = pierce.extraPierces();
             advanced = created;
             timers = new int[spec.timers().size()];
             followId = spec.orbit() != null && spec.orbit().follow().equals("SOURCE") ? pose.actorId : pose.ownerId;
@@ -171,9 +154,8 @@ final class SceneShots {
         }
     }
 
-    Shot create(
-            FireCatalog.ActorSpec spec, Pose pose, int stamp, float x, float y, float rotation, PiercePolicy pierce) {
-        return new Shot(allocateId(), spec, pose, stamp, x, y, rotation, pierce);
+    Shot create(FireCatalog.ActorSpec spec, Pose pose, int stamp, float x, float y, float rotation) {
+        return new Shot(allocateId(), spec, pose, stamp, x, y, rotation);
     }
 
     void add(Shot shot) {
@@ -304,8 +286,7 @@ final class SceneShots {
                 shape,
                 shot.id,
                 shot.source.damage,
-                shot.source.sceneSource,
-                shot.pierce);
+                shot.source.sceneSource);
     }
 
     private void advanceShot(Shot shot, int end, ActorState home) {
@@ -378,19 +359,6 @@ final class SceneShots {
                         shot.source.ownerId,
                         shot.spec.collisionShape(),
                         shot.spec.collisionMask());
-        // Custom forward-only Diskgun saws: damage each enemy once, keep travelling, and
-        // stop after the authored pierce budget. Detonation is applied at the hit pose.
-        if (target != 0 && shot.pierce.pierces()) {
-            if (!shot.pierced.add(target)) return;
-            shot.x = x;
-            shot.y = y;
-            shot.contactShape = null;
-            detonate(shot, stamp);
-            if (shot.pierce.extraPierces() == Integer.MAX_VALUE) return;
-            if (shot.pierceRemaining == 0) destroy(shot, stamp, false, false);
-            else shot.pierceRemaining--;
-            return;
-        }
         if (target != 0 && targets.attachable(target)) {
             if (shot.spec.attachment() != null && shots.size() < MAX_ACTORS) {
                 var victim = targets.actor(target);
@@ -525,17 +493,11 @@ final class SceneShots {
     }
 
     void destroy(Shot shot, int stamp, boolean fizzle) {
-        destroy(shot, stamp, fizzle, true);
-    }
-
-    private void destroy(Shot shot, int stamp, boolean fizzle, boolean detonate) {
         if (shot.destroyed != Integer.MAX_VALUE) return;
         shot.destroyed = stamp;
         shot.fizzle = fizzle;
         if (shot.spec.shutdown() != null) host.execute(shot.spec.shutdown(), shotPose(shot), stamp, 0);
-        // Piercing saws apply their damage at each hit pose; an expiry/miss does not
-        // create an extra ground burst. Non-piercing shots retain the native fuse detonation.
-        if (detonate && !shot.pierce.pierces()) detonate(shot, stamp);
+        detonate(shot, stamp);
     }
 
     private void detonate(Shot shot, int stamp) {

@@ -199,7 +199,7 @@ export async function run(group, { disposable = false, username, knight } = {}) 
             );
             check(
                 $('#dialog .gear-card').textContent.includes('Elemental damage'),
-                'Diskgun elemental damage'
+                'Handgun elemental damage'
             );
             check(
                 !$('#dialog .gear-card').textContent.includes('Health bonus'),
@@ -242,9 +242,9 @@ export async function run(group, { disposable = false, username, knight } = {}) 
                 () => !!control('Search compatible equipment', $('#dialog')),
                 'empty slot picker'
             );
-            set(control('Search compatible equipment', $('#dialog')), 'Fiery Diskgun');
+            set(control('Search compatible equipment', $('#dialog')), 'Celestial Orbitgun');
             const tile = [...$('#dialog').querySelectorAll('.item-tile')].find(
-                (t) => !t.hidden && t.textContent.includes('Fiery Diskgun')
+                (t) => !t.hidden && t.textContent.includes('Celestial Orbitgun')
             );
             check(tile, 'Owned compatible item');
             tile.click();
@@ -276,11 +276,11 @@ export async function run(group, { disposable = false, username, knight } = {}) 
             );
             $('.equipment-slot[data-slot="7"]').click();
             [...$('#dialog').querySelectorAll('.item-tile')]
-                .find((t) => t.textContent.includes('Fiery Diskgun'))
+                .find((t) => t.textContent.includes('Celestial Orbitgun'))
                 .click();
             await save();
             await until(
-                () => $('.equipment-slot[data-slot="7"]').textContent.includes('Fiery Diskgun'),
+                () => $('.equipment-slot[data-slot="7"]').textContent.includes('Celestial Orbitgun'),
                 'Restore weapon through owned picker'
             );
             pass('Native item cards, searchable UVs, empty slot equip and occupied slot unequip');

@@ -451,13 +451,15 @@ plain.json content/_internal/fires.json.gz`; the same command compacts
 `pet-fires.json`. The loader accepts both forms, but only compressed graphs are
 committed.
 
-The Fiery and Static Diskguns deliberately deviate on the server. Their stock
-Fire 3 / Shock 3 damage, charge timing and item controls are unchanged, but the
-attack loads the native Mixer-disk projectile and spawns one disk instead of the
-authored volley: a normal shot is a small forward saw that damages two enemies
-and stops on the second, and a charged shot is a large forward saw that damages
-every enemy it crosses until its fuse. Neither disk enters the native return
-phase.
+The Fiery and Static Diskguns are reference records, not playable weapons, and
+nothing here rebuilds their shot as a custom saw. The server briefly carried a
+deliberate deviation — one Mixer-disk projectile, two-enemy pierce for a normal
+shot and full pierce when charged — for items the installed client cannot render
+or equip. That behaviour was an invented mechanic rather than the stock game, so
+`DiskgunPolicy` and its pierce budget are gone: every weapon now fires the graph
+its own `weapons.tsv`/`fires.json` entry authors, and the Diskgun entries keep
+only their pinned stock carrier. `LegacyItemPolicyTest` holds that line and
+proves the stock Orbitgun spawns its authored two-disk volley instead.
 Lockboxes and Prize Boxes retain their current indexed/grant support and opening
 limitations: this refactor adds no opening, loot selection or reward behavior.
 
