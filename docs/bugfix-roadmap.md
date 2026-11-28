@@ -184,18 +184,52 @@ recorded as "nothing seen on screen", so these had never been reached:
    elevator whose config carries a `TagConfig` argument hits it. The exporter now keeps the
    reflected declaration order (`5a57d92a`) and six maps are re-imported with corrected
    `native/bindings.json`: `ancient_generator`, `jigsaw_valley_the_jade_tangle`, the three
-   `shadow_wildwoods` floors and `terminal_1`. Twelve maps still carry name-ordered fields:
-   `ironclaw_assembly`, `ironclaw_workshop` and `rescue_camp_state_2` were refused because their
-   re-import also rewrites actors/portals/npc YAML (their staged sources drifted from the shipped
-   map), and `crash_site`, `hall_of_heroes`, `laboratory`, `mission_lobby`, `haven`, `arcade`,
-   `bazaar`, `garrison`, `rescue_camp`, `advanced_training` keep no `native/compile-report.txt`,
-   which is where a rebuild reads a map's `zone-id`/`zone-name`; those ten need their zone
-   identity recovered before they can be re-imported without inventing it. Re-exporting them
-   from their committed `native/scene.dat` also runs today's exporter validation, which refuses
-   at least `advanced_training` outright (`Ambiguous native lift land action: Dynamic/Lift
-   Objects/Heavy Statue`), so each of the ten is its own small investigation, not a mechanical
-   re-import. A placeholder zone does work for a *bindings-only* install, because the zone lands
-   in `map.yml`, which such an install never takes.
+   `shadow_wildwoods` floors and `terminal_1`, then `ironclaw_assembly`, `ironclaw_workshop`,
+   `rescue_camp_state_2`, `crash_site` and `mission_lobby` (`ca2d35bb`). The five later maps
+   also recover fields the old export dropped, which is the stronger half of the fix: the
+   assembly had **no monster spawn actors at all** (27 `Character/Monster/Generic` single and
+   wave spawn tag actors were missing), `ironclaw_workshop`'s switch buttons had lost
+   `state.0/1.signal`, `state.1.tag` and `switch-mode`, `rescue_camp_state_2` had lost its
+   `Dynamic/Gates/Control Panel (Mission)`, `crash_site`'s tutorial trigger props had lost
+   `switch-states`, and `mission_lobby` reordered 234 embedded field arrays. Both imports of
+   each of the first three are byte-identical under
+   `scripts/check-map-import-determinism.sh`, and `validateContent` passes over 19 maps.
+
+   Eight maps are still not re-imported, and none of them is blocked on zone identity: staging
+   `map-sources/<name>/` from `native/metadata.properties` (`scene-id` → `id`, `kind` → `type`,
+   `zone-id`/`zone-name`, `depth`) reproduces the zone a rebuild needs, proven on nine maps.
+   Two Haven interiors additionally need the operator's own spawn coordinate, because their
+   scenes carry 6–15 authored entrance markers and pick one by `spawn-x`/`spawn-y`
+   (`Expected exactly one native default entrance, found 11`); `arcade` and `garrison` took the
+   coordinate their shipped `map.yml` already names. What actually blocks them:
+
+   - **Exporter refusals.** `bazaar` and `hall_of_heroes` stop at `Unsupported scene action
+     com.threerings.projectx.shop.config.ShopActionConfig$OpenShop`, `haven` at
+     `com.threerings.projectx.exchange.config.ExchangeActionConfig$OpenExchange`, and
+     `advanced_training` at `Ambiguous native lift land action: Dynamic/Lift Objects/Heavy
+     Statue`. These are the same station actions the roadmap already records as town-content
+     kinds rather than scene actions; the Haven scenes author them as *scene* actions, so
+     serving them is a client-visible feature (open shop/exchange for the activating pawn), not
+     a mechanical re-import.
+   - **The enrichment layer is not reproducible per map.** `laboratory`, `arcade`, `garrison`
+     and `rescue_camp` export, but the raw single-map output drops what the shipped content
+     carries: `actorDefaults`, `actorOrder`, `actorAliases`, `entranceAngles`,
+     `portalAliases`, the per-actor `rotation`, `npcs`, and even authored actors (the
+     Laboratory's seven hand-bound `Dynamic/Misc/Interact Node/Base` props, the Arcade's
+     `town7` NPC, two authored garrison portals). All of that is produced by
+     `ContentPresentation.compact`, which only runs from the whole-content
+     `UnifiedExport.export` pass — the single-map `MapImport` path calls `exportMap` and skips
+     it. Installing those four would delete authored content, so they are left as shipped. The
+     mechanical next step is a compact pass callable for one map; measured, their embedded
+     config arrays are already declaration-ordered or absent (the arrays they share with a fresh
+     export show no reordering), so the client risk they carry is small.
+
+   A re-import also silently reset the shared-mechanics opt-in: `ed0e0fd9`, `007b664a` and
+   `ca2d35bb` installed the exporter's recomputed `shared: ["trap-cycles","statuses","combat"]`,
+   dropping `"mechanics"` from nine maps that `254ab852` had opted in. That made
+   `SharedMechanicsTest` fail and left those maps without the shared engine tables. Restored
+   across all nine; the per-map import must preserve the shipped `shared` list, not take the
+   exporter's.
 
 **First real client-visible acceptance (2026-11-28).** With the place-id fix and the
 re-imported bindings, `scripts/graphical-test.sh explore 337` passes against the unmodified
@@ -211,6 +245,32 @@ PASS: native scene 337 loaded and the controlled knight moved freely (1.98 units
 then stops in the harness's own router: `AssertionError: No collision-walkable native route to
 Konway`, i.e. the imported floor's collision does not connect the arrival point to the authored
 prop interaction. That is the next thing to look at, not a client-visible refusal.
+
+**Completability, proven on the client (2026-11-28).** `scripts/graphical-test.sh explore-exit
+<scene-id>` walks the imported collision route from the arrival point into a native exit portal
+and requires the server to move the client to the destination scene, so "can a player get out of
+this map" is measured rather than argued. Every map that authors scene portals passes:
+
+```
+explore-exit 1     → portal 6514 → scene 445 (Garrison)
+explore-exit 3     → portal 933  → scene 1   (Haven)
+explore-exit 2     → portal 4538 → scene 1   (Haven, Bazaar)
+explore-exit 445   → portal 3560 → scene 1   (Haven)
+explore-exit 30893 → portal 945  → scene 445 (Garrison, the Laboratory)
+explore-exit 318   → portal 2812 → scene 445 (Garrison, Hall of Heroes)
+explore-exit 294   → portal 1526 → scene 1   (Haven, Advanced Training)
+```
+
+Clockworks floors author no scene portal — they advance through an elevator or gate — so for
+those the same command covers loading and free movement only, and all of them pass:
+`explore 398` (5.52 units), `320` (3.06), `324` (4.54), `351` (5.41), `218` (5.30) and earlier
+`337` (1.98), all with prediction drift 0.00. Routing a floor's arrival to its elevator is the
+next completability step and needs the elevator's own entry kind, not a portal.
+
+`explore-exit 398` correctly refuses with `scene 398 exports no native exit portal`: the tutorial
+floor ends through an authored sequence. The free-movement probe is skipped in exit mode,
+because a cramped interior (the Arcade moves 0.46 units in that 4-direction probe) would
+otherwise fail the gate before the walk starts; the walk itself is the movement evidence there.
 
 Behaviour the engine lacks, found while working rather than reported: party loot payout
 (native `TableSpawnPerMember`), native stats for wave and `/spawn` monsters (they spawn inert

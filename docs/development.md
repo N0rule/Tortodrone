@@ -114,11 +114,12 @@ are never opened, so do not "helpfully" point it at real ones.
 scripts/graphical-test.sh list                     # every scenario, one line each
 scripts/graphical-test.sh explore 337              # load a scene by native scene id, drive movement
 scripts/graphical-test.sh explore-interact 337     # ...then walk to the authored prop and interact
+scripts/graphical-test.sh explore-exit 1           # ...then walk the collision route into an exit portal
 scripts/graphical-test.sh playability              # Haven -> /training -> /haven smoke
 ```
 
-`<scenario>` comes first; `explore`/`explore-interact` then take a numeric scene id, then an
-optional game directory, then an output directory. The game directory defaults to
+`<scenario>` comes first; `explore`/`explore-interact`/`explore-exit` then take a numeric scene
+id, then an optional game directory, then an output directory. The game directory defaults to
 `$SPIRAL_KNIGHTS_DIR` or the Linux Steam library path; the output directory must not exist yet and
 defaults to `/tmp/tortodrone-graphical-<scenario>-<timestamp>`. A run builds `dist/tortodrone.jar`
 first unless `TORTODRONE_SKIP_BUILD=1` is set, and the deployment can be moved with
