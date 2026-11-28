@@ -146,8 +146,11 @@ public final class PartyPlayers {
             if (!joined) {
                 int party = pendingInvite();
                 if (party == 0) return;
-                world.partyInvocation(
-                        new SessionDecoder.Invocation(3, 12, 5, List.of("PARTY_INV:" + party, 1, CONFIRM)));
+                world.partyInvocation(new SessionDecoder.Invocation(
+                        SessionCodec.INVOCATION_OID,
+                        SessionCodec.SOCIAL_SERVICE,
+                        7,
+                        List.of("PARTY_INV:" + party, 1, CONFIRM)));
                 joined = true;
                 System.out.println("HEADLESS: " + NAMES[index - 1] + " accepted the party invitation");
                 return;

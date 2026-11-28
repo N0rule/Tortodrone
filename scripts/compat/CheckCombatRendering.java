@@ -60,6 +60,7 @@ public final class CheckCombatRendering {
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
+        boolean partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
         int partyBots = 5;
         int exploreScene = 0;
         for (String arg : args)
@@ -69,6 +70,14 @@ public final class CheckCombatRendering {
                 } catch (NumberFormatException invalid) {
                     throw new IllegalArgumentException("Invalid --scene value: " + arg);
                 }
+            else if (arg.startsWith("--party-bots="))
+                try {
+                    partyBots = Integer.parseInt(arg.substring("--party-bots=".length()));
+                } catch (NumberFormatException invalid) {
+                    throw new IllegalArgumentException("Invalid --party-bots value: " + arg);
+                }
+        // PartyPlayers carries eight seeded knights; the stock client draws eight party slots.
+        if (partyBots < 1 || partyBots > 8) throw new IllegalArgumentException("--party-bots must be 1 to 8");
         if (exploreOnly && exploreScene <= 0) throw new IllegalArgumentException("--explore-only needs --scene=<id>");
         boolean trainingOnly = playabilityOnly
                 || rapidOnly
@@ -76,6 +85,7 @@ public final class CheckCombatRendering {
                 || missionOnly
                 || manual
                 || partyHudOnly
+                || partyMissionOnly
                 || tutorialEntryOnly
                 || readyRoomOnly
                 || equipmentGroups
@@ -134,8 +144,8 @@ public final class CheckCombatRendering {
             if (partyHudOnly)
                 Files.writeString(
                         scratch.resolve("config/server.yml"),
-                        "server-ip: 127.0.0.1\nserver-port: 0\nnews-port: 0\n"
-                                + "max-clients: 16\nparty-max-players: 6\nlog-mode: debug\nwebui-enabled: false\n");
+                        "server-ip: 127.0.0.1\nserver-port: 0\nnews-port: 0\n" + "max-clients: 16\nparty-max-players: "
+                                + (partyBots + 1) + "\nlog-mode: debug\nwebui-enabled: false\n");
             Path maps = scratch.resolve("content");
             if (dialogueOnly) {
                 Path npc = maps.resolve("maps/training/advanced_training/npcs/konway.yml");
@@ -179,7 +189,11 @@ public final class CheckCombatRendering {
                     null);
 
             Path config = scratch.resolve("data/server.properties");
-            Files.writeString(config, "server-ip=127.0.0.1\nserver-port=0\nnews-port=0\nlog-mode=debug\n");
+            String settings = "server-ip=127.0.0.1\nserver-port=0\nnews-port=0\nlog-mode=debug\n";
+            // Admission policy for the headless-party scenarios: the stock client draws eight
+            // party slots, so the fixture admits the whole party instead of stopping at four.
+            if (partyHudOnly || partyMissionOnly) settings += "party-max-players=" + (partyBots + 1) + "\n";
+            Files.writeString(config, settings);
             Path serverLog = output.resolve("server.log");
             Path outputDir = output.resolve("captures");
             Files.createDirectories(outputDir);
@@ -203,7 +217,7 @@ public final class CheckCombatRendering {
             var seed = new ArrayList<>(base);
             seed.addAll(List.of(
                     "CombatRenderingCheck",
-                    partyHudOnly
+                    partyHudOnly || partyMissionOnly
                             ? "--seed-party-hud"
                             : mailCampaignOnly
                                     ? "--seed-mail"
@@ -238,7 +252,7 @@ public final class CheckCombatRendering {
             // The party players are in-process WorldSessions, like the socket tests: the server
             // process itself owns them, so no extra client windows or display are needed.
             Path partyFixture = scratch.resolve("party-players");
-            if (partyHudOnly) {
+            if (partyHudOnly || partyMissionOnly) {
                 Files.createDirectories(partyFixture);
                 ClientCheckHarness.runQuiet(
                         scratch,
@@ -257,7 +271,7 @@ public final class CheckCombatRendering {
             var serverCommand = new ArrayList<String>();
             serverCommand.add(ClientCheckHarness.executable("java"));
             serverCommand.add("-Xlog:gc*:file=" + output.resolve("gc.log") + ":time,uptime,level,tags");
-            if (partyHudOnly) {
+            if (partyHudOnly || partyMissionOnly) {
                 serverCommand.add("-cp");
                 serverCommand.add(scratch.resolve("tortodrone.jar") + File.pathSeparator + partyFixture);
                 serverCommand.add("org.tortodrone.server.network.PartyPlayers");
@@ -323,6 +337,7 @@ public final class CheckCombatRendering {
                             || exploreOnly
                             || missionOnly
                             || partyHudOnly
+                            || partyMissionOnly
                             || manual
                     ? null
                     : ClientCheckHarness.start(scratch, peerCommand, peerLog, scratch);
@@ -337,6 +352,7 @@ public final class CheckCombatRendering {
             var graphical = new ArrayList<>(base);
             graphical.addAll(List.of("CombatRenderingCheck", endpoint, publicKey.toString(), outputDir.toString()));
             if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
+            if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");
@@ -398,7 +414,7 @@ public final class CheckCombatRendering {
                                                                                                                                                                                                                         : "--training-only");
             Path clientLog = output.resolve("client.log");
             Process client = ClientCheckHarness.start(scratch, graphical, clientLog, scratch);
-            if (partyHudOnly) {
+            if (partyHudOnly || partyMissionOnly) {
                 // The headless players started with the server. Wait for every one to reach
                 // Haven before the leader starts inviting.
                 long guestDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(300);

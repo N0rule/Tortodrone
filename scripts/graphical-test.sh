@@ -26,7 +26,7 @@
 #   rapid           fastest single-client combat burst: login-scene jump, seeded
 #                   GM knight, every weapon family, shield/bash/dodge, sprites,
 #                   armor/shield equips and a real shield bump
-#   party-hud       the owner's client forms a party with five headless
+#   party-hud       the owner's client forms a party with seven headless
 #                   in-process players in Haven, follows them into Training and
 #                   keeps the populated party HUD on screen to watch
 #   explore <id>    load a scene by native scene id, drive free stock movement
@@ -35,6 +35,10 @@
 #   explore-exit <id>  same, then walk the imported collision route from the
 #                   arrival point into the scene's native exit portal and require
 #                   the client to enter the destination scene
+#   party-mission   headless party knights join the real client until the party is
+#                   full (--party-bots, seven by default), a further invitation must
+#                   hit the admission cap, and a mission start with that party must
+#                   answer with the solo-party refusal
 #   manual          disposable server + fullscreen interactive client, auto-logged
 #                   in; only for the owner, close the game window to end the session
 #   list            print the scenarios
@@ -86,7 +90,7 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|explore|explore-interact|explore-exit|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|party-mission|explore|explore-interact|explore-exit|manual)
             scenario=$arg
             ;;
         --*)
@@ -125,7 +129,7 @@ case $scenario in
     mission) scenario_flags=(--mission-only) ;;
     playability) scenario_flags=(--playability-only) ;;
     rapid) scenario_flags=(--rapid-only) ;;
-    party-hud) scenario_flags=(--party-hud-only) ;;
+    party-hud) scenario_flags=(--party-hud-only --party-bots=7) ;;
     explore|explore-interact|explore-exit)
         if [ -z "$scene" ]; then
             echo "graphical-test: $scenario needs a numeric scene id, e.g. scripts/graphical-test.sh explore 398" >&2
@@ -135,6 +139,7 @@ case $scenario in
         [ "$scenario" = explore-interact ] && scenario_flags+=(--explore-interact)
         [ "$scenario" = explore-exit ] && scenario_flags+=(--explore-exit)
         ;;
+    party-mission) scenario_flags=(--party-mission-only --party-bots=7) ;;
     manual) scenario_flags=(--manual) ;;
 esac
 

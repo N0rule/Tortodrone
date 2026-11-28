@@ -115,9 +115,13 @@ public final class CombatRenderingCheck {
     private boolean equipmentGroups;
     private boolean partyHudOnly;
     private int partyBots;
+    private boolean partyMissionOnly;
+    private Confirm partyCapConfirm, partyMissionConfirm;
+    private boolean partyMissionStarted;
     private long partyNextInviteAt;
     private final Map<String, Long> partyInvites = new HashMap<>();
     private boolean partyHudPassed;
+    private long partyHudCaptureAt;
     private List<Action> actions = ACTIONS;
     private int healthMaximum;
     private float hazardX, hazardY;
@@ -372,7 +376,8 @@ public final class CombatRenderingCheck {
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean mailCampaign = Arrays.asList(args).contains("--mail-campaign-only");
-        boolean partyHudLeader = Arrays.asList(args).contains("--party-hud-only");
+        boolean partyHudLeader = Arrays.asList(args).contains("--party-hud-only")
+                || Arrays.asList(args).contains("--party-mission-only");
         int exploreScene = 0;
         for (String arg : args)
             if (arg.startsWith("--scene="))
@@ -501,6 +506,7 @@ public final class CombatRenderingCheck {
         probe.playabilityOnly = Arrays.asList(args).contains("--playability-only");
         probe.rapidOnly = Arrays.asList(args).contains("--rapid-only");
         probe.partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
+        probe.partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
         for (String arg : args)
             if (arg.startsWith("--party-bots="))
                 try {
@@ -509,6 +515,7 @@ public final class CombatRenderingCheck {
                     throw new IllegalArgumentException("Invalid --party-bots value: " + arg);
                 }
         if (probe.partyHudOnly) probe.deadline = System.nanoTime() + 1_500_000_000_000L;
+        if (probe.partyMissionOnly) probe.deadline = System.nanoTime() + 1_500_000_000_000L;
         if (probe.rapidOnly) {
             probe.deadline = System.nanoTime() + 180_000_000_000L;
             probe.actions = RAPID_ACTIONS;
@@ -2717,6 +2724,10 @@ public final class CombatRenderingCheck {
                 partyHudTick(view, now);
                 return;
             }
+            if (partyMissionOnly) {
+                partyMissionTick(view, now);
+                return;
+            }
             if (rapidOnly && rapidTick(view, now)) return;
             if (equipmentGroups) {
                 equipmentGroupsTick(view, now);
@@ -4373,6 +4384,13 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (!partyHudPassed) {
+                // The view reports the new interior before it has drawn a frame of it, so a
+                // capture taken on arrival still shows the town. Wait for the interior.
+                if (partyHudCaptureAt == 0) {
+                    partyHudCaptureAt = now + 10_000_000_000L;
+                    return;
+                }
+                if (now < partyHudCaptureAt) return;
                 partyHudPassed = true;
                 capture("party-hud");
                 System.out.println("CHECK: real client party HUD in Training has " + party.members.size()
@@ -4388,6 +4406,106 @@ public final class CombatRenderingCheck {
                 app.shutdown();
             }
         }
+    }
+
+    /**
+     * Party admission cap and the mission-with-a-party answer, both driven by the real client: the
+     * leader invites one headless knight per call until the fixture's party is full, a further
+     * invitation must hit that cap, and a start of the working mission must come back with the
+     * solo-party refusal instead of an internal gate error.
+     */
+    private void partyMissionTick(View view, long now) throws Exception {
+        var raw = app.GV().Dc();
+        var party =
+                raw instanceof com.threerings.projectx.dungeon.data.PartyObject object && object.partyService != null
+                        ? object
+                        : null;
+        if (stage == 0) {
+            if (started == 0) started = now;
+            if (party == null) return;
+            for (int i = 1; i <= partyBots; i++)
+                if (!Files.isRegularFile(output.resolve("guest-" + i + "/guest-ready"))) {
+                    if (now - started > 240_000_000_000L)
+                        throw new AssertionError("Headless party players never reached town");
+                    return;
+                }
+            int expected = partyBots + 1;
+            if (party.members.size() >= expected) {
+                capture("party-eight-haven");
+                System.out.println("CHECK: " + party.members.size()
+                        + "-knight party formed in Haven; the stock client draws them");
+                started = now;
+                stage = 1;
+                return;
+            }
+            if (now < partyNextInviteAt) return;
+            for (int i = 1; i <= partyBots; i++) {
+                String name = partyKnight(i);
+                if (party.C(new com.threerings.util.Name(name)) != null) continue;
+                long last = partyInvites.getOrDefault(name, 0L);
+                if (now - last < 8_000_000_000L) continue;
+                partyInvites.put(name, now);
+                party.partyService.l(new com.threerings.util.Name(name), new Confirm());
+                System.out.println("CHECK: party invites " + name + " (" + party.members.size() + " in party)");
+                partyNextInviteAt = now + 1_200_000_000L;
+                return;
+            }
+            return;
+        }
+        if (stage == 1) {
+            if (party == null) return;
+            if (partyCapConfirm == null) {
+                partyCapConfirm = new Confirm();
+                party.partyService.l(new com.threerings.util.Name(partyKnight(partyBots + 1)), partyCapConfirm);
+                started = now;
+                return;
+            }
+            if (!partyCapConfirm.done) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("A ninth party invitation got no answer");
+                return;
+            }
+            // The stock client prefixes an unanswered message key with "~"; the server's refusal
+            // text arrives verbatim after it.
+            if (partyCapConfirm.reason == null
+                    || !partyCapConfirm.reason.replace("~", "").trim().equals("The party is full"))
+                throw new AssertionError("Party cap did not refuse the ninth invitation: " + partyCapConfirm.reason);
+            System.out.println("CHECK: the ninth invitation is refused with \"The party is full\" at " + (partyBots + 1)
+                    + " knights");
+            started = now;
+            stage = 2;
+            return;
+        }
+        if (!partyMissionStarted) {
+            partyMissionConfirm = new Confirm();
+            ((com.threerings.projectx.mission.client.q) app.GI().bU(com.threerings.projectx.mission.client.q.class))
+                    .a(
+                            "shadow_beast",
+                            com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
+                            true,
+                            false,
+                            false,
+                            partyMissionConfirm);
+            partyMissionStarted = true;
+            started = now;
+            System.out.println("CHECK: mission start requested with " + (partyBots + 1) + " knights in the party");
+            return;
+        }
+        if (!partyMissionConfirm.done) {
+            if (now - started > 20_000_000_000L) throw new AssertionError("A mission start with a party got no answer");
+            return;
+        }
+        if (partyMissionConfirm.reason == null)
+            throw new AssertionError(
+                    "A party start was accepted: party missions now work, so this scenario needs updating");
+        if (!partyMissionConfirm.reason.contains("solo party"))
+            throw new AssertionError("Unexpected party start refusal: " + partyMissionConfirm.reason);
+        capture("party-mission-refused");
+        finishImages();
+        passed = done = true;
+        System.out.println("PASS: " + (partyBots + 1)
+                + "-knight party in the stock client, the ninth invitation refused, and the mission start answered \""
+                + partyMissionConfirm.reason + "\"");
+        app.shutdown();
     }
 
     private void multiplayerTick(View view, long now) throws Exception {
