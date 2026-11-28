@@ -33,11 +33,14 @@ public final class SceneInteractionTest {
                 0,
                 new StarterCatalog.Model("Character/PC/Default", Map.of()));
         var content = new SceneContent(
-                List.of(forced("4923", 20, 0, "activate"), interaction(
-                        "3977",
-                        5,
-                        0,
-                        "{\"kind\":\"conversation\",\"id\":\"@conversation/Fixture Codex\"," + "\"activator\":true}")),
+                List.of(
+                        forced("4923", 20, 0, "activate"),
+                        interaction(
+                                "3977",
+                                5,
+                                0,
+                                "{\"kind\":\"conversation\",\"id\":\"@conversation/Fixture Codex\","
+                                        + "\"activator\":true}")),
                 Map.of(),
                 conversations(),
                 Map.of(),

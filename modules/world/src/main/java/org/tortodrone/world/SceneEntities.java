@@ -942,8 +942,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
     String controllerCommand(String entryKey) {
         // A plain Optional cannot carry a null command, and every prop without an authored
         // ForceClientAction has none: the mapped stream threw instead of answering null.
-        for (var point : interactionPoints)
-            if (point.key().equals(entryKey)) return controllerCommand(point.spec());
+        for (var point : interactionPoints) if (point.key().equals(entryKey)) return controllerCommand(point.spec());
         return null;
     }
 

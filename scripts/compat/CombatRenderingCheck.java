@@ -5581,8 +5581,8 @@ public final class CombatRenderingCheck {
                             || next.y() > maxY
                             || previous.containsKey(next)
                             || !map.collision().walkable(nx, ny)
-                            || map.portals().triggers().stream()
-                                    .anyMatch(t -> !t.equals(goal) && t.intersects(nx, ny))) continue;
+                            || map.portals().triggers().stream().anyMatch(t -> !t.equals(goal) && t.intersects(nx, ny)))
+                        continue;
                     previous.put(next, here);
                     pending.addLast(next);
                 }
@@ -5631,8 +5631,8 @@ public final class CombatRenderingCheck {
 
     private static List<float[]> routeTo(
             org.tortodrone.core.world.MapScene map, float x, float y, float targetX, float targetY) {
-        var route = walkRoute(
-                map, x, y, targetX, targetY, (px, py) -> Math.hypot(px - targetX, py - targetY) <= 1.9, null);
+        var route =
+                walkRoute(map, x, y, targetX, targetY, (px, py) -> Math.hypot(px - targetX, py - targetY) <= 1.9, null);
         if (route == null)
             throw new AssertionError(
                     "No collision-walkable native route from " + x + "," + y + " to " + targetX + "," + targetY);
