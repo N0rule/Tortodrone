@@ -10,7 +10,7 @@ max-clients: 16
 # --- Players ---
 # Maximum knights in one player party (1-16). The client shows whoever joins, so this is
 # admission policy rather than a client slot count.
-party-max-players: 4
+party-max-players: 8
 # Folder name under content/maps; the existing startup flow requires a town.
 startup-map: haven
 # Shown once in chat after a knight enters the world. Set to "" to disable.

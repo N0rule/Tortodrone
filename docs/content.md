@@ -74,7 +74,7 @@ server-ip: 0.0.0.0
 server-port: 47624
 webui/content_url-port: 8080
 max-clients: 16
-party-max-players: 4
+party-max-players: 8
 log-mode: normal
 log-max-mib: 10
 log-retention: 5
@@ -86,15 +86,19 @@ begin in Crash Site; existing completed knights return to the native Ready Room,
 as described in the [README](../README.md#step-5-connect-the-game-client).
 `--config path.yml` changes the settings file without relocating `data/`. Existing explicitly chosen
 `.properties` settings remain readable, including their listener overrides.
-`party-max-players` bounds party admission (1-8, shipped as 4). It is policy, not a
+`party-max-players` bounds party admission (1-16, shipped as 8). It is policy, not a
 client constant: `LevelPartyObject.memberLimit` is server-supplied, and the client both
 renders the members it receives and only compares the limit with 1 to decide whether
 party controls are offered. The cap is enforced in `PartyRegistry` and was measured:
 `PartyCapacitySessionTest` adds knights one at a time, fills nine, refuses the tenth
 with "The party is full", and puts all nine in one Training simulation; a separate run
-reached sixteen before the seventeenth was refused. Nothing in the server caps a party
-at four or eight. Whether the client's dungeon HUD draws more than four portraits has
-not been verified, so 4 stays the shipped value. Only the party cap is player-facing policy; chat and trade have no switch. The knight dodge cooldown is the verified
+reached sixteen before the seventeenth was refused. The stock client draws the members it
+is given: the graphical `party-hud` scenario fills a Haven party through the real client's
+own invitations and captures the dungeon HUD in the Training Hall with the knight's own
+portrait plus seven member rows, so eight portraits are drawn and 8 is the shipped value.
+Haven announces its own party for the same reason — the client's invite action reads
+`PartyObject.partyService`, which a town that never publishes a party cannot offer. Only the
+party cap is player-facing policy; chat and trade have no switch. The knight dodge cooldown is the verified
 stock value (`8000` ms in `WeaponCatalog`), not a deployment setting: `config/` holds
 server policy only.
 Static merchant rules belong to Town YAML. Depot offers/promotions and auctions
