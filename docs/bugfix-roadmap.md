@@ -37,10 +37,34 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 22 | Haven always instance 10 | Fixed, Phase 6 (`74da26c4`; proven by `SceneInstanceIdTest` — the sharding policy itself is still Open decision 2) |
 | 23 | Mission Lobby non-functional | Fixed, Phase 6 (`3ca254fb`, `6eb9e9d1`; console and stations proven by `MissionLobbyConsoleTest`, the floor advance by `MissionRouteSessionTest` / `MissionFloorSessionTest`; the vendor table keeps one seeded sample, not seen on screen) |
 
-Most of the unfixed list is one cause: `scripts/compat/SceneContentExport.java` exports
-only `HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native handler
-chains for loot, interaction, switches, traps, chat and behaviour never reach
-`content/`. Imported definitions alone do not prove gameplay support.
+The list's original single cause — `SceneContentExport` exporting only
+`HandlerConfig$Startup` and plain `StatefulProp` placeables, so the native handler chains for
+loot, interaction, switches, traps, chat and behaviour never reached `content/` — is now
+closed for the shapes that have evidence: Phases 0–9 bound `TableSpawn`, `Interaction`,
+`Reference` stations, `Intersection`, `Shutdown` loot sizes, `ActorChat`, whole-family actor
+rules, native `Bullet` actors and the button/trap state actions. What remains is refused
+rather than unimplemented-by-oversight, and each refusal names the missing native config,
+action class or evidence in its phase notes.
+
+## Where the phases stand
+
+| Phase | State |
+|---|---|
+| 0 deterministic imports | Done; two imports of a staged floor are byte-identical |
+| 0b audits | Census done (449 scene ids still missing); box-rate and constant-divergence audits need the owner's citation decision |
+| 1 loot | Done for monsters and treasure blocks; mineral deposits refused (#26) |
+| 2 interaction | Done for prop interaction and recon modules; `Agent.behavior` refused (no data) |
+| 3 presentation | Chat and cutscene camera carried end to end; spawn particle refused; visuals unverified |
+| 4 map mechanics | Breakable blocks, One-Time buttons and Stop Rockets landed; cog walls refused; #9 not established |
+| 5 items and projectiles | Lift elevation, Bomb Shell and the rocket `Bullet` landed; Heat Bubble needs the owner's identification |
+| 6 town and lobby | Instance ids allocate instead of pinning 10; Lobby stations and console serve the mission route |
+| 7 Wildwoods | Thickets damage, floors spawn their monsters and the Lair spawns Snarbolax; three refusals |
+| 8 legacy items | Five entries flagged reference-only, unlisted and ungrantable; invented Diskgun saw retired |
+| 9 scene coverage | Two batches imported (327, 376); six further scenes refused or deferred with reasons |
+
+Nothing in Phases 2–9 has been seen on screen: this environment has no working GLX, so every
+acceptance that needs the stock client window is simulation-level only and is marked as such in
+its Status row and phase notes.
 
 ## Content layering (applies to every phase)
 
@@ -1230,10 +1254,16 @@ Traps when importing:
 
 ## Open decisions
 
-1. Which enemy the "Heat Bubble" is (name or the floor it was seen on).
-2. Haven: shard by population, or keep one instance but stop pinning id 10.
-3. Whether a large generated-content diff for an import phase is acceptable, or each map
-   must land in its own commit.
+1. **Which enemy the "Heat Bubble" is** (name or the floor it was seen on). Neither the
+   installed client's actor configs nor `content/` has such an actor; only Shield Bubble,
+   Bubble Shield and Help Bubble exist, and no bundled map places one. #12 stays unfixed.
+2. **Haven: shard by population, or keep one instance.** Half settled: the stale
+   `nextOid = 10` pin is gone and instances get ordinary allocated ids, so #22 no longer
+   reproduces. Whether Haven should shard by population is still open; Phase 6 notes record
+   what each option costs.
+3. **Whether a large generated-content diff per import phase is acceptable.** Practice so
+   far: one commit per batch (Phase 9) and one commit per content re-import group (Phase 1,
+   Phase 3). Worth an explicit ruling before Phase 9 imports in bulk.
 
 ## Plan revisions
 
