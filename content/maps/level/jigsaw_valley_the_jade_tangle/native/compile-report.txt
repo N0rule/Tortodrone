@@ -1,0 +1,9 @@
+source=map-sources/jigsaw_valley_the_jade_tangle
+scene-id=376
+type=level
+zone-id=33564780
+zone-name=%dungeon:m.jigsaw_valley_the_jade_tangle
+link=none
+depth=none
+The visual scene, collision, portals and supported bindings are generated.
+Routing beyond an existing portal is a design decision and is not invented.

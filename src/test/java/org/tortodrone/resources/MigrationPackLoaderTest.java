@@ -23,7 +23,7 @@ public final class MigrationPackLoaderTest {
                     registry.packs().stream().anyMatch(p -> p.id().equals("vanilla")),
                     "default selection resolves vanilla");
             check(
-                    registry.scenes().scenes().size() == 18
+                    registry.scenes().scenes().size() == 19
                             && registry.scenes().entry().id() == 1,
                     "all stock scenes and the authored entry load");
             check(
@@ -101,7 +101,7 @@ public final class MigrationPackLoaderTest {
         expectFailure(
                 () -> MigrationPackLoader.load(wrongProvider), "override must name the current resource provider");
         check(
-                baseline.scenes().scenes().size() == 18,
+                baseline.scenes().scenes().size() == 19,
                 "resolving another deployment leaves the published baseline immutable");
     }
 

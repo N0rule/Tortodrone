@@ -1051,7 +1051,7 @@ The content manifest was refreshed for the changed `content/items/weapons.yml`; 
 combat, progression or fire file changed. The browser `polish` acceptance group now expects a
 live Celestial Orbitgun in weapon slot 7, because a fixture can no longer own a Fiery Diskgun.
 
-## Phase 9 — scene coverage at scale (in progress: `terminal_1` landed)
+## Phase 9 — scene coverage at scale (in progress: two batches landed)
 
 The long pole, and deliberately last: import preserved scenes in batches (one batch per
 commit), each batch gated by the Phase 0 determinism check and the Phase 0b census. A batch
@@ -1070,10 +1070,11 @@ Steps:
    fourteen cached ids are not bundled (281, 327, 328, 330, 349, 361, 374, 376, 442); five
    (1, 2, 294, 351, 398) already are.
 3. [x] Batch 1: scene 327 `terminal_1`. Determinism PASS, census 18/18, no untracked leaf.
-4. [ ] Batch 2: the next candidate is scene 376 `jigsaw_valley_the_jade_tangle`, whose report
-   is the only other one in the cached set with no untracked leaf.
-5. [ ] Refused or deferred, with their missing evidence in the notes: 442 (no zone), 349 and
-   374 (the exporter refuses them), 328, 361, 330 and 281 (one untracked unsupported leaf each).
+4. [x] Batch 2: scene 376 `jigsaw_valley_the_jade_tangle`, the only other cached scene whose
+   report adds no untracked leaf. Determinism PASS, census 19/19.
+5. [ ] Refused or deferred, with their missing evidence in the notes: 442 (no level row, so
+   no zone), 349 and 374 (the exporter refuses them), 328, 361, 330 and 281 (each adds one
+   unsupported leaf the bundled reports do not carry).
 6. [ ] **Graphical acceptance is unverified for every batch.** This host has no working GLX, so
    `scripts/graphical-test.sh` cannot create a window and the second half of the acceptance
    criterion is not met by anyone yet.
@@ -1136,6 +1137,38 @@ byte-identical), `scripts/content/scene-census.py … --check` PASS (18 maps, al
 450 missing), `validateContent` (18 maps), `build`, and the tests listed at the end of this
 section. **No graphical run: nothing was seen on screen.**
 
+**Accepted: `jigsaw_valley_the_jade_tangle` (scene 376, version 361,
+`%dungeon:m.jigsaw_valley_the_jade_tangle`, zone 33564780, level 10348).** A Sky-Islands
+floor: 313 supported actors, 94 bindings, no NPC conversation and no portal trigger, arrival
+at the authored Start Platform `(1.5, -11.5)`, entrance 1245. The floor is not reachable yet:
+no bundled route places it (`axes_of_evil` places the mission variant
+`jigsaw_valley_the_jade_tangle_axesofevil`, a different level), so it was imported without a
+`depth` and its 31 monster activation tables resolve at band 0. When a route does place it,
+the floor has to be re-imported with its route depth or its monsters keep the depth-zero band.
+
+Its report also adds no untracked leaf. The 85 bound bramble thickets, 32 One Time Action
+restores, five PawnLogic area guards, the `HandlerConfig$IntersectionStart`/`IntersectionStop`/
+`Reference` refusals, the seven sampled `Treasure/Block/Treasure Block Base` blocks, five
+sampled `Block/Mineral/Generic` nodes, six stripped signal names, one Gold door and the single
+native null startup actor are all shapes the bundled reports already carry. Two lines are new
+*instances* of a tracked class rather than new classes:
+
+| Report line | Verdict |
+|---|---|
+| `Unsupported complete scene handler at 1122 / 0: Unsupported scene table Treasure/Crowns/Scaled Crown: Unsupported monster activation table root` (7×) | tracked: both halves are already refused elsewhere — the crown table in the Phase 0/1 sampling notes and the `Unsupported monster activation table root` reason in 87 bundled lines |
+| `Deferred scene actor template spawn_N: Character/NPC/Monster/Gremlin/Parts/Dead Gremlin; retained death graph, other actor handlers still require separate verification` (4×) | tracked: this is the documented cyclic-template deferral (`docs/MAP-PIPELINE.md`), and the template is published with the map; the line exists so the report does not claim parity |
+
+`MapEnemyCoverageTest` confirms every hostile this floor places resolves to exactly one
+supported catalogue type (Retrode, Scuttlebot, Gun Puppy, Lumber, and the Gremlin
+Mender/Thwacker/Demo/Scorcher families), which is the floor-level guard that no monster was
+silently dropped.
+
+Verified: `scripts/check-map-import-determinism.sh jigsaw_valley_the_jade_tangle` PASS,
+`scene-census --check` PASS (19 maps, all inventoried, 449 missing), `validateContent`
+(19 maps), `build`, and `testUnit` with MapEnemyCoverageTest, LazyMapLoadTest,
+SceneCatalogTest, ContentManagerTest, SceneSimulationTest and MapCollisionContentTest all
+PASS. **No graphical run: nothing was seen on screen.**
+
 **Refusals in this batch, with the missing evidence.**
 
 - **442 `%dungeon:m.punkin_king`** — no `levels` row names scene 442, so its level (and with it
@@ -1149,6 +1182,19 @@ section. **No graphical run: nothing was seen on screen.**
 - **374 `%dungeon:m.jigsaw_valley_perimeter_promenade_2`** — the exporter fails during
   extraction with `Empty config argument name`, before any import report exists. Evidence
   needed: the native config argument name the packed scene lost.
+
+**Deferred: an import report exists, but it adds an unsupported leaf.** These four would have
+compiled; they were stopped on the report, not on the zone:
+
+| Scene | New unsupported leaf (the rest of its report is tracked) |
+|---|---|
+| 281 `%dungeon:m.concrete_jungle_totem_trouble_2` | 83 `Unsupported native intersection hazard … Unsupported native intersection action com.threerings.tudey.config.ActionConfig$Compound`; also two `Dynamic/Monster Objects/Grim Totem` spawns. Needed: the compound hazard action (Phase 4/7 senses damage inside a shape; this one is a `Compound` of them). |
+| 330 `%dungeon:m.terminal_1` (`terminal_1_d23`) | the same `ActionConfig$Compound` hazard action (8×) plus four `Unsupported elevator routing variant retained idle: Dynamic/Elevator/Shadow Lair`. Needed: the compound hazard action and a Shadow Lair routing decision. |
+| 328 `%dungeon:m.terminal_core` | one `Unsupported complete area handler … ProjectXActionConfig$UnlockAchievement`, plus four `Unsupported interaction … ActionConfig$Conditional` (the conditional is the tracked class; the achievement action is not). Needed: an achievement action or a decision to drop it. |
+| 361 `%dungeon:m.aurora_isles_stone_grove` | one `Unsupported complete scene handler … Dynamic/Lift Objects/Gold Key: Unsupported scene spawn actor`. Needed: the Gold Key lift object as a supported actor. |
+
+Each of the four is otherwise clean on the zone question and needs exactly one missing
+native action or actor, so whoever adds that leaf can land them without reopening it.
 
 ## Evidence bundle
 

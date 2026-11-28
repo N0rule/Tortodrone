@@ -30,7 +30,7 @@ public final class MapEnemyCoverageTest {
         var content = ContentManager.load(Path.of("."));
         var catalog = MonsterCatalog.load(Path.of("content/monsters"));
         var scenes = content.scenes().scenes();
-        check(scenes.size() == 18, "all eighteen shipped scenes load");
+        check(scenes.size() == 19, "all nineteen shipped scenes load");
         var totals = new TreeMap<String, Integer>();
         for (var scene : scenes) {
             var placements = placements(scene);
@@ -131,7 +131,7 @@ public final class MapEnemyCoverageTest {
         embeddedScheduling(content.scenes().scene(398), catalog);
         reachableLevels(content);
         System.out.println(
-                "PASS: 18 maps audited; Crash Site, Advanced Training and the Rescue Camp keep authored placements, Laboratory is catalogue-expanded and ordinary towns/Hall of Heroes/Mission Lobby stay empty");
+                "PASS: 19 maps audited; Crash Site, Advanced Training and the Rescue Camp keep authored placements, Laboratory is catalogue-expanded and ordinary towns/Hall of Heroes/Mission Lobby stay empty");
     }
 
     /**

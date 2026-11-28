@@ -26,8 +26,8 @@ public final class SceneCatalogTest {
             copy(org.tortodrone.support.ContentFixture.path("maps"), maps);
             var catalog = SceneCatalog.load(maps);
             check(
-                    catalog.scenes().size() == 18 && catalog.entry().id() == 1,
-                    "all 18 bundled scenes load without installed game");
+                    catalog.scenes().size() == 19 && catalog.entry().id() == 1,
+                    "all 19 bundled scenes load without installed game");
             check(
                     catalog.scene(294).image().equals("traininghall.jpg"),
                     "Training loading screen uses its native background");

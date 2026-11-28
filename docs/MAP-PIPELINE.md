@@ -114,11 +114,11 @@ unified pipeline; `collision.bin` is the only collision artifact.
 
 ## Current status
 
-All seventeen bundled maps now carry generated exact collision:
+All nineteen bundled maps now carry generated exact collision:
 
 | Maps | Exact collision |
 | --- | --- |
-| haven, bazaar, arcade, garrison, rescue_camp, rescue_camp_state_2, advanced_training, crash_site, laboratory, hall_of_heroes, mission_lobby, ancient_generator, ironclaw_assembly, ironclaw_workshop, shadow_wildwoods_path, shadow_wildwoods_ruins, shadow_wildwoods_snarbolax | generated and used |
+| haven, bazaar, arcade, garrison, rescue_camp, rescue_camp_state_2, advanced_training, crash_site, laboratory, hall_of_heroes, mission_lobby, ancient_generator, ironclaw_assembly, ironclaw_workshop, terminal_1, jigsaw_valley_the_jade_tangle, shadow_wildwoods_path, shadow_wildwoods_ruins, shadow_wildwoods_snarbolax | generated and used |
 
 `mission_lobby` is the stock mission ready room (scene 351, `%dungeon:m.mission_lobby`).
 `levels.sql` row 114 names it as the `mission_lobby` scene, so its zone is
@@ -133,7 +133,15 @@ is the pinned opening floor. `ironclaw_assembly`/`ironclaw_workshop` and the thr
 not implemented. A bundled floor is not by itself proof that a mission route is
 playable.
 
-`collision.bin` is 464 KiB for all seventeen maps in total. `walkability.gz` is no longer required or generated: `collision.bin` is mandatory, and the runtime
+`terminal_1` (scene 327) and `jigsaw_valley_the_jade_tangle` (scene 376) are the
+first floors imported for coverage rather than for a route: no bundled route places
+either, so both are pinned at depth 0 and the second one's monster tables resolve
+their depth-zero band. Their zone pairs are derived, not typed — the scene's own
+name key for `zone-name`, and `ZoneUtil.qualifyZoneId(2, levelId)` for the reference
+level row that serves the scene for `zone-id`; the reasoning and the two bundled
+values that do not follow it are recorded in the roadmap's Phase 9 notes.
+
+`collision.bin` is 479 KiB for all nineteen maps in total. `walkability.gz` is no longer required or generated: `collision.bin` is mandatory, and the runtime
 collision view is exact for movement, portal entrances, entities and projectile sweeps. A
 generated town map validates against the full deployment; portals whose destination scene is
 absent are dropped and reported rather than published as dead travel edges.

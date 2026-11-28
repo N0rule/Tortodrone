@@ -1,0 +1,3106 @@
+actors:
+  block_breakable_sky_islands_day_100_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -11.5
+    y: 19.5
+  block_breakable_sky_islands_day_101_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -13.5
+    y: 17.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_day_variant_1010_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 4.5
+    y: -4.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_yellow_green_1015_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 5.5
+    y: -5.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_yellow_green_1019_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 17.5
+    y: 13.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_day_variant_1022_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 16.5
+    y: 13.5
+  dynamic_breakable_objects_sky_islands_day_shrub_2_day_variant_1023_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 17.5
+    y: 14.5
+  block_breakable_sky_islands_day_103_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -5.5
+    y: 20.5
+  door_iron_gate_monster_3_1048_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: true
+    tags: door 1d
+    width: 1
+    x: 48.5
+    y: 18.5
+  block_crystal_green_1055_0:
+    block-color: 3
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 49.5
+    y: 25.5
+  block_crystal_green_1056_0:
+    block-color: 3
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 50.5
+    y: 26.5
+  dynamic_switch_button_one_time_multi_1058_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 0
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: activate
+    state.1.tag: spawn 1d
+    switch-mode: button-once
+    tags: (Button Tag)
+    x: 45.500008
+    y: 18.5
+  block_breakable_sky_islands_day_106_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -10.5
+    y: 15.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_yellow_green_1065_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: -2.5
+    y: -11.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_day_variant_1066_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: -2.5
+    y: -10.5
+  dynamic_breakable_objects_sky_islands_day_shrub_2_yellow_green_1067_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: -2.5
+    y: -9.5
+  block_breakable_sky_islands_day_107_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -12.5
+    y: 12.5
+  dynamic_breakable_objects_sky_islands_day_shrub_2_yellow_green_1072_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 17.5
+    y: 31.5
+  dynamic_breakable_objects_sky_islands_day_shrub_1_day_variant_1073_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 1
+    damage-action: destroy
+    damage-mask: 7
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    tags: ''
+    x: 17.5
+    y: 32.5
+  door_iron_gate_energy_3_1078_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    start-open: false
+    tags: Door
+    width: 1
+    x: 37.5
+    y: 68.5
+  door_iron_gate_monster_3_1087_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: true
+    tags: door 3e
+    width: 1
+    x: -2.5
+    y: 15.5
+  door_iron_gate_trigger_3_1088_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: true
+    tags: door 1e
+    width: 1
+    x: -2.5
+    y: 23.5
+  dynamic_lift_objects_gold_key_1093_0:
+    actionable-signal: gold_unlock
+    bounds-max-x: 0.2
+    bounds-max-y: 0.2
+    bounds-min-x: -0.2
+    bounds-min-y: -0.2
+    can-throw: false
+    collision-flags: 1
+    collision-mask: 7
+    description: Dungeon/Lift Objects/Gold Key
+    explode-on-impact: false
+    fall-speed: 3
+    fuse: 5000
+    is-static: true
+    radius: 0.2
+    facing: -90.00000250447816
+    shape: Circle
+    snap-tag: ''
+    speed: 6
+    tags: ''
+    throw-time: 500
+    thrown-collision-flags: 512
+    thrown-collision-mask: 1
+    x: 2.5
+    y: 15.5
+  block_mineral_dark_matter_node_1139_table_0_0:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 41.5
+    y: 67.5
+  block_mineral_dark_matter_node_1140_table_0_0:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 42.5
+    y: 60.5
+  block_mineral_dark_matter_node_1141_table_0_0:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 35.5
+    y: 67.5
+  block_mineral_dark_matter_node_1142_table_0_0:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 33.5
+    y: 60.5
+  block_mineral_dark_matter_node_1143_table_0_0:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 44.5
+    y: 64.5
+  block_breakable_sky_islands_day_119_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -8.5
+    y: 17.5
+  block_breakable_sky_islands_day_1202_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 3.5
+    y: 50.5
+  block_breakable_sky_islands_day_1204_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 6.5
+    y: 51.5
+  block_breakable_sky_islands_day_1209_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 2.5
+    y: 54.5
+  block_breakable_sky_islands_day_1212_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 5.5
+    y: 59.5
+  block_breakable_sky_islands_day_1214_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 7.5
+    y: 61.5
+  block_breakable_sky_islands_day_1216_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 10.5
+    y: 59.5
+  block_breakable_sky_islands_day_1218_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 11.5
+    y: 46.5
+  dynamic_misc_arsenal_arsenal_zone_1243_-1:
+    bounds-max-x: 0.7
+    bounds-max-y: 1.3499999
+    bounds-min-x: -0.7
+    bounds-min-y: -1.3499999
+    collision-flags: 2
+    collision-mask: 0
+    is-static: true
+    facing: -90.00000250447816
+    shape: Compound
+    switch-states: 2
+    tags: ''
+    x: 1.5
+    y: -4.5
+  block_treasure_1264_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 51.5
+    y: 76.5
+  block_treasure_1265_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 51.5
+    y: 80.5
+  block_treasure_1266_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 49.5
+    y: 26.5
+  block_treasure_1267_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 50.5
+    y: 25.5
+  block_treasure_1268_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 58.5
+    y: 5.5
+  block_treasure_1269_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 58.5
+    y: 3.5
+  block_explosive_127_0:
+    block-damage: true
+    block-fuse: 100
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -6.5
+    y: 23.5
+  block_treasure_1270_table_0_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 57.5
+    y: 4.5
+  block_treasure_rare_1271_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 47.5
+    y: 80.5
+  block_treasure_rare_1272_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 47.5
+    y: 76.5
+  block_explosive_128_0:
+    block-damage: true
+    block-fuse: 100
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -13.5
+    y: 23.5
+  block_explosive_129_0:
+    block-damage: true
+    block-fuse: 100
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -13.5
+    y: 14.5
+  block_explosive_130_0:
+    block-damage: true
+    block-fuse: 100
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -5.5
+    y: 15.5
+  dynamic_switch_party_platform_base_158_0:
+    bounds-max-x: 1.5
+    bounds-max-y: 1.5
+    bounds-min-x: -1.5
+    bounds-min-y: -1.5
+    collision-flags: 0
+    collision-mask: 0
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    switch-mode: party
+    tags: ''
+    width: 3
+    x: -8.5
+    y: 20.5
+  door_iron_gate_trigger_3_16_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: false
+    tags: door 2e
+    width: 1
+    x: -2.5
+    y: 15.5
+  door_iron_gate_monster_3_171_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: true
+    tags: door 3e
+    width: 1
+    x: -2.5
+    y: 23.5
+  door_iron_gate_gold_5_18_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 2.5
+    bounds-min-x: -0.5
+    bounds-min-y: -2.5
+    collision-flags: 1
+    collision-mask: 1
+    door-lock: gold
+    door-speed: 500
+    height: 5
+    is-static: true
+    facing: 89.999995674289
+    shape: Rectangle
+    start-open: false
+    tags: (Door Tag)
+    width: 1
+    x: 21.5
+    y: 33.5
+  door_iron_gate_trigger_3_20_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -2.049056913848225E-5
+    shape: Rectangle
+    start-open: false
+    tags: door 1f
+    width: 1
+    x: 16.5
+    y: 60.5
+  dynamic_misc_damage_pad_215_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 21.5
+    y: 1.5
+  dynamic_misc_damage_pad_216_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 25.5
+    y: -0.5
+  dynamic_misc_damage_pad_217_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 23.5
+    y: -2.5
+  dynamic_misc_damage_pad_220_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 25.5
+    y: -4.5
+  dynamic_misc_damage_pad_221_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 28.5
+    y: -2.5
+  dynamic_misc_damage_pad_222_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 29.5
+    y: -5.5
+  door_iron_gate_trigger_3_28_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: false
+    tags: door 1d
+    width: 1
+    x: 48.5
+    y: 18.5
+  door_iron_gate_trigger_3_280_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    start-open: true
+    tags: door 2d
+    width: 1
+    x: 52.5
+    y: 10.5
+  door_iron_gate_trigger_3_281_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.999991348578
+    shape: Rectangle
+    start-open: false
+    tags: door 2d
+    width: 1
+    x: 31.5
+    y: -3.5
+  door_iron_gate_trigger_3_282_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -179.99997768819966
+    shape: Rectangle
+    start-open: false
+    tags: door 2d
+    width: 1
+    x: 47.5
+    y: 3.5
+  block_crystal_green_297_0:
+    block-color: 3
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 58.5
+    y: 4.5
+  block_crystal_green_299_0:
+    block-color: 3
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 57.5
+    y: 3.5
+  block_crystal_green_302_0:
+    block-color: 3
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 57.5
+    y: 5.5
+  dynamic_switch_party_platform_base_387_0:
+    bounds-max-x: 1.5
+    bounds-max-y: 1.5
+    bounds-min-x: -1.5
+    bounds-min-y: -1.5
+    collision-flags: 0
+    collision-mask: 0
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    switch-mode: party
+    tags: ''
+    width: 3
+    x: 52.5
+    y: 4.5
+  dynamic_switch_party_platform_base_444_0:
+    bounds-max-x: 1.5
+    bounds-max-y: 1.5
+    bounds-min-x: -1.5
+    bounds-min-y: -1.5
+    collision-flags: 0
+    collision-mask: 0
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    switch-mode: party
+    tags: ''
+    width: 3
+    x: 20.5
+    y: 85.5
+  block_breakable_sky_islands_day_623_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 4.5
+    y: 52.5
+  block_breakable_sky_islands_day_628_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 8.5
+    y: 53.5
+  block_breakable_sky_islands_day_629_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 6.5
+    y: 56.5
+  block_breakable_sky_islands_day_633_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 12.5
+    y: 62.5
+  block_breakable_sky_islands_day_639_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 12.5
+    y: 48.5
+  block_breakable_sky_islands_day_640_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 8.5
+    y: 47.5
+  block_breakable_sky_islands_day_677_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 12.5
+    y: 51.5
+  block_breakable_sky_islands_day_678_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 9.5
+    y: 50.5
+  door_iron_gate_trigger_5_716_0:
+    bounds-max-x: 0.425
+    bounds-max-y: 2.425
+    bounds-min-x: -0.425
+    bounds-min-y: -2.425
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 4.85
+    is-static: true
+    facing: 89.99996152334315
+    shape: Rectangle
+    start-open: false
+    tags: door 1f
+    width: 0.85
+    x: 10.5
+    y: 64.5
+  dynamic_switch_button_one_time_720_0:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    collision-mask: 0
+    is-static: true
+    radius: 0.4
+    facing: -90.00000250447816
+    shape: Circle
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: open
+    state.1.tag: door 1f
+    switch-mode: button-once
+    tags: (Button Tag)
+    x: 11.5
+    y: 55.5
+  dynamic_misc_damage_pad_776_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 34.5
+    y: 61.5
+  dynamic_misc_damage_pad_777_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 36.5
+    y: 64.5
+  dynamic_misc_damage_pad_778_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 39.5
+    y: 66.5
+  dynamic_misc_damage_pad_779_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 38.5
+    y: 62.5
+  dynamic_misc_damage_pad_780_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 41.5
+    y: 63.5
+  dynamic_misc_damage_pad_803_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 43.5
+    y: 61.5
+  dynamic_misc_damage_pad_809_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    child.block-damage: true
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.collision-flags: 1
+    child.collision-mask: 0
+    child.damage-action: destroy
+    child.damage-mask: 3
+    child.height: 1
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+    child.width: 1
+    collision-flags: 0
+    collision-mask: 0
+    delay: 3000
+    height: 1
+    is-static: true
+    facing: -89.99998884409983
+    shape: Rectangle
+    tags: ''
+    warning: 2000
+    width: 1
+    x: 43.5
+    y: 65.5
+  door_iron_gate_trigger_5_857_0:
+    bounds-max-x: 0.425
+    bounds-max-y: 2.425
+    bounds-min-x: -0.425
+    bounds-min-y: -2.425
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 4.85
+    is-static: true
+    facing: -90.0000161648565
+    shape: Rectangle
+    start-open: true
+    tags: door 1h
+    width: 0.85
+    x: 20.499994
+    y: 78.50001
+  door_iron_gate_trigger_5_885_0:
+    bounds-max-x: 0.425
+    bounds-max-y: 2.425
+    bounds-min-x: -0.425
+    bounds-min-y: -2.425
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 4.85
+    is-static: true
+    facing: -90.0000161648565
+    shape: Rectangle
+    start-open: false
+    tags: door 2h
+    width: 0.85
+    x: 20.5
+    y: 96.5
+  dynamic_elevator_next_floor_889_-1:
+    bounds-max-x: 0.875
+    bounds-max-y: 0.875
+    bounds-min-x: -0.875
+    bounds-min-y: -0.875
+    collision-flags: 192
+    collision-mask: 0
+    elevator-advance: 1
+    elevator-completes: true
+    elevator-mode: standard
+    height: 1.75
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1.75
+    x: 20.5
+    y: 106.5
+  door_iron_gate_monster_5_958_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 2.5
+    bounds-min-x: -0.5
+    bounds-min-y: -2.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 5
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    start-open: true
+    tags: door 3h
+    width: 1
+    x: 20.5
+    y: 96.5
+  door_iron_gate_monster_5_959_0:
+    bounds-max-x: 0.5
+    bounds-max-y: 2.5
+    bounds-min-x: -0.5
+    bounds-min-y: -2.5
+    collision-flags: 1
+    collision-mask: 1
+    door-speed: 500
+    height: 5
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    start-open: true
+    tags: door 3h
+    width: 1
+    x: 20.5
+    y: 78.5
+  block_breakable_sky_islands_day_96_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -5.5
+    y: 26.5
+  block_breakable_sky_islands_day_98_0:
+    block-damage: true
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    height: 1
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: -9.5
+    y: 23.5
+  trigger_actor_removed_1064_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '1064:0'
+    watch-tag: wave 2e
+    x: -10.5
+    y: 25.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_01_1096_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1096:0'
+    x: 13.5
+    y: 14.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1101_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1101:0'
+    x: 23.5
+    y: 24.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_01_1102_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1102:0'
+    x: 23.5
+    y: 26.5
+  character_monster_generic_single_spawn_1144_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1144:0'
+    watch-tag: spawn 3h
+    x: 29.5
+    y: 86.5
+  character_monster_generic_single_spawn_1147_0.tag.0:
+    event: signal-start
+    facing: 90.0000639761807
+    signal: activate
+    state-key: '1147:0'
+    watch-tag: spawn 1b
+    x: 28.500002
+    y: -5.499998
+  character_monster_generic_single_spawn_1152_0.tag.0:
+    event: signal-start
+    facing: -89.99996835353231
+    signal: activate
+    state-key: '1152:0'
+    watch-tag: spawn 1c
+    x: 20.499996
+    y: 28.499996
+  character_monster_generic_single_spawn_1156_0.tag.0:
+    event: signal-start
+    facing: -134.99998668124434
+    signal: activate
+    state-key: '1156:0'
+    watch-tag: spawn 1c
+    x: 21.499998
+    y: 25.500013
+  character_monster_generic_single_spawn_1159_0.tag.0:
+    event: signal-start
+    facing: 44.9999978371445
+    signal: activate
+    state-key: '1159:0'
+    watch-tag: spawn 1c
+    x: 13.5
+    y: 17.499989
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_652_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '652:0'
+    x: 9.5
+    y: 44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_653_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '653:0'
+    x: 1.5
+    y: 48.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_655_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '655:0'
+    x: 1.5
+    y: 49.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_656_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '656:0'
+    x: 2.5
+    y: 48.5
+  character_monster_generic_single_spawn_1168_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '1168:0'
+    watch-tag: spawn 1d
+    x: 44.5
+    y: 29.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_657_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '657:0'
+    x: 1.5
+    y: 50.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_658_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '658:0'
+    x: 1.5
+    y: 57.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_659_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '659:0'
+    x: 5.5
+    y: 63.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_660_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '660:0'
+    x: 4.5
+    y: 62.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_661_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '661:0'
+    x: 13.5
+    y: 58.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_662_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '662:0'
+    x: 15.5
+    y: 58.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_663_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '663:0'
+    x: 1.5
+    y: 56.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_664_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '664:0'
+    x: 2.5
+    y: 57.5
+  character_monster_generic_wave_spawn_1176_0.tag.0:
+    event: signal-start
+    facing: 90.0000639761807
+    signal: activate
+    state-key: '1176:0'
+    watch-tag: spawn 1e
+    x: -11.499999
+    y: 14.500002
+  character_monster_generic_wave_spawn_1178_0.tag.0:
+    event: signal-start
+    facing: 90.00007763655904
+    signal: activate
+    state-key: '1178:0'
+    watch-tag: spawn 1e
+    x: -4.499999
+    y: 15.500002
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_672_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '672:0'
+    x: 14.5
+    y: 58.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_673_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '673:0'
+    x: 9.5
+    y: 57.5
+  character_monster_generic_wave_spawn_1185_0.tag.0:
+    event: signal-start
+    facing: -89.99995469315398
+    signal: activate
+    state-key: '1185:0'
+    watch-tag: spawn 2e
+    x: -14.500004
+    y: 23.499996
+  trigger_actor_removed_162_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '162:0'
+    watch-tag: wave 1e
+    x: -11.5
+    y: 25.5
+  character_monster_generic_wave_spawn_1189_0.tag.0:
+    event: signal-start
+    facing: 90.00010495731571
+    signal: activate
+    state-key: '1189:0'
+    watch-tag: spawn 2e
+    x: -6.5
+    y: 14.500004
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1190_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1190:0'
+    x: 15.5
+    y: 51.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1192_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1192:0'
+    x: 13.5
+    y: 53.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1193_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1193:0'
+    x: 14.5
+    y: 53.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1194_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1194:0'
+    x: 15.5
+    y: 52.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1195_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1195:0'
+    x: 15.5
+    y: 53.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_684_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '684:0'
+    x: 12.5
+    y: 53.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1196_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1196:0'
+    x: 6.5
+    y: 46.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1197_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1197:0'
+    x: 6.5
+    y: 44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1198_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1198:0'
+    x: 8.5
+    y: 44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1199_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1199:0'
+    x: 7.5
+    y: 44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_688_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '688:0'
+    x: 14.5
+    y: 63.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_689_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '689:0'
+    x: 15.5
+    y: 63.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1201_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1201:0'
+    x: 6.5
+    y: 45.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1207_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1207:0'
+    x: 9.5
+    y: 56.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1208_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1208:0'
+    x: 9.5
+    y: 55.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_1211_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1211:0'
+    x: 6.5
+    y: 63.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_706_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '706:0'
+    x: 15.5
+    y: 44.5
+  character_monster_generic_single_spawn_1220_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '1220:0'
+    watch-tag: spawn 3h
+    x: 11.5
+    y: 85.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_1221_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1221:0'
+    x: 13.5
+    y: 16.5
+  character_monster_generic_wave_spawn_1222_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '1222:0'
+    watch-tag: spawn 1e
+    x: -4.5
+    y: 18.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_710_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '710:0'
+    x: 12.5
+    y: 44.5
+  character_monster_generic_wave_spawn_1223_0.tag.0:
+    event: signal-start
+    facing: 2.7320756680051004E-5
+    signal: activate
+    state-key: '1223:0'
+    watch-tag: spawn 1e
+    x: -13.500002
+    y: 18.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_711_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '711:0'
+    x: 3.5
+    y: 57.5
+  character_monster_generic_wave_spawn_1224_0.tag.0:
+    event: signal-start
+    facing: -89.99995469315398
+    signal: activate
+    state-key: '1224:0'
+    watch-tag: spawn 2e
+    x: -12.500004
+    y: 24.499996
+  character_monster_generic_wave_spawn_1226_0.tag.0:
+    event: signal-start
+    facing: -89.99995469315398
+    signal: activate
+    state-key: '1226:0'
+    watch-tag: spawn 2e
+    x: -6.500004
+    y: 26.499996
+  character_monster_generic_single_spawn_1227_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '1227:0'
+    watch-tag: spawn 1d
+    x: 46.5
+    y: 29.5
+  character_monster_generic_single_spawn_1228_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '1228:0'
+    watch-tag: spawn 2c
+    x: 19.5
+    y: 43.5
+  character_monster_generic_single_spawn_1229_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '1229:0'
+    watch-tag: spawn 2c
+    x: 23.5
+    y: 43.5
+  character_monster_generic_single_spawn_1230_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '1230:0'
+    watch-tag: spawn 2c
+    x: 23.5
+    y: 40.5
+  character_monster_generic_wave_spawn_1231_0.tag.0:
+    event: signal-start
+    facing: -89.99990005164062
+    signal: activate
+    state-key: '1231:0'
+    watch-tag: spawn 2e
+    x: -13.5
+    y: 25.499996
+  character_monster_generic_single_spawn_1232_0.tag.0:
+    event: signal-start
+    facing: -89.99997518372149
+    signal: activate
+    state-key: '1232:0'
+    watch-tag: spawn 1d
+    x: 45.49999
+    y: 31.499996
+  character_monster_generic_single_spawn_1235_0.tag.0:
+    event: signal-start
+    facing: -2.0490567510038253E-5
+    signal: activate
+    state-key: '1235:0'
+    watch-tag: spawn 1d
+    x: 41.5
+    y: 24.499996
+  character_monster_generic_single_spawn_230_0.tag.0:
+    event: signal-start
+    facing: -179.99997768819966
+    signal: activate
+    state-key: '230:0'
+    watch-tag: spawn 1b
+    x: 25.5
+    y: -1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_766_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '766:0'
+    x: 13.5
+    y: 44.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_767_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '767:0'
+    x: 14.5
+    y: 44.5
+  trigger_actor_removed_261_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '261:0'
+    watch-tag: wave 1d
+    x: 48.5
+    y: 28.5
+  character_monster_generic_single_spawn_828_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '828:0'
+    watch-tag: spawn 2c
+    x: 19.5
+    y: 40.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_842_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '842:0'
+    x: 4.5
+    y: 61.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_846_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '846:0'
+    x: 4.5
+    y: 63.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_02_339_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '339:0'
+    x: 25.5
+    y: 1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_342_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '342:0'
+    x: 29.5
+    y: -1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_343_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '343:0'
+    x: 30.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_344_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '344:0'
+    x: 29.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_345_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '345:0'
+    x: 30.5
+    y: -5.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_346_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '346:0'
+    x: 28.5
+    y: -1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_347_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '347:0'
+    x: 21.5
+    y: 2.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_348_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '348:0'
+    x: 20.5
+    y: 1.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_349_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '349:0'
+    x: 25.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_350_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '350:0'
+    x: 26.5
+    y: -6.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_351_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '351:0'
+    x: 20.5
+    y: 0.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_363_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '363:0'
+    x: 15.5
+    y: 13.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_366_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '366:0'
+    x: 12.5
+    y: 16.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_367_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '367:0'
+    x: 24.5
+    y: 21.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_368_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '368:0'
+    x: 23.5
+    y: 20.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_369_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '369:0'
+    x: 24.5
+    y: 20.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_370_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '370:0'
+    x: 24.5
+    y: 28.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_372_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '372:0'
+    x: 21.5
+    y: 26.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_373_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '373:0'
+    x: 23.5
+    y: 28.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_02_376_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '376:0'
+    x: 13.5
+    y: 23.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_377_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '377:0'
+    x: 15.5
+    y: 24.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_378_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '378:0'
+    x: 12.5
+    y: 21.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_380_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '380:0'
+    x: 17.5
+    y: 18.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_381_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '381:0'
+    x: 17.5
+    y: 19.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_01_918_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '918:0'
+    x: 12.5
+    y: 88.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_920_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '920:0'
+    x: 10.5
+    y: 88.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_922_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '922:0'
+    x: 10.5
+    y: 87.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_923_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '923:0'
+    x: 10.5
+    y: 86.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_01_929_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '929:0'
+    x: 24.5
+    y: 82.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_930_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '930:0'
+    x: 26.5
+    y: 81.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_931_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '931:0'
+    x: 24.5
+    y: 84.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_932_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '932:0'
+    x: 15.5
+    y: 81.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_933_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '933:0'
+    x: 16.5
+    y: 82.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_936_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '936:0'
+    x: 16.5
+    y: 81.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_937_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '937:0'
+    x: 17.5
+    y: 81.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_02_939_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '939:0'
+    x: 24.5
+    y: 90.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_940_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '940:0'
+    x: 26.5
+    y: 89.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_941_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '941:0'
+    x: 22.5
+    y: 90.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_942_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '942:0'
+    x: 25.5
+    y: 92.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_943_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '943:0'
+    x: 15.5
+    y: 90.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_01_944_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '944:0'
+    x: 16.5
+    y: 91.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_945_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '945:0'
+    x: 15.5
+    y: 91.5
+  dynamic_hazards_bramble_thicket_bramble_1x1_02_946_0:
+    hazard-refractory: 0
+    facing: -90.0000161648565
+    sensor-mask: 65535
+    state-key: '946:0'
+    x: 15.5
+    y: 92.5
+  trigger_actor_removed_956_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '956:0'
+    watch-tag: wave 2h
+    x: 24.5
+    y: 95.5
+  trigger_actor_removed_957_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '957:0'
+    watch-tag: wave 3h
+    x: 25.5
+    y: 95.5
+  character_monster_generic_single_spawn_994_0.tag.0:
+    event: signal-start
+    facing: -89.99998884409983
+    signal: activate
+    state-key: '994:0'
+    watch-tag: spawn 2h
+    x: 20.5
+    y: 93.5
+  trigger_actor_removed_1003_0.tag.0:
+    all: true
+    event: removed
+    facing: -90.00000250447816
+    state-key: '1003:0'
+    watch-tag: wave 1h
+    x: 23.5
+    y: 95.5
+  dynamic_hazards_bramble_thicket_bramble_3x3_02_1006_0:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1006:0'
+    x: 21.5
+    y: -5.5
+  player_enter_spawn_activate_1074_0:
+    event: signal-start
+    interaction-area: true
+    facing: 0
+    scene-sensor: true
+    sensor-mask: 65535
+    signal: intersection
+    state-key: '1074:0'
+    watch-tag: area:1074:0
+    x: 17.5
+    y: 22.25
+  player_enter_spawn_activate_1081_0:
+    event: signal-start
+    interaction-area: true
+    facing: 0
+    scene-sensor: true
+    sensor-mask: 65535
+    signal: intersection
+    state-key: '1081:0'
+    watch-tag: area:1081:0
+    x: 40.5
+    y: 0
+  player_enter_spawn_activate_1117_0:
+    event: signal-start
+    interaction-area: true
+    facing: 0
+    scene-sensor: true
+    sensor-mask: 65535
+    signal: intersection
+    state-key: '1117:0'
+    watch-tag: area:1117:0
+    x: 34
+    y: 64.5
+  player_enter_spawn_activate_759_0:
+    event: signal-start
+    interaction-area: true
+    facing: 0
+    scene-sensor: true
+    sensor-mask: 65535
+    signal: intersection
+    state-key: '759:0'
+    watch-tag: area:759:0
+    x: 8.5
+    y: 50.5
+  player_enter_spawn_activate_324_0:
+    event: signal-start
+    interaction-area: true
+    facing: 0
+    scene-sensor: true
+    sensor-mask: 65535
+    signal: intersection
+    state-key: '324:0'
+    watch-tag: area:324:0
+    x: 40.5
+    y: -3.5
+  trigger_master_signal_trigger_1025_anchor:
+    facing: -90.00000250447816
+    x: 24.5
+    y: 88.5
+  character_monster_generic_subset_spawn_1062_anchor:
+    facing: 90.00002299504568
+    x: 39.5
+    y: 62.5
+  trigger_master_signal_trigger_1075_anchor:
+    facing: -90.00000250447816
+    x: 23.5
+    y: 88.5
+  trigger_master_signal_trigger_1077_anchor:
+    facing: -90.00000250447816
+    x: 25.5
+    y: 88.5
+  trigger_one_time_action_1112_anchor:
+    facing: -90.00000250447816
+    x: 49.5
+    y: 8.5
+  trigger_one_time_action_1113_anchor:
+    facing: -90.00000250447816
+    x: 49.5
+    y: 0.5
+  trigger_one_time_action_1122_anchor:
+    facing: -90.00000250447816
+    x: 54.5
+    y: 8.5
+  trigger_one_time_action_1123_anchor:
+    facing: -90.00000250447816
+    x: 54.5
+    y: 0.5
+  character_monster_generic_single_spawn_1144_anchor:
+    facing: -179.99997768819966
+    x: 29.5
+    y: 86.5
+  character_monster_generic_subset_spawn_1146_anchor:
+    facing: 149.99999734394112
+    x: 28.425632
+    y: 84.4689
+  character_monster_generic_single_spawn_1147_anchor:
+    facing: 90.0000639761807
+    x: 28.500002
+    y: -5.499998
+  character_monster_generic_single_spawn_1152_anchor:
+    facing: -89.99996835353231
+    x: 20.499996
+    y: 28.499996
+  character_monster_generic_single_spawn_1156_anchor:
+    facing: -134.99998668124434
+    x: 21.499998
+    y: 25.500013
+  character_monster_generic_single_spawn_1159_anchor:
+    facing: 44.9999978371445
+    x: 13.5
+    y: 17.499989
+  character_monster_generic_single_spawn_1168_anchor:
+    facing: -90.00000250447816
+    x: 44.5
+    y: 29.5
+  character_monster_generic_wave_spawn_1176_anchor:
+    facing: 90.0000639761807
+    x: -11.499999
+    y: 14.500002
+  character_monster_generic_wave_spawn_1178_anchor:
+    facing: 90.00007763655904
+    x: -4.499999
+    y: 15.500002
+  character_monster_generic_wave_spawn_1185_anchor:
+    facing: -89.99995469315398
+    x: -14.500004
+    y: 23.499996
+  character_monster_generic_wave_spawn_1189_anchor:
+    facing: 90.00010495731571
+    x: -6.5
+    y: 14.500004
+  generic_marker_691_anchor:
+    facing: -90.00000250447816
+    x: 12.5
+    y: 62.5
+  generic_marker_1203_anchor:
+    facing: -90.00000250447816
+    x: 3.5
+    y: 50.5
+  generic_marker_1205_anchor:
+    facing: -90.00000250447816
+    x: 6.5
+    y: 51.5
+  generic_marker_695_anchor:
+    facing: -90.00000250447816
+    x: 6.5
+    y: 56.5
+  generic_marker_697_anchor:
+    facing: -90.00000250447816
+    x: 4.5
+    y: 52.5
+  generic_marker_1210_anchor:
+    facing: -90.00000250447816
+    x: 2.5
+    y: 54.5
+  generic_marker_700_anchor:
+    facing: -90.00000250447816
+    x: 8.5
+    y: 53.5
+  generic_marker_701_anchor:
+    facing: -90.00000250447816
+    x: 9.5
+    y: 50.5
+  generic_marker_1213_anchor:
+    facing: -90.00000250447816
+    x: 5.5
+    y: 59.5
+  generic_marker_702_anchor:
+    facing: -90.00000250447816
+    x: 8.5
+    y: 47.5
+  generic_marker_703_anchor:
+    facing: -90.00000250447816
+    x: 12.5
+    y: 48.5
+  generic_marker_1215_anchor:
+    facing: -90.00000250447816
+    x: 7.5
+    y: 61.5
+  generic_marker_704_anchor:
+    facing: -90.00000250447816
+    x: 12.5
+    y: 51.5
+  generic_marker_1217_anchor:
+    facing: -90.00000250447816
+    x: 10.5
+    y: 59.5
+  generic_marker_1219_anchor:
+    facing: -90.00000250447816
+    x: 11.5
+    y: 46.5
+  character_monster_generic_single_spawn_1220_anchor:
+    facing: -2.0490567510038253E-5
+    x: 11.5
+    y: 85.5
+  character_monster_generic_wave_spawn_1222_anchor:
+    facing: -179.99997768819966
+    x: -4.5
+    y: 18.5
+  character_monster_generic_wave_spawn_1223_anchor:
+    facing: 2.7320756680051004E-5
+    x: -13.500002
+    y: 18.5
+  character_monster_generic_wave_spawn_1224_anchor:
+    facing: -89.99995469315398
+    x: -12.500004
+    y: 24.499996
+  character_monster_generic_wave_spawn_1226_anchor:
+    facing: -89.99995469315398
+    x: -6.500004
+    y: 26.499996
+  character_monster_generic_single_spawn_1227_anchor:
+    facing: -90.00000250447816
+    x: 46.5
+    y: 29.5
+  character_monster_generic_single_spawn_1228_anchor:
+    facing: -90.00000250447816
+    x: 19.5
+    y: 43.5
+  character_monster_generic_single_spawn_1229_anchor:
+    facing: -90.00000250447816
+    x: 23.5
+    y: 43.5
+  character_monster_generic_single_spawn_1230_anchor:
+    facing: -90.00000250447816
+    x: 23.5
+    y: 40.5
+  character_monster_generic_wave_spawn_1231_anchor:
+    facing: -89.99990005164062
+    x: -13.5
+    y: 25.499996
+  character_monster_generic_single_spawn_1232_anchor:
+    facing: -89.99997518372149
+    x: 45.49999
+    y: 31.499996
+  character_monster_generic_single_spawn_1235_anchor:
+    facing: -2.0490567510038253E-5
+    x: 41.5
+    y: 24.499996
+  trigger_master_signal_trigger_725_anchor:
+    facing: -90.00000250447816
+    x: 12.5
+    y: 55.5
+  character_monster_generic_subset_spawn_729_anchor:
+    facing: 155.00001000509226
+    x: 15.5766945
+    y: 46.48645
+  character_monster_generic_subset_spawn_730_anchor:
+    facing: 155.00001000509226
+    x: 16.5
+    y: 47.5
+  character_monster_generic_subset_spawn_732_anchor:
+    facing: 54.999999253784715
+    x: 7.403553
+    y: 47.464577
+  character_monster_generic_subset_spawn_734_anchor:
+    facing: -149.99999734394112
+    x: 14.5
+    y: 51.5
+  character_monster_generic_subset_spawn_735_anchor:
+    facing: -90.00000250447816
+    x: 7.5
+    y: 55.5
+  character_monster_generic_subset_spawn_736_anchor:
+    facing: -3.4150945850063755E-6
+    x: 1.5
+    y: 50.5
+  trigger_master_signal_trigger_737_anchor:
+    facing: -90.00000250447816
+    x: 13.5
+    y: 55.5
+  character_monster_generic_subset_spawn_738_anchor:
+    facing: -50.00000366810648
+    x: 4.5108576
+    y: 55.502117
+  character_monster_generic_subset_spawn_739_anchor:
+    facing: -3.4150945850063755E-6
+    x: 2.5
+    y: 53.5
+  character_monster_generic_subset_spawn_740_anchor:
+    facing: 89.999995674289
+    x: 9.5
+    y: 45.5
+  character_monster_generic_subset_spawn_741_anchor:
+    facing: 60.00000849984128
+    x: 4.50864
+    y: 49.50784
+  character_monster_generic_single_spawn_230_anchor:
+    facing: -179.99997768819966
+    x: 25.5
+    y: -1.5
+  character_monster_generic_subset_spawn_743_anchor:
+    facing: -179.9999640278213
+    x: 12.5
+    y: 52.5
+  character_monster_generic_subset_spawn_754_anchor:
+    facing: 155.00001000509226
+    x: 15.5
+    y: 48.5
+  character_monster_generic_subset_spawn_755_anchor:
+    facing: -149.99999734394112
+    x: 14.5
+    y: 62.5
+  character_monster_generic_subset_spawn_756_anchor:
+    facing: -35.00000325069345
+    x: 5.5
+    y: 62.5
+  trigger_master_signal_trigger_792_anchor:
+    facing: -90.00000250447816
+    x: 40.5
+    y: 67.5
+  character_monster_generic_subset_spawn_798_anchor:
+    facing: -90.00000250447816
+    x: 38.5
+    y: 66.5
+  character_monster_generic_subset_spawn_800_anchor:
+    facing: -179.999991348578
+    x: 39.5
+    y: 60.5
+  character_monster_generic_subset_spawn_804_anchor:
+    facing: -179.999991348578
+    x: 43.5
+    y: 62.5
+  character_monster_generic_subset_spawn_812_anchor:
+    facing: -179.999991348578
+    x: 43.500008
+    y: 66.5
+  trigger_one_time_action_312_anchor:
+    facing: -90.00000250447816
+    x: 49.5
+    y: 6.5
+  trigger_one_time_action_313_anchor:
+    facing: -90.00000250447816
+    x: 49.5
+    y: 4.5
+  trigger_one_time_action_314_anchor:
+    facing: -90.00000250447816
+    x: 49.5
+    y: 2.5
+  character_monster_generic_single_spawn_828_anchor:
+    facing: -90.00000250447816
+    x: 19.5
+    y: 40.5
+  character_monster_generic_subset_spawn_960_anchor:
+    facing: -120.00000333930423
+    x: 23.579329
+    y: 93.52085
+  character_monster_generic_subset_spawn_961_anchor:
+    facing: -60.000001669652114
+    x: 17.461098
+    y: 93.51338
+  character_monster_generic_subset_spawn_962_anchor:
+    facing: -90.00000250447816
+    x: 20.5
+    y: 94.5
+  character_monster_generic_subset_spawn_965_anchor:
+    facing: -3.4150945850063755E-6
+    x: 13.5
+    y: 86.5
+  character_monster_generic_subset_spawn_966_anchor:
+    facing: -3.4150945850063755E-6
+    x: 14.5
+    y: 85.5
+  character_monster_generic_subset_spawn_967_anchor:
+    facing: -3.4150945850063755E-6
+    x: 13.5
+    y: 84.5
+  character_monster_generic_subset_spawn_968_anchor:
+    facing: -179.999991348578
+    x: 26.5
+    y: 85.5
+  character_monster_generic_subset_spawn_969_anchor:
+    facing: -179.999991348578
+    x: 27.5
+    y: 86.5
+  character_monster_generic_subset_spawn_970_anchor:
+    facing: -179.999991348578
+    x: 27.5
+    y: 84.5
+  character_monster_generic_subset_spawn_971_anchor:
+    facing: -90.00000250447816
+    x: 18.5
+    y: 93.5
+  character_monster_generic_subset_spawn_972_anchor:
+    facing: -90.00000250447816
+    x: 22.5
+    y: 93.5
+  character_monster_generic_subset_spawn_974_anchor:
+    facing: 89.999995674289
+    x: 19.5
+    y: 80.5
+  character_monster_generic_subset_spawn_975_anchor:
+    facing: 89.999995674289
+    x: 21.5
+    y: 80.5
+  character_monster_generic_subset_spawn_976_anchor:
+    facing: -179.999991348578
+    x: 27.5
+    y: 85.5
+  character_monster_generic_subset_spawn_977_anchor:
+    facing: -179.999991348578
+    x: 27.5
+    y: 87.5
+  character_monster_generic_subset_spawn_978_anchor:
+    facing: -3.4150945850063755E-6
+    x: 13.5
+    y: 85.5
+  character_monster_generic_subset_spawn_979_anchor:
+    facing: -3.4150945850063755E-6
+    x: 14.5
+    y: 87.5
+  character_monster_generic_subset_spawn_983_anchor:
+    facing: 24.999991588769486
+    x: 13.488319
+    y: 82.46382
+  character_monster_generic_subset_spawn_984_anchor:
+    facing: 24.999991588769486
+    x: 12.5
+    y: 83.5
+  character_monster_generic_subset_spawn_985_anchor:
+    facing: 24.999991588769486
+    x: 11.5
+    y: 84.5
+  character_monster_generic_subset_spawn_986_anchor:
+    facing: 149.99999734394112
+    x: 27.588715
+    y: 82.50668
+  character_monster_generic_subset_spawn_987_anchor:
+    facing: 149.99999734394112
+    x: 28.492634
+    y: 83.45324
+  character_monster_generic_subset_spawn_989_anchor:
+    facing: 90.00000250447816
+    x: 19.5
+    y: 79.5
+  character_monster_generic_subset_spawn_990_anchor:
+    facing: 90.00000250447816
+    x: 21.5
+    y: 79.5
+  character_monster_generic_subset_spawn_991_anchor:
+    facing: 90.00000250447816
+    x: 20.5
+    y: 80.5
+  character_monster_generic_single_spawn_994_anchor:
+    facing: -89.99998884409983
+    x: 20.5
+    y: 93.5
