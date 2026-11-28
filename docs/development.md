@@ -154,10 +154,12 @@ Timeouts are generous, not fixed lengths — a scenario ends as soon as it asser
 two minutes for `explore`, up to five for `explore-interact`, three to four for `playability` and
 `rapid`, seven for `training` and up to twenty-five for the tutorial scenarios.
 
-Run **one scenario at a time**: neighbouring runs share the Gradle build slot and the display, and
-a second client window fights the first for focus (the stock client stops sampling input and
-animation while unfocused). Before starting another, confirm the previous process is gone with
-`pgrep -fa CheckCombatRendering`. In a long agent turn, launch it detached and poll the artifacts
+Prefer **one scenario at a time**: neighbouring runs share the Gradle build slot and the display,
+and a second client window fights the first for focus (the stock client stops sampling input and
+animation while unfocused), which stalls any scenario that walks or interacts. Two clients do fit
+side by side (see `TORTODRONE_GFX_WINDOW` below) and are fine for long unattended loads, but check
+the focus caveat before trusting a walk that happened in an unfocused window. Before starting
+another, confirm the previous process is gone with `pgrep -fa CheckCombatRendering`. In a long agent turn, launch it detached and poll the artifacts
 instead of blocking the session:
 
 ```sh
@@ -169,7 +171,44 @@ setsid nohup env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore
 through the `sk-nopad` Steam launch wrapper (override with `SK_NOPAD`), ending when the game window
 is closed. Do not start it unattended.
 
-Opt-in knobs, all off by default: `TORTODRONE_GFX_TRACE=1` prints the `explore` scenario's
+**Window size and position (`TORTODRONE_GFX_WINDOW`).** An automated run sizes the client window
+itself, because the stock client would otherwise pick its largest mode and open fullscreen. The
+default docks a `1024x600` window at the top-left corner so two runs can sit on one desktop:
+
+| Value | Window |
+| --- | --- |
+| unset or `left` | `max(1024, desktop/2)` x `max(600, desktop/2)` at `0,0` |
+| `right` | same size, top-right corner |
+| `center` | same size, origin left to the window manager (the old behaviour) |
+| `half` | half the desktop width at full height, top-left |
+| `<w>x<h>` | exactly that size, origin left to the window manager |
+| `<w>x<h>+<x>+<y>` | exactly that size and position, in desktop pixels |
+
+`1024x600` is not arbitrary: below `1024` wide or `600` tall the client replaces the 3D view with
+`ui/hud_v2/interface_toosmall.dat` ("Window too small, please expand.") and stops drawing the
+scene, so a capture from a smaller window shows HUD over black. The harness cannot shrink that
+limit; on a 1920-wide desktop two side-by-side windows therefore overlap slightly at `1024` wide
+each, and `half` trades the notice for a true split.
+
+The geometry is applied before the first frame and pinned once the window exists, and both values
+are logged where the run reports its size:
+
+```
+WINDOW: requested 1024x600 at 0,0 of 1920x1080 (TORTODRONE_GFX_WINDOW=left)
+WINDOW: windowed=true window=1024x600 pos=0,0 framebuffer=1024x600
+```
+
+A Wayland compositor is free to ignore the requested origin: under `niri` (this repo's desktop) a
+floating X11 window is usually placed by the compositor and a tiled one is stretched to its column,
+so trust the `pos=`/`window=` numbers in that line rather than the request. Captures always use the
+framebuffer size, so they match whatever the compositor settled on.
+
+Two runs at once are still two isolated sessions, each with its own disposable account, server,
+ports and output directory; give the second one its own `TORTODRONE_GFX_WINDOW=right` and its own
+output directory, and expect the usual focus caveat below (only the focused client animates).
+
+Opt-in knobs, all off by default: `TORTODRONE_GFX_WINDOW` selects the window geometry described
+above, `TORTODRONE_GFX_TRACE=1` prints the `explore` scenario's
 rendered-versus-authoritative drift every 250 ms, `TORTODRONE_GFX_LAG=<stallMs>:<intervalMs>[:<startDelayMs>]`
 inserts a loopback stall proxy, `TORTODRONE_GFX_JFR=<file>` records a JFR profile of the client and
 `TORTODRONE_GFX_INTERACTION_MESSAGE` pins the conversation an interaction scenario must open.

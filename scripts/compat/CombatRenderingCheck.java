@@ -139,6 +139,9 @@ public final class CombatRenderingCheck {
     private boolean listening, released, projectile, aftermath, done, passed;
     private boolean windowPrepared;
     private int windowRequestWidth = 1024, windowRequestHeight = 600;
+    /** Requested window origin, or -1 to leave placement to the window manager. */
+    private int windowRequestX = -1, windowRequestY = -1;
+
     private boolean needleFacingReady, needleNormalSeen, needleChargedSeen;
     private float needleNormalFacing;
     private long trainingSince;
@@ -534,18 +537,24 @@ public final class CombatRenderingCheck {
             app.startup();
             return;
         }
-        // Automated acceptance runs create a small windowed client. Without a disposable
+        // Automated acceptance runs create a windowed client. Without a disposable
         // preference the stock client picks its largest available mode and opens
         // fullscreen, where a smaller game viewport is letterboxed with black bars.
-        // Half the desktop keeps the whole viewport visible without filling the screen;
-        // the stock 1024x600 minimum keeps the HUD readable on smaller displays.
+        // The default is half the desktop at full height, docked to one side, so two
+        // runs can share one screen without overlapping; see TORTODRONE_GFX_WINDOW.
         var desktopMode = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
                 .getDefaultScreenDevice()
                 .getDisplayMode();
-        var windowedMode = new com.threerings.opengl.util.DisplayMode(
-                Math.max(1024, desktopMode.getWidth() / 2), Math.max(600, desktopMode.getHeight() / 2));
+        var window = windowGeometry(desktopMode);
+        var windowedMode = new com.threerings.opengl.util.DisplayMode(window.width(), window.height());
         probe.windowRequestWidth = windowedMode.width;
         probe.windowRequestHeight = windowedMode.height;
+        probe.windowRequestX = window.x();
+        probe.windowRequestY = window.y();
+        System.out.println("WINDOW: requested " + window.width() + "x" + window.height()
+                + (window.x() < 0 ? " centered" : " at " + window.x() + "," + window.y())
+                + " of " + desktopMode.getWidth() + "x" + desktopMode.getHeight()
+                + " (TORTODRONE_GFX_WINDOW=" + window.source() + ")");
         com.threerings.projectx.client.ProjectXPrefs.b(
                 new com.threerings.projectx.client.ProjectXPrefs.d(windowedMode, false));
         // ProjectXApp's constructor reads the preference and queues that display mode
@@ -759,6 +768,50 @@ public final class CombatRenderingCheck {
 
     private Path groupRoot() {
         return peer ? output.getParent() : output;
+    }
+
+    /** Requested client window geometry, and the {@code TORTODRONE_GFX_WINDOW} value behind it. */
+    private record WindowGeometry(int width, int height, int x, int y, String source) {}
+
+    /**
+     * Window geometry for an automated run. Two clients on one desktop should not cover each
+     * other, so the default docks the usual half-size window to the left edge and
+     * {@code TORTODRONE_GFX_WINDOW} moves it: {@code left}, {@code right}, {@code center} (let the
+     * window manager place it), {@code half} (half the desktop width at full height) or an exact
+     * {@code <width>x<height>[+<x>+<y>]} in desktop pixels.
+     */
+    private static WindowGeometry windowGeometry(java.awt.DisplayMode desktop) {
+        String spec = System.getenv("TORTODRONE_GFX_WINDOW");
+        String value = spec == null || spec.isBlank() ? "left" : spec.trim().toLowerCase(java.util.Locale.ROOT);
+        int half = desktop.getWidth() / 2;
+        // Half the desktop keeps the whole viewport visible without filling the screen, and the
+        // stock 1024x600 minimum keeps the HUD readable on smaller displays.
+        int anyWidth = Math.max(1024, half), anyHeight = Math.max(600, desktop.getHeight() / 2);
+        switch (value) {
+            case "left":
+                return new WindowGeometry(anyWidth, anyHeight, 0, 0, "left");
+            case "right":
+                return new WindowGeometry(anyWidth, anyHeight, desktop.getWidth() - anyWidth, 0, "right");
+            case "center":
+                return new WindowGeometry(anyWidth, anyHeight, -1, -1, "center");
+            case "half":
+                return new WindowGeometry(half, desktop.getHeight(), 0, 0, "half");
+            default:
+                break;
+        }
+        var match = java.util.regex.Pattern.compile("(\\d+)x(\\d+)(?:\\+(\\d+)\\+(\\d+))?")
+                .matcher(value);
+        if (!match.matches())
+            throw new IllegalArgumentException(
+                    "Invalid TORTODRONE_GFX_WINDOW (left|right|center|<width>x<height>[+<x>+<y>]): " + spec);
+        int width = Integer.parseInt(match.group(1)), height = Integer.parseInt(match.group(2));
+        if (width < 320 || height < 240 || width > desktop.getWidth() || height > desktop.getHeight())
+            throw new IllegalArgumentException("TORTODRONE_GFX_WINDOW does not fit the desktop: " + spec);
+        int x = match.group(3) == null ? -1 : Integer.parseInt(match.group(3));
+        int y = match.group(4) == null ? -1 : Integer.parseInt(match.group(4));
+        if (x >= 0 && (x + width > desktop.getWidth() || y + height > desktop.getHeight()))
+            throw new IllegalArgumentException("TORTODRONE_GFX_WINDOW sits outside the desktop: " + spec);
+        return new WindowGeometry(width, height, x, y, value);
     }
 
     private boolean groupActivity, groupProjectile, groupOwnCaptured;
@@ -2481,12 +2534,18 @@ public final class CombatRenderingCheck {
                     GLFW.glfwSetWindowSizeLimits(
                             window, windowRequestWidth, windowRequestHeight, windowRequestWidth, windowRequestHeight);
                     GLFW.glfwSetWindowSize(window, windowRequestWidth, windowRequestHeight);
+                    if (windowRequestX >= 0 && windowRequestY >= 0)
+                        GLFW.glfwSetWindowPos(window, windowRequestX, windowRequestY);
                     GLFW.glfwFocusWindow(window);
                     var windowWidth = BufferUtils.createIntBuffer(1);
                     var windowHeight = BufferUtils.createIntBuffer(1);
                     GLFW.glfwGetWindowSize(window, windowWidth, windowHeight);
+                    var windowX = BufferUtils.createIntBuffer(1);
+                    var windowY = BufferUtils.createIntBuffer(1);
+                    GLFW.glfwGetWindowPos(window, windowX, windowY);
                     System.out.println("WINDOW: windowed=" + (GLFW.glfwGetWindowMonitor(window) == 0L)
-                            + " window=" + windowWidth.get(0) + "x" + windowHeight.get(0) + " framebuffer="
+                            + " window=" + windowWidth.get(0) + "x" + windowHeight.get(0) + " pos="
+                            + windowX.get(0) + "," + windowY.get(0) + " framebuffer="
                             + app.getWindowWidth() + "x" + app.getWindowHeight());
                 }
             }
