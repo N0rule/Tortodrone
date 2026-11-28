@@ -2420,11 +2420,14 @@ public final class FireCatalogExport {
             var hierarchy = new ArrayList<Class<?>>();
             for (Class<?> c = value.getClass(); c != null && c != Object.class; c = c.getSuperclass()) hierarchy.add(c);
             Collections.reverse(hierarchy);
-            // getDeclaredFields() order is unspecified and changed between JVM runs, so the exported
-            // field list is sorted by name to keep an unchanged scene byte-identical on every import.
+            // The stock streamer reflects declared fields in class-file order, so that is the
+            // order the argument has to be written in. A name sort writes the fields in an order
+            // the client reads as different fields (TagConfig.tags/derived, Color4f r/g/b/a,
+            // ShapeConfig$Rectangle width/height) and its reader thread dies on the type clash.
+            // The class file is immutable, so its own field table also keeps an import stable.
             for (Class<?> c : hierarchy) {
                 var declared = new ArrayList<>(Arrays.asList(c.getDeclaredFields()));
-                declared.sort(Comparator.comparing(Field::getName));
+                declared.sort(streamOrder(c));
                 for (Field field : declared)
                     if (!Modifier.isStatic(field.getModifiers())
                             && !Modifier.isTransient(field.getModifiers())
@@ -2447,6 +2450,25 @@ public final class FireCatalogExport {
         } finally {
             visiting.remove(value);
         }
+    }
+
+    /**
+     * The stock streamer reflects a class's declared fields in class-file order, so the exported
+     * field list has to keep that order: sorted by name it writes fields the client reads as
+     * different fields (TagConfig.tags/derived, Color4f r/g/b/a, ShapeConfig$Rectangle
+     * width/height) and its reader thread dies on the type clash. Parsing the class file to get
+     * that order looked safer until the resource lookup turned out to resolve a *different* jar
+     * than the class the exporter actually holds (the install keeps both {@code .jar} and
+     * {@code .jarv} copies), so the reflected order is the one guaranteed to match the client.
+     * Stability across runs is checked by scripts/check-map-import-determinism.sh.
+     */
+    private static Comparator<Field> streamOrder(Class<?> type) {
+        var declared = new ArrayList<Field>();
+        for (Field field : type.getDeclaredFields())
+            if (!Modifier.isStatic(field.getModifiers())
+                    && !Modifier.isTransient(field.getModifiers())
+                    && !field.isSynthetic()) declared.add(field);
+        return Comparator.comparingInt(declared::indexOf);
     }
 
     private static int intField(Object value, String name) throws IOException {
