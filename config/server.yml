@@ -8,9 +8,7 @@ server-port: 47624
 max-clients: 16
 
 # --- Players ---
-# Maximum knights in one player party (1-16; four is the original game's party size). The stock
-# client draws at most eight portraits, so 4-8 is the useful range. This is admission policy
-# rather than a client constant: the client shows whoever joins.
+# Knights per party: default 4, the client renders eight at most.
 party-max-players: 4
 # Folder name under content/maps; the existing startup flow requires a town.
 startup-map: haven
