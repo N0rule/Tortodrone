@@ -23,7 +23,7 @@ Baseline: `main` at `3818f093` (0.44.3). Superseded: nothing.
 | 11 | ~99 % of enemies drop no loot | Fixed, Phase 1 (`45b93ded`) |
 | 13 | Green treasure boxes inert | Fixed, Phase 1 (`cfe6b92b`) |
 | 26 | Mineral crystals drop nothing | Refused, see Phase 1 notes |
-| 15 | Recon modules not interactable | Phase 2 (`01f6aa49`, `8252bca5`; imported, not seen on screen) |
+| 15 | Recon modules not interactable | Fixed, Phase 2 (`01f6aa49`, `8252bca5`; opened on screen by `explore-interact 384`, after the prop-command crash in `SceneEntities` was fixed) |
 | 21 | Snipes and Lab Slime Pet inert | Phase 2, refused in part: `Agent.behavior` has no data, Snipes needs a Haven source, the pet is in no bundled map |
 | 9 | Spike wall re-seals, softlock | Phase 4, not done: the cause is not established (see Phase 4 notes) |
 | 18 | Ironclaw rockets dead, boxes missing | Fixed, Phase 5 (`428d6a6c`, `eb3104af`): the trap's native UP action spawns the rocket `Bullet`; proven by `RocketBlockRocketsTest`, not seen on screen |
@@ -486,7 +486,7 @@ training and the lobby have no dungeon depth to record. Re-imports stay byte-ide
 `ScenePickupClaimsTest` owns it, but nothing here shows a bundled floor's placed coin being
 claimed end to end, and the Phase 0 re-import changed only which table spawns the embers.
 
-## Phase 2 — interaction and NPCs (`01f6aa49`, `8252bca5`; acceptance not verified on screen)
+## Phase 2 — interaction and NPCs (`01f6aa49`, `8252bca5`; recon module opened on screen)
 
 1. [x] Bind `PlaceableConfig$Prop/StatefulProp` carrying `ProjectXHandlerConfig$Interaction`
    and map `StartConversation`, `CreateItem`, `SetObjective`. Same work unlocks recon
@@ -499,8 +499,9 @@ claimed end to end, and the Phase 0 re-import changed only which table spawns th
    this phase (see the notes).
 
 Acceptance: interact with a recon module and with the Lab pet in one isolated graphical
-run. **Not met**: the recon-module half is implemented and imported, the Lab pet could not
-be located in any bundled map, and this environment cannot open a GL window at all.
+run. **Half met on screen**: `explore-interact 384` opens the Snarbolax arena's `Codex
+Snarbolax` module in the stock client (see the notes). The Lab pet half stays refused — it is
+in no bundled map.
 
 ### Phase 2 notes
 
@@ -566,21 +567,32 @@ and `Conditional`/`SpawnActor`/`FireEffect` interaction graphs are reported by c
 Everything unmapped is reported in `native/import-report.txt` with its native class, never
 approximated.
 
-**Not verified on screen, and the acceptance gap.** `scripts/graphical-test.sh
-explore-interact <scene-id>` now exists: it drives free movement as before, routes the knight
-to the scene's exported `SceneInteraction` entry, waits for the stock prompt
-(`Knight._actionEntity` = `EntityKey$Entry`), presses interact and requires the native
-`ConversationDialogInfo`. The probe compiles against the installed jars, but **no run of this
-scenario has completed**: the "Couldn't create window! / Failed to create display" failures first
-blamed here came from an inherited `LD_LIBRARY_PATH`, not from a missing GLX visual — with
-`env -u LD_LIBRARY_PATH`, `glxinfo -B` reports the Intel renderer and OpenGL 4.6, and the client
-does start. What that uncovered instead was the login abort and the name-ordered config fields
-(see "Beyond the report"). `explore-interact 337` now loads its floor (349 actors, prediction
-drift 0.00) and stops in the harness's own router with `No collision-walkable native route to
-Konway`, so the interaction itself is still proven only by `SceneInteractionTest` (synthetic
-geometry: prompt target, region, graph execution, conversation delivery, loader refusals) and by
-the import reports. Item #15 therefore stays short of "fixed" until a floor's prop interaction is
-actually opened in the client.
+**Acceptance met on screen (`explore-interact 384`).** `scripts/graphical-test.sh
+explore-interact <scene-id>` drives free movement, routes the knight to the scene's exported
+`SceneInteraction` entry, waits for the stock prompt (`Knight._actionEntity` =
+`EntityKey$Entry`), presses interact and requires the native `ConversationDialogInfo`. On the
+Snarbolax arena (384, the `Codex Snarbolax` module at 19.5,18.0, 36.7 units from the arrival
+point) the run reports `CHECK: stock client shows the native interaction prompt for entry 1849`
+and then `PASS: ... prompted the stock client and opened conversation
+m.monster_codex_snarbolax`, with `explore-384-interaction-prompt.png` and
+`explore-384-interaction-dialog.png` captured. Two harness faults had hidden this, and the third
+cause was a server defect:
+
+1. The router stopped at a hard ±320-cell (±80 unit) box, so a prop past that distance looked
+   unreachable (`No collision-walkable native route to Konway`). One shared search now sizes its
+   box from both endpoints and retries one margin wider.
+2. A native arrival can leave the pawn a fraction outside the walkable floor; a search started
+   there expands nowhere. The search now snaps onto the nearest walkable cell, and the walk logs
+   its route length, its waypoint progress and a fifteen-second stall with the position.
+3. **The interaction itself disconnected the client.** `SceneEntities.controllerCommand(String)`
+   mapped every matching interaction point through the authored command and then called
+   `findFirst()`, so a prop that carries only a graph (every imported recon module) mapped a null
+   and `Optional.of(null)` threw out of the scene delivery loop, which closed the socket. The
+   lookup is a plain loop that can answer null; `SceneInteractionTest` now pins both the
+   no-command and the forced-command answer.
+
+The scene 337 (`Ancient Generator`) module at 126.5,137.5 is reachable by the fixed router but
+its walk crosses the floor's monsters, so 384 is the scenario that carries this acceptance.
 
 ## Phase 3 — presentation
 
