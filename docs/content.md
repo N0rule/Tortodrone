@@ -580,6 +580,14 @@ difficulty band. Conversation missions complete on their closing comlink respons
 and the nine rank exchanges consume exactly their ingredient list through
 mission-service id 1.
 
+Missions are solo. A start request from a party with more than one member is refused
+before any route is created, answering "Missions need a solo party; leave your party
+first" instead of reaching the internal party gate that used to fail with "Opening
+mission party changed". The graphical `party-mission` scenario proves it from the stock
+client: eight knights form a party in Haven, a ninth invitation answers "The party is
+full", and the mission start returns that refusal. Party missions, matchmaking and
+shared objective progress are not served.
+
 `route.yml` imports the live `MissionGateSummary` capture: gate identity, colours,
 flags and the ordered wheels. A route is playable only when every wedge resolves to
 a bundled canonical scene, each floor has exactly one gate-completing elevator and

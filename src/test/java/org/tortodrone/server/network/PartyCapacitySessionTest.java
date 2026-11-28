@@ -13,6 +13,7 @@ import org.tortodrone.character.*;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.config.ServerSettings;
+import org.tortodrone.core.wire.EnumValue;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.WeaponCatalog;
 import org.tortodrone.protocol.*;
@@ -77,6 +78,11 @@ public final class PartyCapacitySessionTest {
                         refusal != null && refusal.contains("full"),
                         "the knight beyond the cap is told the party is full");
                 check(leader.party().members().size() == CAP, "nine knights share one party of nine");
+
+                String missionRefusal = leader.startMission("shadow_beast");
+                check(
+                        missionRefusal.contains("Missions need a solo party; leave your party first"),
+                        "a party mission start is refused with an instruction, not an internal error");
 
                 for (var player : players) player.travel(TRAINING);
                 var place = leader.place();
@@ -183,6 +189,25 @@ public final class PartyCapacitySessionTest {
 
         private boolean refused() {
             return socket.text().contains("full");
+        }
+
+        /** Addresses the mission gate start and returns every frame it answered with. */
+        String startMission(String mission) throws Exception {
+            socket.frames.clear();
+            world.townInvocation(new SessionDecoder.Invocation(
+                    SessionCodec.INVOCATION_OID,
+                    SessionCodec.MISSION_SERVICE,
+                    2,
+                    List.of(
+                            mission,
+                            new EnumValue("com.threerings.projectx.dungeon.data.DungeonCodes$Difficulty", 1),
+                            true,
+                            false,
+                            false,
+                            listener())));
+            long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(2000);
+            while (!socket.text().contains("solo party") && System.nanoTime() < deadline) Thread.sleep(20);
+            return socket.text();
         }
 
         void accept(int party) throws Exception {

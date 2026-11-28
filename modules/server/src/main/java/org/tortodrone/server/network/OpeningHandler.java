@@ -147,6 +147,17 @@ final class OpeningHandler {
         }
     }
 
+    /**
+     * Missions run in one private instance per knight, so a party start has to be refused up
+     * front with something the player can act on instead of the registry's internal gate error.
+     */
+    private void requireSoloParty() throws IOException {
+        var member = session.partyMember();
+        if (member == null) return;
+        if (session.sceneRegistry().parties().view(member).members().size() > 1)
+            throw new IOException("Missions need a solo party; leave your party first");
+    }
+
     /** Re-check readiness, reload the roster snapshot and reserve the solo gate. */
     private MissionRun preflightMissionRoute(String missionId, String difficulty) throws IOException {
         if (session.isClosed()
@@ -162,6 +173,7 @@ final class OpeningHandler {
                                 || session.membership().health().current() <= 0))
             throw new IOException("m.internal_error");
         if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
+        requireSoloParty();
         session.reloadProfile();
         session.loadOpeningCompletions();
         var progress = session.currentProfile().progress();
@@ -189,6 +201,7 @@ final class OpeningHandler {
                                 || session.membership().health().current() <= 0))
             throw new IOException("m.internal_error");
         if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
+        requireSoloParty();
         session.reloadProfile();
         session.loadOpeningCompletions();
         var progress = session.currentProfile().progress();
