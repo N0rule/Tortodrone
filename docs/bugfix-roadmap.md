@@ -159,6 +159,25 @@ opaque. It is usable for *values* and packet shapes we already model (a captured
 of 35,000 crowns / 500 energy for `Gear/Helm/Drake Scale Helm`, `GateSummary` configurations,
 item and combat observations), never for "which messages did we never implement".
 
+**Two blockers the first real graphical run exposed (2026-11-28).** Earlier acceptance was
+recorded as "nothing seen on screen", so these had never been reached:
+
+1. The entry town's place object id was `1`, the same id as the bootstrap `ServerObject`. The
+   stock client keeps one object per oid, so its place fetch for Haven was answered from that
+   cache with the `ServerObject` and the crowd place director died with
+   `ClassCastException: ServerObject cannot be cast to PlaceObject` before the town loaded.
+   Retail separates the two: the captured Haven session fetches the town place at oid 256 and
+   the `ServerObject` at oid 33 (`local/sniffed/evidence/protocol/`), and records `instanceId`
+   1 for the town. Template places now allocate from 7 upward (1..6 are the server,
+   configuration, invocation, exchange, mission and love-test objects) and `instanceId` comes
+   from the instance, not the place id.
+2. Config-object arguments stream their fields in **declaration order**, not in name order. The
+   scene exporter sorts each reflected field list by name for import determinism, which writes
+   `TagConfig.derived` where the client reads `tags` and vice versa; the client's reader thread
+   dies on `IllegalArgumentException: Can not set TagConfig field TagConfig.derived to
+   [Ljava.lang.String;` and the session drops with `m.disconnected`. Any switch, help bubble or
+   elevator whose config carries a `TagConfig` argument hits it.
+
 Behaviour the engine lacks, found while working rather than reported: party loot payout
 (native `TableSpawnPerMember`), native stats for wave and `/spawn` monsters (they spawn inert
 with zero health), interaction handlers, the chat/effect layer, a bullet actor, tile

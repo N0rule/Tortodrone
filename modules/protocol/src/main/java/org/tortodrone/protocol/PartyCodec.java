@@ -157,7 +157,7 @@ public final class PartyCodec extends WireWriter {
             out.writeShort(0); // Native party spawn is unset; the scene owns arrival.
             out.writeInt(mission ? 1 : 0);
             out.writeInt(scene.map().zone());
-            out.writeInt(scene.map().town() ? scene.oid() : 0); // depth, zone, instance
+            out.writeInt(scene.instanceId()); // depth, zone, instance
             // hasPickups enables the native quickbar/level HUD. Only a scene's own
             // vial/capsule catalogue counts; the global owned-item uses are not pickups.
             boolean pickups = scene.map().content().items().values().stream()
@@ -225,8 +225,7 @@ public final class PartyCodec extends WireWriter {
         if (before.map().zone() != after.map().zone())
             events.add(out ->
                     attribute(out, party, "zoneId", o -> value(o, after.map().zone())));
-        int beforeInstance = before.map().town() ? before.oid() : 0,
-                afterInstance = after.map().town() ? after.oid() : 0;
+        int beforeInstance = before.instanceId(), afterInstance = after.instanceId();
         if (beforeInstance != afterInstance)
             events.add(out -> attribute(out, party, "instanceId", o -> value(o, afterInstance)));
         int beforeDepth = before.hasMission() ? 1 : 0, afterDepth = after.hasMission() ? 1 : 0;

@@ -70,6 +70,11 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         }
 
         @Override
+        public int instanceId() {
+            return map.town() ? index + 1 : 0;
+        }
+
+        @Override
         public boolean hasTutorial() {
             return tutorial != null;
         }
@@ -257,10 +262,16 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     // Static places end before 138; player/trade objects start at 1000. Keep
     // active solo interior places and their party objects in disjoint ranges.
     /** Template places take the ids below the private-interior range, in allocation order. The
-     *  catalogue caps the configured instances at 128, so 1..139 holds every one of them; the
+     *  catalogue caps the configured instances at 128, so 7..139 holds every one of them; the
      *  former pin at 10 handed that id to whatever template booted first (the entry town) and
-     *  left the number meaningless. */
-    private static final int FIRST_INSTANCE_OID = 1, LAST_INSTANCE_OID = 139;
+     *  left the number meaningless.
+     *
+     * <p>The band starts after the framework objects, which own 1..6 (server, configuration,
+     * invocation, exchange, mission and love test). A place that took 1 aliased the server
+     * object: the client keeps one object per oid, so its place fetch for the entry town was
+     * answered from the cache with the ServerObject and the crowd place director aborted with
+     * a ClassCastException. */
+    private static final int FIRST_INSTANCE_OID = 7, LAST_INSTANCE_OID = 139;
 
     private int nextOid = FIRST_INSTANCE_OID;
 

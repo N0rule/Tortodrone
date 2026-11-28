@@ -149,7 +149,7 @@ public final class SceneCodec extends WireWriter {
             if (scene.map().town())
                 attribute(out, oid, "lastTownSceneId", o -> value(o, scene.map().id()));
             attribute(out, oid, "zoneId", o -> value(o, scene.map().zone()));
-            attribute(out, oid, "instanceId", o -> value(o, scene.map().town() ? scene.oid() : 0));
+            attribute(out, oid, "instanceId", o -> value(o, scene.instanceId()));
             attribute(out, oid, "zoneGeneralOid", o -> value(o, general));
             attribute(out, oid, "zoneTradeOid", o -> value(o, trade));
             attribute(out, oid, "location", o -> {

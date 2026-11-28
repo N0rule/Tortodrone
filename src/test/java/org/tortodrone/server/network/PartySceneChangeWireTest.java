@@ -56,8 +56,8 @@ public final class PartySceneChangeWireTest {
                     Integer.valueOf(after.map().zone()).equals(values.get("zoneId")),
                     "zone attribute is a boxed Integer");
             check(
-                    Integer.valueOf(after.oid()).equals(values.get("instanceId")),
-                    "town instance attribute is a boxed Integer");
+                    Integer.valueOf(after.instanceId()).equals(values.get("instanceId")),
+                    "town instance attribute is a boxed Integer and not the place object id");
             check(Boolean.FALSE.equals(values.get("hasPickups")), "pickup flag is a boxed Boolean");
             check(
                     values.containsKey("levelType") && values.get("levelType") instanceof Integer level && level == 3,

@@ -6,6 +6,10 @@ public interface SceneInstanceView {
 
     MapScene map();
 
+    /** The instance number the wire carries: a town reports its shard, every other place 0.
+     *  It is not the place object id, which is a framework-unique allocation. */
+    int instanceId();
+
     boolean hasTutorial();
 
     boolean hasMission();
