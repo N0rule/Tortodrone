@@ -141,6 +141,8 @@ public final class CombatRenderingCheck {
     private int windowRequestWidth = 1024, windowRequestHeight = 600;
     /** Requested window origin, or -1 to leave placement to the window manager. */
     private int windowRequestX = -1, windowRequestY = -1;
+    /** False when the stock client owns the window size, so nothing may pin it. */
+    private boolean windowPinSize = true;
 
     private boolean needleFacingReady, needleNormalSeen, needleChargedSeen;
     private float needleNormalFacing;
@@ -546,21 +548,24 @@ public final class CombatRenderingCheck {
                 .getDefaultScreenDevice()
                 .getDisplayMode();
         var window = windowGeometry(desktopMode);
-        var windowedMode = new com.threerings.opengl.util.DisplayMode(window.width(), window.height());
-        probe.windowRequestWidth = windowedMode.width;
-        probe.windowRequestHeight = windowedMode.height;
         probe.windowRequestX = window.x();
         probe.windowRequestY = window.y();
-        System.out.println("WINDOW: requested " + window.width() + "x" + window.height()
-                + (window.x() < 0 ? " centered" : " at " + window.x() + "," + window.y())
-                + " of " + desktopMode.getWidth() + "x" + desktopMode.getHeight()
-                + " (TORTODRONE_GFX_WINDOW=" + window.source() + ")");
-        com.threerings.projectx.client.ProjectXPrefs.b(
-                new com.threerings.projectx.client.ProjectXPrefs.d(windowedMode, false));
-        // ProjectXApp's constructor reads the preference and queues that display mode
-        // before this process can write it, so replace the queued mode explicitly. This
-        // makes the client create the windowed window from its first frame.
-        app.setDisplayMode(windowedMode);
+        if (window.width() > 0 && window.height() > 0) {
+            var windowedMode = new com.threerings.opengl.util.DisplayMode(window.width(), window.height());
+            probe.windowRequestWidth = windowedMode.width;
+            probe.windowRequestHeight = windowedMode.height;
+            System.out.println("WINDOW: requested " + window.width() + "x" + window.height()
+                    + (window.x() < 0 ? " placed by the window manager" : " at " + window.x() + "," + window.y())
+                    + " of " + desktopMode.getWidth() + "x" + desktopMode.getHeight()
+                    + " (TORTODRONE_GFX_WINDOW=" + window.source() + ")");
+            com.threerings.projectx.client.ProjectXPrefs.b(
+                    new com.threerings.projectx.client.ProjectXPrefs.d(windowedMode, false));
+            // ProjectXApp's constructor reads the preference and queues that display mode
+            // before this process can write it, so replace the queued mode explicitly. This
+            // makes the client create the windowed window from its first frame.
+            app.setDisplayMode(windowedMode);
+        } else System.out.println("WINDOW: the stock client chooses its own window (TORTODRONE_GFX_WINDOW=default)");
+        probe.windowPinSize = window.width() > 0 && window.height() > 0;
         var timer = new Timer(true);
         var pending = new AtomicBoolean();
         timer.scheduleAtFixedRate(
@@ -774,15 +779,18 @@ public final class CombatRenderingCheck {
     private record WindowGeometry(int width, int height, int x, int y, String source) {}
 
     /**
-     * Window geometry for an automated run. Two clients on one desktop should not cover each
-     * other, so the default docks the usual half-size window to the left edge and
-     * {@code TORTODRONE_GFX_WINDOW} moves it: {@code left}, {@code right}, {@code center} (let the
-     * window manager place it), {@code half} (half the desktop width at full height) or an exact
-     * {@code <width>x<height>[+<x>+<y>]} in desktop pixels.
+     * Window geometry for an automated run. The default leaves it to the stock client, whose own
+     * windowed default is 1024x600 and which the window manager presents as a normal floating
+     * window; that is exactly what the first graphical runs looked like. Two clients on one
+     * desktop then need {@code TORTODRONE_GFX_WINDOW} to move them apart: {@code left},
+     * {@code right}, {@code center} (let the window manager place it), {@code half} (half the
+     * desktop width at full height) or an exact {@code <width>x<height>[+<x>+<y>]} in desktop
+     * pixels. Every value except the default also pins the size so captures stay comparable.
      */
     private static WindowGeometry windowGeometry(java.awt.DisplayMode desktop) {
         String spec = System.getenv("TORTODRONE_GFX_WINDOW");
-        String value = spec == null || spec.isBlank() ? "left" : spec.trim().toLowerCase(java.util.Locale.ROOT);
+        String value = spec == null || spec.isBlank() ? "default" : spec.trim().toLowerCase(java.util.Locale.ROOT);
+        if (value.equals("default")) return new WindowGeometry(0, 0, -1, -1, "default");
         int half = desktop.getWidth() / 2;
         // Half the desktop keeps the whole viewport visible without filling the screen, and the
         // stock 1024x600 minimum keeps the HUD readable on smaller displays.
@@ -2522,20 +2530,26 @@ public final class CombatRenderingCheck {
             long now = System.nanoTime();
             if (!windowPrepared) {
                 windowPrepared = true;
-                // The launcher applied the half-screen windowed display mode before the
-                // window existed. Pin that exact size once: tiling window managers otherwise
-                // stretch it to their own tile, and the run then reports a different capture
-                // size than the one it asked for.
+                // An explicit TORTODRONE_GFX_WINDOW is applied by the launcher before the window
+                // exists; pin it once so a tiling window manager cannot stretch it and the run
+                // reports the capture size it asked for. The default leaves the stock client's
+                // own window alone, exactly like the first graphical runs.
                 long window = app.getWindow();
                 if (window != 0L) {
-                    if (GLFW.glfwGetWindowMonitor(window) != 0L)
-                        GLFW.glfwSetWindowMonitor(
-                                window, 0L, 0, 0, windowRequestWidth, windowRequestHeight, GLFW.GLFW_DONT_CARE);
-                    GLFW.glfwSetWindowSizeLimits(
-                            window, windowRequestWidth, windowRequestHeight, windowRequestWidth, windowRequestHeight);
-                    GLFW.glfwSetWindowSize(window, windowRequestWidth, windowRequestHeight);
-                    if (windowRequestX >= 0 && windowRequestY >= 0)
-                        GLFW.glfwSetWindowPos(window, windowRequestX, windowRequestY);
+                    if (windowPinSize) {
+                        if (GLFW.glfwGetWindowMonitor(window) != 0L)
+                            GLFW.glfwSetWindowMonitor(
+                                    window, 0L, 0, 0, windowRequestWidth, windowRequestHeight, GLFW.GLFW_DONT_CARE);
+                        GLFW.glfwSetWindowSizeLimits(
+                                window,
+                                windowRequestWidth,
+                                windowRequestHeight,
+                                windowRequestWidth,
+                                windowRequestHeight);
+                        GLFW.glfwSetWindowSize(window, windowRequestWidth, windowRequestHeight);
+                        if (windowRequestX >= 0 && windowRequestY >= 0)
+                            GLFW.glfwSetWindowPos(window, windowRequestX, windowRequestY);
+                    }
                     GLFW.glfwFocusWindow(window);
                     var windowWidth = BufferUtils.createIntBuffer(1);
                     var windowHeight = BufferUtils.createIntBuffer(1);

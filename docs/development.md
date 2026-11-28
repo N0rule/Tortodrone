@@ -171,47 +171,56 @@ setsid nohup env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore
 through the `sk-nopad` Steam launch wrapper (override with `SK_NOPAD`), ending when the game window
 is closed. Do not start it unattended.
 
-**Window size and position (`TORTODRONE_GFX_WINDOW`).** An automated run sizes the client window
-itself, because the stock client would otherwise pick its largest mode and open fullscreen. The
-default docks a `1024x600` window at the top-left corner so two runs can sit on one desktop:
+**Window size and position (`TORTODRONE_GFX_WINDOW`).** By default an automated run leaves the
+window to the stock client, exactly like the first graphical runs: the client opens its own
+windowed mode (its `ProjectXPrefs` default is 1024x600) and the compositor presents it as an
+ordinary floating window. That is the setting to keep unless you need two runs side by side.
 
 | Value | Window |
 | --- | --- |
-| unset or `left` | `max(1024, desktop/2)` x `max(600, desktop/2)` at `0,0` |
-| `right` | same size, top-right corner |
-| `center` | same size, origin left to the window manager (the old behaviour) |
-| `half` | half the desktop width at full height, top-left |
+| unset or `default` | the stock client's own window; nothing is overridden or pinned |
+| `left` | `max(1024, desktop/2)` x `max(600, desktop/2)` pinned at `0,0` |
+| `right` | same size pinned at the top-right corner |
+| `center` | same size, origin left to the window manager |
+| `half` | half the desktop width at full height, pinned at `0,0` |
 | `<w>x<h>` | exactly that size, origin left to the window manager |
 | `<w>x<h>+<x>+<y>` | exactly that size and position, in desktop pixels |
 
-`1024x600` is not arbitrary: below `1024` wide or `600` tall the client replaces the 3D view with
-`ui/hud_v2/interface_toosmall.dat` ("Window too small, please expand.") and stops drawing the
-scene, so a capture from a smaller window shows HUD over black. The harness cannot shrink that
-limit; on a 1920-wide desktop two side-by-side windows therefore overlap slightly at `1024` wide
-each, and `half` trades the notice for a true split.
+Every explicit value also pins the size (`glfwSetWindowSizeLimits` min = max) so a tiling
+compositor cannot stretch it and the run keeps the capture size it asked for; the default pins
+nothing, which is why the client's window behaves like any other floating window there.
 
-The geometry is applied before the first frame and pinned once the window exists, and both values
-are logged where the run reports its size:
+Below `1024x600` the client itself replaces the 3D view with `ui/hud_v2/interface_toosmall.dat`
+("Window too small, please expand.") and draws no scene, so a capture from a smaller window is HUD
+over black. `half` on a 1920-wide desktop lands under that limit; keep it for two windows at the
+cost of the render, or use `left`/`right` at 1024 wide and accept a small overlap.
+
+Every run states its geometry, so a capture's size is never a guess:
 
 ```
-WINDOW: requested 1024x600 at 0,0 of 1920x1080 (TORTODRONE_GFX_WINDOW=left)
-WINDOW: windowed=true window=1024x600 pos=0,0 framebuffer=1024x600
+WINDOW: the stock client chooses its own window (TORTODRONE_GFX_WINDOW=default)
+WINDOW: windowed=true window=930x996 pos=0,0 framebuffer=2400x1350
 ```
 
-A Wayland compositor is free to ignore the requested origin: under `niri` (this repo's desktop) a
-floating X11 window is usually placed by the compositor and a tiled one is stretched to its column,
-so trust the `pos=`/`window=` numbers in that line rather than the request. Captures always use the
-framebuffer size, so they match whatever the compositor settled on.
+Those numbers are from one run on this desktop: with the default the client and the compositor
+negotiate the window, so the size and even the framebuffer scale differ from machine to machine
+(here the framebuffer is wider than the window). An explicit value logs
+`WINDOW: requested <w>x<h> at <x>,<y> of <desktop> (TORTODRONE_GFX_WINDOW=...)` first.
+
+A Wayland compositor is free to ignore a requested origin: under `niri` (this repo's desktop) a
+floating X11 window is placed by the compositor and a tiled one is stretched to its column, so
+trust the `pos=`/`window=` numbers rather than the request.
 
 Two runs at once are still two isolated sessions, each with its own disposable account, server,
 ports and output directory; give the second one its own `TORTODRONE_GFX_WINDOW=right` and its own
 output directory, and expect the usual focus caveat below (only the focused client animates).
 
-Opt-in knobs, all off by default: `TORTODRONE_GFX_WINDOW` selects the window geometry described
-above, `TORTODRONE_GFX_TRACE=1` prints the `explore` scenario's
+Opt-in knobs, all off by default: `TORTODRONE_GFX_TRACE=1` prints the `explore` scenario's
 rendered-versus-authoritative drift every 250 ms, `TORTODRONE_GFX_LAG=<stallMs>:<intervalMs>[:<startDelayMs>]`
 inserts a loopback stall proxy, `TORTODRONE_GFX_JFR=<file>` records a JFR profile of the client and
 `TORTODRONE_GFX_INTERACTION_MESSAGE` pins the conversation an interaction scenario must open.
+`TORTODRONE_GFX_WINDOW` overrides the client window geometry (see above) and is the one knob worth
+setting when two runs share a desktop.
 
 A passing scenario is the only evidence for "seen on screen". Do not describe a scene as visually
 verified from content, codec or session tests, and do not claim a scenario passed without quoting

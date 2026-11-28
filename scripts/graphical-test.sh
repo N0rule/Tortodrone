@@ -43,9 +43,10 @@
 # game-dir defaults to $SPIRAL_KNIGHTS_DIR or the Linux Steam library path.
 # Extra --flags are appended to CheckCombatRendering for other checked-in modes.
 # Set TORTODRONE_SKIP_BUILD=1 to reuse the current deployment JAR.
-# Set TORTODRONE_GFX_WINDOW=left|right|center|half|<w>x<h>[+<x>+<y>] to size and dock the client
-# window; the default is the usual half-size window at the top-left corner, so two runs fit on one
-# desktop (see docs/development.md, "Window size and position").
+# The client window defaults to whatever the stock client opens (its own 1024x600 windowed mode).
+# Set TORTODRONE_GFX_WINDOW=left|right|center|half|<w>x<h>[+<x>+<y>] to size and dock it instead,
+# e.g. left for one run and right for a second on the same desktop
+# (see docs/development.md, "Window size and position").
 # The deployment defaults to dist/; set TORTODRONE_DEPLOYMENT to override it.
 #
 # Output layout (one directory per run, never reused):
