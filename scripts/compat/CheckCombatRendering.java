@@ -56,6 +56,7 @@ public final class CheckCombatRendering {
         boolean equipmentGroups = Arrays.asList(args).contains("--equipment-groups");
         boolean exploreOnly = Arrays.asList(args).contains("--explore-only");
         boolean exploreInteract = Arrays.asList(args).contains("--explore-interact");
+        boolean exploreExit = Arrays.asList(args).contains("--explore-exit");
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
@@ -350,6 +351,7 @@ public final class CheckCombatRendering {
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");
+                if (exploreExit) graphical.add("--explore-exit");
             } else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
             else if (trainingOnly)
@@ -448,7 +450,7 @@ public final class CheckCombatRendering {
                     partyHudOnly
                             ? 1500
                             : exploreOnly
-                                    ? (exploreInteract ? 300 : 120)
+                                    ? (exploreInteract || exploreExit ? 300 : 120)
                                     : playabilityOnly
                                             ? 240
                                             : rapidOnly

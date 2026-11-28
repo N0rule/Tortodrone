@@ -161,12 +161,16 @@ public final class CombatRenderingCheck {
     private boolean exploreOnly;
 
     private int exploreScene;
-    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract;
+    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract, exploreExit;
     private org.tortodrone.core.world.SceneContent.Entry exploreInteractionEntry;
     private List<float[]> exploreInteractionRoute = List.of();
     private int exploreInteractionStep;
     private boolean exploreInteractionPressed;
     private long exploreInteractionPressedAt;
+    private org.tortodrone.core.world.ScenePortals.Trigger exploreExitTrigger;
+    private List<float[]> exploreExitRoute = List.of();
+    private int exploreExitStep, exploreExitDestination;
+    private long exploreExitAt;
     private long exploreTravelAt, exploreStepAt;
     private long exploreDriftAt, lastProbeTickAt, focusLostAt, focusRequestedAt;
     private final boolean exploreTrace = System.getenv("TORTODRONE_GFX_TRACE") != null;
@@ -455,6 +459,8 @@ public final class CombatRenderingCheck {
         probe.exploreScene = exploreScene;
         probe.exploreInteract = Arrays.asList(args).contains("--explore-interact");
         if (probe.exploreInteract) probe.exploreOnly = true;
+        probe.exploreExit = Arrays.asList(args).contains("--explore-exit");
+        if (probe.exploreExit) probe.exploreOnly = true;
         probe.missionOnly = missionOnly;
         probe.freshOpening = Arrays.asList(args).contains("--opening-tutorial-only");
         probe.tutorialOnly = probe.freshOpening || Arrays.asList(args).contains("--tutorial-only");
@@ -1262,6 +1268,16 @@ public final class CombatRenderingCheck {
                 || app.GB()) return;
         var view = new View(app.Gx());
         if (view.PO() == null) return;
+        if (exploreExit && exploreExitDestination != 0 && view.sceneId() == exploreExitDestination) {
+            flags(view, 0);
+            capture("explore-" + exploreScene + "-exit-arrival");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " walked from the arrival point into exit portal "
+                    + exploreExitTrigger.id() + " and the stock client entered scene " + view.sceneId());
+            app.shutdown();
+            return;
+        }
         if (view.sceneId() != exploreScene) {
             if (!exploreTravelRequested) {
                 GLFW.glfwFocusWindow(app.getWindow());
@@ -1303,7 +1319,9 @@ public final class CombatRenderingCheck {
                     now / 1_000_000L);
             exploreDriftAt = now;
         }
-        if (exploreDirection < 4) {
+        // The exit walk drives the knight far further than this probe; a cramped interior
+        // would otherwise fail the free-movement gate before the route starts.
+        if (!exploreExit && exploreDirection < 4) {
             if (now - exploreStepAt > 1_200_000_000L) {
                 flags(view, 0);
                 capture("explore-" + exploreScene + "-step-" + exploreDirection);
@@ -1324,9 +1342,13 @@ public final class CombatRenderingCheck {
         var own = authoritative.get(app.CZ().pawnId);
         if (own == null) return;
         double moved = Math.hypot(own.tG().x - exploreFromX, own.tG().y - exploreFromY);
-        if (moved < 0.5)
+        if (!exploreExit && moved < 0.5)
             throw new AssertionError(
                     "Stock movement did not move the knight in scene " + exploreScene + " (" + moved + ")");
+        if (exploreExit) {
+            exploreExitTick(view, own, now);
+            return;
+        }
         if (exploreInteract) {
             // The prompt is the server's; this proves the native entry reaches the stock client.
             exploreInteractionTick(view, own, now);
@@ -5174,6 +5196,154 @@ public final class CombatRenderingCheck {
             throws Exception {
         pickRay.invoke(camera, Math.round(mouseX * scale), Math.round(mouseY * scale), pick);
         return plane.getIntersection(pick, FACE_POINT);
+    }
+
+    /**
+     * Walk from the arrival point into the scene's native exit portal. A completable floor
+     * connects the authored arrival to an authored exit through imported collision, so this
+     * drives the stock controller along a route the server's own collision map accepts, then
+     * requires the portal to fire: the client ending up in the destination scene.
+     */
+    private void exploreExitTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
+        if (exploreExitDestination != 0) {
+            moveToward(view, 0, 0, false);
+            if (now - exploreExitAt > 30_000_000_000L)
+                throw new AssertionError("exit portal " + exploreExitTrigger.id() + " in scene " + exploreScene
+                        + " never sent the client to scene " + exploreExitDestination);
+            return;
+        }
+        if (exploreExitTrigger == null) {
+            var map = SceneCatalog.load(Path.of("content/maps")).scene(exploreScene);
+            var triggers = new ArrayList<>(map.portals().triggers());
+            if (triggers.isEmpty())
+                throw new AssertionError("scene " + exploreScene + " exports no native exit portal");
+            triggers.sort(java.util.Comparator.comparingDouble(
+                    t -> Math.hypot((t.minX() + t.maxX()) / 2 - own.tG().x, (t.minY() + t.maxY()) / 2 - own.tG().y)));
+            var unreachable = new ArrayList<String>();
+            for (var trigger : triggers) {
+                var route = routeToExit(map, own.tG().x, own.tG().y, trigger);
+                if (route.isEmpty()) {
+                    unreachable.add(trigger.id() + "->" + trigger.destination());
+                    continue;
+                }
+                exploreExitTrigger = trigger;
+                exploreExitRoute = route;
+                exploreExitStep = 0;
+                System.out.println("CHECK: exit portal " + trigger.id() + " to scene " + trigger.destination()
+                        + " reachable in " + route.size() + " waypoints"
+                        + (unreachable.isEmpty() ? "" : "; unreachable exits " + unreachable));
+                return;
+            }
+            throw new AssertionError("No collision-walkable native route from the arrival point to any of the "
+                    + triggers.size() + " exit portals in scene " + exploreScene + " " + unreachable);
+        }
+        var trigger = exploreExitTrigger;
+        if (exploreExitStep < exploreExitRoute.size()) {
+            var point = exploreExitRoute.get(exploreExitStep);
+            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            if (Math.hypot(dx, dy) < .30) {
+                exploreExitStep++;
+                moveToward(view, 0, 0, false);
+            } else moveToward(view, dx, dy, true);
+            return;
+        }
+        if (!trigger.intersects(own.tG().x, own.tG().y)) {
+            if (exploreExitStep++ > 4_000)
+                throw new AssertionError("exit portal " + trigger.id() + " never reached in scene " + exploreScene);
+            float centerX = (trigger.minX() + trigger.maxX()) / 2, centerY = (trigger.minY() + trigger.maxY()) / 2;
+            moveToward(view, centerX - own.tG().x, centerY - own.tG().y, true);
+            return;
+        }
+        moveToward(view, 0, 0, false);
+        exploreExitDestination = trigger.destination();
+        exploreExitAt = now;
+        capture("explore-" + exploreScene + "-in-exit-portal");
+        System.out.println("CHECK: knight stands inside exit portal " + trigger.id()
+                + "; waiting for the server to move it to scene " + trigger.destination());
+    }
+
+    /**
+     * Same walkability search as {@link #routeTo}, but the goal portal's sensor is a legal
+     * destination instead of an obstacle, and the route ends inside it.
+     */
+    private static List<float[]> routeToExit(
+            org.tortodrone.core.world.MapScene map,
+            float x,
+            float y,
+            org.tortodrone.core.world.ScenePortals.Trigger goal) {
+        record Cell(int x, int y) {
+            float wx() {
+                return x * .25f;
+            }
+
+            float wy() {
+                return y * .25f;
+            }
+        }
+        float goalX = (goal.minX() + goal.maxX()) / 2, goalY = (goal.minY() + goal.maxY()) / 2;
+        Cell start = new Cell(Math.round(x * 4), Math.round(y * 4));
+        var previous = new HashMap<Cell, Cell>();
+        var pending = new ArrayDeque<Cell>();
+        previous.put(start, null);
+        pending.add(start);
+        Cell end = null;
+        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!pending.isEmpty()) {
+            Cell here = pending.removeFirst();
+            if (goal.intersects(here.wx(), here.wy()) || Math.hypot(here.wx() - goalX, here.wy() - goalY) <= .5) {
+                end = here;
+                break;
+            }
+            for (var d : directions) {
+                Cell next = new Cell(here.x() + d[0], here.y() + d[1]);
+                float nx = next.wx(), ny = next.wy();
+                if (Math.abs(next.x()) > 320
+                        || Math.abs(next.y()) > 320
+                        || previous.containsKey(next)
+                        || !map.collision().walkable(nx, ny)
+                        || map.portals().triggers().stream().anyMatch(t -> !t.equals(goal) && t.intersects(nx, ny)))
+                    continue;
+                previous.put(next, here);
+                pending.addLast(next);
+            }
+        }
+        if (end == null) return List.of();
+        var cells = new ArrayList<Cell>();
+        for (Cell p = end; p != null; p = previous.get(p)) cells.add(p);
+        Collections.reverse(cells);
+        var result = new ArrayList<float[]>();
+        float px = x, py = y;
+        for (int i = 1; i < cells.size(); ) {
+            int far = i;
+            for (int j = i; j < cells.size(); j++) {
+                Cell candidate = cells.get(j);
+                if (Math.hypot(candidate.wx() - px, candidate.wy() - py) > 1.25
+                        || !map.collision().walkableSegment(px, py, candidate.wx(), candidate.wy())
+                        || !clearOfOtherPortals(map, goal, px, py, candidate.wx(), candidate.wy())) break;
+                far = j;
+            }
+            Cell point = cells.get(far);
+            result.add(new float[] {point.wx(), point.wy()});
+            px = point.wx();
+            py = point.wy();
+            i = far + 1;
+        }
+        return List.copyOf(result);
+    }
+
+    private static boolean clearOfOtherPortals(
+            org.tortodrone.core.world.MapScene map,
+            org.tortodrone.core.world.ScenePortals.Trigger goal,
+            float ax,
+            float ay,
+            float bx,
+            float by) {
+        int steps = Math.max(1, (int) Math.ceil(Math.hypot(bx - ax, by - ay) / .05));
+        for (int i = 0; i <= steps; i++) {
+            float f = (float) i / steps, x = ax + (bx - ax) * f, y = ay + (by - ay) * f;
+            for (var t : map.portals().triggers()) if (!t.equals(goal) && t.intersects(x, y)) return false;
+        }
+        return true;
     }
 
     private static List<float[]> routeTo(
