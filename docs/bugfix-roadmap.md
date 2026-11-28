@@ -1237,6 +1237,13 @@ Traps when importing:
 
 ## Plan revisions
 
+- `bd294fc8`, `9b34a9dd` — Phase 9 opened with two coverage floors (`terminal_1` 327 and
+  `jigsaw_valley_the_jade_tangle` 376) and, more importantly, with the zone question answered
+  from evidence instead of a typed pair: `zone-name` is the scene's own name key and
+  `zone-id` is `ZoneUtil.qualifyZoneId(2, levelId)` for the reference level row that serves
+  the scene. 442 has no such row and is refused; 349/374 are refused by the exporter; 328,
+  330, 361 and 281 each add one unsupported leaf the bundled reports do not carry. Neither
+  batch has graphical acceptance — no GLX here.
 - `c58130e6`, `6a79c2c7`, `d54b49d4`, `ed0e0fd9` — Phase 0 closed. Table sampling, YAML key
   order and reflected field order were three separate sources of drift; the staged map is
   re-imported and its per-map `mechanics.yml` is reconciled away.
