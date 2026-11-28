@@ -36,9 +36,11 @@
 #                   arrival point into the scene's native exit portal and require
 #                   the client to enter the destination scene
 #   manual          disposable server + fullscreen interactive client, auto-logged
-#                   in with the owner's Steam launch wrapper (sk-nopad); only for
-#                   the owner, close the game window to end the session
+#                   in; only for the owner, close the game window to end the session
 #   list            print the scenarios
+#
+# Every client this script starts, automated or manual, runs through the owner's
+# sk-nopad launch wrapper (override the path with SK_NOPAD).
 #
 # game-dir defaults to $SPIRAL_KNIGHTS_DIR or the Linux Steam library path.
 # Extra --flags are appended to CheckCombatRendering for other checked-in modes.

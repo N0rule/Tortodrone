@@ -335,18 +335,6 @@ public final class CheckCombatRendering {
 
             var graphical = new ArrayList<>(base);
             graphical.addAll(List.of("CombatRenderingCheck", endpoint, publicKey.toString(), outputDir.toString()));
-            if (manual) {
-                // The owner's Steam launch option is "sk-nopad %command%": the wrapper hides
-                // evdev devices GLFW would mistake for controllers and re-execs the client.
-                Path wrapper = Path.of(System.getenv()
-                        .getOrDefault("SK_NOPAD", System.getProperty("user.home") + "/.local/bin/sk-nopad"));
-                if (Files.isExecutable(wrapper)) {
-                    graphical.add(0, wrapper.toString());
-                    System.out.println("MANUAL: launch wrapper " + wrapper);
-                } else
-                    System.out.println(
-                            "MANUAL: launcher wrapper not found at " + wrapper + "; starting the client directly");
-            }
             if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
@@ -551,6 +539,7 @@ public final class CheckCombatRendering {
         System.out.println("MANUAL: control scheme WASD_MOVE");
     }
 
+    /** The client's own launch, prefixed by the owner's {@code sk-nopad} wrapper for every run. */
     private static List<String> graphicsBase(Path game, Path app, Path sandbox) {
         var base = new ArrayList<>(List.of(
                 ClientCheckHarness.executable("java"),
@@ -572,6 +561,15 @@ public final class CheckCombatRendering {
         // Opt-in JFR profile for attributing a client freeze outside the probe's own work.
         String jfr = System.getenv("TORTODRONE_GFX_JFR");
         if (jfr != null) base.add("-XX:StartFlightRecording=filename=" + jfr + ",settings=profile,dumponexit=true");
+        // The owner's Steam launch option is "sk-nopad %command%": the wrapper hides the evdev
+        // devices GLFW would mistake for controllers and re-execs the client, so a hand-driven
+        // session and an automated run see the same input devices.
+        Path wrapper = Path.of(
+                System.getenv().getOrDefault("SK_NOPAD", System.getProperty("user.home") + "/.local/bin/sk-nopad"));
+        if (Files.isExecutable(wrapper)) {
+            base.add(0, wrapper.toString());
+            System.out.println("LAUNCH: client wrapper " + wrapper);
+        } else System.out.println("LAUNCH: client wrapper missing at " + wrapper + "; starting the client directly");
         return base;
     }
 

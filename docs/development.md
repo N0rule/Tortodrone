@@ -167,9 +167,21 @@ setsid nohup env -u LD_LIBRARY_PATH DISPLAY=:0 scripts/graphical-test.sh explore
   "/path/to/Spiral Knights" /tmp/gfx-337 > /tmp/gfx-337.log 2>&1 < /dev/null &
 ```
 
-`manual` is the owner's interactive variant: disposable server, fullscreen client, auto-logged in
-through the `sk-nopad` Steam launch wrapper (override with `SK_NOPAD`), ending when the game window
-is closed. Do not start it unattended.
+`manual` is the owner's interactive variant: disposable server, fullscreen client, auto-logged in,
+ending when the game window is closed. Do not start it unattended.
+
+Every client the harness starts — an automated scenario, its peer, an opening reconnect, and the
+owner's `manual` session — goes through `/home/n0rule/.local/bin/sk-nopad`, the same wrapper as the
+owner's Steam launch option `sk-nopad %command%`; it hides the evdev devices GLFW would mistake for
+controllers, so a hand-driven session and an automated run see the same input devices. Override the
+path with `SK_NOPAD`. A run says which wrapper it used:
+
+```
+LAUNCH: client wrapper /home/n0rule/.local/bin/sk-nopad
+```
+
+A missing wrapper is reported (`LAUNCH: client wrapper missing at ...`) and the client starts
+directly, which is fine for a headless check but drifts from the owner's runtime.
 
 **Window size and position (`TORTODRONE_GFX_WINDOW`).** By default an automated run leaves the
 window to the stock client, exactly like the first graphical runs: the client opens its own
