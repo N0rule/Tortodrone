@@ -76,6 +76,14 @@ public final class MissionFloorSessionTest {
                 var run = scene(session).run();
                 check(run != null && run.floor() == 0, "the live run starts on the lobby floor");
                 int party = party(session);
+                // The mission HUD's whole goal display is the one native o.<id> line, so it has
+                // to ride on the bar and leave with the run; there is no per-floor objective text.
+                session.syncMissionObjective();
+                session.publishObjectives();
+                await(() -> socket.text().contains("%mission:o.shadow_beast"), 5_000);
+                check(
+                        socket.text().contains("%mission:o.shadow_beast"),
+                        "the run publishes the mission's own objective bullet");
 
                 advance(session, party, 0.5f, 17.5f);
                 check(portalDestination(session).run().floor() == 1, "the lobby elevator advances to the first level");
@@ -96,6 +104,13 @@ public final class MissionFloorSessionTest {
                         characters.worldProfile(knight.name(), 1).equals(before),
                         "the second intermediate floor grants no settlement");
                 enterNext(session, registry);
+                int floorMark = socket.text().length();
+                session.syncMissionObjective();
+                session.publishObjectives();
+                await(() -> socket.text().length() > floorMark, 5_000);
+                check(
+                        socket.text().substring(floorMark).contains("%mission:o.shadow_beast"),
+                        "the objective bullet is still published on the second floor");
 
                 advance(session, party, 50.5f, 104.5f);
                 check(portalDestination(session).run().floor() == 3, "the second level advances to the final floor");
@@ -121,10 +136,20 @@ public final class MissionFloorSessionTest {
                 check(
                         socket.text().contains("com.threerings.projectx.mission.data.MissionCompleteDialogInfo"),
                         "the client receives the mission completion dialog");
+
                 session.interiorPartyInvocation(report(party, true));
                 check(
                         characters.worldProfile(knight.name(), 1).equals(after),
                         "a late report cannot settle the mission twice");
+                enterNext(session, registry);
+                int clearedMark = socket.text().length();
+                session.syncMissionObjective();
+                session.publishObjectives();
+                await(() -> socket.text().length() > clearedMark, 5_000);
+                var cleared = socket.text().substring(clearedMark);
+                check(
+                        cleared.contains("objectives") && !cleared.contains("%mission:o.shadow_beast"),
+                        "the mission objective leaves the bar once the run is over and the knight is back in town");
             }
             System.out.println(
                     "PASS: Shadow Beast runs lobby -> Path -> Ruins -> Snarbolax through native elevators and settles exactly once");
