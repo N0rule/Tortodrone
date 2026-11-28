@@ -33,7 +33,7 @@ public final class SceneInteractionTest {
                 0,
                 new StarterCatalog.Model("Character/PC/Default", Map.of()));
         var content = new SceneContent(
-                List.of(interaction(
+                List.of(forced("4923", 20, 0, "activate"), interaction(
                         "3977",
                         5,
                         0,
@@ -72,6 +72,14 @@ public final class SceneInteractionTest {
         entities.advance(now, List.of(player));
         check(delivered.size() == 1, "a knight that is not in the scene starts no conversation");
         check(!entities.interact("1234", 431, now), "an address with no interaction point is refused");
+        // The recon module carries only a graph, so its entry forces no client command. A plain
+        // Optional could not answer that null and threw out of the delivery loop instead.
+        check(
+                entities.controllerCommand("3977") == null,
+                "a prop with no ForceClientAction answers no controller command");
+        check(
+                "activate".equals(entities.controllerCommand("4923")),
+                "a prop with a ForceClientAction answers its authored command");
 
         loaderRefusals();
         System.out.println(
@@ -117,6 +125,24 @@ public final class SceneInteractionTest {
             }
             check(refused, "an incomplete or unwireable interaction point is refused: " + refusal.keySet());
         }
+    }
+
+    /** The same prop with the native ForceClientAction prompt instead of a server-side graph. */
+    private static SceneContent.Entry forced(String key, float x, float y, String command) {
+        var fields = new TreeMap<String, String>();
+        fields.put("kind", "SceneInteraction");
+        fields.put("config", "Dynamic/Gates/Control Panel (Mission)");
+        fields.put("source-key", key);
+        fields.put("handler-index", "0");
+        fields.put("interaction-action", "Interact");
+        fields.put("interaction-expansion", "0");
+        fields.put("interaction-command", command);
+        fields.put("radius", ".49");
+        fields.put("shape", "Circle");
+        fields.put("x", Float.toString(x));
+        fields.put("y", Float.toString(y));
+        fields.put("rotation", "0");
+        return new SceneContent.Entry(key, x, y, 0, new SceneContent.Spec(fields));
     }
 
     private static SceneContent.Entry interaction(String key, float x, float y, String graph) {

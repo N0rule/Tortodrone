@@ -940,11 +940,11 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     /** The native controller command one addressed prop entry forces, or null. */
     String controllerCommand(String entryKey) {
-        return interactionPoints.stream()
-                .filter(point -> point.key().equals(entryKey))
-                .map(point -> controllerCommand(point.spec()))
-                .findFirst()
-                .orElse(null);
+        // A plain Optional cannot carry a null command, and every prop without an authored
+        // ForceClientAction has none: the mapped stream threw instead of answering null.
+        for (var point : interactionPoints)
+            if (point.key().equals(entryKey)) return controllerCommand(point.spec());
+        return null;
     }
 
     private static String controllerCommand(SceneContent.Spec spec) {
