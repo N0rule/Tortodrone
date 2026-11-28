@@ -170,7 +170,12 @@ public final class CombatRenderingCheck {
     private boolean exploreOnly;
 
     private int exploreScene;
-    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract, exploreExit;
+    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract, exploreExit, exploreBreak;
+    private int exploreBreakTarget;
+    private String exploreBreakName = "";
+    private List<float[]> exploreBreakRoute = List.of();
+    private int exploreBreakStep;
+    private long exploreBreakAt;
     private org.tortodrone.core.world.SceneContent.Entry exploreInteractionEntry;
     private List<float[]> exploreInteractionRoute = List.of();
     private int exploreInteractionStep;
@@ -471,6 +476,8 @@ public final class CombatRenderingCheck {
         probe.exploreScene = exploreScene;
         probe.exploreInteract = Arrays.asList(args).contains("--explore-interact");
         if (probe.exploreInteract) probe.exploreOnly = true;
+        probe.exploreBreak = Arrays.asList(args).contains("--explore-break");
+        if (probe.exploreBreak) probe.exploreOnly = true;
         probe.exploreExit = Arrays.asList(args).contains("--explore-exit");
         if (probe.exploreExit) probe.exploreOnly = true;
         probe.missionOnly = missionOnly;
@@ -1436,6 +1443,10 @@ public final class CombatRenderingCheck {
             exploreInteractionTick(view, own, now);
             return;
         }
+        if (exploreBreak) {
+            exploreBreakTick(view, own, now);
+            return;
+        }
         var rendered = view.PO().acU();
         double drift = Math.hypot(rendered.tG().x - own.tG().x, rendered.tG().y - own.tG().y);
         if (drift > .25) throw new AssertionError("Scene " + exploreScene + " prediction drift " + drift);
@@ -1540,6 +1551,55 @@ public final class CombatRenderingCheck {
         }
         if (now - exploreInteractionPressedAt > 10_000_000_000L)
             throw new AssertionError("interaction on entry " + entry.key() + " opened no native conversation");
+    }
+
+    /**
+     * Walk to the scene's nearest breakable block and swing. The block is the server's; a hit that
+     * destroys it must take the same block out of the stock client's world.
+     */
+    private void exploreBreakTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
+        if (exploreBreakTarget == 0) {
+            var target = authoritative.values().stream()
+                    .filter(a -> a.MX() != null && a.MX().getName().startsWith("Block/Breakable/"))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .orElseThrow(() -> new AssertionError("scene " + exploreScene + " places no breakable block"));
+            exploreBreakTarget = target.vD();
+            exploreBreakName = target.MX().getName();
+            var map = SceneCatalog.load(Path.of("content/maps")).scene(exploreScene);
+            exploreBreakRoute = routeTo(map, own.tG().x, own.tG().y, target.tG().x, target.tG().y);
+            exploreBreakAt = now;
+            capture("explore-" + exploreScene + "-break-before");
+            System.out.println("CHECK: breakable " + exploreBreakName + " at " + target.tG() + ", route "
+                    + exploreBreakRoute.size() + " waypoints");
+            return;
+        }
+        var target = authoritative.get(exploreBreakTarget);
+        if (target == null) {
+            capture("explore-" + exploreScene + "-break-after");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " breakable " + exploreBreakName
+                    + " left the stock client's world on the knight's own hit");
+            app.shutdown();
+            return;
+        }
+        // A block on a bush floor that never breaks is the failure report 24 describes.
+        if (now - exploreBreakAt > 90_000_000_000L)
+            throw new AssertionError("breakable " + exploreBreakName + " at " + target.tG() + " survived; knight at "
+                    + own.tG() + " distance " + Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y));
+        double distance = Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y);
+        if (distance > 1.4 && exploreBreakStep < exploreBreakRoute.size()) {
+            var point = exploreBreakRoute.get(exploreBreakStep);
+            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            if (Math.hypot(dx, dy) < .30) exploreBreakStep++;
+            else moveToward(view, dx, dy, true);
+            return;
+        }
+        // Face the block and swing: the stock controller owns the attack, the server owns the hit.
+        float dx = target.tG().x - own.tG().x, dy = target.tG().y - own.tG().y;
+        moveToward(view, dx, dy, false);
+        boolean swing = (now - exploreBreakAt) % 1_200_000_000L < 220_000_000L;
+        flags(view, swing ? 4 : 0);
     }
 
     /** Start the imported Shadow Beast mission through the native service and read the lobby bar. */

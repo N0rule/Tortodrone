@@ -35,6 +35,8 @@
 #   explore-exit <id>  same, then walk the imported collision route from the
 #                   arrival point into the scene's native exit portal and require
 #                   the client to enter the destination scene
+#   explore-break <id>  same, then walk to the scene's nearest breakable block,
+#                   swing and require the stock client to drop it from the world
 #   party-mission   headless party knights join the real client until the party is
 #                   full (--party-bots, seven by default), a further invitation must
 #                   hit the admission cap, and a mission start with that party must
@@ -90,14 +92,14 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|party-mission|explore|explore-interact|explore-exit|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|manual)
             scenario=$arg
             ;;
         --*)
             extra+=("$arg")
             ;;
         *)
-            if { [ "$scenario" = explore ] || [ "$scenario" = explore-interact ] || [ "$scenario" = explore-exit ]; } && [ -z "$scene" ] && [[ $arg =~ ^[0-9]+$ ]]; then
+            if { [ "$scenario" = explore ] || [ "$scenario" = explore-interact ] || [ "$scenario" = explore-exit ] || [ "$scenario" = explore-break ]; } && [ -z "$scene" ] && [[ $arg =~ ^[0-9]+$ ]]; then
                 scene=$arg
             elif [ -z "$game" ]; then
                 game=$arg
@@ -130,7 +132,7 @@ case $scenario in
     playability) scenario_flags=(--playability-only) ;;
     rapid) scenario_flags=(--rapid-only) ;;
     party-hud) scenario_flags=(--party-hud-only --party-bots=7) ;;
-    explore|explore-interact|explore-exit)
+    explore|explore-interact|explore-exit|explore-break)
         if [ -z "$scene" ]; then
             echo "graphical-test: $scenario needs a numeric scene id, e.g. scripts/graphical-test.sh explore 398" >&2
             exit 2
@@ -138,6 +140,7 @@ case $scenario in
         scenario_flags=(--explore-only "--scene=$scene")
         [ "$scenario" = explore-interact ] && scenario_flags+=(--explore-interact)
         [ "$scenario" = explore-exit ] && scenario_flags+=(--explore-exit)
+        [ "$scenario" = explore-break ] && scenario_flags+=(--explore-break)
         ;;
     party-mission) scenario_flags=(--party-mission-only --party-bots=7) ;;
     manual) scenario_flags=(--manual) ;;
