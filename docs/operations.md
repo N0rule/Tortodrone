@@ -23,7 +23,7 @@ webui-enabled: true
 webui-public-url: 0.0.0.0
 webui-tls-mode: http
 max-clients: 16
-party-max-players: 8
+party-max-players: 4
 log-mode: normal
 log-max-mib: 10
 log-retention: 5

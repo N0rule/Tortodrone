@@ -21,8 +21,8 @@ public record ServerSettings(
         org.tortodrone.core.config.WebSettings webui) {
     /** Printed once in the chat log when a knight first enters the world after login; empty disables it. */
     public static final String DEFAULT_WELCOME_MESSAGE = "Welcome to Tortodrone!";
-    /** Stock client slot count; a smaller value only narrows admission. */
-    public static final int DEFAULT_PARTY_MAX_PLAYERS = org.tortodrone.core.party.PartyView.CAPACITY;
+    /** Stock parties are four; the client draws more, so only the default follows the original. */
+    public static final int DEFAULT_PARTY_MAX_PLAYERS = 4;
 
     public ServerSettings(
             String bind,

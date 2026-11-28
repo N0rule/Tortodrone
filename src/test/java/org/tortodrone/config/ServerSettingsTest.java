@@ -245,6 +245,9 @@ public final class ServerSettingsTest {
             }
             Path fresh = home.resolve("fresh-defaults.yml");
             check(ServerSettings.read(fresh).partyMaxPlayers() == 4, "the shipped party cap is four knights");
+            check(
+                    ServerSettings.read(Path.of("config/server.yml")).partyMaxPlayers() == 4,
+                    "the shipped config file keeps the original four-knight party");
             Path policy = home.resolve("party.yml");
             Files.writeString(policy, "party-max-players: 2\n");
             check(ServerSettings.read(policy).partyMaxPlayers() == 2, "the party cap is configurable");
