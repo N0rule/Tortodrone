@@ -4461,16 +4461,17 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (!partyCapConfirm.done) {
-                if (now - started > 20_000_000_000L) throw new AssertionError("A ninth party invitation got no answer");
+                if (now - started > 20_000_000_000L)
+                    throw new AssertionError("An invitation beyond the party cap got no answer");
                 return;
             }
             // The stock client prefixes an unanswered message key with "~"; the server's refusal
             // text arrives verbatim after it.
             if (partyCapConfirm.reason == null
                     || !partyCapConfirm.reason.replace("~", "").trim().equals("The party is full"))
-                throw new AssertionError("Party cap did not refuse the ninth invitation: " + partyCapConfirm.reason);
-            System.out.println("CHECK: the ninth invitation is refused with \"The party is full\" at " + (partyBots + 1)
-                    + " knights");
+                throw new AssertionError("The party cap did not refuse the next invitation: " + partyCapConfirm.reason);
+            System.out.println("CHECK: an invitation beyond the " + (partyBots + 1)
+                    + "-knight party is refused with \"The party is full\"");
             started = now;
             stage = 2;
             return;
@@ -4503,7 +4504,7 @@ public final class CombatRenderingCheck {
         finishImages();
         passed = done = true;
         System.out.println("PASS: " + (partyBots + 1)
-                + "-knight party in the stock client, the ninth invitation refused, and the mission start answered \""
+                + "-knight party in the stock client, the next invitation refused, and the mission start answered \""
                 + partyMissionConfirm.reason + "\"");
         app.shutdown();
     }
