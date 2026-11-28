@@ -172,11 +172,35 @@ recorded as "nothing seen on screen", so these had never been reached:
    configuration, invocation, exchange, mission and love-test objects) and `instanceId` comes
    from the instance, not the place id.
 2. Config-object arguments stream their fields in **declaration order**, not in name order. The
-   scene exporter sorts each reflected field list by name for import determinism, which writes
+   scene exporter sorted each reflected field list by name for import determinism, which writes
    `TagConfig.derived` where the client reads `tags` and vice versa; the client's reader thread
    dies on `IllegalArgumentException: Can not set TagConfig field TagConfig.derived to
    [Ljava.lang.String;` and the session drops with `m.disconnected`. Any switch, help bubble or
-   elevator whose config carries a `TagConfig` argument hits it.
+   elevator whose config carries a `TagConfig` argument hits it. The exporter now keeps the
+   reflected declaration order (`5a57d92a`) and six maps are re-imported with corrected
+   `native/bindings.json`: `ancient_generator`, `jigsaw_valley_the_jade_tangle`, the three
+   `shadow_wildwoods` floors and `terminal_1`. Twelve maps still carry name-ordered fields:
+   `ironclaw_assembly`, `ironclaw_workshop` and `rescue_camp_state_2` were refused because their
+   re-import also rewrites actors/portals/npc YAML (their staged sources drifted from the shipped
+   map), and `crash_site`, `hall_of_heroes`, `laboratory`, `mission_lobby`, `haven`, `arcade`,
+   `bazaar`, `garrison`, `rescue_camp`, `advanced_training` keep no `native/compile-report.txt`,
+   which is where a rebuild reads a map's `zone-id`/`zone-name`; those ten need their zone
+   identity recovered before they can be re-imported without inventing it.
+
+**First real client-visible acceptance (2026-11-28).** With the place-id fix and the
+re-imported bindings, `scripts/graphical-test.sh explore 337` passes against the unmodified
+client on the owner's desktop display:
+
+```
+CHECK: native scene travel to 337
+CHECK: scene 337 loaded at [0.5, 0.5]
+PASS: native scene 337 loaded and the controlled knight moved freely (1.98 units, drift 0.00)
+```
+
+`explore-interact 337` gets as far as loading the floor (349 actors, prediction drift 0.00) and
+then stops in the harness's own router: `AssertionError: No collision-walkable native route to
+Konway`, i.e. the imported floor's collision does not connect the arrival point to the authored
+prop interaction. That is the next thing to look at, not a client-visible refusal.
 
 Behaviour the engine lacks, found while working rather than reported: party loot payout
 (native `TableSpawnPerMember`), native stats for wave and `/spawn` monsters (they spawn inert
