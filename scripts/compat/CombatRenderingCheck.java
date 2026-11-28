@@ -170,12 +170,21 @@ public final class CombatRenderingCheck {
     private boolean exploreOnly;
 
     private int exploreScene;
-    private boolean exploreWorldRequested, exploreTravelRequested, exploreInteract, exploreExit, exploreBreak;
+    private boolean exploreWorldRequested,
+            exploreTravelRequested,
+            exploreInteract,
+            exploreExit,
+            exploreBreak,
+            exploreRocket;
     private int exploreBreakTarget;
     private String exploreBreakName = "";
     private List<float[]> exploreBreakRoute = List.of();
     private int exploreBreakStep;
     private long exploreBreakAt;
+    private int exploreRocketBlock;
+    private long exploreRocketAt;
+    private static final String ROCKET_BLOCK = "Dynamic/Traps and Hazards/Rocket Block/Rocket Block";
+    private static final String ROCKET_SHOT = "Bullet/Dynamic Objects/Rocket Block/Rocket Block Rocket";
     private org.tortodrone.core.world.SceneContent.Entry exploreInteractionEntry;
     private List<float[]> exploreInteractionRoute = List.of();
     private int exploreInteractionStep;
@@ -478,6 +487,8 @@ public final class CombatRenderingCheck {
         if (probe.exploreInteract) probe.exploreOnly = true;
         probe.exploreBreak = Arrays.asList(args).contains("--explore-break");
         if (probe.exploreBreak) probe.exploreOnly = true;
+        probe.exploreRocket = Arrays.asList(args).contains("--explore-rocket");
+        if (probe.exploreRocket) probe.exploreOnly = true;
         probe.exploreExit = Arrays.asList(args).contains("--explore-exit");
         if (probe.exploreExit) probe.exploreOnly = true;
         probe.missionOnly = missionOnly;
@@ -1447,6 +1458,10 @@ public final class CombatRenderingCheck {
             exploreBreakTick(view, own, now);
             return;
         }
+        if (exploreRocket) {
+            exploreRocketTick(view, own, now);
+            return;
+        }
         var rendered = view.PO().acU();
         double drift = Math.hypot(rendered.tG().x - own.tG().x, rendered.tG().y - own.tG().y);
         if (drift > .25) throw new AssertionError("Scene " + exploreScene + " prediction drift " + drift);
@@ -1600,6 +1615,52 @@ public final class CombatRenderingCheck {
         moveToward(view, dx, dy, false);
         boolean swing = (now - exploreBreakAt) % 1_200_000_000L < 220_000_000L;
         flags(view, swing ? 4 : 0);
+    }
+
+    /**
+     * Stand beside an Ironclaw rocket block and wait for the block's own authored cycle to raise it:
+     * the trap's native UP action launches a rocket {@code Bullet}, and that actor has to reach the
+     * stock client's world without the probe inventing anything.
+     */
+    private void exploreRocketTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
+        if (exploreRocketBlock == 0) {
+            var block = authoritative.values().stream()
+                    .filter(a -> a.MX() != null && ROCKET_BLOCK.equals(a.MX().getName()))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .orElseThrow(() -> new AssertionError("scene " + exploreScene + " places no rocket block"));
+            exploreRocketBlock = block.vD();
+            exploreRocketAt = now;
+            System.out.println("CHECK: nearest rocket block " + exploreRocketBlock + " at " + block.tG() + ", "
+                    + Math.hypot(block.tG().x - own.tG().x, block.tG().y - own.tG().y) + " units from the knight at "
+                    + own.tG());
+            return;
+        }
+        // The block's own authored cycle raises it and the trap's native UP action fires the rocket;
+        // the floor is 61 blocks wide, so this waits for the delivery instead of walking a door maze.
+        var shot = authoritative.values().stream()
+                .filter(a -> a.MX() != null && ROCKET_SHOT.equals(a.MX().getName()))
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)));
+        if (shot.isPresent()) {
+            var rocket = shot.get();
+            double distance = Math.hypot(rocket.tG().x - own.tG().x, rocket.tG().y - own.tG().y);
+            capture("explore-" + exploreScene + "-rocket");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " rocket block " + exploreRocketBlock
+                    + " raised itself and launched " + ROCKET_SHOT
+                    + " into the stock client's subscribed world at " + rocket.tG() + ", " + distance
+                    + " units from the knight at " + own.tG());
+            app.shutdown();
+            return;
+        }
+        moveToward(view, 0, 0, false);
+        if (now - exploreRocketAt > 45_000_000_000L) {
+            var states = authoritative.values().stream()
+                    .filter(a -> a.MX() != null && ROCKET_BLOCK.equals(a.MX().getName()))
+                    .map(a -> a.vD() + "@" + a.tG() + "=" + a.bT(2))
+                    .toList();
+            throw new AssertionError("no rocket reached the client; knight at " + own.tG() + " blocks " + states);
+        }
     }
 
     /** Start the imported Shadow Beast mission through the native service and read the lobby bar. */

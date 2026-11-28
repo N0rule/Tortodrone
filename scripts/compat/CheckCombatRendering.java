@@ -23,7 +23,7 @@ public final class CheckCombatRendering {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             throw new IllegalArgumentException(
-                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break]|--mission-only|--manual]");
+                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break|--explore-rocket]|--mission-only|--manual]");
         }
         boolean campProgression = Arrays.asList(args).contains("--camp-progression-only");
         boolean campStory = campProgression || Arrays.asList(args).contains("--camp-story-only");
@@ -58,6 +58,7 @@ public final class CheckCombatRendering {
         boolean exploreInteract = Arrays.asList(args).contains("--explore-interact");
         boolean exploreExit = Arrays.asList(args).contains("--explore-exit");
         boolean exploreBreak = Arrays.asList(args).contains("--explore-break");
+        boolean exploreRocket = Arrays.asList(args).contains("--explore-rocket");
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
@@ -359,6 +360,7 @@ public final class CheckCombatRendering {
                 if (exploreInteract) graphical.add("--explore-interact");
                 if (exploreExit) graphical.add("--explore-exit");
                 if (exploreBreak) graphical.add("--explore-break");
+                if (exploreRocket) graphical.add("--explore-rocket");
             } else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
             else if (trainingOnly)
@@ -457,7 +459,7 @@ public final class CheckCombatRendering {
                     partyHudOnly
                             ? 1500
                             : exploreOnly
-                                    ? (exploreInteract || exploreExit ? 300 : exploreBreak ? 180 : 120)
+                                    ? (exploreInteract || exploreExit ? 300 : exploreBreak || exploreRocket ? 180 : 120)
                                     : playabilityOnly
                                             ? 240
                                             : rapidOnly
