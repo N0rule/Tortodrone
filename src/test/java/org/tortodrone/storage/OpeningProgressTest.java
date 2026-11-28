@@ -23,7 +23,7 @@ public final class OpeningProgressTest {
             store.lastTownScene(old.id(), 1, 2);
             check(
                     original.progress().openingStage() == -1
-                            && original.progress().progressFlags() == 4,
+                            && original.progress().progressFlags() == 20,
                     "unmarked existing/imported knights keep their completed intro");
             refused(() -> store.createForOpening(knight("Bad-Owner"), -1));
             db.write(c -> {
@@ -83,7 +83,7 @@ public final class OpeningProgressTest {
             check(
                     after.progress().openingStage() == 3
                             && after.progress().tutorialComplete()
-                            && after.progress().progressFlags() == 4
+                            && after.progress().progressFlags() == 20
                             && store.lastTownScene(fresh.id(), 1) == 1,
                     "tutorial settlement commits direct Haven arrival and town access together");
             check(

@@ -88,7 +88,7 @@ public final class OpeningSessionCheck {
             var completed = owner.completeTutorial(fresh.id(), 1, before);
             check(
                     completed.progress().openingStage() == 3
-                            && completed.progress().progressFlags() == 4,
+                            && completed.progress().progressFlags() == 20,
                     "durable Haven checkpoint and town access");
             try (var p = new Player(owner, scenes, 1005)) {
                 p.world.select(fresh.name(), RECEIVERS, true);

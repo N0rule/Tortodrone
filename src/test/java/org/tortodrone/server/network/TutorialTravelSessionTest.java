@@ -122,7 +122,7 @@ public final class TutorialTravelSessionTest {
                 var after = characters.worldProfile(knight.name(), 1);
                 check(
                         after.progress().openingStage() == 3
-                                && after.progress().progressFlags() == 4
+                                && after.progress().progressFlags() == 20
                                 && characters.lastTownScene(knight.id(), 1) == 1,
                         "direct Haven checkpoint and town access committed");
                 check(

@@ -42,7 +42,7 @@ public final class KnightProgressTest {
             check(
                     (initial.progress().progressFlags() & 4) == 4
                             && initial.progress().progressFlags()
-                                    == (initial.progress().equipmentFlags() | 4),
+                                    == (initial.progress().equipmentFlags() | 20),
                     "native progress flags mark the intro complete so /haven and the other travel commands are enabled");
             refuse(() -> db.progress("Alice", knight.name(), 2, initial.worldId(), 10, 3, 45000, "Drakon"));
             refuse(() -> db.progress("Alice", knight.name(), 1, initial.worldId() + 1, 10, 3, 45000, "Drakon"));

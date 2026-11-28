@@ -41,7 +41,17 @@ public record KnightProgress(int rank, int subrank, int prestige, int openingSta
         return openingStage != 0;
     }
     /** Haven access; new Crash Site completions arrive there directly (stage 3). */
+    private static final int HAVEN_ACCESS = 4;
+    /**
+     * "Already past the intro" latch. The stock client's mission panel gates the Activities
+     * Missions entry on this bit or on a {@code securing_camp} completion; it also uses the bit to
+     * drop the first-clear Proto Bomb from that mission's settlement dialog, which is safe here
+     * because a knight carrying it has already left the Crash Site.
+     */
+    private static final int MISSIONS_ENABLED = 16;
+
     public int progressFlags() {
-        return equipmentFlags() | (openingStage < 0 || openingStage == 3 ? 4 : 0);
+        boolean pastIntro = openingStage < 0 || openingStage == 3;
+        return equipmentFlags() | (pastIntro ? HAVEN_ACCESS | MISSIONS_ENABLED : 0);
     }
 }

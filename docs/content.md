@@ -557,6 +557,15 @@ reference to its concrete stock item, count, binding and explicit variants;
 `comlinks.yml` holds the 28 rank conversation graphs that use deterministic
 message/item/response nodes. The stock client draws and orders its own mission
 cards from the shipped definitions and the completion set.
+The Activities HUD shows its `Missions` entry only when the client's mission panel
+is enabled, which it decides from the player's `progressFlags` bit 16 or a
+`securing_camp` completion in `completedMissions`. Tortodrone sets bit 16 for
+exactly the knights it already treats as past the intro — `openingStage` 3, or the
+grandfathered `-1` that also grants Haven access (`KnightProgress.progressFlags`)
+— rather than inventing a completion receipt the knight never earned. The
+observable cost is that the client omits the first-clear Proto Bomb line from the
+`securing_camp` settlement dialog for those knights; a knight who is still in the
+Crash Site (`openingStage` 0-2) keeps the bit clear and keeps that line.
 
 Rank settlement is server-owned. A first completion pays the catalogue grants and
 prestige, advances rank through the stock promotion rule and publishes the native
