@@ -53,6 +53,7 @@ public final class WorldSessionTest {
                         "missing maps refuse world entry without acquiring a controller");
             }
             org.tortodrone.world.SceneRegistry.install(restore);
+            int sceneOid = org.tortodrone.world.SceneRegistry.system().entry().oid();
             RecordingSocket one = new RecordingSocket(), two = new RecordingSocket(), stale = new RecordingSocket();
             try (var out1 = new SessionOutput(one);
                     var out2 = new SessionOutput(two);
@@ -62,13 +63,12 @@ public final class WorldSessionTest {
                     var expired =
                             new WorldSession(stale, characters, out3, new SessionCodec(), 1003, 999, message -> {})) {
                 var receiver = Map.of(TownSquare.ZONE_RECEIVER, (short) 0);
-                var input = new SessionDecoder.Input(TownSquare.SCENE_OID, 0, 0, List.of());
+                var input = new SessionDecoder.Input(sceneOid, 0, 0, List.of());
                 refuse(() -> first.input(input));
                 refuse(() -> expired.select(knight.name(), receiver));
                 first.select(knight.name(), receiver);
                 var chatRequest = new SessionDecoder.Invocation(
-                        TownSquare.SCENE_OID, org.tortodrone.core.world.SceneChat.SERVICE, 1, List.of("hello", (byte)
-                                0));
+                        sceneOid, org.tortodrone.core.world.SceneChat.SERVICE, 1, List.of("hello", (byte) 0));
                 refuse(() -> first.speak(chatRequest));
                 check(
                         first.selected() && SessionDirectory.active(1, knight.id()),
@@ -86,7 +86,7 @@ public final class WorldSessionTest {
                 first.entered(); // repeated readiness must not create a second ticker
                 first.input(input);
                 var oldRegistration = persistence(first);
-                var reader = new DeltaReader(one);
+                var reader = new DeltaReader(one, sceneOid);
                 var initial = reader.next();
                 // Town scenes publish their content NPC actors together with the controlled knight.
                 int sceneActors = sceneActors();
@@ -104,7 +104,7 @@ public final class WorldSessionTest {
                 }
                 // Stale/zero/fabricated acknowledgements cannot reset the reliable baseline.
                 for (int ack : new int[] {initial.timestamp(), 0, Integer.MAX_VALUE}) {
-                    first.input(new SessionDecoder.Input(TownSquare.SCENE_OID, ack, 0, List.of()));
+                    first.input(new SessionDecoder.Input(sceneOid, ack, 0, List.of()));
                     var delta = reader.next();
                     check(delta.reference() == previous && delta.added() == 0, "client cannot rewind TCP baseline");
                     previous = delta.timestamp();
@@ -271,10 +271,12 @@ public final class WorldSessionTest {
     /** Independent frame-header reader; actor payloads are checked by the installed reader fixture. */
     private static final class DeltaReader {
         private final RecordingSocket socket;
+        private final int sceneOid;
         private final Map<Integer, String> types = new HashMap<>();
 
-        DeltaReader(RecordingSocket socket) {
+        DeltaReader(RecordingSocket socket, int sceneOid) {
             this.socket = socket;
+            this.sceneOid = sceneOid;
         }
 
         private String type(DataInputStream in) throws IOException {
@@ -307,7 +309,7 @@ public final class WorldSessionTest {
                 }
                 if (!"com.threerings.presents.net.EventNotification".equals(message)) continue;
                 if (!"com.threerings.tudey.dobj.SceneDeltaEvent".equals(type(in))) continue;
-                check(in.readInt() == 1001 && in.readInt() == TownSquare.SCENE_OID, "delta recipient and scene");
+                check(in.readInt() == 1001 && in.readInt() == sceneOid, "delta recipient and scene");
                 in.readInt();
                 in.readShort();
                 int reference = in.readInt(), timestamp = in.readInt();

@@ -57,12 +57,15 @@ public final class ScenePublishScaleTest {
         var members = new ArrayList<SceneMembership>();
         var players = players(map);
         for (var player : players) members.add(simulation.join(player, s -> {}));
-        for (var member : members) member.enter();
         for (int i = 0; i < 50; i++) simulation.snapshot();
         var baseline = simulation.snapshot();
         // One native effect after the baseline makes the per-delta effect list non-empty so its
-        // symbol positions are covered too.
-        members.getFirst().effect(new StarterCatalog.Model("Fixture/Scale Effect", Map.of()));
+        // symbol positions are covered too. Publish it directly so no scheduled tick can race
+        // the snapshots in this encoding test.
+        simulation.weapons.effect(
+                new StarterCatalog.Model("Fixture/Scale Effect", Map.of()),
+                members.getFirst().actor(),
+                SceneClock.now());
         var current = simulation.snapshot();
         var first = encoded(current, baseline, map, instance);
         var again = encoded(current, baseline, map, instance);
@@ -139,7 +142,6 @@ public final class ScenePublishScaleTest {
                         0,
                         new StarterCatalog.Model("Fixture", Map.of())),
                 s -> {});
-        extra.enter();
         members.getFirst().close();
         var nextCurrent = simulation.snapshot();
         var next = encoded(nextCurrent, current, map, instance);

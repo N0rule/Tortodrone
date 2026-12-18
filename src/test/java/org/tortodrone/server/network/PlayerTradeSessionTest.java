@@ -52,6 +52,7 @@ public final class PlayerTradeSessionTest {
                 }
                 return null;
             });
+            int sceneOid = SceneRegistry.system().entry().oid();
             var sa = new RecordingSocket();
             var sb = new RecordingSocket();
             try (var oa = new SessionOutput(sa);
@@ -60,9 +61,9 @@ public final class PlayerTradeSessionTest {
                     var b = new WorldSession(sb, bs, ob, new SessionCodec(), 1104, 1, m -> {})) {
                 ready(a, "Alice-Knight");
                 ready(b, "Bob-Knight");
-                a.tradeInvocation(rpc(10, 6, 4, "Bob-Knight", confirm()));
+                a.tradeInvocation(rpc(sceneOid, 6, 4, "Bob-Knight", confirm()));
                 sb.await("Notification$TradeRequest");
-                a.tradeInvocation(rpc(10, 6, 4, "Bob-Knight", confirm()));
+                a.tradeInvocation(rpc(sceneOid, 6, 4, "Bob-Knight", confirm()));
                 sa.await("already open");
                 b.tradeInvocation(rpc(3, 12, 7, "TRADE_REQ:Alice-Knight", 1, confirm()));
                 check(a.ownsTrade(1001) && b.ownsTrade(1001), "only the two participants own the opened trade");
@@ -80,7 +81,7 @@ public final class PlayerTradeSessionTest {
                 check(
                         db.worldProfile(alice, 1, 1).items().stream().anyMatch(i -> i.id() == item),
                         "stale acceptance does not transfer ownership");
-                a.tradeInvocation(rpc(10, 6, 1, 0L));
+                a.tradeInvocation(rpc(sceneOid, 6, 1, 0L));
                 check(a.ownsTrade(1001), "stale dialog close preserves the active trade");
                 sa.clear();
                 sb.clear();
@@ -99,11 +100,11 @@ public final class PlayerTradeSessionTest {
                 b.tradeInvocation(rpc(1001, 1, 1, 3, confirm()));
                 sb.await("No such trade");
                 check(db.worldProfile(bob, 1, 1).equals(committed), "completed acceptance cannot replay");
-                a.tradeInvocation(rpc(10, 6, 1, 0L));
+                a.tradeInvocation(rpc(sceneOid, 6, 1, 0L));
                 check(!a.ownsTrade(1001), "a closed trade cannot be reopened by the stock close callback");
                 a.unsubscribeTrade(1001);
                 check(!a.ownsTrade(1001) && !b.ownsTrade(1001), "closing one view releases both participants");
-                a.tradeInvocation(rpc(10, 6, 4, "Bob-Knight", confirm()));
+                a.tradeInvocation(rpc(sceneOid, 6, 4, "Bob-Knight", confirm()));
                 b.tradeInvocation(rpc(3, 12, 7, "TRADE_REQ:Alice-Knight", 1, confirm()));
                 check(a.ownsTrade(1003), "new trade gets a fresh object identity");
                 a.unsubscribe();
@@ -112,7 +113,7 @@ public final class PlayerTradeSessionTest {
                 sa.await("Enter a scene");
                 a.subscribe((short) 10);
                 a.entered();
-                a.tradeInvocation(rpc(10, 6, 4, "Bob-Knight", confirm()));
+                a.tradeInvocation(rpc(sceneOid, 6, 4, "Bob-Knight", confirm()));
                 b.tradeInvocation(rpc(3, 12, 7, "TRADE_REQ:Alice-Knight", 1, confirm()));
                 db.currency("Bob", "Bob-Knight", bob, -1, Currency.ENERGY, 1);
                 a.tradeInvocation(rpc(1005, 1, 1, 1, confirm()));
@@ -121,7 +122,7 @@ public final class PlayerTradeSessionTest {
                         !a.ownsTrade(1005) && !b.ownsTrade(1005),
                         "external state change cancels pending offers before commit");
                 db.password("Bob", protection, bob);
-                a.tradeInvocation(rpc(10, 6, 4, "Bob-Knight", confirm()));
+                a.tradeInvocation(rpc(sceneOid, 6, 4, "Bob-Knight", confirm()));
                 sa.await("account changed");
             }
             System.out.println(

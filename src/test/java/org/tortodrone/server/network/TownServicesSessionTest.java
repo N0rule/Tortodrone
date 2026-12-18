@@ -150,10 +150,10 @@ public final class TownServicesSessionTest {
                         .orElseThrow();
                 var offerReply = new SessionDecoder.Listener(
                         "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 19);
-                world.townInvocation(new SessionDecoder.Invocation(3, 16, 4, List.of(offerReply)));
+                world.townInvocation(new SessionDecoder.Invocation(3, 16, 5, List.of(offerReply)));
                 var energyBaseline = simulation.snapshot();
                 var beforePurchase = db.worldProfile(account, knight.id(), 1);
-                world.townInvocation(new SessionDecoder.Invocation(3, 16, 10, List.of(energyOffer.id(), -1, confirm)));
+                world.townInvocation(new SessionDecoder.Invocation(3, 16, 14, List.of(energyOffer.id(), -1, confirm)));
                 check(
                         db.worldProfile(account, knight.id(), 1).equals(beforePurchase)
                                 && simulation
@@ -162,7 +162,7 @@ public final class TownServicesSessionTest {
                                         .isEmpty(),
                         "refused purchase preserves balance, inventory and effects");
                 world.townInvocation(new SessionDecoder.Invocation(
-                        3, 16, 10, List.of(energyOffer.id(), energyOffer.good().energy(), confirm)));
+                        3, 16, 14, List.of(energyOffer.id(), energyOffer.good().energy(), confirm)));
                 check(
                         db.worldProfile(account, knight.id(), 1).energy()
                                 == beforePurchase.energy() - energyOffer.good().energy(),

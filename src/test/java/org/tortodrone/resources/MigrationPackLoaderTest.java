@@ -68,7 +68,7 @@ public final class MigrationPackLoaderTest {
         selection(deployment, "vanilla,addon", "disabled");
         ContentRegistry loaded = MigrationPackLoader.load(deployment);
         check(
-                loaded.scenes().scenes().size() == 18
+                loaded.scenes().scenes().size() == 20
                         && loaded.scenes().scene(905).id() == 905,
                 "an explicitly enabled additive scene joins the vanilla catalog");
         check(

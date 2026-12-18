@@ -230,6 +230,7 @@ public final class ActorChatEffectTest {
                 wire.type(in).equals("com.threerings.projectx.config.ProjectXActorSpriteConfig$BalloonStyle")
                         && in.readUnsignedByte() == 2,
                 "SHOUT balloon style ordinal");
+        check(!in.readBoolean() && !in.readBoolean(), "untitled chat balloon flags");
         TestWire.end(in);
     }
 

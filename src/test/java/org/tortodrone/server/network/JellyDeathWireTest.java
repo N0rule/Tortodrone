@@ -246,7 +246,7 @@ public final class JellyDeathWireTest {
 
     /** Downstream frames are length-prefixed; scene delta frames start with the
      *  interned EventNotification and SceneDeltaEvent type codes. The jelly's
-     *  active-Monster ActorDelta mask is a fixed three bytes (0x53BDE), followed by
+     *  active-Monster ActorDelta mask is a fixed three bytes (0x7FFDE), followed by
      *  destroyed, translation, rotation, flags, direction, activity and
      *  activityStarted, so each death frame is read straight off the wire. */
     private static final class RecordingSocket extends Socket {
@@ -284,7 +284,7 @@ public final class JellyDeathWireTest {
             }
             int sceneCode = typeCode(all, "com.threerings.tudey.dobj.SceneDeltaEvent");
             if (sceneCode < 0) return List.of();
-            byte[] marker = {(byte) 0xDE, (byte) 0x3B, 0x05};
+            byte[] marker = {(byte) 0xDE, (byte) 0xFF, 0x07};
             var found = new ArrayList<int[]>();
             int at = 0;
             while (at + 4 <= all.length) {
@@ -347,7 +347,7 @@ public final class JellyDeathWireTest {
             System.out.println("DIAG wire bytes=" + all.length + " sceneCode=" + sceneCode + " killed=" + killed
                     + " destroyed=" + destroyedStamp);
             if (sceneCode < 0) return;
-            byte[] marker = {(byte) 0xDE, (byte) 0x3B, 0x05};
+            byte[] marker = {(byte) 0xDE, (byte) 0xFF, 0x07};
             int frames = 0, hits = 0;
             var activities = new HashMap<Integer, Integer>();
             int at = 0;

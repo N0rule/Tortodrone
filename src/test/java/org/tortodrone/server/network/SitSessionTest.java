@@ -13,6 +13,7 @@ import org.tortodrone.character.*;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.protocol.*;
 import org.tortodrone.storage.Database;
+import org.tortodrone.world.SceneRegistry;
 import org.tortodrone.world.TownSquare;
 
 /** Exercise action readiness, original listener validation and immediate credential revocation. */
@@ -36,23 +37,24 @@ public final class SitSessionTest {
                     2,
                     0,
                     0));
+            int sceneOid = SceneRegistry.system().entry().oid();
             var socket = new RecordingSocket();
             try (var output = new SessionOutput(socket);
                     var world = new WorldSession(socket, characters, output, new SessionCodec(), 1101, 1, m -> {})) {
-                world.emote(request(10, "Sit"));
+                world.emote(request(sceneOid, "Sit"));
                 socket.awaitText("Enter a scene");
                 world.select("Seated-Knight", Map.of(TownSquare.ZONE_RECEIVER, (short) 0));
                 world.subscribe((short) 1);
-                world.emote(request(10, "Sit"));
+                world.emote(request(sceneOid, "Sit"));
                 socket.awaitText("Enter a scene");
                 world.entered();
                 world.emote(request(999, "Sit"));
                 socket.awaitText("Enter a scene");
-                world.emote(request(10, "Unverified-Action"));
+                world.emote(request(sceneOid, "Unverified-Action"));
                 socket.awaitText("not available");
                 try {
                     world.emote(new SessionDecoder.Invocation(
-                            10,
+                            sceneOid,
                             6,
                             3,
                             Arrays.asList(
@@ -64,15 +66,15 @@ public final class SitSessionTest {
                     throw new AssertionError("Wrong listener accepted");
                 } catch (SessionDecoder.Rejected expected) {
                 }
-                world.emote(request(10, "Sit"));
+                world.emote(request(sceneOid, "Sit"));
                 world.unsubscribe();
-                world.emote(request(10, "Sit"));
+                world.emote(request(sceneOid, "Sit"));
                 socket.awaitText("Enter a scene");
                 world.subscribe((short) 2);
                 world.entered();
                 db.password("Alice", protection, id);
                 try {
-                    world.emote(request(10, "Sit"));
+                    world.emote(request(sceneOid, "Sit"));
                     throw new AssertionError("Revoked action accepted");
                 } catch (IOException expected) {
                 }

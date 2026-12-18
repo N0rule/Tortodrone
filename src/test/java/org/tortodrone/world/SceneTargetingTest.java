@@ -93,7 +93,11 @@ public final class SceneTargetingTest {
         stamp[0] += 50;
         world.advance(stamp[0], List.of(distant));
         check((world.actor(enemy).flags() & 16) == 0, "departed victims lose targeting immediately");
-        var far = new SceneEntities(content, SceneWeaponsTest.openTerrain());
+        var farFields = new HashMap<>(fields);
+        farFields.put("activation-radius", "1");
+        var farContent = new SceneContent(
+                List.of(new SceneContent.Entry("enemy", 0, 0, 0, new SceneContent.Spec(farFields))), Map.of());
+        var far = new SceneEntities(farContent, SceneWeaponsTest.openTerrain());
         far.advance(1000, List.of(player(220, 6.71f)));
         far.advance(1050, List.of(player(220, 6.71f)));
         check((far.actors().getFirst().flags() & 16) == 0, "outside the expanded shape is not acquired");

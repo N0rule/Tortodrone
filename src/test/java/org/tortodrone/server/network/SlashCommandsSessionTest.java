@@ -214,8 +214,8 @@ public final class SlashCommandsSessionTest {
                 target.world.invocation(new SessionDecoder.Invocation(3, 1, 11, List.of()));
                 move(target, scenes.catalog().entry());
                 check(
-                        target.world.announcedPartyOid() == 0,
-                        "returning to town clears the solo mission party so /training does not ask to abandon it");
+                        target.world.announcedPartyOid() != 0,
+                        "returning to town keeps the town party announced for stock party formation");
                 target.world.invocation(new SessionDecoder.Invocation(
                         3,
                         1,

@@ -77,7 +77,7 @@ public final class TownEffectCommitTest {
                         } else {
                             var result = new SessionDecoder.Listener(
                                     "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 8);
-                            world.townInvocation(new SessionDecoder.Invocation(3, 16, 4, List.of(result)));
+                            world.townInvocation(new SessionDecoder.Invocation(3, 16, 5, List.of(result)));
                             var offer = characters.services().depot(registry.town()).catalog().offers().stream()
                                     .filter(o -> o.enabled()
                                             && o.good().energy() > 0
@@ -86,7 +86,7 @@ public final class TownEffectCommitTest {
                                     .findFirst()
                                     .orElseThrow();
                             use = new SessionDecoder.Invocation(
-                                    3, 16, 10, List.of(offer.id(), offer.good().energy(), listener));
+                                    3, 16, 14, List.of(offer.id(), offer.good().energy(), listener));
                         }
                         var simulation = world.currentScene().simulation();
                         synchronized (simulation) {

@@ -26,7 +26,7 @@ public final class CrashSiteLootTest {
                         SceneActions.rule(entry).action())) if (GIANT.equals(fields.get("config"))) giant = fields;
         check(giant != null, "the bundled Crash Site spawns its Ironwood Giant");
 
-        var solo = kill(giant, true);
+        var solo = kill(giant, map, true);
         check(
                 solo.equals(Map.of(
                         "Item/Consumable/Crowns/Copper Crown",
@@ -38,7 +38,7 @@ public final class CrashSiteLootTest {
                         "Item/Consumable/Heat/Ember 3",
                         1)),
                 "the private tutorial pays the authored Shutdown spawns: " + solo);
-        var shared = kill(giant, false);
+        var shared = kill(giant, map, false);
         check(
                 shared.equals(Map.of("Item/Consumable/Heat/Ember 5", 2, "Item/Consumable/Heat/Ember 3", 1)),
                 "a shareable instance still refuses single-claimant party crowns but keeps party heat: " + shared);
@@ -51,12 +51,14 @@ public final class CrashSiteLootTest {
                 "PASS: tutorial Ironwood Giant Shutdown payout (17 crowns, 110 heat) in the private instance; party crowns stay refused elsewhere");
     }
     /** Kills a fresh copy of the bundled Giant and counts the pickups its death leaves. */
-    private static Map<String, Integer> kill(Map<String, String> giant, boolean solo) throws Exception {
+    private static Map<String, Integer> kill(
+            Map<String, String> giant, org.tortodrone.core.world.MapScene map, boolean solo) throws Exception {
         var terrain = SceneWeaponsTest.openTerrain();
         var entities = new SceneEntities(
                 new SceneContent(
                         List.of(new SceneContent.Entry("giant", 0, 0, 0, new SceneContent.Spec(giant))), Map.of()),
                 terrain);
+        entities.world(map.loot(), map.depth());
         entities.soloRewards(solo);
         var weapons = new SceneWeapons(terrain);
         weapons.targets(entities);
