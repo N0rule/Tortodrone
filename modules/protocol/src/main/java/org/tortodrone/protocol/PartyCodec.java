@@ -166,6 +166,9 @@ public final class PartyCodec extends WireWriter {
             out.writeBoolean(!tutorial && (automatic || managed || training || pickups));
             out.writeLong(0);
             out.writeShort(0);
+            type(out, "com.threerings.projectx.dungeon.data.DungeonPartyMarshaller");
+            out.writeInt(partyOid);
+            out.writeInt(DUNGEON_PARTY_SERVICE);
             out.writeInt(tutorial || mission ? 1 : managed || automatic ? PartyView.CAPACITY : training ? 8 : 1);
             out.writeInt(
                     mission ? scene.missionGateId() : tutorial ? org.tortodrone.core.mission.TutorialRoute.GATE : 0);
@@ -210,6 +213,11 @@ public final class PartyCodec extends WireWriter {
             string(out, null);
             out.writeBoolean(true);
             out.writeInt(0); // Empty typed Multiset<Integer>.
+            string(out, null); // exitPushGate
+            string(out, null); // mineralTheme
+            out.writeInt(0); // mineralTier
+            out.writeBoolean(true);
+            out.writeInt(0); // brokenItemIds long[0]
             if (mission) string(out, scene.missionId());
         });
     }
@@ -321,7 +329,7 @@ public final class PartyCodec extends WireWriter {
         var portrait = StarterCatalog.portrait(knight, member.profile(), itemCatalog);
         name(out, knight.name());
         out.writeInt(256 | knight.color());
-        value(out, portrait.arguments().get("Helm"));
+        value(out, portrait.arguments().get("Helmet"));
         value(out, portrait);
         type(out, "[Lcom.threerings.config.ConfigReference;");
         out.writeInt(4);
@@ -332,7 +340,7 @@ public final class PartyCodec extends WireWriter {
 
     private String[] partyWeapons(WorldProfile profile) {
         var result = new String[4];
-        int[] slots = {6, 7, 10, 11};
+        int[] slots = {6, 7, 8, 9};
         for (var item : profile.items())
             if (item.equippedSlot() != null)
                 for (int i = 0; i < slots.length; i++) if (item.equippedSlot() == slots[i]) result[i] = item.config();
@@ -358,10 +366,23 @@ public final class PartyCodec extends WireWriter {
         type(out, "com.threerings.projectx.dungeon.data.Heat");
         out.writeInt(member.playerOid());
         out.writeFloat(member.heat());
-        out.writeFloat(0);
-        out.writeBoolean(false);
-        out.writeBoolean(false);
-        out.writeBoolean(false);
+        out.writeFloat(0); // promoAmount
+        out.writeFloat(0); // safetyAmount
+        emptyCollection(out); // lockboxPrizes: non-null empty List<SlotPrize>
+        out.writeBoolean(false); // superPrize
+        out.writeBoolean(false); // goldWheel
+        out.writeInt(0); // watchEventPull
+        out.writeInt(0); // watchEventFinishPull
+        type(out, "com.threerings.projectx.dungeon.data.SafetyReport");
+        emptySafetyDeeds(out); // objectives
+        emptySafetyDeeds(out); // threats
+    }
+
+    /** {@code SafetyReport.Deed[]} streams as a generic object: class code, count, null mask. */
+    private void emptySafetyDeeds(DataOutputStream out) throws IOException {
+        type(out, "[Lcom.threerings.projectx.dungeon.data.SafetyReport$Deed;");
+        out.writeInt(0);
+        out.writeShort(0);
     }
 
     private void partyStatus(DataOutputStream out, PartyView.Participant member) throws IOException {

@@ -33,10 +33,10 @@ final class DepotHandler {
         synchronized (session) {
             if (request.oid() != SessionCodec.INVOCATION_OID
                     || request.service() != SessionCodec.MISSION_SERVICE
-                    || !Set.of(4, 5, 6, 10).contains(request.method())) return false;
+                    || !Set.of(5, 6, 9, 14).contains(request.method())) return false;
             var a = request.arguments();
             int method = request.method();
-            boolean purchase = method == 10;
+            boolean purchase = method == 14;
             if (a.isEmpty()
                     || !(a.getLast() instanceof SessionDecoder.Listener listener)
                     || !listener.type()
@@ -62,8 +62,8 @@ final class DepotHandler {
                             .depot(store.accountId(), knight.id(), session.authRevision(), id, price, offers.get(id)));
                     responder.confirmed(listener.requestId());
                 } else {
-                    if (!((method == 4 || method == 5) && a.size() == 1
-                            || method == 6
+                    if (!((method == 5 || method == 6) && a.size() == 1
+                            || method == 9
                                     && a.size() == 2
                                     && a.getFirst() instanceof List<?> names
                                     && names.size() <= 128
@@ -79,8 +79,8 @@ final class DepotHandler {
                                 || def == null
                                 || !def.grantable()
                                 || !DepotGate.unlocked(session.currentProfile().progress(), def)
-                                || method == 5 && !offer.featured() && !offer.sale() && offer.promotionId() == 0
-                                || method == 6 && !((List<?>) a.getFirst()).contains(good.item())) continue;
+                                || method == 6 && !offer.featured() && !offer.sale() && offer.promotionId() == 0
+                                || method == 9 && !((List<?>) a.getFirst()).contains(good.item())) continue;
                         int price = good.price() < 0 ? rules.price(good.item(), def.rarity(), true) : good.price();
                         listed.put(
                                 offer.id(),

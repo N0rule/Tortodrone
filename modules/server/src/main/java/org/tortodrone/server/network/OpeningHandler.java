@@ -31,15 +31,15 @@ final class OpeningHandler {
                 return false;
             var args = request.arguments();
             int method = request.method();
-            if (method == 8) {
+            if (method == 13) {
                 if (args.size() != 1
-                        || !(args.getFirst() instanceof List<?> values)
+                        || !(args.getFirst() instanceof java.util.Collection<?> values)
                         || values.size() > 128
                         || values.stream().anyMatch(v -> !(v instanceof org.tortodrone.core.wire.ConfigReference)))
                     throw new SessionDecoder.Rejected("Invalid mission crafting intent");
                 return true; // Native no-listener operation; no unsupported item mutation.
             }
-            boolean result = method == 7;
+            boolean result = method == 4 || method == 7 || method == 8 || method == 12;
             if (args.isEmpty()
                     || !(args.getLast() instanceof SessionDecoder.Listener listener)
                     || !listener.type()
@@ -56,15 +56,16 @@ final class OpeningHandler {
                             && args.get(2) instanceof Boolean
                             && args.get(3) instanceof Boolean
                             && args.get(4) instanceof Boolean;
-                // Current build dropped the third boolean from the preview request.
-                case 7 ->
+                // Current build split login focus, operation info and preview into 7, 8 and 12.
+                case 7, 8, 10, 11 -> args.size() == 1;
+                case 12 ->
                     args.size() == 5
                             && args.getFirst() instanceof String
                             && args.get(1) instanceof EnumValue band
                             && band.type().equals(org.tortodrone.core.WireTypes.DIFFICULTY)
                             && args.get(2) instanceof Boolean
                             && args.get(3) instanceof Boolean;
-                case 3, 9 -> args.size() == 2 && args.getFirst() instanceof String;
+                case 3, 4 -> args.size() == 2 && args.getFirst() instanceof String;
                 default -> false;
             };
             if (!valid) throw new SessionDecoder.Rejected("Invalid mission arguments");
@@ -89,6 +90,26 @@ final class OpeningHandler {
                 }
                 return true;
             }
+            if (method == 7) {
+                responder.result(
+                        listener.requestId(),
+                        new org.tortodrone.core.world.FireCatalog.ListValue(
+                                "com.threerings.projectx.mission.data.LoginFocusRow", java.util.List.of()),
+                        session.currentProfile());
+                return true;
+            }
+            if (method == 8) {
+                responder.result(
+                        listener.requestId(),
+                        new org.tortodrone.core.world.FireCatalog.ListValue(
+                                "com.threerings.projectx.operation.data.OperationInfo", java.util.List.of()),
+                        session.currentProfile());
+                return true;
+            }
+            if (method == 10 || method == 11) {
+                responder.confirmed(listener.requestId());
+                return true;
+            }
             if (method == 1) {
                 try {
                     if (session.isClosed() || !session.selected()) throw new IOException("m.internal_error");
@@ -102,7 +123,7 @@ final class OpeningHandler {
                 }
                 return true;
             }
-            if (method == 2 || method == 7) {
+            if (method == 2 || method == 12) {
                 try {
                     String missionId = (String) args.getFirst();
                     int band = ((EnumValue) args.get(1)).ordinal();
@@ -130,7 +151,7 @@ final class OpeningHandler {
                         run = preflightMissionRoute(missionId, difficulty);
                         start = run.entrance();
                     }
-                    if (method == 7) {
+                    if (method == 12) {
                         responder.result(listener.requestId(), Boolean.TRUE, session.currentProfile());
                         return true;
                     }

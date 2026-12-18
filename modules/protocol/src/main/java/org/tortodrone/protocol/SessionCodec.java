@@ -155,6 +155,8 @@ public final class SessionCodec extends WireWriter {
     public static final int CRAFT_SERVICE = 22, UNBIND_SERVICE = 23, ACCESSORY_SERVICE = 24, VARIANT_SERVICE = 25;
     /** The stock party panel resolves this handle from LevelPartyObject to toggle open/private. */
     public static final int LEVEL_PARTY_SERVICE = 26;
+    /** Marker handle inherited by DungeonPartyObject; the current client streams it non-null. */
+    public static final int DUNGEON_PARTY_SERVICE = 27;
     /** Self-chosen InvocationMarshaller._invCode values for scene-entry services. Native
      * evidence (presents.data.InvocationMarshaller, presents.client.x): the client only
      * echoes _invCode back inside each InvocationRequestEvent and never validates it, so

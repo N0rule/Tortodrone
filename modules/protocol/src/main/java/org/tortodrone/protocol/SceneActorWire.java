@@ -165,12 +165,39 @@ final class SceneActorWire extends WireWriter {
         interaction(out, a.interaction());
         string(out, null);
         out.writeInt(a.sceneKnight() == null ? 0 : a.sceneKnight().lift());
+        // Knight vehicle and jump state (fields 17-41) precedes the battle sprite.
+        out.writeFloat(1f); // _carrySpeed
+        out.writeInt(0); // _vehicle
+        out.writeInt(0); // _vehicleSeat
+        out.writeInt(0); // _seatedAt
+        out.writeFloat(0f); // _vehicleSpeed
+        out.writeFloat(1f); // _vehicleTurn
+        out.writeBoolean(false); // _tooWideForTracks
+        out.writeBoolean(false); // _drivingHeavy
+        out.writeFloat(0f); // _driveSpeed
+        out.writeInt(0); // _boostReadies
+        out.writeInt(0); // _boostStarts
+        out.writeInt(0); // _boostEnds
+        out.writeBoolean(false); // _boostCrashed
+        out.writeBoolean(false); // _drifting
+        out.writeFloat(0f); // _driftDirection
+        out.writeFloat(0f); // _driftCharge
+        out.writeFloat(0f); // _draftCharge
+        out.writeInt(0); // _turboEnds
+        out.writeInt(0); // _hornSounded
+        out.writeBoolean(false); // _jumping
+        out.writeBoolean(false); // _fell
+        out.writeBoolean(false); // _overLedges
+        out.writeInt(0); // _jumpStarts
+        out.writeInt(0); // _jumpElevation
+        out.writeFloat(0f); // _jumpHeight
         actorSprite(out, a);
         if (interior) {
             var combat = a.combat();
             weapon(out, a.id(), combat);
             string(out, combat == null ? null : combat.shield());
             string(out, combat == null ? null : combat.shieldCostume());
+            string(out, null); // _mineral
             conditions(
                     out,
                     a.sceneKnight() == null
@@ -181,11 +208,22 @@ final class SceneActorWire extends WireWriter {
             out.writeFloat(combat == null ? 0 : combat.shieldHealth());
             out.writeInt(combat == null ? 0 : combat.shieldMaximum());
             impulse(out, combat == null ? null : combat.impulse());
-            out.writeInt(0);
+            out.writeInt(0); // _target
             out.writeInt(a.sceneKnight() == null ? 0 : a.sceneKnight().hitTime());
+            out.writeInt(0); // _mineralPulseTime
+            string(out, null); // _mineralPulse
+            out.writeBoolean(false); // _mineralPulseWarning
             out.writeInt(combat == null ? 0 : combat.chainCount());
             out.writeInt(combat == null ? 0 : combat.chainReset());
             out.writeInt(a.sceneKnight() == null ? 0 : a.sceneKnight().spriteActor());
+            out.writeInt(0); // _crane
+            out.writeInt(0); // _steered
+            out.writeInt(0); // _rival
+            vector(out, 0f, 0f); // _rivalAt
+            vector(out, 0f, 0f); // _raceAhead
+            vector(out, 0f, 0f); // _raceNext
+            out.writeFloat(1f); // _formSpeed
+            out.writeInt(0); // _formEnds
             out.writeInt(a.sceneKnight() == null ? 0 : a.sceneKnight().spriteAttack());
             out.writeInt(combat == null ? 0 : combat.nextDodge());
             statusModifiers(
@@ -246,13 +284,19 @@ final class SceneActorWire extends WireWriter {
                 && a.activityStarted() == baseline.activityStarted();
         int second = a.interaction() != null || baseline != null && baseline.interaction() != null ? 0x1d : 1;
         out.writeByte((configChanged ? 0xdd : 0xdc) & (stableEmote ? 0x7f : 0xff));
-        out.writeByte((second | (sceneData ? 0x42 : 0) | (spriteChanged ? 0x80 : 0)) & (stableEmote ? 0xfe : 0xff));
-        // Mutable Dungeoneer fields: weapon 16, shields 17/18, health 22/23,
-        // impulse 24, hit time 26, chain 27/28, dodge deadline 31 and modifiers 33/34. Id/created are DeltaFinal.
+        out.writeByte((second | (sceneData ? 0x42 : 0)) & (stableEmote ? 0xfe : 0xff));
+        // Knight vehicle/jump fields (M16-M39) are not sent; the battle sprite is M40.
+        out.writeByte(0);
+        out.writeByte(0);
+        out.writeByte(0);
+        out.writeByte((spriteChanged ? 0x01 : 0)
+                | (interior && combatChanged ? 0x02 | 0x04 | 0x08 | 0x40 | 0x80 : 0)
+                | (interior && sceneData ? 0x20 : 0));
         if (interior) {
-            out.writeByte((combatChanged ? 0xf7 : 0) | (sceneData ? 8 : 0));
-            out.writeByte((combatChanged ? 0x99 : 0) | (sceneData ? 0x64 : 0));
-            out.writeByte((combatChanged ? 6 : 0) | (sceneData ? 1 : 0));
+            // Dungeoneer fields M48-M71 (bytes 6-8).
+            out.writeByte((combatChanged ? 0x01 | 0x02 | 0x04 : 0) | (sceneData ? 0x10 : 0));
+            out.writeByte((combatChanged ? 0x01 | 0x02 : 0) | (sceneData ? 0x04 : 0));
+            out.writeByte((sceneData ? 0x20 | 0x08 : 0) | (combatChanged ? 0x10 | 0x40 | 0x80 : 0));
         }
         if (configChanged) value(out, a.config());
         vector(out, a.x(), a.y());
@@ -272,8 +316,8 @@ final class SceneActorWire extends WireWriter {
         if (combatChanged) {
             var combat = a.combat();
             weapon(out, a.id(), combat);
-            value(out, combat == null ? null : combat.shield());
-            value(out, combat == null ? null : combat.shieldCostume());
+            string(out, combat == null ? null : combat.shield());
+            string(out, combat == null ? null : combat.shieldCostume());
         }
         if (interior && sceneData)
             conditions(
@@ -338,6 +382,7 @@ final class SceneActorWire extends WireWriter {
         if (!org.tortodrone.core.world.InteractionState.ACTIONS.contains(interaction.action()))
             throw new IOException("Unsupported interaction action");
         type(out, "com.threerings.projectx.config.ActionDesc$" + interaction.action());
+        out.writeBoolean(false); // ActionDesc.useKeyOnly
         if (interaction.entryKey() != null) {
             type(out, "com.threerings.tudey.data.EntityKey$Entry");
             value(out, Integer.parseInt(interaction.entryKey()));
@@ -449,8 +494,10 @@ final class SceneActorWire extends WireWriter {
         }
         out.writeInt(p.ownerOid());
         out.writeInt(0);
-        if (bullet) out.writeInt(p.faction());
-        else out.writeFloat(p.z());
+        if (bullet) {
+            out.writeFloat(1f); // _speedScale
+            out.writeInt(p.faction());
+        } else out.writeFloat(p.z());
     }
 
     protected void sceneEntity(DataOutputStream out, ActorState a) throws IOException {
@@ -553,8 +600,8 @@ final class SceneActorWire extends WireWriter {
         if (e.active()) {
             mask |= (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9);
             if (e.kind().equals("Monster"))
-                mask |= (1 << 11) | (1 << 12) | (1 << 13) | (1 << 16)
-                        | (1 << 18); // affected type/time, conditions, health and status
+                mask |= (1 << 10) | (1 << 11) | (1 << 12) | (1 << 13) | (1 << 14) | (1 << 15) | (1 << 16) | (1 << 17)
+                        | (1 << 18); // impulse, affected type/time, conditions, shields, health, item and status
             out.writeByte(mask);
             out.writeByte(mask >>> 8);
             if (e.kind().equals("Monster")) out.writeByte(mask >>> 16);
@@ -581,10 +628,14 @@ final class SceneActorWire extends WireWriter {
             out.writeInt(a.activityStarted());
             out.writeFloat(e.speed());
             if (e.kind().equals("Monster")) {
+                out.writeShort(0); // _impulse
                 out.writeInt(e.affectedType());
                 out.writeInt(e.affectedTime());
                 conditions(out, e.status());
+                out.writeInt(0); // _shieldHealth
+                out.writeInt(0); // _maxShieldHealth
                 out.writeFloat(e.health());
+                out.writeShort(0); // _item
                 statusModifiers(out, e.status().modifiers());
             }
         } else
@@ -598,13 +649,11 @@ final class SceneActorWire extends WireWriter {
                 }
                 case "Block" -> out.writeInt(e.hitTime());
                 case "Pickup" -> {
-                    out.writeShort(0);
-                    if (e.pickup() != null) {
-                        type(out, "[I");
-                        out.writeInt(2);
-                        out.writeInt(e.pickup().playerOid());
-                        out.writeInt(e.pickup().activated());
-                    }
+                    primitiveInts(out, null);
+                    if (e.pickup() != null)
+                        primitiveInts(
+                                out,
+                                new int[] {e.pickup().playerOid(), e.pickup().activated()});
                 }
                 case "Block$Stateful" -> {
                     out.writeInt(e.hitTime());
@@ -616,13 +665,7 @@ final class SceneActorWire extends WireWriter {
                     out.writeFloat(e.lift() == null ? 0 : e.lift().z());
                     dropPoint(out, e.lift());
                     out.writeInt(e.lift() == null ? 0 : e.lift().faction());
-                    int[] ids = e.lift() == null ? null : e.lift().excluded();
-                    if (ids == null) out.writeShort(0);
-                    else {
-                        type(out, "[I");
-                        out.writeInt(ids.length);
-                        for (int id : ids) out.writeInt(id);
-                    }
+                    primitiveInts(out, e.lift() == null ? null : e.lift().excluded());
                 }
                 case "Lift" -> {
                     out.writeFloat(a.direction());
@@ -697,7 +740,8 @@ final class SceneActorWire extends WireWriter {
                         : "com.threerings.projectx.dungeon.data.actor." + p.nativeClass());
         // Actor: destroyed, translation, rotation, flags. Origin, id and created are final.
         out.writeByte(p.nativeType().equals("LASER") ? 0x7e : 0x1e);
-        if (p.orbit() != null) out.writeByte(3);
+        boolean relativeOrbital = p.orbit() != null && !p.nativeType().equals("ORBITAL");
+        if (p.orbit() != null) out.writeByte(relativeOrbital ? 0x07 : 0x03);
         else if (bullet) out.writeByte(0);
         out.writeInt(p.destroyed());
         vector(out, actor.x(), actor.y());
@@ -706,6 +750,7 @@ final class SceneActorWire extends WireWriter {
         if (p.orbit() != null) {
             vector(out, p.orbit().relativeX(), p.orbit().relativeY());
             out.writeInt(p.orbit().collided());
+            if (relativeOrbital) out.writeFloat(p.orbit().originalRotation());
         }
         if (p.nativeType().equals("LASER")) {
             out.writeBoolean(!p.fizzle());
@@ -745,6 +790,8 @@ final class SceneActorWire extends WireWriter {
             string(out, chat.message());
             type(out, BALLOON_STYLE);
             out.writeByte(chat.style());
+            out.writeBoolean(false); // _titled
+            out.writeBoolean(false); // _chat
         }
     }
 

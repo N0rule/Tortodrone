@@ -183,14 +183,16 @@ public final class BootstrapCodec extends WireWriter {
             emptyDSet(out);
             emptyDSet(out);
             out.writeShort(0); // objectives, memories, stats
+            emptyObjectArray(out, "com.threerings.projectx.operation.data.WatchQuestProgress", false);
+            out.writeShort(0); // watch quests, watch week
+            emptyDSet(out); // personal icons
             out.writeBoolean(false);
             out.writeLong(externalSecret);
             emptyCollection(out); // Steam voice, external secret, rewards
             out.writeShort(0);
             emptyDSet(out); // whereabouts, mission completions
             emptyCollection(out);
-            emptyCollection(out);
-            out.writeShort(0); // expansions, mission tests, rank
+            out.writeShort(0); // mission tests, rank
             out.writeInt(0);
             out.writeBoolean(lookingForGroup);
             emptyCollection(out); // prestige, LFG, saved colors
@@ -275,6 +277,10 @@ public final class BootstrapCodec extends WireWriter {
             emptyCollection(out); // love, uploads, events
             emptyObjectArray(out, "java.lang.String", true);
             out.writeBoolean(true); // spam words, support site
+            out.writeShort(0); // watch event
+            out.writeInt(-1); // no haven safety report
+            out.writeFloat(1.0f);
+            out.writeInt(0); // safety multiplier, commendation stars
         });
     }
 

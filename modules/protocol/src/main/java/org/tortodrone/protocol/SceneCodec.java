@@ -203,6 +203,7 @@ public final class SceneCodec extends WireWriter {
                 string(out, icon.icon());
                 vector(out, icon.x(), icon.y());
             }
+            emptyDSet(out); // ProjectXSceneObject.waypoints: no player map pins
             if (scene.map().town()) {
                 type(out, "com.threerings.projectx.town.data.TownSceneMarshaller");
                 out.writeInt(scene.oid());

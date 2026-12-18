@@ -268,7 +268,7 @@ final class WorldSession implements AutoCloseable {
     private boolean depotInvocation(SessionDecoder.Invocation request) throws IOException {
         if (request.oid() != SessionCodec.INVOCATION_OID || request.service() != SessionCodec.MISSION_SERVICE)
             return false;
-        if (!Set.of(4, 5, 6, 10).contains(request.method())) return opening.invocation(request);
+        if (!Set.of(5, 6, 9, 14).contains(request.method())) return opening.invocation(request);
         return depot.invocation(request);
     }
 

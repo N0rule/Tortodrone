@@ -20,8 +20,8 @@ public final class TestWire {
         lastTownSceneId:i zoneId:i instanceId:i zoneGeneralOid:i zoneTradeOid:i partyOid:i
         sceneDialog:o sceneDialogCreated:l newSceneDialog:o uniqueDialog:o reconnectZoneId:i
         reconnectSceneId:i pvpSignup:o pvpGame:o equipPolicy:o outbid:b progressFlags:i
-        promotionFlags:c objectives:o memories:o stats:o steamVoiceChatEnabled:b
-        externalSecret:l rewardIds:c whereabouts:o completedMissions:o expansions:c
+        promotionFlags:c objectives:o memories:o stats:o watchQuests:o watchWeek:o personalIcons:o
+        steamVoiceChatEnabled:b externalSecret:l rewardIds:c whereabouts:o completedMissions:o
         missionTests:c rank:o prestige:i lfg:b savedColors:c savedEyes:o savedHeights:o
         itemAcquireDelay:i lootReportLevel:o prefs:o
         """;
@@ -30,7 +30,8 @@ public final class TestWire {
         dungeonSparkOfLifeCost:i pvpSparkOfLifeCost:i towns:o gates:o mailFee:i mailAttachFee:i
         auctionWonFeePercent:f rebootTime:l rebootMessage:s disabledAchievements:c
         endSurveyProbability:f disabledMissionPrefixes:c scopeVariables:c loveEnabled:b
-        loveUploadsEnabled:b events:c spamwords:o avoidSupportSite:b
+        loveUploadsEnabled:b events:c spamwords:o avoidSupportSite:b watchEvent:o havenSafety:i
+        safetyHeatMultiplier:f commendationStars:i
         """;
     private final Map<Integer, String> classes = new HashMap<>();
     private final Map<Integer, String> interns = new HashMap<>();
@@ -147,12 +148,16 @@ public final class TestWire {
             case "com.threerings.projectx.dungeon.data.MissionGateSummary" ->
                 fields(
                         in,
-                        "_gateId:I _name:s _icon:s _colorizations:o _description:s _sourceId:i _destId:i _priority:i _tokens:i _ownerKnightId:i _flags:i _wheels:o expansion:s prestige:s");
+                        "_gateId:I _name:s _icon:s _colorizations:o _description:s _sourceId:i _destId:i _priority:i _tokens:i _ownerKnightId:i _flags:i _wheels:o prestige:s");
             case "com.threerings.projectx.dungeon.data.GateSummary$Constant" -> in.readUnsignedByte();
             case "com.threerings.projectx.dungeon.data.GateSummary$Level" -> List.of(string(in), string(in));
             case "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType" -> in.readUnsignedByte();
             case "[Lcom.threerings.opengl.renderer.config.ColorizationConfig;" ->
                 array(in, 32, "bounded colorizations");
+            case "[Lcom.threerings.projectx.operation.data.WatchQuestProgress;" -> {
+                check(in.readInt() == 0, "empty non-final object array");
+                yield List.of();
+            }
             case "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wheel;" -> {
                 int count = in.readInt();
                 check(count >= 0 && count <= 8, "bounded gate wheels");

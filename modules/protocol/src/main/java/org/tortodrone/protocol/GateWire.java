@@ -92,8 +92,7 @@ final class GateWire extends WireWriter {
             out.writeFloat((float) (2 * Math.PI));
             out.writeLong(0);
         }
-        string(out, null);
-        string(out, null); // no expansion/prestige access requirement
+        string(out, null); // no prestige access requirement
     }
 
     void missionGate(DataOutputStream out, org.tortodrone.core.mission.MissionGates.Gate gate) throws IOException {
@@ -136,8 +135,7 @@ final class GateWire extends WireWriter {
             out.writeFloat(wedge.length());
             out.writeLong(wedge.start());
         }
-        string(out, null);
-        string(out, null); // no expansion/prestige access requirement
+        string(out, null); // no prestige access requirement
     }
 
     private static int levelType(String type) {

@@ -451,10 +451,10 @@ public final class CombatRenderingCheck {
             throw new IllegalArgumentException("Use CheckCombatRendering.java to launch this fixture");
         System.setProperty("com.threerings.io.enumPolicy", "ORDINAL");
         // Override only this disposable process, before the native application is constructed.
-        var configField = Class.forName("com.threerings.projectx.util.a").getDeclaredField("bNP");
+        var configField = Class.forName("com.threerings.projectx.util.a").getDeclaredField("ceD");
         configField.setAccessible(true);
         Object config = configField.get(null);
-        Field properties = field(config, "Jj");
+        Field properties = field(config, "Ji");
         var copy = new Properties();
         copy.putAll((Properties) properties.get(config));
         copy.setProperty("server_host", "127.0.0.1");
@@ -878,14 +878,14 @@ public final class CombatRenderingCheck {
         if (peer && !Files.exists(output.resolve("peer-ready"))) Files.writeString(output.resolve("peer-ready"), "");
         if (stage == 0) {
             GLFW.glfwSetWindowSize(app.getWindow(), 960, 720);
-            app.GK().bn(294);
+            app.Hf().bn(294);
             stage = 1;
             started = now;
             return;
         }
         if (view.sceneId() != 294) return;
         var remote = authoritative.values().stream()
-                .filter(a -> a instanceof Dungeoneer && a.vD() != app.CZ().pawnId)
+                .filter(a -> a instanceof Dungeoneer && a.vP() != app.Dp().pawnId)
                 .findFirst()
                 .orElse(null);
         if (remote == null) {
@@ -893,11 +893,11 @@ public final class CombatRenderingCheck {
                 throw new AssertionError("Second knight left the grouped Training scenario");
             return;
         }
-        if (view.PO().acU().vD() != app.CZ().pawnId)
+        if (view.PO().acU().vP() != app.Dp().pawnId)
             throw new AssertionError("Camera ownership changed to the second knight");
         if (peer) {
             var own = view.PO().acU();
-            float dx = remote.tG().x - own.tG().x, dy = remote.tG().y - own.tG().y;
+            float dx = remote.tQ().x - own.tQ().x, dy = remote.tQ().y - own.tQ().y;
             moveToward(view, dx, dy, Math.hypot(dx, dy) > 3);
             if (Files.exists(root.resolve("groups-complete"))) {
                 finishImages();
@@ -917,8 +917,8 @@ public final class CombatRenderingCheck {
                 previousActors.addAll(authoritative.keySet());
             }
             var group = EQUIPMENT_GROUPS.get(current);
-            var sprite = view.gk(remote.vD());
-            if (((Dungeoneer) remote).aeM() == group.activity
+            var sprite = view.gk(remote.vP());
+            if (((Dungeoneer) remote).amP() == group.activity
                     && sprite != null
                     && sprite.acL().isVisible()
                     && (group.activity == 0 || activityPlaying(sprite, group.activity))) {
@@ -927,11 +927,11 @@ public final class CombatRenderingCheck {
                 groupActivity = true;
             }
             for (var actor : authoritative.values())
-                if (!previousActors.contains(actor.vD())
+                if (!previousActors.contains(actor.vP())
                         && !(actor instanceof Dungeoneer)
-                        && (actor.MX().getName().startsWith("Bullet/")
-                                || actor.MX().getName().startsWith("Bomb/"))) {
-                    var rendered = view.gk(actor.vD());
+                        && (actor.PF().getName().startsWith("Bullet/")
+                                || actor.PF().getName().startsWith("Bomb/"))) {
+                    var rendered = view.gk(actor.vP());
                     if (rendered != null
                             && rendered.acL().isVisible()
                             && rendered.acL().getConfig() != null) groupProjectile = true;
@@ -939,12 +939,12 @@ public final class CombatRenderingCheck {
             if (group.slot == -1) {
                 var pet = authoritative.values().stream()
                         .filter(a -> a instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p
-                                && p.aeM() == (group.flags >>> 7))
+                                && p.amP() == (group.flags >>> 7))
                         .findFirst()
                         .orElse(null);
                 if (pet == null
-                        || view.gk(pet.vD()) == null
-                        || view.gk(pet.vD()).acL().getConfig() == null) return;
+                        || view.gk(pet.vP()) == null
+                        || view.gk(pet.vP()).acL().getConfig() == null) return;
                 int[] recharge = (int[]) field(pet, "_nextSkill").get(pet);
                 if (recharge[0] != recharge[1] || recharge[1] != recharge[2])
                     throw new AssertionError("Sprite shared cooldown differs between slots");
@@ -972,7 +972,7 @@ public final class CombatRenderingCheck {
         }
         var group = EQUIPMENT_GROUPS.get(index);
         if (stage == 1) {
-            var position = view.PO().acU().tG();
+            var position = view.PO().acU().tQ();
             if (!groupOrigin) {
                 groupOrigin = true;
                 groupOriginX = position.x;
@@ -984,14 +984,14 @@ public final class CombatRenderingCheck {
             equip = new Confirm();
             if (group.slot < 0) {
                 int id = 0;
-                for (var sprite : app.CZ().sprites) if (sprite.MX().getName().equals(group.item)) id = sprite.vD();
+                for (var sprite : app.Dp().sprites) if (sprite.PF().getName().equals(group.item)) id = sprite.vP();
                 if (id == 0) throw new AssertionError("Missing seeded sprite " + group.item);
-                app.GI().bU(com.threerings.projectx.sprites.a.a.class).o(id, equip);
+                app.Hb().bY(com.threerings.projectx.sprites.a.a.class).o(id, equip);
             } else {
                 long id = 0;
-                for (var item : app.CZ().items) if (item.c(app).getName().equals(group.item)) id = item.Wg();
+                for (var item : app.Dp().items) if (item.c(app).getName().equals(group.item)) id = item.acC();
                 if (id == 0) throw new AssertionError("Missing seeded item " + group.item);
-                app.GI().bU(com.threerings.projectx.item.client.L.class).a(id, group.slot, equip);
+                app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, group.slot, equip);
             }
             started = now;
             stage = 2;
@@ -1001,7 +1001,7 @@ public final class CombatRenderingCheck {
             if (!equip.done) return;
             if (equip.reason != null) throw new AssertionError(group.name + ": " + equip.reason);
             var own = (Dungeoneer) view.PO().acU();
-            if (own.aeM() != 0) return;
+            if (own.amP() != 0) return;
             if (group.slot == 6) {
                 var weapon = (Item) field(own, "_weapon").get(own);
                 var rendered = (Item) field(view.PO().implementation(), "_weapon")
@@ -1091,7 +1091,7 @@ public final class CombatRenderingCheck {
     private boolean boxCancelled, boxActivitySeen, boxActorCaptured;
     private com.threerings.opengl.gui.aD boxArsenal;
     private com.threerings.projectx.item.client.F boxMenu;
-    private com.threerings.projectx.item.client.Y boxWindow;
+    private Object boxWindow;
     private static final String[] BOX_ITEMS = {
         "Upgrade/Lockbox",
         "Upgrade/Lockboxes/Slime/000",
@@ -1132,7 +1132,7 @@ public final class CombatRenderingCheck {
         String config = BOX_ITEMS[boxIndex];
         if (stage == 70 && now - started > 1_000_000_000L) {
             Item item = null;
-            for (var candidate : app.CZ().items)
+            for (var candidate : app.Dp().items)
                 if (candidate.c(app).getName().equals(config)) {
                     item = candidate;
                     break;
@@ -1153,7 +1153,8 @@ public final class CombatRenderingCheck {
         }
         if (stage == 71 && now - started > 1_000_000_000L) {
             for (int n = 0; n < app.getRoot().getWindowCount(); n++)
-                if (app.getRoot().getWindow(n) instanceof com.threerings.projectx.client.ui.k confirm) {
+                if (app.getRoot().getWindow(n) != null) {
+                    var confirm = app.getRoot().getWindow(n);
                     capture("box-" + boxIndex + "-confirmation");
                     if (boxIndex == 0 && !boxCancelled) {
                         ((com.threerings.opengl.gui.e) field(confirm, "awF").get(confirm)).doClick();
@@ -1169,7 +1170,7 @@ public final class CombatRenderingCheck {
                 }
             // A native preference may suppress subsequent confirmations in this disposable process.
             for (int n = 0; n < app.getRoot().getWindowCount(); n++)
-                if (app.getRoot().getWindow(n) instanceof com.threerings.projectx.item.client.Y) {
+                if (app.getRoot().getWindow(n) != null) {
                     started = now;
                     stage = 72;
                     return;
@@ -1186,11 +1187,11 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 72) {
-            var own = authoritative.get(app.CZ().pawnId);
+            var own = authoritative.get(app.Dp().pawnId);
             if (!boxActivitySeen
                     && own instanceof com.threerings.projectx.data.actor.Knight knight
-                    && knight.aeM() == 265) {
-                var references = knight.bY(List.class);
+                    && knight.amP() == 265) {
+                var references = knight.cc(List.class);
                 if (references == null
                         || references.size() < 2
                         || !((com.threerings.config.ConfigReference<?>) references.getFirst())
@@ -1203,8 +1204,7 @@ public final class CombatRenderingCheck {
                 boxActorCaptured = true;
             }
             for (int n = 0; n < app.getRoot().getWindowCount(); n++)
-                if (app.getRoot().getWindow(n) instanceof com.threerings.projectx.item.client.Y window)
-                    boxWindow = window;
+                boxWindow = app.getRoot().getWindow(n);
             if (boxWindow == null || now - started < 10_000_000_000L) return;
             if (!boxActivitySeen) throw new AssertionError("Native actor opening animation was never published");
             var prizes = (List<?>) field(boxWindow, "bwh").get(boxWindow);
@@ -1215,7 +1215,7 @@ public final class CombatRenderingCheck {
             for (Object raw : prizes) {
                 var prize = (com.google.common.collect.Multiset.Entry<?>) raw;
                 Long id = (Long) prize.getElement();
-                var held = app.CZ().items.f(id);
+                var held = app.Dp().items.f(id);
                 if (held == null || held.getCount() != boxInventoryBefore.getOrDefault(id, 0) + prize.getCount())
                     throw new AssertionError("Native reveal differs from committed inventory delta");
                 if (boxIndex == 4 && !(held instanceof com.threerings.projectx.item.data.FurniItem))
@@ -1224,9 +1224,9 @@ public final class CombatRenderingCheck {
             }
             if (boxIndex == 5
                     && prizes.stream()
-                            .map(e -> app.CZ().items.f((Long)
+                            .map(e -> app.Dp().items.f((Long)
                                     ((com.google.common.collect.Multiset.Entry<?>) e).getElement()))
-                            .noneMatch(i -> i.Wk() != null && i.Wk() > System.currentTimeMillis()))
+                            .noneMatch(i -> i.acG() != null && i.acG() > System.currentTimeMillis()))
                 throw new AssertionError("Disguise bundle lacks persisted native expiration");
             int silverSpent = boxIndex == 0 || boxIndex == 2 ? 1 : 0, slimeSpent = boxIndex == 1 ? 1 : 0;
             if (itemCount(config) != boxBefore - 1
@@ -1243,7 +1243,7 @@ public final class CombatRenderingCheck {
                                     - slimeSpent
                                     + awarded) throw new AssertionError("Opening consumed or rewarded the wrong items");
             capture("box-" + boxIndex + "-native-reward");
-            boxWindow.dismiss();
+            if (boxWindow instanceof com.threerings.opengl.gui.aD window) window.dismiss();
             boxWindow = null;
             boxMenu.dismiss();
             if (++boxIndex == BOX_ITEMS.length) {
@@ -1262,7 +1262,7 @@ public final class CombatRenderingCheck {
 
     private Map<Long, Integer> boxInventory() {
         var result = new HashMap<Long, Integer>();
-        for (var item : app.CZ().items) result.put(item.Wg(), item.getCount());
+        for (var item : app.Dp().items) result.put(item.acC(), item.getCount());
         return result;
     }
 
@@ -1310,7 +1310,7 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 91 && now - started > 500_000_000L) {
-            var item = app.CZ().items.f(findItemId(config));
+            var item = app.Dp().items.f(findItemId(config));
             itemBefore = itemCount(config);
             boxMenu = new com.threerings.projectx.item.client.F(app, boxArsenal, item);
             boxMenu.c(220, 220, false);
@@ -1328,10 +1328,10 @@ public final class CombatRenderingCheck {
                 itemWindowClosed = true;
                 return;
             }
-            var own = authoritative.get(app.CZ().pawnId);
-            if (own instanceof com.threerings.projectx.data.actor.Knight knight && knight.aeM() == 267) {
+            var own = authoritative.get(app.Dp().pawnId);
+            if (own instanceof com.threerings.projectx.data.actor.Knight knight && knight.amP() == 267) {
                 itemAnimationSeen = true;
-                if (itemWindowClosed && !itemCaptured && activityPlaying(view.gk(own.vD()), 267)) {
+                if (itemWindowClosed && !itemCaptured && activityPlaying(view.gk(own.vP()), 267)) {
                     capture("item-" + itemActionIndex + "-animation");
                     itemCaptured = true;
                 }
@@ -1360,20 +1360,20 @@ public final class CombatRenderingCheck {
     }
     /** Load one scene through the native command and drive free stock movement in it. */
     private void exploreTick(long now) throws Exception {
-        if (app.CZ() == null) return;
-        if (app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
+        if (app.Dp() == null) return;
+        if (app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
             if (!exploreWorldRequested
-                    && !(app.GK().mN() || app.GB())
-                    && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())) {
-                app.GI().bU(com.threerings.projectx.client.aU.class).EQ();
+                    && !(app.Hf().mS() || app.GU())
+                    && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())) {
+                app.Hb().bY(com.threerings.projectx.client.aY.class).Fj();
                 exploreWorldRequested = true;
             }
             return;
         }
-        if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.Gx())
-                || app.GK().mN()
-                || app.GB()) return;
-        var view = new View(app.Gx());
+        if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                || app.Hf().mS()
+                || app.GU()) return;
+        var view = new View(app.GQ());
         if (view.PO() == null) return;
         if (exploreExit && exploreExitDestination != 0 && view.sceneId() == exploreExitDestination) {
             flags(view, 0);
@@ -1388,7 +1388,7 @@ public final class CombatRenderingCheck {
         if (view.sceneId() != exploreScene) {
             if (!exploreTravelRequested) {
                 GLFW.glfwFocusWindow(app.getWindow());
-                app.GK().bn(exploreScene);
+                app.Hf().bn(exploreScene);
                 exploreTravelRequested = true;
                 exploreTravelAt = now;
                 System.out.println("CHECK: native scene travel to " + exploreScene);
@@ -1398,31 +1398,31 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 0) {
-            var own = authoritative.get(app.CZ().pawnId);
+            var own = authoritative.get(app.Dp().pawnId);
             if (own == null) return;
             GLFW.glfwFocusWindow(app.getWindow());
-            exploreFromX = own.tG().x;
-            exploreFromY = own.tG().y;
+            exploreFromX = own.tQ().x;
+            exploreFromY = own.tQ().y;
             capture("explore-" + exploreScene + "-arrival");
             stage = 1;
             exploreDirection = 0;
             exploreStepAt = now;
-            System.out.println("CHECK: scene " + exploreScene + " loaded at " + own.tG());
+            System.out.println("CHECK: scene " + exploreScene + " loaded at " + own.tQ());
             return;
         }
         if (stage != 1) return;
         // Opt-in transport trace: rendered versus last authoritative record every 250 ms.
-        var traceOwn = exploreTrace ? authoritative.get(app.CZ().pawnId) : null;
+        var traceOwn = exploreTrace ? authoritative.get(app.Dp().pawnId) : null;
         if (traceOwn != null && view.PO() != null && now - exploreDriftAt > 250_000_000L) {
             var traceRendered = view.PO().acU();
             System.out.printf(
                     java.util.Locale.ROOT,
                     "DRIFT: d=%.3f rendered=(%.3f,%.3f) authority=(%.3f,%.3f) at=%d%n",
-                    Math.hypot(traceRendered.tG().x - traceOwn.tG().x, traceRendered.tG().y - traceOwn.tG().y),
-                    traceRendered.tG().x,
-                    traceRendered.tG().y,
-                    traceOwn.tG().x,
-                    traceOwn.tG().y,
+                    Math.hypot(traceRendered.tQ().x - traceOwn.tQ().x, traceRendered.tQ().y - traceOwn.tQ().y),
+                    traceRendered.tQ().x,
+                    traceRendered.tQ().y,
+                    traceOwn.tQ().x,
+                    traceOwn.tQ().y,
                     now / 1_000_000L);
             exploreDriftAt = now;
         }
@@ -1446,9 +1446,9 @@ public final class CombatRenderingCheck {
         }
         flags(view, 0);
         if (now - exploreStepAt < 500_000_000L) return;
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return;
-        double moved = Math.hypot(own.tG().x - exploreFromX, own.tG().y - exploreFromY);
+        double moved = Math.hypot(own.tQ().x - exploreFromX, own.tQ().y - exploreFromY);
         if (!exploreExit && moved < 0.5)
             throw new AssertionError(
                     "Stock movement did not move the knight in scene " + exploreScene + " (" + moved + ")");
@@ -1474,7 +1474,7 @@ public final class CombatRenderingCheck {
             return;
         }
         var rendered = view.PO().acU();
-        double drift = Math.hypot(rendered.tG().x - own.tG().x, rendered.tG().y - own.tG().y);
+        double drift = Math.hypot(rendered.tQ().x - own.tQ().x, rendered.tQ().y - own.tQ().y);
         if (drift > .25) throw new AssertionError("Scene " + exploreScene + " prediction drift " + drift);
         capture("explore-" + exploreScene + "-moved");
         finishImages();
@@ -1500,11 +1500,11 @@ public final class CombatRenderingCheck {
                     .orElseThrow(
                             () -> new AssertionError("scene " + exploreScene + " exports no native prop interaction"));
             exploreInteractionEntry = entry;
-            exploreInteractionRoute = routeTo(map, own.tG().x, own.tG().y, entry.x(), entry.y());
+            exploreInteractionRoute = routeTo(map, own.tQ().x, own.tQ().y, entry.x(), entry.y());
             exploreInteractionStep = 0;
             exploreInteractionBest = Float.MAX_VALUE;
             double length = 0;
-            float lastX = own.tG().x, lastY = own.tG().y;
+            float lastX = own.tQ().x, lastY = own.tQ().y;
             for (var waypoint : exploreInteractionRoute) {
                 length += Math.hypot(waypoint[0] - lastX, waypoint[1] - lastY);
                 lastX = waypoint[0];
@@ -1519,7 +1519,7 @@ public final class CombatRenderingCheck {
         var entry = exploreInteractionEntry;
         if (exploreInteractionStep < exploreInteractionRoute.size()) {
             var point = exploreInteractionRoute.get(exploreInteractionStep);
-            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
             double distance = Math.hypot(dx, dy);
             if (distance < .30) {
                 exploreInteractionStep++;
@@ -1531,13 +1531,13 @@ public final class CombatRenderingCheck {
                 exploreInteractionBest = (float) distance;
                 exploreInteractionStallAt = now;
             } else if (now - exploreInteractionStallAt > 15_000_000_000L)
-                throw new AssertionError("interaction walk stalled at " + own.tG() + " on waypoint "
+                throw new AssertionError("interaction walk stalled at " + own.tQ() + " on waypoint "
                         + exploreInteractionStep + "/" + exploreInteractionRoute.size() + " toward " + point[0] + ","
                         + point[1] + " (distance " + distance + ")");
             if (now - exploreInteractionLogAt > 5_000_000_000L) {
                 exploreInteractionLogAt = now;
                 System.out.println("NAV: interaction waypoint=" + exploreInteractionStep + "/"
-                        + exploreInteractionRoute.size() + " at=" + own.tG());
+                        + exploreInteractionRoute.size() + " at=" + own.tQ());
             }
             return;
         }
@@ -1555,14 +1555,14 @@ public final class CombatRenderingCheck {
             }
             if (exploreInteractionStep > 4_000)
                 throw new AssertionError("prop interaction prompt never appeared for entry " + entry.key());
-            float dx = entry.x() - own.tG().x, dy = entry.y() - own.tG().y;
+            float dx = entry.x() - own.tQ().x, dy = entry.y() - own.tQ().y;
             exploreInteractionStep++;
             if (Math.hypot(dx, dy) > .82) moveToward(view, dx, dy, true);
             else moveToward(view, dx, dy, false);
             return;
         }
         flags(view, 0);
-        var dialog = app.CZ().sceneDialog;
+        var dialog = app.Dp().sceneDialog;
         if (dialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
             String expected = System.getenv("TORTODRONE_GFX_INTERACTION_MESSAGE");
             if (expected != null && !expected.equals(info.message))
@@ -1586,16 +1586,16 @@ public final class CombatRenderingCheck {
     private void exploreBreakTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
         if (exploreBreakTarget == 0) {
             var target = authoritative.values().stream()
-                    .filter(a -> a.MX() != null && a.MX().getName().startsWith("Block/Breakable/"))
-                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .filter(a -> a.PF() != null && a.PF().getName().startsWith("Block/Breakable/"))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                     .orElseThrow(() -> new AssertionError("scene " + exploreScene + " places no breakable block"));
-            exploreBreakTarget = target.vD();
-            exploreBreakName = target.MX().getName();
+            exploreBreakTarget = target.vP();
+            exploreBreakName = target.PF().getName();
             var map = SceneCatalog.load(Path.of("content/maps")).scene(exploreScene);
-            exploreBreakRoute = routeTo(map, own.tG().x, own.tG().y, target.tG().x, target.tG().y);
+            exploreBreakRoute = routeTo(map, own.tQ().x, own.tQ().y, target.tQ().x, target.tQ().y);
             exploreBreakAt = now;
             capture("explore-" + exploreScene + "-break-before");
-            System.out.println("CHECK: breakable " + exploreBreakName + " at " + target.tG() + ", route "
+            System.out.println("CHECK: breakable " + exploreBreakName + " at " + target.tQ() + ", route "
                     + exploreBreakRoute.size() + " waypoints");
             return;
         }
@@ -1611,18 +1611,18 @@ public final class CombatRenderingCheck {
         }
         // A block on a bush floor that never breaks is the failure report 24 describes.
         if (now - exploreBreakAt > 90_000_000_000L)
-            throw new AssertionError("breakable " + exploreBreakName + " at " + target.tG() + " survived; knight at "
-                    + own.tG() + " distance " + Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y));
-        double distance = Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y);
+            throw new AssertionError("breakable " + exploreBreakName + " at " + target.tQ() + " survived; knight at "
+                    + own.tQ() + " distance " + Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y));
+        double distance = Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y);
         if (distance > 1.4 && exploreBreakStep < exploreBreakRoute.size()) {
             var point = exploreBreakRoute.get(exploreBreakStep);
-            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
             if (Math.hypot(dx, dy) < .30) exploreBreakStep++;
             else moveToward(view, dx, dy, true);
             return;
         }
         // Face the block and swing: the stock controller owns the attack, the server owns the hit.
-        float dx = target.tG().x - own.tG().x, dy = target.tG().y - own.tG().y;
+        float dx = target.tQ().x - own.tQ().x, dy = target.tQ().y - own.tQ().y;
         moveToward(view, dx, dy, false);
         boolean swing = (now - exploreBreakAt) % 1_200_000_000L < 220_000_000L;
         flags(view, swing ? 4 : 0);
@@ -1640,7 +1640,7 @@ public final class CombatRenderingCheck {
             capture("explore-" + exploreScene + "-shell-before");
         }
         var bullet = authoritative.values().stream()
-                .filter(a -> a.MX() != null && SHELL_BULLET.equals(a.MX().getName()))
+                .filter(a -> a.PF() != null && SHELL_BULLET.equals(a.PF().getName()))
                 .findFirst();
         if (bullet.isPresent()) {
             var part = bullet.get();
@@ -1648,16 +1648,16 @@ public final class CombatRenderingCheck {
             finishImages();
             passed = done = true;
             System.out.println("PASS: native scene " + exploreScene + " threw " + SHELL + " and its authored"
-                    + " landing spawned " + SHELL_BULLET + " at " + part.tG() + " (knight at " + own.tG() + ")");
+                    + " landing spawned " + SHELL_BULLET + " at " + part.tQ() + " (knight at " + own.tQ() + ")");
             app.shutdown();
             return;
         }
         var shell = authoritative.values().stream()
-                .filter(a -> a.MX() != null && SHELL.equals(a.MX().getName()))
-                .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)));
+                .filter(a -> a.PF() != null && SHELL.equals(a.PF().getName()))
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)));
         if (shell.isPresent()) {
             var target = shell.get();
-            float dx = target.tG().x - own.tG().x, dy = target.tG().y - own.tG().y;
+            float dx = target.tQ().x - own.tQ().x, dy = target.tQ().y - own.tQ().y;
             if (Math.hypot(dx, dy) > 1.2) moveToward(view, dx, dy, true);
             else {
                 moveToward(view, dx, dy, false);
@@ -1668,9 +1668,10 @@ public final class CombatRenderingCheck {
         moveToward(view, 0, 0, false);
         if (now - exploreShellAt > 40_000_000_000L)
             throw new AssertionError("no Bomb Shell was placed or thrown in scene " + exploreScene + "; knight at "
-                    + own.tG() + " shells=" + authoritative.values().stream()
-                            .filter(a -> a.MX() != null && a.MX().getName().contains("Lift Objects"))
-                            .map(a -> a.MX().getName() + "@" + a.tG())
+                    + own.tQ() + " shells="
+                    + authoritative.values().stream()
+                            .filter(a -> a.PF() != null && a.PF().getName().contains("Lift Objects"))
+                            .map(a -> a.PF().getName() + "@" + a.tQ())
                             .toList());
     }
 
@@ -1682,66 +1683,66 @@ public final class CombatRenderingCheck {
     private void exploreRocketTick(View view, com.threerings.tudey.data.actor.Actor own, long now) throws Exception {
         if (exploreRocketBlock == 0) {
             var block = authoritative.values().stream()
-                    .filter(a -> a.MX() != null && ROCKET_BLOCK.equals(a.MX().getName()))
-                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .filter(a -> a.PF() != null && ROCKET_BLOCK.equals(a.PF().getName()))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                     .orElseThrow(() -> new AssertionError("scene " + exploreScene + " places no rocket block"));
-            exploreRocketBlock = block.vD();
+            exploreRocketBlock = block.vP();
             exploreRocketAt = now;
-            System.out.println("CHECK: nearest rocket block " + exploreRocketBlock + " at " + block.tG() + ", "
-                    + Math.hypot(block.tG().x - own.tG().x, block.tG().y - own.tG().y) + " units from the knight at "
-                    + own.tG());
+            System.out.println("CHECK: nearest rocket block " + exploreRocketBlock + " at " + block.tQ() + ", "
+                    + Math.hypot(block.tQ().x - own.tQ().x, block.tQ().y - own.tQ().y) + " units from the knight at "
+                    + own.tQ());
             return;
         }
         // The block's own authored cycle raises it and the trap's native UP action fires the rocket;
         // the floor is 61 blocks wide, so this waits for the delivery instead of walking a door maze.
         var shot = authoritative.values().stream()
-                .filter(a -> a.MX() != null && ROCKET_SHOT.equals(a.MX().getName()))
-                .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)));
+                .filter(a -> a.PF() != null && ROCKET_SHOT.equals(a.PF().getName()))
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)));
         if (shot.isPresent()) {
             var rocket = shot.get();
-            double distance = Math.hypot(rocket.tG().x - own.tG().x, rocket.tG().y - own.tG().y);
+            double distance = Math.hypot(rocket.tQ().x - own.tQ().x, rocket.tQ().y - own.tQ().y);
             capture("explore-" + exploreScene + "-rocket");
             finishImages();
             passed = done = true;
             System.out.println("PASS: native scene " + exploreScene + " rocket block " + exploreRocketBlock
                     + " raised itself and launched " + ROCKET_SHOT
-                    + " into the stock client's subscribed world at " + rocket.tG() + ", " + distance
-                    + " units from the knight at " + own.tG());
+                    + " into the stock client's subscribed world at " + rocket.tQ() + ", " + distance
+                    + " units from the knight at " + own.tQ());
             app.shutdown();
             return;
         }
         moveToward(view, 0, 0, false);
         if (now - exploreRocketAt > 45_000_000_000L) {
             var states = authoritative.values().stream()
-                    .filter(a -> a.MX() != null && ROCKET_BLOCK.equals(a.MX().getName()))
-                    .map(a -> a.vD() + "@" + a.tG() + "=" + a.bT(2))
+                    .filter(a -> a.PF() != null && ROCKET_BLOCK.equals(a.PF().getName()))
+                    .map(a -> a.vP() + "@" + a.tQ() + "=" + a.bT(2))
                     .toList();
-            throw new AssertionError("no rocket reached the client; knight at " + own.tG() + " blocks " + states);
+            throw new AssertionError("no rocket reached the client; knight at " + own.tQ() + " blocks " + states);
         }
     }
 
     /** Start the imported Shadow Beast mission through the native service and read the lobby bar. */
     private void missionTick(long now) throws Exception {
-        if (app.CZ() == null || app.Gx() == null) return;
-        if (app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
+        if (app.Dp() == null || app.GQ() == null) return;
+        if (app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
             if (!missionWorldRequested
-                    && !(app.GK().mN() || app.GB())
-                    && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())) {
-                app.GI().bU(com.threerings.projectx.client.aU.class).EQ();
+                    && !(app.Hf().mS() || app.GU())
+                    && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())) {
+                app.Hb().bY(com.threerings.projectx.client.aY.class).Fj();
                 missionWorldRequested = true;
             }
             return;
         }
-        if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.Gx())
-                || app.GK().mN()
-                || app.GB()) return;
-        var view = new View(app.Gx());
+        if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                || app.Hf().mS()
+                || app.GU()) return;
+        var view = new View(app.GQ());
         if (view.PO() == null) return;
         if (!missionStarted) {
             if (view.sceneId() != 1) return; // Wait for the entered Haven town.
             GLFW.glfwFocusWindow(app.getWindow());
             missionConfirm = new Confirm();
-            ((com.threerings.projectx.mission.client.q) app.GI().bU(com.threerings.projectx.mission.client.q.class))
+            ((com.threerings.projectx.mission.client.r) app.Hb().bY(com.threerings.projectx.mission.client.r.class))
                     .a(
                             "shadow_beast",
                             com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
@@ -1768,7 +1769,7 @@ public final class CombatRenderingCheck {
                 throw new AssertionError("Shadow Beast lobby did not load; current scene=" + view.sceneId());
             return;
         }
-        var party = app.GV().Dc();
+        var party = app.Hq().Ds();
         if (!(party instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission))
             throw new AssertionError("Mission scene did not serve MissionPartyObject: "
                     + (party == null ? "null" : party.getClass().getName()));
@@ -1780,7 +1781,7 @@ public final class CombatRenderingCheck {
         if (mission.visited == null || mission.visited.isEmpty())
             throw new AssertionError("Mission party publishes no room progress");
         String bar = null;
-        for (var objective : app.CZ().objectives)
+        for (var objective : app.Dp().objectives)
             if (objective.config != null && "%mission:o.shadow_beast".equals(objective.config.getText()))
                 bar = objective.config.getText();
         if (bar == null) throw new AssertionError("PlayerObject.objectives does not carry %mission:o.shadow_beast");
@@ -1795,28 +1796,27 @@ public final class CombatRenderingCheck {
     private boolean tutorialEntryOnly;
 
     private void tutorialEntryTick(long now) throws Exception {
-        if (app.CZ() == null || app.Gx() == null) return;
+        if (app.Dp() == null || app.GQ() == null) return;
         if (started == 0) started = now;
         if (stage < 3 && now - started > 60_000_000_000L)
-            throw new AssertionError("Tutorial entry timed out; zone=" + app.CZ().zoneId + " loading="
-                    + (app.GK().mN() || app.GB()));
+            throw new AssertionError("Tutorial entry timed out; zone=" + app.Dp().zoneId + " loading="
+                    + (app.Hf().mS() || app.GU()));
         if (stage == 0
-                && app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
-                && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())
-                && !(app.GK().mN() || app.GB())) {
-            // The rebuilt ready-room view is client dT (extends the tudey place view dC and is
-            // built by the dS controller that tracks the knight appearance); it no longer
-            // exposes its controller, and the old dR action "town" is, in its bytecode, aU.EQ().
-            app.GI().bU(com.threerings.projectx.client.aU.class).EQ();
+                && app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
+                && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())
+                && !(app.Hf().mS() || app.GU())) {
+            // The rebuilt ready-room view is client ec (extends dK and is built by the eb
+            // controller that tracks the knight appearance); its "town" action is aU.Fj().
+            app.Hb().bY(com.threerings.projectx.client.aY.class).Fj();
             stage = 1;
             return;
         }
-        if ((app.GK().mN() || app.GB())
-                || !Class.forName("com.threerings.tudey.a.i").isInstance(app.Gx())) return;
-        var view = new View(app.Gx());
+        if ((app.Hf().mS() || app.GU())
+                || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())) return;
+        var view = new View(app.GQ());
         if (stage <= 1 && view.sceneId() == 1 && view.PO() != null) {
             GLFW.glfwFocusWindow(app.getWindow());
-            app.GK().bn(398);
+            app.Hf().bn(398);
             stage = 2;
             started = now;
             System.out.println("CHECK: native scene travel to original Crash Site 398");
@@ -1908,7 +1908,7 @@ public final class CombatRenderingCheck {
                     throw new AssertionError(
                             "Tutorial did not exercise all three sourced enemy families: " + tutorialEnemyAttacks);
                 boolean heated = false;
-                for (var item : app.CZ().items)
+                for (var item : app.Dp().items)
                     if (item instanceof com.threerings.projectx.item.data.LevelItem
                             && field(item, "_heatProgress").getFloat(item) > 0) heated = true;
                 if (tutorialCollectedHeat <= 0 || !heated)
@@ -1932,16 +1932,16 @@ public final class CombatRenderingCheck {
             return;
         }
         if (view.sceneId() != 398) return;
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return;
-        if (app.GV().Dc() instanceof com.threerings.projectx.dungeon.data.LevelPartyObject party) {
-            var heat = party.heat.f(app.CZ().xP());
+        if (app.Hq().Ds() instanceof com.threerings.projectx.dungeon.data.LevelPartyObject party) {
+            var heat = party.heat.f(app.Dp().yd());
             if (heat != null && heat.amount > tutorialCollectedHeat) {
                 if (tutorialCollectedHeat == 0) capture("tutorial-heat-collected");
                 tutorialCollectedHeat = heat.amount;
                 System.out.println("HEAT: native floor amount=" + heat.amount);
             }
-            var health = party.health.f(app.CZ().xP());
+            var health = party.health.f(app.Dp().yd());
             if (health != null) {
                 if (health.current <= 0) {
                     flags(view, 0);
@@ -1967,7 +1967,7 @@ public final class CombatRenderingCheck {
             // actor and member health deltas (see observeTutorialDamage).
             observeTutorialDamage(health == null ? -1 : health.current);
         }
-        if (app.CZ().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
+        if (app.Dp().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
             flags(view, 0);
             String key = info.name + ":" + info.message;
             if (!key.equals(tutorialDialog) && now >= tutorialResponseAt) {
@@ -1988,15 +1988,15 @@ public final class CombatRenderingCheck {
         if (tutorialProgressAt == 0) {
             capture("crash-site-entrance");
             tutorialProgressAt = now;
-            tutorialLastX = own.tG().x;
-            tutorialLastY = own.tG().y;
+            tutorialLastX = own.tQ().x;
+            tutorialLastY = own.tQ().y;
         } else if (tutorialLastX != 0 || tutorialLastY != 0) {
             // A scripted conversation can move the knight to its speaker. Restart route
             // planning from wherever the server placed it instead of counting the jump as
             // a stall against the old route's progress clock.
-            double jump = Math.hypot(own.tG().x - tutorialLastX, own.tG().y - tutorialLastY);
+            double jump = Math.hypot(own.tQ().x - tutorialLastX, own.tQ().y - tutorialLastY);
             if (jump > 2.5) {
-                System.out.println("NAV: scripted move " + tutorialLastX + "," + tutorialLastY + " -> " + own.tG());
+                System.out.println("NAV: scripted move " + tutorialLastX + "," + tutorialLastY + " -> " + own.tQ());
                 tutorialPath = List.of();
                 tutorialNode = 0;
                 tutorialProgressAt = now;
@@ -2004,29 +2004,29 @@ public final class CombatRenderingCheck {
                 tutorialRouteRetryAt = 0;
             }
         }
-        tutorialLastX = own.tG().x;
-        tutorialLastY = own.tG().y;
+        tutorialLastX = own.tQ().x;
+        tutorialLastY = own.tQ().y;
         for (var actor : authoritative.values()) {
-            if (actor.MX().getName().equals("Character/NPC/Monster/Boss/Tutorial, Ironwood Giant/Ironwood Giant")) {
-                tutorialBoss = actor.vD();
+            if (actor.PF().getName().equals("Character/NPC/Monster/Boss/Tutorial, Ironwood Giant/Ironwood Giant")) {
+                tutorialBoss = actor.vP();
                 if (actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
-                        && monster.aeM() >= 4
-                        && tutorialGiantHeads.add(monster.aeM() - 4)) {
-                    capture("tutorial-giant-head-" + (monster.aeM() - 4));
-                    System.out.println("GIANT ATTACK: native head=" + (monster.aeM() - 4));
+                        && monster.amP() >= 4
+                        && tutorialGiantHeads.add(monster.amP() - 4)) {
+                    capture("tutorial-giant-head-" + (monster.amP() - 4));
+                    System.out.println("GIANT ATTACK: native head=" + (monster.amP() - 4));
                 }
             }
             if (actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
-                    && monster.aeM() >= 4
+                    && monster.amP() >= 4
                     && actor.bT(16)
-                    && actor.MX()
+                    && actor.PF()
                             .getName()
                             .startsWith("Character/Scripted/Missions/Tutorial/Crashsite/Mini Boss/Knights/")) {
                 String role =
-                        actor.MX().getName().substring(actor.MX().getName().lastIndexOf('/') + 1);
+                        actor.PF().getName().substring(actor.PF().getName().lastIndexOf('/') + 1);
                 if (tutorialHelperAttacks.add(role)) {
                     capture("tutorial-helper-" + role);
-                    System.out.println("HELPER ATTACK: " + role + " activity=" + monster.aeM());
+                    System.out.println("HELPER ATTACK: " + role + " activity=" + monster.amP());
                 }
             }
         }
@@ -2034,60 +2034,60 @@ public final class CombatRenderingCheck {
             // Fight nearby live enemies with the stock controller. Do not drive through
             // them or change health/actor state in order to keep the route moving.
             Actor nearest = null;
-            double distance = own.tG().y > 55 ? 14 : 4.2;
+            double distance = own.tQ().y > 55 ? 14 : 4.2;
             for (var actor : authoritative.values())
                 if (actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
-                        && actor.MX().getName().startsWith("Character/NPC/Monster/")
-                        && !actor.MX().getName().contains("Ironwood Giant")
+                        && actor.PF().getName().startsWith("Character/NPC/Monster/")
+                        && !actor.PF().getName().contains("Ironwood Giant")
                         && monsterHealth(actor) > 0
-                        && !tutorialUnreachable.contains(actor.vD())) {
-                    if (monster.aeM() >= 4
-                            && tutorialEnemyAttacks.add(actor.MX().getName())) {
+                        && !tutorialUnreachable.contains(actor.vP())) {
+                    if (monster.amP() >= 4
+                            && tutorialEnemyAttacks.add(actor.PF().getName())) {
                         capture("tutorial-enemy-attack-" + tutorialEnemyAttacks.size());
-                        System.out.println("ENEMY: native attack " + actor.MX().getName() + " activity=" + monster.aeM()
-                                + " at=" + actor.tG());
+                        System.out.println("ENEMY: native attack " + actor.PF().getName() + " activity=" + monster.amP()
+                                + " at=" + actor.tQ());
                     }
-                    double d = Math.hypot(actor.tG().x - own.tG().x, actor.tG().y - own.tG().y);
+                    double d = Math.hypot(actor.tQ().x - own.tQ().x, actor.tQ().y - own.tQ().y);
                     if (d < distance) {
                         distance = d;
                         nearest = actor;
                     }
                 }
             var locked = authoritative.get(tutorialEnemy);
-            if (locked != null && monsterHealth(locked) > 0 && !tutorialUnreachable.contains(locked.vD())) {
-                double d = Math.hypot(locked.tG().x - own.tG().x, locked.tG().y - own.tG().y);
-                if (d < (own.tG().y > 55 ? 14 : 4.2)) {
+            if (locked != null && monsterHealth(locked) > 0 && !tutorialUnreachable.contains(locked.vP())) {
+                double d = Math.hypot(locked.tQ().x - own.tQ().x, locked.tQ().y - own.tQ().y);
+                if (d < (own.tQ().y > 55 ? 14 : 4.2)) {
                     nearest = locked;
                     distance = d;
                 }
             }
             if (nearest != null) {
-                if (tutorialEnemy != nearest.vD()
-                        || Math.hypot(nearest.tG().x - tutorialEnemyPoseX, nearest.tG().y - tutorialEnemyPoseY) > .35) {
-                    tutorialEnemy = nearest.vD();
+                if (tutorialEnemy != nearest.vP()
+                        || Math.hypot(nearest.tQ().x - tutorialEnemyPoseX, nearest.tQ().y - tutorialEnemyPoseY) > .35) {
+                    tutorialEnemy = nearest.vP();
                     tutorialEnemySince = now;
                     tutorialPath = List.of();
                     tutorialProgressAt = now;
                     tutorialBestDistance = Double.POSITIVE_INFINITY;
-                    tutorialEnemyPoseX = nearest.tG().x;
-                    tutorialEnemyPoseY = nearest.tG().y;
-                    tutorialEnemyGoalX = nearest.tG().x - (float) ((nearest.tG().x - own.tG().x) / distance) * 1.25f;
-                    tutorialEnemyGoalY = nearest.tG().y - (float) ((nearest.tG().y - own.tG().y) / distance) * 1.25f;
-                    System.out.println("COMBAT: approaching " + nearest.MX().getName() + " id=" + tutorialEnemy);
+                    tutorialEnemyPoseX = nearest.tQ().x;
+                    tutorialEnemyPoseY = nearest.tQ().y;
+                    tutorialEnemyGoalX = nearest.tQ().x - (float) ((nearest.tQ().x - own.tQ().x) / distance) * 1.25f;
+                    tutorialEnemyGoalY = nearest.tQ().y - (float) ((nearest.tQ().y - own.tQ().y) / distance) * 1.25f;
+                    System.out.println("COMBAT: approaching " + nearest.PF().getName() + " id=" + tutorialEnemy);
                 }
                 // The training grounds face the sword-only knight against ranged Gun Puppy
                 // turrets; Rhendon's own briefing teaches the shield. Hold DEFEND through
                 // their fire windows — natively the shield locks turning — and swing in the
                 // rearm gaps. Melee monsters keep the standing swing fight.
-                boolean ranged = nearest.MX().getName().contains("Construct/Gun Puppy");
+                boolean ranged = nearest.PF().getName().contains("Construct/Gun Puppy");
                 boolean firing = ranged
                         && nearest instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
-                        && monster.aeM() >= 4;
+                        && monster.amP() >= 4;
                 boolean moving = distance > 1.4;
-                if (moving && own.tG().y > 55) {
+                if (moving && own.tQ().y > 55) {
                     tutorialWalk(view, own, tutorialEnemyGoalX, tutorialEnemyGoalY, now);
                     if (tutorialNoRoute && now - tutorialEnemySince > 5_000_000_000L) {
-                        System.out.println("COMBAT: no route to " + nearest.MX().getName() + " id=" + tutorialEnemy
+                        System.out.println("COMBAT: no route to " + nearest.PF().getName() + " id=" + tutorialEnemy
                                 + "; skipping it while the encounter continues");
                         tutorialUnreachable.add(tutorialEnemy);
                         tutorialEnemy = 0;
@@ -2097,7 +2097,7 @@ public final class CombatRenderingCheck {
                         flags(view, 0);
                         return;
                     }
-                } else moveToward(view, nearest.tG().x - own.tG().x, nearest.tG().y - own.tG().y, moving);
+                } else moveToward(view, nearest.tQ().x - own.tQ().x, nearest.tQ().y - own.tQ().y, moving);
                 boolean swing = !firing && (now - tutorialEnemySince) % 1_250_000_000L < 100_000_000L;
                 flags(view, (moving ? 1 : 0) | (swing ? 4 : 0) | (firing ? 64 : 0));
                 if (!moving) {
@@ -2120,7 +2120,7 @@ public final class CombatRenderingCheck {
             // no longer required (helpers and knights crowd it during the fight).
             boolean reached = tutorialWalk(view, own, target[0], target[1], now) || last && tutorialAmbushAt != 0;
             if (reached) {
-                System.out.println("WALK: " + tutorialWaypoint + " -> " + own.tG());
+                System.out.println("WALK: " + tutorialWaypoint + " -> " + own.tQ());
                 tutorialWaypoint++;
                 tutorialPath = List.of();
                 tutorialNode = 0;
@@ -2131,7 +2131,7 @@ public final class CombatRenderingCheck {
         }
         if (stage == 3) {
             var boss = authoritative.values().stream()
-                    .filter(a -> a.MX().getName()
+                    .filter(a -> a.PF().getName()
                             .equals("Character/NPC/Monster/Boss/Tutorial, Ironwood Giant/Ironwood Giant"))
                     .findFirst()
                     .orElse(null);
@@ -2153,9 +2153,9 @@ public final class CombatRenderingCheck {
                     throw new AssertionError("Original conversation did not spawn Giant");
                 return;
             }
-            tutorialBoss = boss.vD();
-            boolean near = Math.hypot(boss.tG().x - own.tG().x, boss.tG().y - own.tG().y) < 6;
-            if (near || tutorialWalk(view, own, boss.tG().x, boss.tG().y - 1.75f, now)) {
+            tutorialBoss = boss.vP();
+            boolean near = Math.hypot(boss.tQ().x - own.tQ().x, boss.tQ().y - own.tQ().y) < 6;
+            if (near || tutorialWalk(view, own, boss.tQ().x, boss.tQ().y - 1.75f, now)) {
                 flags(view, 0);
                 stage = 4;
                 tutorialCombatAt = tutorialGiantProgressAt = now;
@@ -2176,10 +2176,10 @@ public final class CombatRenderingCheck {
                 capture("ironwood-giant-removed");
                 return;
             }
-            moveToward(view, boss.tG().x - own.tG().x, boss.tG().y - own.tG().y, false);
+            moveToward(view, boss.tQ().x - own.tQ().x, boss.tQ().y - own.tQ().y, false);
             boolean guard = tutorialGiantDamage
                     && boss instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
-                    && (monster.aeM() == 4 || monster.aeM() == 5 && lastStamp - monster.aeN() < 2800);
+                    && (monster.amP() == 4 || monster.amP() == 5 && lastStamp - monster.amQ() < 2800);
             flags(view, guard ? 64 : (now - tutorialCombatAt) % 1_250_000_000L < 100_000_000L ? 4 : 0);
             float giantHealth = monsterHealth(boss);
             if (!(giantHealth >= tutorialGiantHealth)) {
@@ -2218,7 +2218,7 @@ public final class CombatRenderingCheck {
                 tutorialBestDistance = Double.POSITIVE_INFINITY;
                 tutorialRepathAt = 0;
                 tutorialRouteRetryAt = 0;
-                System.out.println("EXIT: authored Giant sequence settled; walking to the portal from " + own.tG());
+                System.out.println("EXIT: authored Giant sequence settled; walking to the portal from " + own.tQ());
             }
             float[][] exit = {{13.5f, 70}, {13.5f, 90.5f}, {13, 96.5f}};
             if (tutorialWaypoint < exit.length) {
@@ -2234,7 +2234,7 @@ public final class CombatRenderingCheck {
                 var root = app.getRoot();
                 for (int i = 0; i < root.getWindowCount(); i++)
                     if (root.getWindow(i) instanceof com.threerings.projectx.dungeon.client.EndOfLevelWindow report)
-                        report.cd(true);
+                        report.cm(true);
             }
         }
     }
@@ -2242,7 +2242,7 @@ public final class CombatRenderingCheck {
     private boolean tutorialWalk(View view, Actor own, float x, float y, long now) throws Exception {
         // Route planning provides input targets only. The stock controller and server
         // still decide movement, collision, attack eligibility and progression.
-        if (Math.hypot(own.tG().x - x, own.tG().y - y) < tutorialTolerance) {
+        if (Math.hypot(own.tQ().x - x, own.tQ().y - y) < tutorialTolerance) {
             flags(view, 0);
             return true;
         }
@@ -2263,17 +2263,17 @@ public final class CombatRenderingCheck {
             // thousands of times for a blocked destination, so resolving actor config text
             // and scanning every authoritative actor per sample made the probe itself stall
             // the client and hide the behaviour it is measuring.
-            float ownX = own.tG().x, ownY = own.tG().y;
+            float ownX = own.tQ().x, ownY = own.tQ().y;
             var solids = new ArrayList<Object[]>();
             for (var obstacle : authoritative.values())
-                if (obstacle.vD() != own.vD()) {
-                    var spec = tutorialSpecs.get(obstacle.MX().getName());
+                if (obstacle.vP() != own.vP()) {
+                    var spec = tutorialSpecs.get(obstacle.PF().getName());
                     if (spec == null
                             || (spec.integer("collision-flags", 0) & mask) == 0
                             || spec.text("damage-action", "").equals("destroy")
                             || Set.of("TimedBlock", "StoneBlock").contains(spec.text("kind", ""))
                             || spec.text("kind", "").equals("Door") && obstacle.bT(2)) continue;
-                    float sx = obstacle.tG().x, sy = obstacle.tG().y, sh = obstacle.tH();
+                    float sx = obstacle.tQ().x, sy = obstacle.tQ().y, sh = obstacle.tR();
                     // A scripted reposition can leave the knight overlapping a door or a
                     // helper's footprint. Ignore anything already covering the pawn so
                     // the escape route is plannable; the server still owns collision.
@@ -2313,7 +2313,7 @@ public final class CombatRenderingCheck {
                 // improvement: combat resets the progress clock while the knight fights.
                 if (tutorialRouteFailAt == 0) tutorialRouteFailAt = now;
                 if (!giantAlive() && now - tutorialRouteFailAt > 20_000_000_000L)
-                    throw new AssertionError("No collision route from " + own.tG() + " to " + x + "," + y);
+                    throw new AssertionError("No collision route from " + own.tQ() + " to " + x + "," + y);
                 tutorialProgressAt = now;
                 return false;
             }
@@ -2321,23 +2321,23 @@ public final class CombatRenderingCheck {
         }
         while (tutorialNode < tutorialPath.size()
                 && Math.hypot(
-                                own.tG().x - tutorialPath.get(tutorialNode).x(),
-                                own.tG().y - tutorialPath.get(tutorialNode).y())
+                                own.tQ().x - tutorialPath.get(tutorialNode).x(),
+                                own.tQ().y - tutorialPath.get(tutorialNode).y())
                         < .2) tutorialNode++;
         if (tutorialNode == tutorialPath.size()) {
             tutorialPath = List.of();
             return false;
         }
         var point = tutorialPath.get(tutorialNode);
-        moveToward(view, point.x() - own.tG().x, point.y() - own.tG().y, true);
-        double distance = Math.hypot(own.tG().x - x, own.tG().y - y);
+        moveToward(view, point.x() - own.tQ().x, point.y() - own.tQ().y, true);
+        double distance = Math.hypot(own.tQ().x - x, own.tQ().y - y);
         if (distance < tutorialBestDistance - .12) {
             tutorialBestDistance = distance;
             tutorialProgressAt = now;
         }
         if (now - tutorialRepathAt > 5_000_000_000L) {
             tutorialRepathAt = now;
-            System.out.println("NAV: waypoint=" + tutorialWaypoint + " at=" + own.tG() + " node=" + point + " target="
+            System.out.println("NAV: waypoint=" + tutorialWaypoint + " at=" + own.tQ() + " node=" + point + " target="
                     + x + "," + y);
         }
         if (now - tutorialProgressAt > 2_000_000_000L && now - tutorialRepathAt > 1_000_000_000L) {
@@ -2346,14 +2346,14 @@ public final class CombatRenderingCheck {
         if (now - tutorialProgressAt > 500_000_000L)
             flags(view, (now - tutorialProgressAt) % 1_250_000_000L < 150_000_000L ? 4 : 1);
         if (!giantAlive() && now - tutorialProgressAt > 15_000_000_000L)
-            throw new AssertionError("Normal tutorial input blocked at " + own.tG() + " toward " + point + " waypoint="
+            throw new AssertionError("Normal tutorial input blocked at " + own.tQ() + " toward " + point + " waypoint="
                     + tutorialWaypoint);
         return false;
     }
 
     private boolean giantAlive() throws Exception {
         for (var a : authoritative.values())
-            if (a.MX().getName().equals("Character/NPC/Monster/Boss/Tutorial, Ironwood Giant/Ironwood Giant")
+            if (a.PF().getName().equals("Character/NPC/Monster/Boss/Tutorial, Ironwood Giant/Ironwood Giant")
                     && monsterHealth(a) > 0) return true;
         return false;
     }
@@ -2376,9 +2376,9 @@ public final class CombatRenderingCheck {
     }
 
     private void checkCampObjective() {
-        if (app.CZ().objectives.size() != 1) throw new AssertionError("Expected one persistent Camp objective");
-        var objective = app.CZ().objectives.iterator().next();
-        if (objective.jG() != 0
+        if (app.Dp().objectives.size() != 1) throw new AssertionError("Expected one persistent Camp objective");
+        var objective = app.Dp().objectives.iterator().next();
+        if (objective.qb() != 0
                 || objective.persistence != com.threerings.projectx.config.Persistence.KNIGHT
                 || !(objective.config instanceof com.threerings.projectx.config.ObjectiveConfig.Simple simple)
                 || !simple.text.equals("m.find_rhendon"))
@@ -2386,7 +2386,7 @@ public final class CombatRenderingCheck {
     }
 
     private void campStoryTick(View view, long now) throws Exception {
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null || view.sceneId() != 217) return;
         if (stage == 2) {
             GLFW.glfwFocusWindow(app.getWindow());
@@ -2402,14 +2402,14 @@ public final class CombatRenderingCheck {
             stage = 7;
         }
         var greta = authoritative.values().stream()
-                .filter(a -> a.MX().getName().equals("Character/NPC/Rescue Camp/Greta 2"))
+                .filter(a -> a.PF().getName().equals("Character/NPC/Rescue Camp/Greta 2"))
                 .findFirst()
                 .orElseThrow();
         if (stage == 7) {
             if (now - started < 2_000_000_000L) return;
             if (now - started > 4_000_000_000L && now - started < 4_100_000_000L) capture("camp-walk");
-            if (!tutorialWalk(view, own, greta.tG().x, greta.tG().y - 1.15f, now)) return;
-            moveToward(view, greta.tG().x - own.tG().x, greta.tG().y - own.tG().y, false);
+            if (!tutorialWalk(view, own, greta.tQ().x, greta.tQ().y - 1.15f, now)) return;
+            moveToward(view, greta.tQ().x - own.tQ().x, greta.tQ().y - own.tQ().y, false);
             flags(view, 0);
             stage = 8;
             started = now;
@@ -2423,7 +2423,7 @@ public final class CombatRenderingCheck {
         }
         if (stage == 9) {
             flags(view, 0);
-            if (app.CZ().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
+            if (app.Dp().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
                 if (campPanel < 3
                         && info.message.equals("m.rc_greet2_" + (campPanel + 1) + "a")
                         && now >= campResponseAt) {
@@ -2433,7 +2433,7 @@ public final class CombatRenderingCheck {
                     campPanel++;
                     campResponseAt = now + 1_000_000_000L;
                 }
-            } else if (campPanel == 3 && !app.CZ().objectives.isEmpty() && now >= campResponseAt) {
+            } else if (campPanel == 3 && !app.Dp().objectives.isEmpty() && now >= campResponseAt) {
                 checkCampObjective();
                 capture("camp-find-rhendon-objective");
                 if (campProgression) {
@@ -2455,11 +2455,11 @@ public final class CombatRenderingCheck {
         }
         if (stage == 10) {
             var rhendon = authoritative.values().stream()
-                    .filter(a -> a.MX().getName().equals("Character/NPC/Rescue Camp/Rhendon, Rescue Camp"))
+                    .filter(a -> a.PF().getName().equals("Character/NPC/Rescue Camp/Rhendon, Rescue Camp"))
                     .findFirst()
                     .orElseThrow();
-            if (!tutorialWalk(view, own, rhendon.tG().x, rhendon.tG().y - 1.15f, now)) return;
-            moveToward(view, rhendon.tG().x - own.tG().x, rhendon.tG().y - own.tG().y, false);
+            if (!tutorialWalk(view, own, rhendon.tQ().x, rhendon.tQ().y - 1.15f, now)) return;
+            moveToward(view, rhendon.tQ().x - own.tQ().x, rhendon.tQ().y - own.tQ().y, false);
             flags(view, 0);
             stage = 11;
             started = now;
@@ -2473,7 +2473,7 @@ public final class CombatRenderingCheck {
         }
         if (stage == 12) {
             flags(view, 0);
-            if (app.CZ().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
+            if (app.Dp().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
                 if (campPanel < 3
                         && info.message.equals("m.securing_camp_" + (campPanel + 1) + "a")
                         && now >= campResponseAt) {
@@ -2484,12 +2484,13 @@ public final class CombatRenderingCheck {
                     campResponseAt = now + 1_500_000_000L;
                 }
             } else if (campPanel == 3
-                    && app.CZ().sceneDialog
+                    && app.Dp().sceneDialog
                             instanceof com.threerings.projectx.mission.data.MissionCompleteDialogInfo info
                     && now >= campResponseAt) {
                 checkCampMission();
                 if (!info.missionId.equals("securing_camp")
-                        || !info.immediate
+                        || info.showing
+                                != com.threerings.projectx.mission.data.MissionCompleteDialogInfo.Showing.IMMEDIATE
                         || !info.newRank
                         || info.prestige != 10
                         || info.rewards.size() != 20)
@@ -2503,12 +2504,12 @@ public final class CombatRenderingCheck {
             }
             if (now - started > 20_000_000_000L)
                 throw new AssertionError("Rhendon briefing/mission did not complete; panel=" + campPanel + " dialog="
-                        + app.CZ().sceneDialog);
+                        + app.Dp().sceneDialog);
         }
     }
 
     private void checkCampMission() {
-        var player = app.CZ();
+        var player = app.Dp();
         var receipt = player.completedMissions.f("securing_camp");
         if (receipt == null
                 || receipt.completed <= 0
@@ -2523,14 +2524,13 @@ public final class CombatRenderingCheck {
     }
     /** One isolated stock-client scenario: the Ready Room Uplink Mail tab must leave Loading. */
     private void readyRoomMailTick(long now) throws Exception {
-        if (app.CZ() == null || app.Gx() == null) return;
-        var hudType = Class.forName("com.threerings.projectx.client.as");
-        var ctxType = Class.forName("com.threerings.projectx.util.w");
-        var tabType = Class.forName("com.threerings.projectx.client.UplinkWindow$Tab");
+        if (app.Dp() == null || app.GQ() == null) return;
+        var hudType = Class.forName("com.threerings.projectx.client.au");
+        var ctxType = Class.forName("com.threerings.projectx.util.x");
         if (stage == 0
-                && app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
-                && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())
-                && !(app.GK().mN() || app.GB())) {
+                && app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
+                && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())
+                && !(app.Hf().mS() || app.GU())) {
             if (started == 0) started = now;
             if (now - started < 3_000_000_000L) return;
             capture("ready-room");
@@ -2549,7 +2549,7 @@ public final class CombatRenderingCheck {
                 // Fallback: the native i-hotkey action itself opens the mail window.
                 if (now - started > 3_000_000_000L) {
                     var hud = hudType.getMethod("i", ctxType).invoke(null, app);
-                    if (hud != null) hud.getClass().getMethod("DV").invoke(hud);
+                    if (hud != null) hud.getClass().getMethod("En").invoke(hud);
                 }
                 if (now - started > 20_000_000_000L) throw new AssertionError("Ready Room uplink window never opened");
                 return;
@@ -2608,32 +2608,32 @@ public final class CombatRenderingCheck {
     /** Non-null only once the mailbox list label left m.loading: "" is the native empty inbox. */
     private String readyRoomInbox(Object window) throws Exception {
         if (window == null) return null;
-        var panels = field(window, "aPN").get(window);
-        if (panels == null) return null;
-        var panel = field(panels, "aPL").get(panels);
+        Object uplink = field(window, "aRa").get(window);
+        if (uplink == null) return null;
+        Object panel = field(uplink, "aQY").get(uplink);
         if (panel == null) return null;
         var messages = field(panel, "_msgs").get(panel);
-        var label = (com.threerings.opengl.gui.Label) field(panel, "bMV").get(panel);
+        var label = (com.threerings.opengl.gui.Label) field(panel, "cdJ").get(panel);
         if (label == null) return null;
         Object empty = messages.getClass().getMethod("cP", String.class).invoke(messages, "m.empty_inbox");
         String text = label.getText();
         if (text == null
                 || text.equals(messages.getClass().getMethod("cP", String.class).invoke(messages, "m.loading")))
             return null;
-        int count = ((Map<?, ?>) field(panel, "bMW").get(panel)).size();
+        int count = ((Map<?, ?>) field(panel, "cdK").get(panel)).size();
         return text.equals(empty) && count == 0 ? "" : "mail count " + count + " label " + text;
     }
     /** One isolated stock-client scenario: the Ready Room Forge window must forge the heated Proto Sword. */
     private void readyRoomForgeTick(long now) throws Exception {
-        if (app.CZ() == null || app.Gx() == null) return;
+        if (app.Dp() == null || app.GQ() == null) return;
         Object item = null;
-        for (var held : app.CZ().items)
+        for (var held : app.Dp().items)
             if (held instanceof com.threerings.projectx.item.data.LevelItem
                     && "Weapon/Sword/Proto Sword".equals(held.c(app).getName())) item = held;
         if (stage == 0
-                && app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
-                && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())
-                && !(app.GK().mN() || app.GB())) {
+                && app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
+                && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())
+                && !(app.Hf().mS() || app.GU())) {
             if (started == 0) started = now;
             if (now - started < 3_000_000_000L) return;
             if (item == null)
@@ -2643,8 +2643,8 @@ public final class CombatRenderingCheck {
             started = now;
         } else if (stage == 1) {
             // The stock Arsenal forge_item action: the HUD opens the native Forge window preselecting a LevelItem.
-            var hudType = Class.forName("com.threerings.projectx.client.as");
-            var ctxType = Class.forName("com.threerings.projectx.util.w");
+            var hudType = Class.forName("com.threerings.projectx.client.au");
+            var ctxType = Class.forName("com.threerings.projectx.util.x");
             var hud = hudType.getMethod("i", ctxType).invoke(null, app);
             if (hud == null) throw new AssertionError("The Ready Room exposes no native Forge HUD");
             hudType.getMethod("a", Class.forName("com.threerings.projectx.item.data.LevelItem"))
@@ -2665,15 +2665,15 @@ public final class CombatRenderingCheck {
                 if (now - started > 20_000_000_000L) throw new AssertionError("Ready Room forge window never opened");
                 return;
             }
-            var panel = field(window, "bvf").get(window);
-            var button = field(panel, "buQ").get(panel);
+            var panel = field(window, "bIN").get(window);
+            var button = field(panel, "bIy").get(panel);
             if (!(Boolean) button.getClass().getMethod("isEnabled").invoke(button)) {
                 if (now - started > 20_000_000_000L)
                     throw new AssertionError("The stock forge button stayed disabled in the Ready Room");
                 return;
             }
-            // UI() is exactly what the stock button action runs: the native forge request.
-            var forge = panel.getClass().getDeclaredMethod("UI");
+            // aaO() is exactly what the stock btn_forge action runs: the native forge request.
+            var forge = panel.getClass().getDeclaredMethod("aaO");
             forge.setAccessible(true);
             forge.invoke(panel);
             stage = 3;
@@ -2681,7 +2681,7 @@ public final class CombatRenderingCheck {
             System.out.println("CHECK: native Ready Room forge request sent");
         } else if (stage == 3) {
             if (item == null) throw new AssertionError("The Proto Sword disappeared from the native arsenal");
-            int level = item.getClass().getMethod("wt").invoke(item) instanceof Integer value ? value : -1;
+            int level = item.getClass().getMethod("wH").invoke(item) instanceof Integer value ? value : -1;
             int crystals = itemCount("Rarity/Fire Crystal/Cracked");
             if (level == 1 && crystals == 4) {
                 capture("ready-room-forge");
@@ -2698,32 +2698,32 @@ public final class CombatRenderingCheck {
     }
 
     private void readyRoomTick(long now) throws Exception {
-        if (app.CZ() == null || app.Gx() == null) return;
+        if (app.Dp() == null || app.GQ() == null) return;
         if (stage == 0
-                && app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
-                && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())
-                && !(app.GK().mN() || app.GB())) {
+                && app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE
+                && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())
+                && !(app.Hf().mS() || app.GU())) {
             if (started == 0) started = now;
             if (now - started < 3_000_000_000L) return;
             capture("ready-room");
-            // The rebuilt ready-room view (client dT, built by the dS controller) no longer
-            // exposes its controller; the old dR action "town" is, in its bytecode, aU.EQ().
-            app.GI().bU(com.threerings.projectx.client.aU.class).EQ();
+            // The rebuilt ready-room view (client ec, built by the eb controller) exposes
+            // its "town" action as aU.Fj().
+            app.Hb().bY(com.threerings.projectx.client.aY.class).Fj();
             stage = 1;
             started = now;
             System.out.println("CHECK: native Ready Room town action");
         } else if (stage == 1) {
             if (now - started > 20_000_000_000L)
-                throw new AssertionError("Ready Room return did not load Haven; zone=" + app.CZ().zoneId + " loading="
-                        + (app.GK().mN() || app.GB()));
-            if (!Class.forName("com.threerings.projectx.town.a.c").isInstance(app.Gx())) return;
+                throw new AssertionError("Ready Room return did not load Haven; zone=" + app.Dp().zoneId + " loading="
+                        + (app.Hf().mS() || app.GU()));
+            if (!Class.forName("com.threerings.projectx.town.a.c").isInstance(app.GQ())) return;
             var model = (com.threerings.tudey.data.TudeySceneModel)
-                    app.Gx().getClass().getMethod("SU").invoke(app.Gx());
+                    app.GQ().getClass().getMethod("YT").invoke(app.GQ());
             if (model != null
                     && model.sceneId == readyRoomDestination
-                    && !(app.GK().mN() || app.GB())
-                    && new View(app.Gx()).PO() != null
-                    && new View(app.Gx()).PO().acU().vD() == app.CZ().pawnId) {
+                    && !(app.Hf().mS() || app.GU())
+                    && new View(app.GQ()).PO() != null
+                    && new View(app.GQ()).PO().acU().vP() == app.Dp().pawnId) {
                 stage = 2;
                 started = now;
             }
@@ -2800,11 +2800,11 @@ public final class CombatRenderingCheck {
             // Automated scenarios keep the stock client's default windowed display:
             // fullscreen is reserved for the owner's interactive --manual session.
             if (now > deadline) throw new AssertionError("Timed out at stage " + stage + ", action " + index);
-            if (!app.GI().isLoggedOn()) return;
-            if (freshOpening && app.CZ() != null && app.CZ().bagId == 0) {
+            if (!app.Hb().isLoggedOn()) return;
+            if (freshOpening && app.Dp() != null && app.Dp().bagId == 0) {
                 if (openingCreation == null) {
                     openingCreation = new Confirm();
-                    ((com.threerings.projectx.client.aU) app.GI().bU(com.threerings.projectx.client.aU.class))
+                    ((com.threerings.projectx.client.aY) app.Hb().bY(com.threerings.projectx.client.aY.class))
                             .a(
                                     null,
                                     new com.threerings.util.Name("Town-Knight"),
@@ -2838,17 +2838,17 @@ public final class CombatRenderingCheck {
             }
             if (now - lastStatus > 5_000_000_000L) {
                 lastStatus = now;
-                Object current = app.Gx();
+                Object current = app.GQ();
                 System.out.println("STATE: peer=" + peer + " stage=" + stage + " actors=" + authoritative.size()
                         + " view="
                         + (current == null ? "none" : current.getClass().getName()) + " loading="
-                        + (app.GK().mN() || app.GB())
+                        + (app.Hf().mS() || app.GU())
                         + (stage == 20 ? konwayState(viewPawn()) : ""));
             }
             if (exploreOnly) {
                 if (!listening) {
                     listening = true;
-                    app.CZ().a(new com.threerings.tudey.dobj.a() {
+                    app.Dp().a(new com.threerings.tudey.dobj.a() {
                         public void c(SceneDeltaEvent e) {
                             receive(e);
                         }
@@ -2860,7 +2860,7 @@ public final class CombatRenderingCheck {
             if (missionOnly) {
                 if (!listening) {
                     listening = true;
-                    app.CZ().a(new com.threerings.tudey.dobj.a() {
+                    app.Dp().a(new com.threerings.tudey.dobj.a() {
                         public void c(SceneDeltaEvent e) {
                             receive(e);
                         }
@@ -2872,7 +2872,7 @@ public final class CombatRenderingCheck {
             if (tutorialEntryOnly) {
                 if (!listening) {
                     listening = true;
-                    app.CZ().a(new com.threerings.tudey.dobj.a() {
+                    app.Dp().a(new com.threerings.tudey.dobj.a() {
                         public void c(SceneDeltaEvent e) {
                             receive(e);
                         }
@@ -2884,13 +2884,13 @@ public final class CombatRenderingCheck {
             if (readyRoomOnly) {
                 if (!listening) {
                     listening = true;
-                    app.CZ().a(new com.threerings.tudey.dobj.a() {
+                    app.Dp().a(new com.threerings.tudey.dobj.a() {
                         public void c(SceneDeltaEvent e) {
                             receive(e);
                         }
                     });
                 }
-                if (campStory && stage >= 2) campStoryTick(new View(app.Gx()), now);
+                if (campStory && stage >= 2) campStoryTick(new View(app.GQ()), now);
                 else if (readyRoomMailOnly) readyRoomMailTick(now);
                 else if (readyRoomForgeOnly) readyRoomForgeTick(now);
                 else readyRoomTick(now);
@@ -2898,19 +2898,19 @@ public final class CombatRenderingCheck {
             }
             if (!listening) {
                 listening = true;
-                app.CZ().a(new com.threerings.tudey.dobj.a() {
+                app.Dp().a(new com.threerings.tudey.dobj.a() {
                     public void c(SceneDeltaEvent e) {
                         receive(e);
                     }
                 });
             }
-            if (app.CZ() != null && app.CZ().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
+            if (app.Dp() != null && app.Dp().zoneId == org.tortodrone.core.world.ReadyRoom.ZONE) {
                 if (!initialWorldReturnRequested
-                        && !(app.GK().mN() || app.GB())
-                        && Class.forName("com.threerings.projectx.client.dT").isInstance(app.Gx())) {
-                    // The rebuilt ready-room view (client dT) has no controller; the old dR
-                    // action "town" == the stock aU.EQ() enter-world call.
-                    app.GI().bU(com.threerings.projectx.client.aU.class).EQ();
+                        && !(app.Hf().mS() || app.GU())
+                        && Class.forName("com.threerings.projectx.client.ec").isInstance(app.GQ())) {
+                    // The rebuilt ready-room view (client ec) uses the eb controller; its
+                    // "town" action is the stock aU.Fj() enter-world call.
+                    app.Hb().bY(com.threerings.projectx.client.aY.class).Fj();
                     initialWorldReturnRequested = true;
                 }
                 return;
@@ -2920,22 +2920,22 @@ public final class CombatRenderingCheck {
                 // smoke does not play there. Request Training as soon as the initial place
                 // move settles, before the Haven pawn is created, so the window goes from
                 // login straight to the Training Hall.
-                var player = app.CZ();
+                var player = app.Dp();
                 if (player != null
                         && player.knight != null
                         && player.zoneId != 0
-                        && !app.GK().mN()
-                        && !app.GB()) {
-                    app.GK().bn(294);
+                        && !app.Hf().mS()
+                        && !app.GU()) {
+                    app.Hf().bn(294);
                     System.out.println("CHECK: rapid smoke requests Advanced Training as its login scene");
                     started = now;
                     stage = 2;
                 }
                 return;
             }
-            if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.Gx())
-                    || (app.GK().mN() || app.GB())) return;
-            var view = new View(app.Gx());
+            if (!Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                    || (app.Hf().mS() || app.GU())) return;
+            var view = new View(app.GQ());
             if (view.PO() == null) return;
             if (partyHudOnly) {
                 partyHudTick(view, now);
@@ -3000,23 +3000,23 @@ public final class CombatRenderingCheck {
                     GLFW.glfwSetWindowSize(app.getWindow(), 1280, 900);
                     GLFW.glfwMaximizeWindow(app.getWindow());
                 }
-                if (arsenalBlinkOnly && !app.GV().Qg())
+                if (arsenalBlinkOnly && !app.Hq().Uf())
                     throw new AssertionError("Solo Town commands incorrectly require mission-abandonment confirmation");
                 GLFW.glfwFocusWindow(app.getWindow());
                 started = now;
                 if (playabilityOnly) {
-                    app.GJ().a(null, "/training", false);
+                    app.Hc().a(null, "/training", false);
                     System.out.println("CHECK: native /training command from Haven");
                     stage = 2;
                 } else if (arsenalBlinkOnly || dialogueOnly || vortexShieldOnly || healthOnly || movementOnly) {
-                    app.GK().bn(294);
+                    app.Hf().bn(294);
                     stage = 2;
                 } else stage = 1;
                 return;
             }
             if (arsenalBlinkOnly && stage == 43 && view.sceneId() == 1) {
-                if (!app.GV().Qg()) throw new AssertionError("Returning to Haven retained a solo mission party");
-                app.GJ().a(null, "/training", false);
+                if (!app.Hq().Uf()) throw new AssertionError("Returning to Haven retained a solo mission party");
+                app.Hc().a(null, "/training", false);
                 blinkHidden = blinkVisible = false;
                 started = now;
                 stage = 45;
@@ -3044,10 +3044,10 @@ public final class CombatRenderingCheck {
                     throw new AssertionError("Disposable primary client must be focused for native town input");
                 if (authoritative.values().stream()
                         .noneMatch(a ->
-                                a.vD() != app.CZ().pawnId && a instanceof com.threerings.projectx.data.actor.Knight))
+                                a.vP() != app.Dp().pawnId && a instanceof com.threerings.projectx.data.actor.Knight))
                     return;
                 capture("haven");
-                moveY = view.PO().acU().tG().y;
+                moveY = view.PO().acU().tQ().y;
                 moveNorth(view, true);
                 started = now;
                 stage = 13;
@@ -3060,33 +3060,33 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 14 && now - started > 15_000_000_000L) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 throw new AssertionError(
-                        "Peer did not render town movement; primary actor=" + (own == null ? "missing" : own.tG()));
+                        "Peer did not render town movement; primary actor=" + (own == null ? "missing" : own.tQ()));
             }
             if (stage == 14 && Files.isRegularFile(output.resolve("peer/peer-movement"))) {
-                var own = authoritative.get(app.CZ().pawnId);
-                if (own == null || own.tG().y < moveY + 2)
+                var own = authoritative.get(app.Dp().pawnId);
+                if (own == null || own.tQ().y < moveY + 2)
                     throw new AssertionError("Town movement did not advance on the modern collision map");
                 boolean visible = false;
                 for (var actor : authoritative.values())
-                    if (actor.vD() != app.CZ().pawnId) {
-                        var sprite = view.gk(actor.vD());
+                    if (actor.vP() != app.Dp().pawnId) {
+                        var sprite = view.gk(actor.vP());
                         if (sprite != null
                                 && sprite.acL().isVisible()
                                 && sprite.acL().getConfig() != null) {
-                            var position = sprite.acL().getLocalTransform().tK();
-                            visible |= Math.hypot(position.x - actor.tG().x, position.y - actor.tG().y) < 1;
+                            var position = sprite.acL().getLocalTransform().tU();
+                            visible |= Math.hypot(position.x - actor.tQ().x, position.y - actor.tQ().y) < 1;
                         }
                     }
                 if (!visible) throw new AssertionError("Primary client did not render its peer knight");
                 capture("haven-shared-movement");
                 System.out.println("CHECK: two graphical clients render shared Town Square and replicated movement");
                 if (trainingOnly) {
-                    app.GK().bn(294);
+                    app.Hf().bn(294);
                     stage = 2;
                 } else {
-                    app.GK().bn(TOUR[tour]);
+                    app.Hf().bn(TOUR[tour]);
                     stage = 11;
                 }
                 return;
@@ -3100,21 +3100,21 @@ public final class CombatRenderingCheck {
                 capture("scene-" + TOUR[tour]);
                 System.out.println("RENDER: modern scene " + TOUR[tour] + " loaded");
                 if (++tour < TOUR.length) {
-                    app.GK().bn(TOUR[tour]);
+                    app.Hf().bn(TOUR[tour]);
                     stage = 11;
                 } else {
-                    app.GK().bn(294);
+                    app.Hf().bn(294);
                     stage = 2;
                 }
                 return;
             }
             if (playabilityOnly && stage == 2 && view.sceneId() != 294 && now - started > 30_000_000_000L)
                 throw new AssertionError("Native /training did not enter Advanced Training; scene=" + view.sceneId()
-                        + " zone=" + app.CZ().zoneId);
+                        + " zone=" + app.Dp().zoneId);
             if (stage == 2 && view.sceneId() == 294 && view.PO().acU() instanceof Dungeoneer) {
                 var kinds = new HashSet<String>();
                 for (var actor : authoritative.values())
-                    if (actor.vD() != app.CZ().pawnId)
+                    if (actor.vP() != app.Dp().pawnId)
                         kinds.add(actor.getClass().getSimpleName());
                 if (trainingSince == 0) trainingSince = now;
                 boolean complete = List.of("Monster", "Stranger", "Trap", "Pickup").stream()
@@ -3131,7 +3131,7 @@ public final class CombatRenderingCheck {
                     boolean found = false;
                     for (var actor : authoritative.values())
                         if (actor.getClass().getSimpleName().equals(kind)) {
-                            var sprite = view.gk(actor.vD());
+                            var sprite = view.gk(actor.vP());
                             if (sprite != null && sprite.acL().getConfig() != null) {
                                 found = true;
                                 break;
@@ -3152,8 +3152,8 @@ public final class CombatRenderingCheck {
             }
             if (stage == 3 && now - started > 2_000_000_000L) {
                 capture("training-idle");
-                moveX = view.PO().acU().tG().x;
-                moveY = view.PO().acU().tG().y;
+                moveX = view.PO().acU().tQ().x;
+                moveY = view.PO().acU().tQ().y;
                 moveNorth(view, true);
                 started = now;
                 stage = 8;
@@ -3166,8 +3166,8 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 9 && now - started > 1_000_000_000L) {
-                var server = authoritative.get(app.CZ().pawnId);
-                if (server == null || server.tG().y < moveY + 2)
+                var server = authoritative.get(app.Dp().pawnId);
+                if (server == null || server.tQ().y < moveY + 2)
                     throw new AssertionError(
                             "Native movement did not reach the training corridor away from its south exit");
                 capture("training-movement");
@@ -3178,21 +3178,21 @@ public final class CombatRenderingCheck {
                 }
                 var stranger = authoritative.values().stream()
                         .filter(a -> a instanceof com.threerings.projectx.data.actor.Stranger)
-                        .filter(a -> a.MX().getName().equals("Character/NPC/Advanced Training Gym/Greeter"))
-                        .filter(a -> Math.hypot(a.tG().x - 5.818864, a.tG().y - 2.6403537) < .05)
+                        .filter(a -> a.PF().getName().equals("Character/NPC/Advanced Training Gym/Greeter"))
+                        .filter(a -> Math.hypot(a.tQ().x - 5.818864, a.tQ().y - 2.6403537) < .05)
                         .findFirst()
                         .orElseThrow(() -> new AssertionError(
                                 "Authored Konway actor is missing from its verified Training Hall position"));
-                konwayActor = stranger.vD();
+                konwayActor = stranger.vP();
                 trainingMap = SceneCatalog.load(Path.of("content/maps")).scene(294);
-                konwayRoute = routeTo(trainingMap, server.tG().x, server.tG().y, stranger.tG().x, stranger.tG().y);
+                konwayRoute = routeTo(trainingMap, server.tQ().x, server.tQ().y, stranger.tQ().x, stranger.tQ().y);
                 konwayRouteIndex = 0;
                 konwayStarted = now;
                 stage = 20;
                 return;
             }
             if (stage == 20) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 var npc = authoritative.get(konwayActor);
                 if (own == null || npc == null)
                     throw new AssertionError("Training actors disappeared while approaching Konway");
@@ -3201,7 +3201,7 @@ public final class CombatRenderingCheck {
                             "Native Training movement timed out approaching Konway" + konwayState(own));
                 if (konwayRouteIndex < konwayRoute.size()) {
                     float[] point = konwayRoute.get(konwayRouteIndex);
-                    float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+                    float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
                     if (Math.hypot(dx, dy) < .30) {
                         konwayRouteIndex++;
                         moveToward(view, 0, 0, false);
@@ -3212,9 +3212,9 @@ public final class CombatRenderingCheck {
                 }
                 // The final native movement intent faces the authored Stranger; it also
                 // closes the last few centimetres needed by the stock interaction range.
-                float dx = npc.tG().x - own.tG().x, dy = npc.tG().y - own.tG().y;
+                float dx = npc.tQ().x - own.tQ().x, dy = npc.tQ().y - own.tQ().y;
                 Object interaction = field(own, "_actionEntity").get(own);
-                if (interaction instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vD() == konwayActor) {
+                if (interaction instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == konwayActor) {
                     moveToward(view, dx, dy, false);
                     flags(view, 4);
                     started = now;
@@ -3226,7 +3226,7 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 21) {
-                var dialog = app.CZ().sceneDialog;
+                var dialog = app.Dp().sceneDialog;
                 if (dialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
                     flags(view, 0);
                     if (!"n.atg_greeter".equals(info.name) || info.responses == null || info.responses.length != 2)
@@ -3244,7 +3244,7 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 24 && now - started > 600_000_000L) {
-                if (!(app.CZ().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info)
+                if (!(app.Dp().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo info)
                         || !Objects.equals(info.message, initialConversationMessage))
                     throw new AssertionError("Konway opening dialog changed before its native capture");
                 capture("training-konway-dialog");
@@ -3258,16 +3258,16 @@ public final class CombatRenderingCheck {
                 if (conversationResponse.reason != null)
                     throw new AssertionError("Konway response refused: " + conversationResponse.reason);
                 if (!conversationResponse.done) return;
-                if (app.CZ().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo next
+                if (app.Dp().sceneDialog instanceof com.threerings.projectx.data.ConversationDialogInfo next
                         && !Objects.equals(next.message, initialConversationMessage)) {
                     if (now - started < 600_000_000L) return;
                     if (next.responses == null || next.responses.length != 1)
                         throw new AssertionError("Konway's authored part 2a response list changed");
                     capture("training-konway-followup");
-                    Object place = field(app.Gx(), "bKE").get(app.Gx());
+                    Object place = field(app.GQ(), "cbs").get(app.GQ());
                     if (!(place instanceof com.threerings.projectx.data.ProjectXSceneObject scene))
                         throw new AssertionError("Missing native Training scene service");
-                    scene.projectXSceneService.Q(app.CZ().sceneDialogCreated);
+                    scene.projectXSceneService.Q(app.Dp().sceneDialogCreated);
                     started = now;
                     stage = 23;
                     return;
@@ -3277,9 +3277,9 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 23) {
-                if (app.CZ().sceneDialog != null && now - started > 5_000_000_000L)
+                if (app.Dp().sceneDialog != null && now - started > 5_000_000_000L)
                     throw new AssertionError("Native scene service did not close Konway dialog");
-                if (app.CZ().sceneDialog == null && now - started > 250_000_000L) {
+                if (app.Dp().sceneDialog == null && now - started > 250_000_000L) {
                     System.out.println(
                             "CHECK: native Konway approach, interaction, first response, part 2a and scene-service close");
                     if (dialogueOnly) {
@@ -3289,8 +3289,8 @@ public final class CombatRenderingCheck {
                         app.shutdown();
                         return;
                     }
-                    var own = authoritative.get(app.CZ().pawnId);
-                    konwayRoute = routeTo(trainingMap, own.tG().x, own.tG().y, moveX, moveY + 3);
+                    var own = authoritative.get(app.Dp().pawnId);
+                    konwayRoute = routeTo(trainingMap, own.tQ().x, own.tQ().y, moveX, moveY + 3);
                     konwayRouteIndex = 0;
                     konwayStarted = now;
                     stage = 26;
@@ -3298,12 +3298,12 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 26) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 if (now - konwayStarted > 45_000_000_000L)
                     throw new AssertionError("Native movement did not return from Konway");
                 if (konwayRouteIndex < konwayRoute.size()) {
                     var point = konwayRoute.get(konwayRouteIndex);
-                    float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+                    float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
                     if (Math.hypot(dx, dy) < .30) {
                         konwayRouteIndex++;
                         moveToward(view, 0, 0, false);
@@ -3322,28 +3322,28 @@ public final class CombatRenderingCheck {
                 }
                 if (now - vialSearchSince > 15_000_000_000L)
                     throw new AssertionError("No native Training Vial pickup became available");
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 var pickup = authoritative.values().stream()
                         .filter(a -> a.getClass().getSimpleName().equals("Pickup"))
-                        .filter(a -> a.MX().getName().startsWith("Item/Pickups/Vial/"))
-                        .filter(a -> (Math.abs(Math.abs(a.tG().x) - 9.5) < .1
-                                        || Math.abs(Math.abs(a.tG().x) - 18.5) < .1)
-                                && List.of(.5, 2.5, 4.5, -1.5).stream().anyMatch(y -> Math.abs(a.tG().y - y) < .1))
-                        .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                        .filter(a -> a.PF().getName().startsWith("Item/Pickups/Vial/"))
+                        .filter(a -> (Math.abs(Math.abs(a.tQ().x) - 9.5) < .1
+                                        || Math.abs(Math.abs(a.tQ().x) - 18.5) < .1)
+                                && List.of(.5, 2.5, 4.5, -1.5).stream().anyMatch(y -> Math.abs(a.tQ().y - y) < .1))
+                        .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                         .orElse(null);
                 if (pickup == null) return;
-                vialPickupActor = pickup.vD();
-                vialItemConfig = pickup.MX().getName().replaceFirst("^Item/Pickups/", "Pickup/");
+                vialPickupActor = pickup.vP();
+                vialItemConfig = pickup.PF().getName().replaceFirst("^Item/Pickups/", "Pickup/");
                 vialCountBefore = itemCount(vialItemConfig);
                 vialItemId = 0;
-                konwayRoute = routeTo(trainingMap, own.tG().x, own.tG().y, pickup.tG().x, pickup.tG().y);
+                konwayRoute = routeTo(trainingMap, own.tQ().x, own.tQ().y, pickup.tQ().x, pickup.tQ().y);
                 konwayRouteIndex = 0;
                 konwayStarted = now;
                 stage = 28;
                 return;
             }
             if (stage == 28) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 var pickup = authoritative.get(vialPickupActor);
                 if (now - konwayStarted > 45_000_000_000L)
                     throw new AssertionError("Native movement timed out approaching Training Vial");
@@ -3358,14 +3358,14 @@ public final class CombatRenderingCheck {
                 }
                 if (konwayRouteIndex < konwayRoute.size()) {
                     var point = konwayRoute.get(konwayRouteIndex);
-                    float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+                    float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
                     if (Math.hypot(dx, dy) < .30) {
                         konwayRouteIndex++;
                         moveToward(view, 0, 0, false);
                     } else moveToward(view, dx, dy, true);
                     return;
                 }
-                float dx = pickup.tG().x - own.tG().x, dy = pickup.tG().y - own.tG().y;
+                float dx = pickup.tQ().x - own.tQ().x, dy = pickup.tQ().y - own.tQ().y;
                 if (Math.hypot(dx, dy) > .70) {
                     moveToward(view, dx, dy, true);
                     return;
@@ -3377,7 +3377,7 @@ public final class CombatRenderingCheck {
             if (stage == 29) {
                 if (vialQuickbarReply.reason != null)
                     throw new AssertionError("Move Vial to quickbar slot 3 refused: " + vialQuickbarReply.reason);
-                if (!vialQuickbarReply.done || app.CZ().quickbar[3] != vialItemId) {
+                if (!vialQuickbarReply.done || app.Dp().quickbar[3] != vialItemId) {
                     if (now - started > 8_000_000_000L)
                         throw new AssertionError("Native quickbar did not assign the picked Vial to slot 3");
                     return;
@@ -3387,14 +3387,16 @@ public final class CombatRenderingCheck {
                     return;
                 }
                 if (now - vialQuickbarSettled < 1_000_000_000L) return;
-                Object hud = view.value().getClass().getMethod("Jl").invoke(view.value());
-                Object quickbarContainer = field(hud, "aEw").get(hud);
-                Object panel = field(quickbarContainer, "aTC").get(quickbarContainer);
+                Object hud = view.value().getClass().getMethod("JX").invoke(view.value());
+                Object quickbarContainer = field(hud, "aEK").get(hud);
+                Object panel = quickbarContainer == null
+                        ? null
+                        : field(quickbarContainer, "aVF").get(quickbarContainer);
                 var party = (com.threerings.projectx.dungeon.data.PartyObject)
-                        app.GV().Dc();
+                        app.Hq().Ds();
                 System.out.println("QUICKBAR: hud=" + hud.getClass().getName() + " panel=" + panel + " member="
-                        + app.GV().Qd() + " pickups=" + (party == null ? "no-party" : party.hasPickups) + " oid="
-                        + app.CZ().partyOid);
+                        + app.Hq().Ua() + " pickups=" + (party == null ? "no-party" : party.hasPickups) + " oid="
+                        + app.Dp().partyOid);
                 if (!(panel instanceof com.threerings.projectx.dungeon.client.QuickbarPanel bar)
                         || !bar.isVisible()
                         || bar.getParent() == null)
@@ -3402,7 +3404,7 @@ public final class CombatRenderingCheck {
                 capture("training-vial-quickbar");
                 System.out.println("CHECK: native Vial pickup and four-slot quickbar assignment, id=" + vialItemId);
                 vialUseReply = new Confirm();
-                app.GI().bU(com.threerings.projectx.item.client.L.class).a(vialItemId, (Object) null, vialUseReply);
+                app.Hb().bY(com.threerings.projectx.item.client.N.class).a(vialItemId, (Object) null, vialUseReply);
                 started = now;
                 stage = 30;
                 return;
@@ -3410,11 +3412,11 @@ public final class CombatRenderingCheck {
             if (stage == 30) {
                 if (vialUseReply.reason != null)
                     throw new AssertionError("Native Vial use refused: " + vialUseReply.reason);
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 if (vialUseReply.done
                         && own instanceof Dungeoneer knight
                         && field(knight, "_lift").getInt(knight) != 0
-                        && knight.aeM() == 269) {
+                        && knight.amP() == 269) {
                     capture("training-vial-held");
                     vialLiftActor = field(knight, "_lift").getInt(knight);
                     flags(view, 4);
@@ -3433,26 +3435,26 @@ public final class CombatRenderingCheck {
             // Observe from the first throw frame: a nearby wall can shatter a
             // correctly thrown vial before the 180 ms input press has ended.
             if (stage == 31 || stage == 32) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 Actor thrown = null;
                 for (var actor : authoritative.values())
-                    if (actor.vD() == vialLiftActor
+                    if (actor.vP() == vialLiftActor
                             && actor instanceof com.threerings.projectx.dungeon.data.actor.DungeonLift
-                            && actor.MX().getName().equals("Dynamic/Lift Objects/Throwing Vial")
+                            && actor.PF().getName().equals("Dynamic/Lift Objects/Throwing Vial")
                             && actor.bT(2)
-                            && field(actor, "_faction").getInt(actor) == app.CZ().pawnId) {
+                            && field(actor, "_faction").getInt(actor) == app.Dp().pawnId) {
                         thrown = actor;
                         break;
                     }
                 if (thrown != null) {
-                    var sprite = view.gk(thrown.vD());
+                    var sprite = view.gk(thrown.vP());
                     if (sprite == null || sprite.acL().getConfig() == null)
                         throw new AssertionError("Thrown native Vial has no rendered sprite");
                     if (own instanceof Dungeoneer knight
                             && field(knight, "_lift").getInt(knight) == 0) {
                         flags(view, 0);
                         if (!vialThrownCaptured) {
-                            vialLiftActor = thrown.vD();
+                            vialLiftActor = thrown.vP();
                             capture("training-vial-thrown");
                             vialThrownCaptured = true;
                         }
@@ -3473,8 +3475,8 @@ public final class CombatRenderingCheck {
                     return;
                 }
                 System.out.println("CHECK: native Vial hold/throw, DungeonLift flags and faction, one item consumed");
-                var own = authoritative.get(app.CZ().pawnId);
-                var pos = own.tG();
+                var own = authoritative.get(app.Dp().pawnId);
+                var pos = own.tQ();
                 konwayRoute = routeTo(trainingMap, pos.x, pos.y, moveX, moveY + 3);
                 konwayRouteIndex = 0;
                 konwayStarted = now;
@@ -3482,12 +3484,12 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 33) {
-                var own = authoritative.get(app.CZ().pawnId);
+                var own = authoritative.get(app.Dp().pawnId);
                 if (now - konwayStarted > 45_000_000_000L)
                     throw new AssertionError("Native movement did not return from the Vial pickup");
                 if (konwayRouteIndex < konwayRoute.size()) {
                     var point = konwayRoute.get(konwayRouteIndex);
-                    float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+                    float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
                     if (Math.hypot(dx, dy) < .30) {
                         konwayRouteIndex++;
                         moveToward(view, 0, 0, false);
@@ -3526,7 +3528,7 @@ public final class CombatRenderingCheck {
                         // answers as the dialog's own "don't ask again" checkbox would.
                         com.threerings.projectx.client.ProjectXPrefs.a(
                                 com.threerings.projectx.client.ProjectXPrefs.ConfirmPrompt.ABANDON_PARTY, false);
-                        app.GJ().a(null, "/haven", false);
+                        app.Hc().a(null, "/haven", false);
                         started = now;
                         stage = 40;
                         return;
@@ -3541,7 +3543,7 @@ public final class CombatRenderingCheck {
                                         : "PASS: two stock graphical clients, focused Training Hall actors and native combat actions including Blitz Needle normal/charged projectiles");
                         app.shutdown();
                     } else {
-                        app.GK().bn(1);
+                        app.Hf().bn(1);
                         stage = 7;
                     }
                     return;
@@ -3555,13 +3557,13 @@ public final class CombatRenderingCheck {
                 }
                 equip = new Confirm();
                 long id = 0;
-                for (var item : app.CZ().items)
+                for (var item : app.Dp().items)
                     if (item.c(app).getName().equals(action.weapon)) {
-                        id = item.Wg();
+                        id = item.acC();
                         break;
                     }
                 if (id == 0) throw new AssertionError("Missing seeded weapon " + action.weapon);
-                app.GI().bU(com.threerings.projectx.item.client.L.class).a(id, 6, equip);
+                app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, 6, equip);
                 started = now;
                 stage = 5;
                 return;
@@ -3583,11 +3585,11 @@ public final class CombatRenderingCheck {
                     return;
                 }
                 var body = (com.threerings.config.ConfigReference<?>)
-                        view.PO().acU().MX().ld().get("Model");
+                        view.PO().acU().PF().lh().get("Model");
                 if (body == null
-                        || body.ld().containsKey("Weapon")
-                        || body.ld().containsKey("Shield")
-                        || body.ld().containsKey("Weapon Idle"))
+                        || body.lh().containsKey("Weapon")
+                        || body.lh().containsKey("Shield")
+                        || body.lh().containsKey("Weapon Idle"))
                     throw new AssertionError("Interior base model duplicates held equipment");
                 activities.clear();
                 renderedActivities.clear();
@@ -3620,7 +3622,7 @@ public final class CombatRenderingCheck {
                     nextFrame = now + 60_000_000L;
                 }
                 var own = view.PO();
-                int activity = ((Dungeoneer) own.acU()).aeM();
+                int activity = ((Dungeoneer) own.acU()).amP();
                 var names = new TreeSet<String>();
                 playing(own.acL(), names, 0);
                 String state = activity + ":" + names;
@@ -3657,19 +3659,19 @@ public final class CombatRenderingCheck {
                 // projectiles born after the required release activity qualify.
                 for (var actor : authoritative.values())
                     if (activities.contains(action.required)
-                            && !previousActors.contains(actor.vD())
-                            && actor.aeP() >= Math.max(actionStamp, requiredStarted)
+                            && !previousActors.contains(actor.vP())
+                            && actor.amS() >= Math.max(actionStamp, requiredStarted)
                             && Set.of("Bullet", "Bomb", "OrbitalBullet", "CompoundOrbitalBullet")
                                     .contains(actor.getClass().getSimpleName())
                             && ownedProjectile(actor, action)) {
-                        var sprite = view.gk(actor.vD());
+                        var sprite = view.gk(actor.vP());
                         if (sprite != null
                                 && sprite.acL().getConfig() != null
                                 && sprite.acL().isVisible()
-                                && capturedProjectiles.add(actor.vD())) {
+                                && capturedProjectiles.add(actor.vP())) {
                             if (action.name.startsWith("blitz-needle")) {
-                                var shooter = authoritative.get(app.CZ().pawnId);
-                                float facing = shooter.tH(), shot = actor.tH();
+                                var shooter = authoritative.get(app.Dp().pawnId);
+                                float facing = shooter.tR(), shot = actor.tR();
                                 float difference = (float) Math.atan2(Math.sin(shot - facing), Math.cos(shot - facing));
                                 if (needleHeadings.isEmpty()) loadNeedleHeadings();
                                 if (needleHeadings.getOrDefault(action.required, List.of()).stream()
@@ -3699,7 +3701,7 @@ public final class CombatRenderingCheck {
                             }
                             projectile = true;
                             System.out.println("PROJECTILE: " + action.name + " "
-                                    + actor.getClass().getSimpleName() + " " + actor.MX());
+                                    + actor.getClass().getSimpleName() + " " + actor.PF());
                             // Validate every projectile, but retain representative
                             // pixels so Needle pellets cannot fill the image-encoding
                             // queue with a full frame for every projectile.
@@ -3707,10 +3709,10 @@ public final class CombatRenderingCheck {
                                 capture(action.name + "-projectile-" + capturedProjectiles.size());
                         }
                     }
-                var server = authoritative.get(app.CZ().pawnId);
+                var server = authoritative.get(app.Dp().pawnId);
                 if (elapsed > action.held + (rapidOnly ? 200 : 2500)
                         && server instanceof Dungeoneer knight
-                        && knight.aeM() == 0) {
+                        && knight.amP() == 0) {
                     // The rapid sweep moves on as soon as the server finished the action and the
                     // client has shown every required signal; it never idles for seconds per case.
                     if (rapidOnly
@@ -3730,7 +3732,7 @@ public final class CombatRenderingCheck {
                         throw new AssertionError(action.name + " has no rendered server projectile");
                     if (movementOnly || playabilityOnly) {
                         double drift = Math.hypot(
-                                own.acU().tG().x - server.tG().x, own.acU().tG().y - server.tG().y);
+                                own.acU().tQ().x - server.tQ().x, own.acU().tQ().y - server.tQ().y);
                         if (drift > .05)
                             throw new AssertionError(
                                     action.name + " settled prediction differs from the server by " + drift);
@@ -3803,8 +3805,8 @@ public final class CombatRenderingCheck {
         if (stage == 2) {
             if (view.sceneId() != 294
                     || !(view.PO().acU() instanceof Dungeoneer)
-                    || app.GK().mN()
-                    || app.GB()) {
+                    || app.Hf().mS()
+                    || app.GU()) {
                 if (now - started > 25_000_000_000L)
                     throw new AssertionError(
                             "Direct scene jump did not reach Advanced Training: scene=" + view.sceneId());
@@ -3846,7 +3848,7 @@ public final class CombatRenderingCheck {
             if (id == 0) throw new AssertionError("Missing seeded " + group.item);
             if (!rapidEquipmentRequested) {
                 equip = new Confirm();
-                app.GI().bU(com.threerings.projectx.item.client.L.class).a(id, group.slot, equip);
+                app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, group.slot, equip);
                 rapidEquipmentRequested = true;
                 started = now;
                 return true;
@@ -3877,17 +3879,17 @@ public final class CombatRenderingCheck {
             }
             var group = RAPID_SPRITES.get(rapidSpriteIndex);
             int id = 0;
-            for (var sprite : app.CZ().sprites) if (sprite.MX().getName().equals(group.item)) id = sprite.vD();
+            for (var sprite : app.Dp().sprites) if (sprite.PF().getName().equals(group.item)) id = sprite.vP();
             if (id == 0) throw new AssertionError("Missing seeded sprite " + group.item);
             if (!rapidSpriteRequested) {
                 equip = new Confirm();
-                app.GI().bU(com.threerings.projectx.sprites.a.a.class).o(id, equip);
+                app.Hb().bY(com.threerings.projectx.sprites.a.a.class).o(id, equip);
                 rapidSpriteRequested = true;
                 started = now;
                 return true;
             }
             if (equip.reason != null) throw new AssertionError(group.name + ": " + equip.reason);
-            if (!equip.done || app.CZ().equippedSprite != id) {
+            if (!equip.done || app.Dp().equippedSprite != id) {
                 if (now - started > 3_000_000_000L)
                     throw new AssertionError("Native sprite equip did not converge to " + group.item);
                 return true;
@@ -3904,7 +3906,7 @@ public final class CombatRenderingCheck {
             if (!rapidSpritePressed && rapidSpriteIndex > 0) {
                 // Later sprites share the member's skill recharge, so the rapid smoke only
                 // proves each model equips and renders instead of paying another cooldown.
-                var rendered = view.gk(pet.vD());
+                var rendered = view.gk(pet.vP());
                 if (rendered == null
                         || !rendered.acL().isVisible()
                         || rendered.acL().getConfig() == null) {
@@ -3937,8 +3939,8 @@ public final class CombatRenderingCheck {
             int activity = group.flags >>> 7;
             boolean applied = false;
             for (var actor : authoritative.values())
-                if (actor instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p && p.aeM() == activity) {
-                    var sprite = view.gk(p.vD());
+                if (actor instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p && p.amP() == activity) {
+                    var sprite = view.gk(p.vP());
                     if (sprite != null && sprite.acL().isVisible() && activityPlaying(sprite, activity)) applied = true;
                 }
             if (applied) {
@@ -3955,7 +3957,7 @@ public final class CombatRenderingCheck {
             return true;
         }
         if (stage == 61) {
-            var own = authoritative.get(app.CZ().pawnId);
+            var own = authoritative.get(app.Dp().pawnId);
             var cube = rapidCube();
             if (own == null || cube == null) {
                 if (now - started > 5_000_000_000L)
@@ -3963,8 +3965,8 @@ public final class CombatRenderingCheck {
                 return true;
             }
             if (!rapidBumpReached) {
-                float fromX = own.tG().x, fromY = own.tG().y;
-                float dx = cube.tG().x - own.tG().x, dy = cube.tG().y - own.tG().y;
+                float fromX = own.tQ().x, fromY = own.tQ().y;
+                float dx = cube.tQ().x - own.tQ().x, dy = cube.tQ().y - own.tQ().y;
                 float distance = (float) Math.hypot(dx, dy);
                 if (!rapidBumpBackedOff) {
                     // The dodge action rolls the knight north toward the fixture cube, so back
@@ -3990,7 +3992,7 @@ public final class CombatRenderingCheck {
                     return true;
                 }
                 moveToward(view, 0, 0, false);
-                if (Math.hypot(own.tG().x - rapidBumpFromX, own.tG().y - rapidBumpFromY) < 2)
+                if (Math.hypot(own.tQ().x - rapidBumpFromX, own.tQ().y - rapidBumpFromY) < 2)
                     throw new AssertionError("Native movement did not advance toward the rapid fixture cube");
                 rapidBumpReached = true;
                 started = now;
@@ -4002,7 +4004,7 @@ public final class CombatRenderingCheck {
                 if (shield == 0) throw new AssertionError("Missing seeded Grey Owlite Shield");
                 if (!equipped(2, shield)) {
                     equip = new Confirm();
-                    app.GI().bU(com.threerings.projectx.item.client.L.class).a(shield, 2, equip);
+                    app.Hb().bY(com.threerings.projectx.item.client.N.class).a(shield, 2, equip);
                     if (now - started > 3_000_000_000L)
                         throw new AssertionError("Native shield did not equip for the rapid bump");
                     return true;
@@ -4045,35 +4047,35 @@ public final class CombatRenderingCheck {
     }
 
     private boolean equipped(int slot, long id) {
-        return app.CZ().equipment != null
+        return app.Dp().equipment != null
                 && slot >= 0
-                && slot < app.CZ().equipment.length
-                && app.CZ().equipment[slot] == id;
+                && slot < app.Dp().equipment.length
+                && app.Dp().equipment[slot] == id;
     }
 
     private long equippedId(int slot) {
-        return app.CZ().equipment != null && slot >= 0 && slot < app.CZ().equipment.length
-                ? app.CZ().equipment[slot]
+        return app.Dp().equipment != null && slot >= 0 && slot < app.Dp().equipment.length
+                ? app.Dp().equipment[slot]
                 : 0;
     }
 
     /** The relocated fixture cube is the only Training Cube close to the entrance. */
     private Actor rapidCube() {
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return null;
         return authoritative.values().stream()
                 .filter(a -> a.getClass().getSimpleName().equals("Monster"))
-                .filter(a -> a.MX().getName().equals("Character/NPC/Advanced Training Gym/Training Cube"))
-                .filter(a -> a.tG().y > own.tG().y)
-                .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                .filter(a -> a.PF().getName().equals("Character/NPC/Advanced Training Gym/Training Cube"))
+                .filter(a -> a.tQ().y > own.tQ().y)
+                .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                 .orElse(null);
     }
 
     private boolean ownedProjectile(Actor actor, Action action) throws Exception {
-        if ((int) field(actor, "_clientOid").get(actor) == app.CZ().xP()) return true;
+        if ((int) field(actor, "_clientOid").get(actor) == app.Dp().yd()) return true;
         if (!actor.getClass().getSimpleName().equals("Bomb"))
-            return (int) field(actor, "_faction").get(actor) == app.CZ().pawnId;
-        String config = actor.MX().getName();
+            return (int) field(actor, "_faction").get(actor) == app.Dp().pawnId;
+        String config = actor.PF().getName();
         return action.name.equals("tortofist-charge") && config.endsWith("Tortodrone Missile")
                 || (action.name.equals("combuster-charge") || action.name.equals("amputator-charge"))
                         && config.equals("Bullet/Sword/Parts/Burst Trail");
@@ -4084,19 +4086,19 @@ public final class CombatRenderingCheck {
     private float vortexDistance;
 
     private void vortexShieldTick(View view, long now) throws Exception {
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null || view.PO() == null) return;
         if (stage == 2) {
             if (!(own instanceof Dungeoneer)
                     || authoritative.size() < 200
-                    || (app.GK().mN() || app.GB())
+                    || (app.Hf().mS() || app.GU())
                     || !view.PO().acL().isVisible()) return;
             if (trainingSince == 0) trainingSince = now;
             if (now - trainingSince < 3_000_000_000L) return;
             long id = findItemId("Gear/Shield/Grey Owlite Shield");
             if (id == 0) return;
             equip = new Confirm();
-            app.GI().bU(com.threerings.projectx.item.client.L.class).a(id, 2, equip);
+            app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, 2, equip);
             started = now;
             stage = 70;
             return;
@@ -4119,8 +4121,8 @@ public final class CombatRenderingCheck {
             flags(view, 0);
             if (!sawShieldBump) throw new AssertionError("Controlling client did not receive shield bump VFX");
             equip = new Confirm();
-            app.GI()
-                    .bU(com.threerings.projectx.item.client.L.class)
+            app.Hb()
+                    .bY(com.threerings.projectx.item.client.N.class)
                     .a(findItemId("Weapon/Bomb/Graviton Vortex"), 6, equip);
             started = now;
             stage = 72;
@@ -4134,19 +4136,19 @@ public final class CombatRenderingCheck {
             var renderedWeapon = (Item)
                     field(view.PO().implementation(), "_weapon").get(view.PO().implementation());
             if (now - started < 800_000_000L
-                    || ((Dungeoneer) own).aeM() != 0
+                    || ((Dungeoneer) own).amP() != 0
                     || weapon == null
                     || renderedWeapon == null
                     || !weapon.c(app).getName().equals("Weapon/Bomb/Graviton Vortex")
                     || !renderedWeapon.c(app).getName().equals("Weapon/Bomb/Graviton Vortex")) return;
             var target = authoritative.values().stream()
                     .filter(a -> a.getClass().getSimpleName().equals("Monster")
-                            && a.tG().y > own.tG().y + 1.7
-                            && Math.abs(a.tG().x - own.tG().x) < .1)
-                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                            && a.tQ().y > own.tQ().y + 1.7
+                            && Math.abs(a.tQ().x - own.tQ().x) < .1)
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                     .orElseThrow();
-            vortexTarget = target.vD();
-            vortexDistance = (float) Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y);
+            vortexTarget = target.vP();
+            vortexDistance = (float) Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y);
             flags(view, 4);
             started = now;
             stage = 73;
@@ -4157,17 +4159,17 @@ public final class CombatRenderingCheck {
             if (elapsed >= 4_000_000_000L) flags(view, 0);
             for (var actor : authoritative.values())
                 if (actor instanceof com.threerings.projectx.dungeon.data.actor.Bomb) {
-                    String name = actor.MX().getName();
-                    var sprite = view.gk(actor.vD());
+                    String name = actor.PF().getName();
+                    var sprite = view.gk(actor.vP());
                     // These invisible carriers render creation/destruction transients,
                     // rather than a persistent actor model. Review the captured pixels too.
-                    if (sprite == null || !sprite.acU().MX().getName().equals(name)) continue;
+                    if (sprite == null || !sprite.acU().PF().getName().equals(name)) continue;
                     if (name.equals("Bomb/Parts/Gravidos (Implode) (Charged)")) sawVortexImplode = true;
                     if (name.equals("Bomb/Parts/Gravidos (Explode) (Charged)")) sawVortexExplode = true;
                 }
             var target = authoritative.get(vortexTarget);
             if (target != null
-                    && Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y) < vortexDistance - .5)
+                    && Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y) < vortexDistance - .5)
                 sawVortexPull = true;
             if (elapsed > 5_500_000_000L + vortexFrames * 250_000_000L && vortexFrames < 16)
                 capture("vortex-stage-" + vortexFrames++);
@@ -4187,7 +4189,7 @@ public final class CombatRenderingCheck {
     private long arsenalPressed, arsenalOpenedAt;
 
     private void arsenalBlinkTick(View view, long now) throws Exception {
-        var pawn = authoritative.get(app.CZ().pawnId);
+        var pawn = authoritative.get(app.Dp().pawnId);
         if (!(pawn instanceof Dungeoneer own)) return;
         if (arsenalStationOnly && stage == 46) {
             if (now - started < 1_500_000_000L) {
@@ -4216,7 +4218,7 @@ public final class CombatRenderingCheck {
             }
             if (blinkVisible && blinkHidden) {
                 capture("training-command-entry-blink");
-                app.GK().bn(318);
+                app.Hf().bn(318);
                 blinkHidden = blinkVisible = false;
                 started = now;
                 stage = 44;
@@ -4251,16 +4253,16 @@ public final class CombatRenderingCheck {
             blinkVisible |= visible;
         }
         if (now - started > 25_000_000_000L)
-            throw new AssertionError("Arsenal/blink timeout: prompt=" + own.Mf() + " policy=" + app.CZ().equipPolicy
+            throw new AssertionError("Arsenal/blink timeout: prompt=" + own.OA() + " policy=" + app.Dp().equipPolicy
                     + " flags=" + own.bT(64) + " visible=" + blinkVisible + " hidden=" + blinkHidden + " position="
-                    + own.tG());
+                    + own.tQ());
         if (stage == 2) {
             if (arsenalStationOnly && now - started < 1_000_000_000L)
                 return; // Let the native entry HUD finish being added.
             if (arsenalStationOnly && arsenalStationState() != 0)
                 throw new AssertionError("Arsenal opened before interaction");
             moveEast(view, false);
-            if (own.NY() instanceof com.threerings.tudey.data.EntityKey.Entry entry
+            if (own.QJ() instanceof com.threerings.tudey.data.EntityKey.Entry entry
                     && Integer.valueOf(1955).equals(entry.getKey())) {
                 flags(view, 4);
                 arsenalPressed = now;
@@ -4270,26 +4272,30 @@ public final class CombatRenderingCheck {
             return;
         }
         if (now - arsenalPressed > 180_000_000L) flags(view, 0);
-        Object hud = view.value().getClass().getMethod("Jl").invoke(view.value());
-        Object inventory = field(hud, "aEd").get(hud);
+        Object hud = view.value().getClass().getMethod("JX").invoke(view.value());
+        Object inventory = field(hud, "aEr").get(hud);
         if (inventory instanceof com.threerings.opengl.gui.aD window && window.isAdded()) {
             if (!arsenalOpened) {
                 arsenalOpenedAt = now;
                 arsenalOpened = true;
                 System.out.println(
-                        "CHECK: server interaction opened the native Arsenal window; policy=" + app.CZ().equipPolicy);
+                        "CHECK: server interaction opened the native Arsenal window; policy=" + app.Dp().equipPolicy);
             }
             if (blinkVisible && blinkHidden && now - arsenalOpenedAt > 2_000_000_000L) {
                 if (!arrivalFlag) throw new AssertionError("Training did not receive entry protection");
                 if (app.getRoot().getDisplayWidth() < 1024)
                     throw new AssertionError("Native Arsenal viewport is too small for visual verification");
-                Object equipment = field(hud, "aEf").get(hud);
-                if (!(equipment instanceof com.threerings.opengl.gui.aD equipmentWindow) || !equipmentWindow.isAdded())
-                    throw new AssertionError("Native equipment window did not open");
+                // The stock Arsenal is now one combined inventory/equipment window (aEr);
+                // aEt is the optional separate loadout panel, present only with saved loadouts.
+                Object equipment = field(hud, "aEt").get(hud);
+                if (equipment != null
+                        && (!(equipment instanceof com.threerings.opengl.gui.aD equipmentWindow)
+                                || !equipmentWindow.isAdded()))
+                    throw new AssertionError("Native loadout window disappeared while open");
                 capture("native-arsenal-open");
                 capture("native-entry-blink");
                 ((com.threerings.opengl.gui.aD) inventory).dismiss();
-                equipmentWindow.dismiss();
+                if (equipment instanceof com.threerings.opengl.gui.aD equipmentWindow) equipmentWindow.dismiss();
                 if (arsenalStationOnly) {
                     if (arsenalStationState() != 1)
                         throw new AssertionError("Arsenal did not retain its opening state while in range");
@@ -4297,7 +4303,7 @@ public final class CombatRenderingCheck {
                     stage = 46;
                     return;
                 }
-                app.GJ().a(null, "/haven", false);
+                app.Hc().a(null, "/haven", false);
                 started = now;
                 stage = 43;
             }
@@ -4306,7 +4312,7 @@ public final class CombatRenderingCheck {
 
     private int arsenalStationState() throws Exception {
         for (var actor : authoritative.values())
-            if (actor.MX().getName().startsWith("Dynamic/Misc/Arsenal/")
+            if (actor.PF().getName().startsWith("Dynamic/Misc/Arsenal/")
                     && actor instanceof com.threerings.projectx.dungeon.data.actor.Switch)
                 return field(actor, "_state").getInt(actor);
         throw new AssertionError("Missing native Arsenal switch");
@@ -4326,9 +4332,9 @@ public final class CombatRenderingCheck {
     private boolean fullCapsuleAnimated, fullCapsuleChecked;
 
     private void healthTick(View view, long now) throws Exception {
-        var party = (com.threerings.projectx.dungeon.data.PartyObject) app.GV().Dc();
-        Object hud = view.value().getClass().getMethod("Jl").invoke(view.value());
-        Object panel = field(hud, "aEt").get(hud);
+        var party = (com.threerings.projectx.dungeon.data.PartyObject) app.Hq().Ds();
+        Object hud = view.value().getClass().getMethod("JX").invoke(view.value());
+        Object panel = field(hud, "aEH").get(hud);
         if (stage == 2) {
             if (healthSceneReady == 0) {
                 healthSceneReady = now;
@@ -4340,9 +4346,9 @@ public final class CombatRenderingCheck {
                 throw new AssertionError("Health acceptance requires a visible native scene viewport");
             if (!fullCapsuleChecked) {
                 if (fullCapsuleReply == null) {
-                    for (var item : app.CZ().items)
-                        if (item.Wg() < 0 && item.c(app).getName().equals("Pickup/Capsule/Health Capsule"))
-                            fullCapsuleId = item.Wg();
+                    for (var item : app.Dp().items)
+                        if (item.acC() < 0 && item.c(app).getName().equals("Pickup/Capsule/Health Capsule"))
+                            fullCapsuleId = item.acC();
                     if (fullCapsuleId == 0) {
                         if (now - started > 20_000_000_000L)
                             throw new AssertionError("Health Capsule fixture was not collected");
@@ -4350,16 +4356,16 @@ public final class CombatRenderingCheck {
                     }
                     fullCapsuleReply = new Confirm();
                     fullCapsuleStarted = now;
-                    app.GI()
-                            .bU(com.threerings.projectx.item.client.L.class)
+                    app.Hb()
+                            .bY(com.threerings.projectx.item.client.N.class)
                             .a(fullCapsuleId, (Object) null, fullCapsuleReply);
                     return;
                 }
                 if (fullCapsuleReply.done && fullCapsuleReply.reason != null)
                     throw new AssertionError("Full-health capsule rejected: " + fullCapsuleReply.reason);
-                var capsuleActor = authoritative.get(app.CZ().pawnId);
+                var capsuleActor = authoritative.get(app.Dp().pawnId);
                 if (capsuleActor instanceof Dungeoneer knight
-                        && knight.aeM() == 5
+                        && knight.amP() == 5
                         && !fullCapsuleAnimated
                         && now - fullCapsuleStarted >= 300_000_000L
                         && activityPlaying(view.PO(), 5)) {
@@ -4368,7 +4374,8 @@ public final class CombatRenderingCheck {
                 }
                 if (now - fullCapsuleStarted < 2_000_000_000L) return;
                 boolean retained = false;
-                for (var item : app.CZ().items) if (item.Wg() == fullCapsuleId && item.getCount() == 1) retained = true;
+                for (var item : app.Dp().items)
+                    if (item.acC() == fullCapsuleId && item.getCount() == 1) retained = true;
                 var hp = party.health.iterator().next();
                 if (!fullCapsuleReply.done
                         || !fullCapsuleAnimated
@@ -4385,11 +4392,11 @@ public final class CombatRenderingCheck {
             if (!healthShieldEquipped) {
                 if (equip == null) {
                     long id = 0;
-                    for (var item : app.CZ().items)
-                        if (item.c(app).getName().equals("Gear/Shield/Grey Owlite Shield")) id = item.Wg();
+                    for (var item : app.Dp().items)
+                        if (item.c(app).getName().equals("Gear/Shield/Grey Owlite Shield")) id = item.acC();
                     if (id == 0) throw new AssertionError("Missing reported shield fixture");
                     equip = new Confirm();
-                    app.GI().bU(com.threerings.projectx.item.client.L.class).a(id, 2, equip);
+                    app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, 2, equip);
                     return;
                 }
                 if (!equip.done) return;
@@ -4398,32 +4405,32 @@ public final class CombatRenderingCheck {
             }
             capture("health-before");
             party.speakService.a("Training chat remains connected", (byte) 0);
-            Object bound = field(panel, "aFf").get(panel);
+            Object bound = field(panel, "aFy").get(panel);
             System.out.println("HEALTH HUD: panel=" + panel.getClass().getName() + " bound=" + (bound == party)
-                    + " party=" + party + " fields=" + field(panel, "aUi").get(panel) + ","
-                    + field(panel, "aUj").get(panel));
+                    + " party=" + party + " fields=" + field(panel, "aWZ").get(panel) + ","
+                    + field(panel, "aXa").get(panel));
             if (bound != party) throw new AssertionError("Native health panel was not bound to the subscribed party");
             healthMaximum = party.health.iterator().next().maximum;
             trainingMap = SceneCatalog.load(Path.of("content/maps")).scene(294);
-            var own = authoritative.get(app.CZ().pawnId);
+            var own = authoritative.get(app.Dp().pawnId);
             var hazard = authoritative.values().stream()
                     .filter(a -> a.getClass().getSimpleName().equals("Trap"))
-                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                     .orElseThrow();
-            hazardX = hazard.tG().x;
-            hazardY = hazard.tG().y;
-            konwayRoute = new ArrayList<>(routeTo(trainingMap, own.tG().x, own.tG().y, hazardX, hazardY));
+            hazardX = hazard.tQ().x;
+            hazardY = hazard.tQ().y;
+            konwayRoute = new ArrayList<>(routeTo(trainingMap, own.tQ().x, own.tQ().y, hazardX, hazardY));
             konwayRoute.add(new float[] {hazardX, hazardY});
             konwayRouteIndex = 0;
             started = now;
             stage = 40;
             return;
         }
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         var hp = party.health.iterator().next();
         if (now - started > 90_000_000_000L)
             throw new AssertionError("HUD damage timeout: hp=" + hp.current + "/" + hp.maximum + " hud="
-                    + field(panel, "aUi").get(panel) + "," + field(panel, "aUj").get(panel) + " actor=" + own.tG());
+                    + field(panel, "aWZ").get(panel) + "," + field(panel, "aXa").get(panel) + " actor=" + own.tQ());
         if (stage == 41) {
             if (sparkReply.done && sparkReply.reason != null) throw new AssertionError(sparkReply.reason);
             if (hp.current > 0 && sawSparkEffect) {
@@ -4442,13 +4449,13 @@ public final class CombatRenderingCheck {
         if (healingWalk && hp.current == healthMaximum) {
             checkedHealing = true;
             healingWalk = false;
-            konwayRoute = new ArrayList<>(routeTo(trainingMap, own.tG().x, own.tG().y, hazardX, hazardY));
+            konwayRoute = new ArrayList<>(routeTo(trainingMap, own.tQ().x, own.tQ().y, hazardX, hazardY));
             konwayRoute.add(new float[] {hazardX, hazardY});
             konwayRouteIndex = 0;
         }
         if (konwayRouteIndex < konwayRoute.size()) {
             float[] point = konwayRoute.get(konwayRouteIndex);
-            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
             if (Math.hypot(dx, dy) < .25) {
                 konwayRouteIndex++;
                 moveToward(view, 0, 0, false);
@@ -4458,8 +4465,8 @@ public final class CombatRenderingCheck {
         moveToward(view, 0, 0, false);
         if (hp.current > 0 && party.status.iterator().next().flags == 0) checkedEmergency = true;
         if (hp.current < healthMaximum) {
-            int goal = field(panel, "aUi").getInt(panel),
-                    visible = field(panel, "aUj").getInt(panel);
+            int goal = field(panel, "aWZ").getInt(panel),
+                    visible = field(panel, "aXa").getInt(panel);
             if (hp.current != goal)
                 System.out.println(
                         "HEALTH DAMAGE: native=" + hp.current + "/" + hp.maximum + " hud=" + goal + "," + visible);
@@ -4481,7 +4488,7 @@ public final class CombatRenderingCheck {
                 if (!checkedHealing && !healingWalk) {
                     healingWalk = true;
                     konwayRoute = new ArrayList<>(routeTo(
-                            trainingMap, own.tG().x, own.tG().y, trainingMap.spawnX(), trainingMap.spawnY() + 1));
+                            trainingMap, own.tQ().x, own.tQ().y, trainingMap.spawnX(), trainingMap.spawnY() + 1));
                     konwayRoute.add(new float[] {trainingMap.spawnX(), trainingMap.spawnY() + 1});
                     konwayRouteIndex = 0;
                 }
@@ -4500,7 +4507,7 @@ public final class CombatRenderingCheck {
                 if (!spark) return;
                 capture("spark-panel");
                 sparkReply = new Confirm();
-                party.partyService.a(app.CZ().knight, -1, sparkReply);
+                party.partyService.a(app.Dp().knight, -1, sparkReply);
                 stage = 41;
             }
         }
@@ -4527,20 +4534,22 @@ public final class CombatRenderingCheck {
     }
 
     private void checkTrainingHud() throws Exception {
-        var view = new View(app.Gx());
-        Object hud = view.value().getClass().getMethod("Jl").invoke(view.value());
-        Object quickbarContainer = field(hud, "aEw").get(hud);
-        Object panel = field(quickbarContainer, "aTC").get(quickbarContainer);
-        var party = app.GV().Dc();
+        var view = new View(app.GQ());
+        Object hud = view.value().getClass().getMethod("JX").invoke(view.value());
+        Object quickbarContainer = field(hud, "aEK").get(hud);
+        Object panel = quickbarContainer == null
+                ? null
+                : field(quickbarContainer, "aVF").get(quickbarContainer);
+        var party = app.Hq().Ds();
         if (!(party instanceof com.threerings.projectx.dungeon.data.LevelPartyObject level)
                 || !level.hasPickups
-                || !app.GV().Qd()
+                || !app.Hq().Ua()
                 || !(panel instanceof com.threerings.projectx.dungeon.client.QuickbarPanel bar)
                 || !bar.isVisible()
                 || bar.getParent() == null)
             throw new AssertionError(
                     "Shared Training must attach the native item/sprite quickbar and revive-capable HUD");
-        System.out.println("CHECK: shared Training quickbar is visible with native level HUD for " + app.CZ().knight);
+        System.out.println("CHECK: shared Training quickbar is visible with native level HUD for " + app.Dp().knight);
     }
 
     private int mpTour;
@@ -4551,7 +4560,7 @@ public final class CombatRenderingCheck {
     private void partyHudTick(View view, long now) throws Exception {
         if (stage == 0) {
             if (started == 0) started = now;
-            var raw = app.GV().Dc();
+            var raw = app.Hq().Ds();
             if (!(raw instanceof com.threerings.projectx.dungeon.data.PartyObject party) || party.partyService == null)
                 return;
             for (int i = 1; i <= partyBots; i++)
@@ -4566,13 +4575,13 @@ public final class CombatRenderingCheck {
                         "CHECK: " + party.members.size() + "-knight party formed in Haven; entering Training");
                 started = now;
                 stage = 1;
-                app.GK().bn(294);
+                app.Hf().bn(294);
                 return;
             }
             if (now < partyNextInviteAt) return;
             for (int i = 1; i <= partyBots; i++) {
                 String name = partyKnight(i);
-                if (party.C(new com.threerings.util.Name(name)) != null) continue;
+                if (party.D(new com.threerings.util.Name(name)) != null) continue;
                 long last = partyInvites.getOrDefault(name, 0L);
                 if (now - last < 8_000_000_000L) continue;
                 partyInvites.put(name, now);
@@ -4590,7 +4599,7 @@ public final class CombatRenderingCheck {
                     throw new AssertionError("Party HUD run did not reach the Training Hall; scene=" + view.sceneId());
                 return;
             }
-            var raw = app.GV().Dc();
+            var raw = app.Hq().Ds();
             if (!(raw instanceof com.threerings.projectx.dungeon.data.PartyObject party) || party.partyService == null)
                 return;
             int expected = partyBots + 1;
@@ -4632,7 +4641,7 @@ public final class CombatRenderingCheck {
      * solo-party refusal instead of an internal gate error.
      */
     private void partyMissionTick(View view, long now) throws Exception {
-        var raw = app.GV().Dc();
+        var raw = app.Hq().Ds();
         var party =
                 raw instanceof com.threerings.projectx.dungeon.data.PartyObject object && object.partyService != null
                         ? object
@@ -4658,7 +4667,7 @@ public final class CombatRenderingCheck {
             if (now < partyNextInviteAt) return;
             for (int i = 1; i <= partyBots; i++) {
                 String name = partyKnight(i);
-                if (party.C(new com.threerings.util.Name(name)) != null) continue;
+                if (party.D(new com.threerings.util.Name(name)) != null) continue;
                 long last = partyInvites.getOrDefault(name, 0L);
                 if (now - last < 8_000_000_000L) continue;
                 partyInvites.put(name, now);
@@ -4695,7 +4704,7 @@ public final class CombatRenderingCheck {
         }
         if (!partyMissionStarted) {
             partyMissionConfirm = new Confirm();
-            ((com.threerings.projectx.mission.client.q) app.GI().bU(com.threerings.projectx.mission.client.q.class))
+            ((com.threerings.projectx.mission.client.r) app.Hb().bY(com.threerings.projectx.mission.client.r.class))
                     .a(
                             "shadow_beast",
                             com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
@@ -4727,20 +4736,20 @@ public final class CombatRenderingCheck {
     }
 
     private void multiplayerTick(View view, long now) throws Exception {
-        // PO is the stock camera target sprite. It must remain the authenticated pawn.
-        if (view.PO().acU().vD() != app.CZ().pawnId) {
+        // PO is the stock active/controlled sprite. It must remain the authenticated pawn.
+        if (view.PO().acU().vP() != app.Dp().pawnId) {
             Object controller = view.acn();
             var scene = (com.threerings.tudey.data.TudeySceneObject)
-                    field(controller, "bKE").get(controller);
-            throw new AssertionError("Camera owns another pawn: expected " + app.CZ().pawnId + " got "
-                    + view.PO().acU().vD() + " scene " + view.sceneId() + " client="
-                    + app.CZ().xP() + " mapped=" + scene.gN(app.CZ().xP()) + " controlled="
-                    + field(controller, "bPR").getInt(controller) + " target="
-                    + field(controller, "bPQ").getInt(controller) + " occupants=" + scene.occupantInfo);
+                    field(controller, "cbs").get(controller);
+            throw new AssertionError("Camera owns another pawn: expected " + app.Dp().pawnId + " got "
+                    + view.PO().acU().vP() + " scene " + view.sceneId() + " client="
+                    + app.Dp().yd() + " mapped=" + scene.id(app.Dp().yd()) + " controlled="
+                    + field(controller, "chc").getInt(controller) + " target="
+                    + field(controller, "chb").getInt(controller) + " occupants=" + scene.occupantInfo);
         }
-        if (!authoritative.containsKey(app.CZ().pawnId)) return;
+        if (!authoritative.containsKey(app.Dp().pawnId)) return;
         var remote = authoritative.values().stream()
-                .filter(a -> a.vD() != app.CZ().pawnId && a instanceof com.threerings.projectx.data.actor.Knight)
+                .filter(a -> a.vP() != app.Dp().pawnId && a instanceof com.threerings.projectx.data.actor.Knight)
                 .map(com.threerings.projectx.data.actor.Knight.class::cast)
                 .findFirst()
                 .orElse(null);
@@ -4751,7 +4760,7 @@ public final class CombatRenderingCheck {
             }
             if (mpHas("mp-disconnected")) {
                 if (stage == 0) {
-                    app.GK().bn(294);
+                    app.Hf().bn(294);
                     stage = 90;
                     return;
                 }
@@ -4764,7 +4773,7 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (stage == 0 && mpHas("mp-a-travel")) {
-                app.GK().bn(2);
+                app.Hf().bn(2);
                 stage = 1;
                 mpTour = 0;
                 return;
@@ -4773,17 +4782,17 @@ public final class CombatRenderingCheck {
                 if (++mpTour == 4) {
                     mpMark("mp-b-travel");
                     stage = 2;
-                } else app.GK().bn(mpTour % 2 == 0 ? 2 : 1);
+                } else app.Hf().bn(mpTour % 2 == 0 ? 2 : 1);
                 return;
             }
-            if (stage == 2 && remote != null && remote.aeM() == 265) {
-                System.out.println("CHECK: remote box activity " + remote.aeN() + " rendered="
-                        + (view.gk(remote.vD()) == null
+            if (stage == 2 && remote != null && remote.amP() == 265) {
+                System.out.println("CHECK: remote box activity " + remote.amQ() + " rendered="
+                        + (view.gk(remote.vP()) == null
                                 ? "missing"
                                 : ((com.threerings.projectx.data.actor.Knight)
-                                                view.gk(remote.vD()).acU())
-                                        .aeM()));
-                var sprite = view.gk(remote.vD());
+                                                view.gk(remote.vP()).acU())
+                                        .amP()));
+                var sprite = view.gk(remote.vP());
                 if (sprite != null && activityPlaying(sprite, 265)) {
                     var data = (List<?>) field(remote, "_activityData").get(remote);
                     if (data.size() < 2 || data.get(0).equals(data.get(1)))
@@ -4795,15 +4804,15 @@ public final class CombatRenderingCheck {
             }
             if (stage == 3 && mpHas("mp-confetti-go")) {
                 mpUse = new Confirm();
-                app.GI()
-                        .bU(com.threerings.projectx.item.client.L.class)
+                app.Hb()
+                        .bY(com.threerings.projectx.item.client.N.class)
                         .a(findItemId("Usable/Confetti"), (Object) null, mpUse);
                 stage = 4;
             }
             if (stage == 4 && mpUse.done) {
                 if (mpUse.reason != null) throw new AssertionError(mpUse.reason);
                 if (mpHas("mp-training")) {
-                    app.GK().bn(294);
+                    app.Hf().bn(294);
                     stage = 5;
                 }
             }
@@ -4813,9 +4822,9 @@ public final class CombatRenderingCheck {
                 capture("multiplayer-training");
                 stage = 6;
             }
-            if (stage == 6 && remote != null && remote.aeM() >= 292) {
-                var sprite = view.gk(remote.vD());
-                if (sprite != null && activityPlaying(sprite, remote.aeM())) {
+            if (stage == 6 && remote != null && remote.amP() >= 292) {
+                var sprite = view.gk(remote.vP());
+                if (sprite != null && activityPlaying(sprite, remote.amP())) {
                     capture("multiplayer-remote-combat");
                     mpMark("mp-combat-seen");
                     stage = 7;
@@ -4830,7 +4839,7 @@ public final class CombatRenderingCheck {
         }
         if (stage == 0 && remote != null) {
             capture("multiplayer-haven");
-            app.GK().bn(2);
+            app.Hf().bn(2);
             stage = 1;
             mpTour = 0;
             return;
@@ -4839,13 +4848,13 @@ public final class CombatRenderingCheck {
             if (++mpTour == 4) {
                 mpMark("mp-a-travel");
                 stage = 2;
-            } else app.GK().bn(mpTour % 2 == 0 ? 2 : 1);
+            } else app.Hf().bn(mpTour % 2 == 0 ? 2 : 1);
             return;
         }
         if (stage == 2 && mpHas("mp-b-travel") && remote != null) {
             mpBox = new Result();
-            app.GI()
-                    .bU(com.threerings.projectx.item.client.L.class)
+            app.Hb()
+                    .bY(com.threerings.projectx.item.client.N.class)
                     .b(findItemId("Upgrade/Prize Box/Surge Prize Box"), -1, mpBox);
             stage = 3;
             started = now;
@@ -4859,12 +4868,12 @@ public final class CombatRenderingCheck {
                 stage = 4;
             }
         }
-        if (stage == 4 && remote != null && remote.aeM() == 267) {
-            var sprite = view.gk(remote.vD());
+        if (stage == 4 && remote != null && remote.amP() == 267) {
+            var sprite = view.gk(remote.vP());
             if (sprite != null && activityPlaying(sprite, 267)) {
                 capture("multiplayer-remote-confetti");
                 mpMark("mp-training");
-                app.GK().bn(294);
+                app.Hf().bn(294);
                 stage = 5;
             }
         }
@@ -4920,9 +4929,9 @@ public final class CombatRenderingCheck {
         if (partyCurrent >= 0) {
             if (tutorialPartyHealth >= 0
                     && partyCurrent < tutorialPartyHealth
-                    && tutorialAttackingNear(tutorialBoss, app.CZ().pawnId)) {
+                    && tutorialAttackingNear(tutorialBoss, app.Dp().pawnId)) {
                 if (!tutorialGiantDamage)
-                    System.out.println("GIANT DAMAGE: target=" + app.CZ().pawnId + " party health "
+                    System.out.println("GIANT DAMAGE: target=" + app.Dp().pawnId + " party health "
                             + tutorialPartyHealth + " -> " + partyCurrent);
                 tutorialGiantDamage = true;
             }
@@ -4935,15 +4944,15 @@ public final class CombatRenderingCheck {
                 for (var actor : authoritative.values()) {
                     if (actor == boss || !(actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster))
                         continue;
-                    if (monster.aeM() < 4
+                    if (monster.amP() < 4
                             || !actor.bT(16)
-                            || !actor.MX()
+                            || !actor.PF()
                                     .getName()
                                     .startsWith("Character/Scripted/Missions/Tutorial/Crashsite/Mini Boss/Knights/"))
                         continue;
-                    if (Math.hypot(actor.tG().x - boss.tG().x, actor.tG().y - boss.tG().y) > 4) continue;
+                    if (Math.hypot(actor.tQ().x - boss.tQ().x, actor.tQ().y - boss.tQ().y) > 4) continue;
                     String role =
-                            actor.MX().getName().substring(actor.MX().getName().lastIndexOf('/') + 1);
+                            actor.PF().getName().substring(actor.PF().getName().lastIndexOf('/') + 1);
                     if (tutorialHelperDamage.add(role))
                         System.out.println("HELPER DAMAGE: " + role + " -> Giant health " + before + " -> " + health);
                 }
@@ -4955,16 +4964,16 @@ public final class CombatRenderingCheck {
         var target = authoritative.get(targetId);
         if (!(attacker instanceof com.threerings.projectx.dungeon.data.actor.Monster monster) || target == null)
             return false;
-        return monster.aeM() >= 4 && Math.hypot(attacker.tG().x - target.tG().x, attacker.tG().y - target.tG().y) < 12;
+        return monster.amP() >= 4 && Math.hypot(attacker.tQ().x - target.tQ().x, attacker.tQ().y - target.tQ().y) < 12;
     }
     /** A native training cube is placed in front of the disposable spawn by the parent fixture. */
     private void sharedWorldTick(View view, long now) throws Exception {
-        if (view.PO().acU().vD() != app.CZ().pawnId) throw new AssertionError("Shared-world camera changed ownership");
-        var own = authoritative.get(app.CZ().pawnId);
+        if (view.PO().acU().vP() != app.Dp().pawnId) throw new AssertionError("Shared-world camera changed ownership");
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return;
         if (stage == 0) {
             if (peer) Files.writeString(output.resolve("peer-ready"), "");
-            app.GK().bn(294);
+            app.Hf().bn(294);
             stage = 1;
             started = now;
             return;
@@ -4977,7 +4986,7 @@ public final class CombatRenderingCheck {
                         == 2) {
             checkTrainingHud();
             mpUse = new Confirm();
-            app.GI().bU(com.threerings.projectx.item.client.L.class).a(findItemId(GUN), 6, mpUse);
+            app.Hb().bY(com.threerings.projectx.item.client.N.class).a(findItemId(GUN), 6, mpUse);
             stage = 18;
             started = now;
         }
@@ -4987,13 +4996,13 @@ public final class CombatRenderingCheck {
             if (weapon == null || !weapon.c(app).getName().equals(GUN)) return;
             var target = authoritative.values().stream()
                     .filter(a -> a.getClass().getSimpleName().equals("Monster") && monsterAlive(a))
-                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tG().x - own.tG().x, a.tG().y - own.tG().y)))
+                    .min(Comparator.comparingDouble(a -> Math.hypot(a.tQ().x - own.tQ().x, a.tQ().y - own.tQ().y)))
                     .orElseThrow();
-            if (Math.hypot(target.tG().x - own.tG().x, target.tG().y - own.tG().y) > 4)
+            if (Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y) > 4)
                 throw new AssertionError("Missing nearby disposable target");
-            sharedEnemy = target.vD();
+            sharedEnemy = target.vP();
             sharedEnemyHealth = monsterHealth(target);
-            moveToward(view, target.tG().x - own.tG().x, target.tG().y - own.tG().y, false);
+            moveToward(view, target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y, false);
             mpMark(peer ? "world-shooter-b" : "world-shooter-a");
             stage = 2;
             started = now;
@@ -5038,7 +5047,7 @@ public final class CombatRenderingCheck {
         if (stage == 12 && mpHas("world-complete"))
             mpFinish("stock peer independently damages the same Training enemy and observes the other player's hit");
         if (now - started > 60_000_000_000L)
-            throw new AssertionError("Shared-world stage " + stage + " stalled at " + own.tG());
+            throw new AssertionError("Shared-world stage " + stage + " stalled at " + own.tQ());
     }
 
     private boolean monsterAlive(Actor actor) {
@@ -5055,20 +5064,20 @@ public final class CombatRenderingCheck {
             Files.writeString(output.resolve("peer-ready"), "");
         }
         for (var actor : authoritative.values())
-            if (actor.vD() != app.CZ().pawnId && actor instanceof com.threerings.projectx.data.actor.Knight) {
-                var sprite = view.gk(actor.vD());
+            if (actor.vP() != app.Dp().pawnId && actor instanceof com.threerings.projectx.data.actor.Knight) {
+                var sprite = view.gk(actor.vP());
                 if (sprite == null || !sprite.acL().isVisible() || sprite.acL().getConfig() == null) continue;
-                var position = sprite.acL().getLocalTransform().tK();
-                if (Math.hypot(position.x - actor.tG().x, position.y - actor.tG().y) > 1) continue;
+                var position = sprite.acL().getLocalTransform().tU();
+                if (Math.hypot(position.x - actor.tQ().x, position.y - actor.tQ().y) > 1) continue;
                 if (!peerBaseline) {
-                    peerStartX = actor.tG().x;
-                    peerStartY = actor.tG().y;
+                    peerStartX = actor.tQ().x;
+                    peerStartY = actor.tQ().y;
                     peerRenderedX = position.x;
                     peerRenderedY = position.y;
                     peerBaseline = true;
                 }
                 if (!peerMotion
-                        && Math.hypot(actor.tG().x - peerStartX, actor.tG().y - peerStartY) > 2
+                        && Math.hypot(actor.tQ().x - peerStartX, actor.tQ().y - peerStartY) > 2
                         && Math.hypot(position.x - peerRenderedX, position.y - peerRenderedY) > 1.5) {
                     System.out.println("CHECK: peer model transform moved from " + peerRenderedX + "," + peerRenderedY
                             + " to " + position.x + "," + position.y);
@@ -5098,33 +5107,33 @@ public final class CombatRenderingCheck {
                 GLFW.glfwSetWindowSize(app.getWindow(), 1280, 900);
                 GLFW.glfwMaximizeWindow(app.getWindow());
             }
-            if (arsenalBlinkOnly && !app.GV().Qg())
+            if (arsenalBlinkOnly && !app.Hq().Uf())
                 throw new AssertionError("Solo Town commands incorrectly require mission-abandonment confirmation");
             GLFW.glfwFocusWindow(app.getWindow());
-            app.GK().bn(294);
+            app.Hf().bn(294);
             stage = 70;
             started = now;
             return;
         }
         if (view.sceneId() != 294) return;
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (!(own instanceof Dungeoneer knight)) return;
         String potConfig = "Dynamic/Lift Objects/" + (hazardRound % 2 == 0 ? "Fire Pot" : "Oil Pot");
         String hazardConfig = "Bomb/Monster/" + (hazardRound % 2 == 0 ? "ScorcherTorch" : "Oil Slick");
         if (stage == 70) {
             var pot = authoritative.values().stream()
-                    .filter(a -> a.MX().getName().equals(potConfig) && !a.bT(2) && !a.bT(4))
+                    .filter(a -> a.PF().getName().equals(potConfig) && !a.bT(2) && !a.bT(4))
                     .findFirst()
                     .orElse(null);
             if (pot == null) {
                 if (now - started > 15_000_000_000L) throw new AssertionError("Pot did not respawn: " + potConfig);
                 return;
             }
-            potId = pot.vD();
-            float dx = pot.tG().x - own.tG().x, dy = pot.tG().y - own.tG().y;
+            potId = pot.vP();
+            float dx = pot.tQ().x - own.tQ().x, dy = pot.tQ().y - own.tQ().y;
             moveToward(view, dx, dy, Math.hypot(dx, dy) > 1.1);
             Object prompt = field(own, "_actionEntity").get(own);
-            if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vD() == potId) {
+            if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == potId) {
                 flags(view, 4);
                 stage = 71;
                 started = now;
@@ -5144,11 +5153,11 @@ public final class CombatRenderingCheck {
         if (stage == 72) {
             flags(view, 0);
             for (var actor : authoritative.values())
-                if (actor.MX().getName().equals(hazardConfig)) {
+                if (actor.PF().getName().equals(hazardConfig)) {
                     if (!(actor instanceof com.threerings.projectx.dungeon.data.actor.Bomb))
                         throw new AssertionError("Hazard is not a native Bomb");
-                    hazardIds.add(actor.vD());
-                    var sprite = view.gk(actor.vD());
+                    hazardIds.add(actor.vP());
+                    var sprite = view.gk(actor.vP());
                     if (sprite != null
                             && sprite.acL().isVisible()
                             && sprite.acL().getConfig() != null) hazardRendered = true;
@@ -5170,7 +5179,7 @@ public final class CombatRenderingCheck {
                 if (now - started > 17_000_000_000L) throw new AssertionError("Hazard was not removed");
                 return;
             }
-            if (!app.GI().isLoggedOn()) throw new AssertionError("Client disconnected after pot throw");
+            if (!app.Hb().isLoggedOn()) throw new AssertionError("Client disconnected after pot throw");
             System.out.println("CHECK: " + potConfig + " native Bomb sprites rendered and expired, connection alive");
             hazardIds.clear();
             hazardRendered = false;
@@ -5198,7 +5207,7 @@ public final class CombatRenderingCheck {
     private long townDialogMaximum;
 
     private void townDialogsTick(View view, long now) throws Exception {
-        Object place = field(app.Gx(), "bKE").get(app.Gx());
+        Object place = field(app.GQ(), "cbs").get(app.GQ());
         if (!(place instanceof com.threerings.projectx.town.data.TownSceneObject scene) || view.sceneId() != 1) return;
         if (stage == 0) {
             if (arsenalBlinkOnly) {
@@ -5206,7 +5215,7 @@ public final class CombatRenderingCheck {
                 GLFW.glfwSetWindowSize(app.getWindow(), 1280, 900);
                 GLFW.glfwMaximizeWindow(app.getWindow());
             }
-            if (arsenalBlinkOnly && !app.GV().Qg())
+            if (arsenalBlinkOnly && !app.Hq().Uf())
                 throw new AssertionError("Solo Town commands incorrectly require mission-abandonment confirmation");
             GLFW.glfwFocusWindow(app.getWindow());
             started = now;
@@ -5216,7 +5225,7 @@ public final class CombatRenderingCheck {
         if (stage == 80) {
             if (now - started < 3_000_000_000L) return;
             equip = new Confirm();
-            scene.townSceneService.m(equip);
+            scene.townSceneService.o(equip);
             started = now;
             stage = 81;
             return;
@@ -5224,7 +5233,7 @@ public final class CombatRenderingCheck {
         if (stage == 81) {
             if (equip.reason != null) throw new AssertionError("Native crafter refused: " + equip.reason);
             if (!equip.done
-                    || !(app.CZ().sceneDialog instanceof com.threerings.projectx.craft.data.CrafterDialogInfo)) {
+                    || !(app.Dp().sceneDialog instanceof com.threerings.projectx.craft.data.CrafterDialogInfo)) {
                 if (now - started > 20_000_000_000L)
                     throw new AssertionError("Native crafter open queued for over 20 seconds");
                 return;
@@ -5246,13 +5255,13 @@ public final class CombatRenderingCheck {
                 if (!visible) throw new AssertionError("Crafter data arrived without a native window");
                 capture("haven-crafter-open");
             }
-            scene.projectXSceneService.Q(app.CZ().sceneDialogCreated);
+            scene.projectXSceneService.Q(app.Dp().sceneDialogCreated);
             started = now;
             stage = 83;
             return;
         }
         if (stage == 83) {
-            if (app.CZ().sceneDialog != null) {
+            if (app.Dp().sceneDialog != null) {
                 if (now - started > 20_000_000_000L)
                     throw new AssertionError("Native crafter close queued for over 20 seconds");
                 return;
@@ -5262,7 +5271,7 @@ public final class CombatRenderingCheck {
             System.out.printf(Locale.ROOT, "DIALOG: cycle=%d close=%.1fms%n", townDialogCycles, elapsed / 1e6);
             if (++townDialogCycles < 12) {
                 equip = new Confirm();
-                scene.townSceneService.m(equip);
+                scene.townSceneService.o(equip);
                 started = now;
                 stage = 81;
                 return;
@@ -5288,7 +5297,7 @@ public final class CombatRenderingCheck {
     }
 
     private void depotTick(View view, long now) throws Exception {
-        var own = authoritative.get(app.CZ().pawnId);
+        var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return;
         if (stage == 0) {
             GLFW.glfwFocusWindow(app.getWindow());
@@ -5298,11 +5307,11 @@ public final class CombatRenderingCheck {
                     .findFirst()
                     .orElseThrow();
             var npc = authoritative.values().stream()
-                    .filter(a -> Math.hypot(a.tG().x - entry.x(), a.tG().y - entry.y()) < .1)
+                    .filter(a -> Math.hypot(a.tQ().x - entry.x(), a.tQ().y - entry.y()) < .1)
                     .findFirst()
                     .orElseThrow();
-            konwayActor = npc.vD();
-            konwayRoute = routeTo(trainingMap, own.tG().x, own.tG().y, npc.tG().x, npc.tG().y);
+            konwayActor = npc.vP();
+            konwayRoute = routeTo(trainingMap, own.tQ().x, own.tQ().y, npc.tQ().x, npc.tQ().y);
             konwayRouteIndex = 0;
             started = now;
             stage = 60;
@@ -5312,16 +5321,16 @@ public final class CombatRenderingCheck {
             var npc = authoritative.get(konwayActor);
             if (konwayRouteIndex < konwayRoute.size()) {
                 var point = konwayRoute.get(konwayRouteIndex);
-                float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+                float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
                 if (Math.hypot(dx, dy) < .30) {
                     konwayRouteIndex++;
                     moveToward(view, 0, 0, false);
                 } else moveToward(view, dx, dy, true);
                 return;
             }
-            float dx = npc.tG().x - own.tG().x, dy = npc.tG().y - own.tG().y;
+            float dx = npc.tQ().x - own.tQ().x, dy = npc.tQ().y - own.tQ().y;
             Object prompt = field(own, "_actionEntity").get(own);
-            if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vD() == konwayActor) {
+            if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == konwayActor) {
                 moveToward(view, dx, dy, false);
                 flags(view, 4);
                 started = now;
@@ -5341,7 +5350,7 @@ public final class CombatRenderingCheck {
                     throw new AssertionError("Supply Depot NPC did not construct its window");
                 return;
             }
-            if (!(app.CZ().sceneDialog instanceof com.threerings.projectx.exchange.data.DepotDialogInfo))
+            if (!(app.Dp().sceneDialog instanceof com.threerings.projectx.exchange.data.DepotDialogInfo))
                 throw new AssertionError("Missing native Depot dialog");
             @SuppressWarnings("unchecked")
             var offers = (Map<Integer, com.threerings.projectx.mission.data.RankGood>)
@@ -5367,8 +5376,8 @@ public final class CombatRenderingCheck {
             depotItem = good.item.getName();
             depotQuantity = good.count;
             depotCount = itemCount(depotItem);
-            depotCrowns = app.CZ().crowns;
-            depotEnergy = app.CZ().energy;
+            depotCrowns = app.Dp().crowns;
+            depotEnergy = app.Dp().energy;
             depotOfferId = entry.getKey();
             started = now;
             stage = 64;
@@ -5381,8 +5390,8 @@ public final class CombatRenderingCheck {
                 throw new AssertionError("Kozma did not display populated Specials");
             capture("depot-npc-offers");
             depotBuy = new Confirm();
-            ((com.threerings.projectx.mission.client.q) app.GI().bU(com.threerings.projectx.mission.client.q.class))
-                    .f(depotOfferId, depotPrice, depotBuy);
+            ((com.threerings.projectx.mission.client.r) app.Hb().bY(com.threerings.projectx.mission.client.r.class))
+                    .g(depotOfferId, depotPrice, depotBuy);
             started = now;
             stage = 62;
             return;
@@ -5391,14 +5400,14 @@ public final class CombatRenderingCheck {
             if (depotBuy.reason != null) throw new AssertionError("In-game Depot purchase refused: " + depotBuy.reason);
             if (!depotBuy.done || now - started < 1_000_000_000L) return;
             if (itemCount(depotItem) != depotCount + depotQuantity
-                    || app.CZ().crowns != depotCrowns - (depotUsesEnergy ? 0 : depotPrice)
-                    || app.CZ().energy != depotEnergy - (depotUsesEnergy ? depotPrice : 0))
+                    || app.Dp().crowns != depotCrowns - (depotUsesEnergy ? 0 : depotPrice)
+                    || app.Dp().energy != depotEnergy - (depotUsesEnergy ? depotPrice : 0))
                 throw new AssertionError("Native in-game purchase delivery/debit differs");
             capture("depot-in-game-purchase");
-            depotWindow.fq("purchase");
+            depotWindow.fJ("purchase");
             depotInfo = new Result();
             depotBilling = new Confirm();
-            var billing = (com.threerings.projectx.billing.a.a) app.GI().bU(com.threerings.projectx.billing.a.a.class);
+            var billing = (com.threerings.projectx.billing.a.a) app.Hb().bY(com.threerings.projectx.billing.a.a.class);
             billing.b("en", depotInfo);
             billing.c(0, "", depotBilling);
             started = now;
@@ -5409,7 +5418,7 @@ public final class CombatRenderingCheck {
             if (!depotInfo.done || !depotBilling.done || now - started < 2_000_000_000L) return;
             if (depotInfo.reason == null || depotBilling.reason == null)
                 throw new AssertionError("Unsupported billing operation reported success");
-            if (!app.GI().isLoggedOn() || itemCount(depotItem) != depotCount + depotQuantity)
+            if (!app.Hb().isLoggedOn() || itemCount(depotItem) != depotCount + depotQuantity)
                 throw new AssertionError("Billing refusal altered session or inventory");
             capture("depot-disabled-purchase-tab");
             finishImages();
@@ -5425,7 +5434,7 @@ public final class CombatRenderingCheck {
         String reason;
         Object value;
 
-        public void br(Object result) {
+        public void bu(Object result) {
             value = result;
             done = true;
         }
@@ -5437,15 +5446,15 @@ public final class CombatRenderingCheck {
     }
 
     private void receive(SceneDeltaEvent event) {
-        lastStamp = event.adD();
-        if (itemsOnly && event.afg() != null)
-            for (var effect : event.afg()) {
-                String ref = effect.MX().toString();
+        lastStamp = event.alI();
+        if (itemsOnly && event.anh() != null)
+            for (var effect : event.anh()) {
+                String ref = effect.PF().toString();
                 if (ref.contains("fx_fire.dat") || ref.contains("Player/Release Fireflies")) itemEffectSeen = true;
             }
-        if ((vortexShieldOnly || rapidOnly) && event.afg() != null)
-            for (var effect : event.afg())
-                if (effect.MX().toString().contains("fx_shieldpush.dat")) {
+        if ((vortexShieldOnly || rapidOnly) && event.anh() != null)
+            for (var effect : event.anh())
+                if (effect.PF().toString().contains("fx_shieldpush.dat")) {
                     try {
                         if (field(effect, "_clientOid").getInt(effect) != 0
                                 || field(effect, "_target").get(effect) == null)
@@ -5455,36 +5464,36 @@ public final class CombatRenderingCheck {
                     }
                     sawShieldBump = true;
                 }
-        if (healthOnly && event.afg() != null)
-            for (var effect : event.afg()) {
-                String reference = effect.MX().toString();
+        if (healthOnly && event.anh() != null)
+            for (var effect : event.anh()) {
+                String reference = effect.PF().toString();
                 sawHealEffect |= reference.contains("heart_acquire_01.ogg");
                 sawSparkEffect |= reference.contains("Player/Spark Rez");
             }
-        if (event.afb() == 0) authoritative.clear();
-        if (event.afd() != null)
-            for (var actor : event.afd()) {
-                if (exploreTrace && actor.MX() != null && actor.MX().getName().matches(".*(Ironwood|Warning).*"))
+        if (event.anc() == 0) authoritative.clear();
+        if (event.ane() != null)
+            for (var actor : event.ane()) {
+                if (exploreTrace && actor.PF() != null && actor.PF().getName().matches(".*(Ironwood|Warning).*"))
                     System.out.printf(
                             java.util.Locale.ROOT,
                             "ACTOR-ADD %s at=%s%n",
-                            actor.MX().getName(),
+                            actor.PF().getName(),
                             java.time.LocalTime.now().withNano(0));
-                authoritative.put(actor.vD(), (Actor) actor.copy(null));
+                authoritative.put(actor.vP(), (Actor) actor.copy(null));
             }
-        if (event.afe() != null)
-            for (var delta : event.afe()) {
-                Actor old = authoritative.get(delta.vD());
-                if (old != null) authoritative.put(delta.vD(), (Actor) delta.apply(old));
+        if (event.anf() != null)
+            for (var delta : event.anf()) {
+                Actor old = authoritative.get(delta.vP());
+                if (old != null) authoritative.put(delta.vP(), (Actor) delta.apply(old));
             }
-        if (event.aff() != null) for (int id : event.aff()) authoritative.remove(id);
-        if (healthOnly && authoritative.get(app.CZ().pawnId) instanceof Dungeoneer own) sawHurt |= own.aeM() == 274;
-        if (stage == 6 && authoritative.get(app.CZ().pawnId) instanceof Dungeoneer own) {
-            activities.add(own.aeM());
-            if (own.aeM() == actions.get(index).required) requiredStarted = own.aeN();
+        if (event.ang() != null) for (int id : event.ang()) authoritative.remove(id);
+        if (healthOnly && authoritative.get(app.Dp().pawnId) instanceof Dungeoneer own) sawHurt |= own.amP() == 274;
+        if (stage == 6 && authoritative.get(app.Dp().pawnId) instanceof Dungeoneer own) {
+            activities.add(own.amP());
+            if (own.amP() == actions.get(index).required) requiredStarted = own.amQ();
             if (movementOnly
-                    && own.RV() != null
-                    && own.aeM() == actions.get(index).required
+                    && own.Xs() != null
+                    && own.amP() == actions.get(index).required
                     && !own.bT(Dungeoneer.ATTACK_IMPULSE_APPLIED))
                 throw new AssertionError("Authoritative lunge is missing its native impulse guard");
         }
@@ -5500,7 +5509,7 @@ public final class CombatRenderingCheck {
         // Stock aO(float) derives keyboard heading from bOE[0]-bOE[1] (Y)
         // and bOE[3]-bOE[2] (X). Exercise the own controller's north axis,
         // away from the authored south portal, before repeated combat lunges.
-        float[] axes = (float[]) field(view.acn(), "bPW").get(view.acn());
+        float[] axes = (float[]) field(view.acn(), "chh").get(view.acn());
         Arrays.fill(axes, 0);
         axes[0] = 1;
         face(view, axes);
@@ -5509,7 +5518,7 @@ public final class CombatRenderingCheck {
     }
 
     private static void moveEast(View view, boolean moving) throws Exception {
-        float[] axes = (float[]) field(view.acn(), "bPW").get(view.acn());
+        float[] axes = (float[]) field(view.acn(), "chh").get(view.acn());
         Arrays.fill(axes, 0);
         axes[3] = 1;
         face(view, axes);
@@ -5518,7 +5527,7 @@ public final class CombatRenderingCheck {
     }
 
     private static void moveToward(View view, float dx, float dy, boolean moving) throws Exception {
-        float[] axes = (float[]) field(view.acn(), "bPW").get(view.acn());
+        float[] axes = (float[]) field(view.acn(), "chh").get(view.acn());
         Arrays.fill(axes, 0);
         float length = (float) Math.hypot(dx, dy);
         if (length > 0) {
@@ -5549,18 +5558,18 @@ public final class CombatRenderingCheck {
         dy /= length;
         try {
             Object controller = view.acn();
-            Object util = field(controller, "bPN").get(controller);
+            Object util = field(controller, "cgY").get(controller);
             Object root = util.getClass().getMethod("getRoot").invoke(util);
             Object compositor = util.getClass().getMethod("getCompositor").invoke(util);
             Object camera = compositor.getClass().getMethod("getCamera").invoke(compositor);
             if (facePickRay == null)
                 facePickRay =
                         camera.getClass().getMethod("getPickRay", int.class, int.class, com.threerings.math.c.class);
-            Object place = field(controller, "bPO").get(controller);
-            Object handler = place.getClass().getMethod("adf").invoke(place);
+            Object placeView = field(controller, "cgZ").get(controller);
+            Object handler = placeView.getClass().getMethod("alk").invoke(placeView);
             var target = (com.threerings.math.Vector3f)
                     handler.getClass().getMethod("getTarget").invoke(handler);
-            var plane = (com.threerings.math.Plane) field(controller, "bQj").get(controller);
+            var plane = (com.threerings.math.Plane) field(controller, "cht").get(controller);
             var pick = (com.threerings.math.c) field(controller, "_pick").get(controller);
             float scale = (float) root.getClass().getMethod("getScale").invoke(root);
             int width = (int) root.getClass().getMethod("getDisplayWidth").invoke(root);
@@ -5570,7 +5579,7 @@ public final class CombatRenderingCheck {
             float aimX = target.x + dx * 2f, aimY = target.y + dy * 2f;
             // Near the screen center the pick map is affine: sample it with the client's own
             // ray-caster and solve for the cursor position that lands on the aim point.
-            int mx = Math.round(width / (2f * scale)), my = Math.round(height / (2f * scale));
+            int mx = com.threerings.math.a.x(width / (2f * scale)), my = com.threerings.math.a.x(height / (2f * scale));
             if (!ground(facePickRay, camera, plane, pick, mx, my, scale)) return;
             float ox = FACE_POINT.x, oy = FACE_POINT.y;
             float ax = 0, ay = 0, bx = 0, by = 0;
@@ -5586,8 +5595,8 @@ public final class CombatRenderingCheck {
             if (Math.abs(det) < 1e-9f) return;
             float rx = aimX - ox, ry = aimY - oy;
             float ux = (by * rx - bx * ry) / det, uy = (-ay * rx + ax * ry) / det;
-            int px = Math.max(0, Math.min(Math.round(width / scale) - 1, Math.round(mx + ux)));
-            int py = Math.max(0, Math.min(Math.round(height / scale) - 1, Math.round(my + uy)));
+            int px = Math.max(0, Math.min(com.threerings.math.a.x(width / scale) - 1, Math.round(mx + ux)));
+            int py = Math.max(0, Math.min(com.threerings.math.a.x(height / scale) - 1, Math.round(my + uy)));
             root.getClass().getMethod("setMousePosition", int.class, int.class).invoke(root, px, py);
         } catch (ReflectiveOperationException | RuntimeException aimFailure) {
             /* transient view transitions keep the last cursor */
@@ -5603,7 +5612,11 @@ public final class CombatRenderingCheck {
             int mouseY,
             float scale)
             throws Exception {
-        pickRay.invoke(camera, Math.round(mouseX * scale), Math.round(mouseY * scale), pick);
+        pickRay.invoke(
+                camera,
+                com.threerings.math.a.x(scale * (float) mouseX),
+                com.threerings.math.a.x(scale * (float) mouseY),
+                pick);
         return plane.getIntersection(pick, FACE_POINT);
     }
 
@@ -5627,10 +5640,10 @@ public final class CombatRenderingCheck {
             if (triggers.isEmpty())
                 throw new AssertionError("scene " + exploreScene + " exports no native exit portal");
             triggers.sort(java.util.Comparator.comparingDouble(
-                    t -> Math.hypot((t.minX() + t.maxX()) / 2 - own.tG().x, (t.minY() + t.maxY()) / 2 - own.tG().y)));
+                    t -> Math.hypot((t.minX() + t.maxX()) / 2 - own.tQ().x, (t.minY() + t.maxY()) / 2 - own.tQ().y)));
             var unreachable = new ArrayList<String>();
             for (var trigger : triggers) {
-                var route = routeToExit(map, own.tG().x, own.tG().y, trigger);
+                var route = routeToExit(map, own.tQ().x, own.tQ().y, trigger);
                 if (route.isEmpty()) {
                     unreachable.add(trigger.id() + "->" + trigger.destination());
                     continue;
@@ -5649,18 +5662,18 @@ public final class CombatRenderingCheck {
         var trigger = exploreExitTrigger;
         if (exploreExitStep < exploreExitRoute.size()) {
             var point = exploreExitRoute.get(exploreExitStep);
-            float dx = point[0] - own.tG().x, dy = point[1] - own.tG().y;
+            float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
             if (Math.hypot(dx, dy) < .30) {
                 exploreExitStep++;
                 moveToward(view, 0, 0, false);
             } else moveToward(view, dx, dy, true);
             return;
         }
-        if (!trigger.intersects(own.tG().x, own.tG().y)) {
+        if (!trigger.intersects(own.tQ().x, own.tQ().y)) {
             if (exploreExitStep++ > 4_000)
                 throw new AssertionError("exit portal " + trigger.id() + " never reached in scene " + exploreScene);
             float centerX = (trigger.minX() + trigger.maxX()) / 2, centerY = (trigger.minY() + trigger.maxY()) / 2;
-            moveToward(view, centerX - own.tG().x, centerY - own.tG().y, true);
+            moveToward(view, centerX - own.tQ().x, centerY - own.tQ().y, true);
             return;
         }
         moveToward(view, 0, 0, false);
@@ -5820,20 +5833,20 @@ public final class CombatRenderingCheck {
     private String konwayState(Actor own) {
         if (own == null) return " konway=own-missing";
         var npc = authoritative.get(konwayActor);
-        if (npc == null) return " konway=npc-missing own=" + own.tG();
+        if (npc == null) return " konway=npc-missing own=" + own.tQ();
         try {
             Object action = field(own, "_actionEntity").get(own),
                     description = field(own, "_actionDesc").get(own);
-            Object controller = new View(app.Gx()).acn();
+            Object controller = new View(app.GQ()).acn();
             String key = action instanceof com.threerings.tudey.data.EntityKey.Actor actor
-                    ? Integer.toString(actor.vD())
+                    ? Integer.toString(actor.vP())
                     : String.valueOf(action);
             String waypoint = konwayRouteIndex < konwayRoute.size()
                     ? Arrays.toString(konwayRoute.get(konwayRouteIndex))
                     : "complete";
-            return " konwayPos=" + own.tG() + " npc=" + npc.tG() + " dist="
-                    + Math.hypot(npc.tG().x - own.tG().x, npc.tG().y - own.tG().y)
-                    + " facing=" + own.tH() + " actionEntity=" + key + " actionDesc=" + description + " controller="
+            return " konwayPos=" + own.tQ() + " npc=" + npc.tQ() + " dist="
+                    + Math.hypot(npc.tQ().x - own.tQ().x, npc.tQ().y - own.tQ().y)
+                    + " facing=" + own.tR() + " actionEntity=" + key + " actionDesc=" + description + " controller="
                     + controller.getClass().getName()
                     + " route=" + konwayRouteIndex + "/" + konwayRoute.size() + " waypoint=" + waypoint;
         } catch (Exception error) {
@@ -5842,7 +5855,7 @@ public final class CombatRenderingCheck {
     }
 
     private Actor viewPawn() {
-        return authoritative.get(app.CZ().pawnId);
+        return authoritative.get(app.Dp().pawnId);
     }
 
     private void loadNeedleHeadings() throws Exception {
@@ -5870,18 +5883,18 @@ public final class CombatRenderingCheck {
         vialCountBefore = itemCount(vialItemConfig);
         if (vialItemId >= 0)
             throw new AssertionError("Training Vial pickup did not create a temporary native item id: " + vialItemId);
-        if (app.CZ().quickbar == null || app.CZ().quickbar.length != 4)
+        if (app.Dp().quickbar == null || app.Dp().quickbar.length != 4)
             throw new AssertionError("Native quickbar is not a four-slot array");
-        if (Arrays.stream(app.CZ().quickbar).noneMatch(id -> id == vialItemId)) {
+        if (Arrays.stream(app.Dp().quickbar).noneMatch(id -> id == vialItemId)) {
             if (vialQuickbarAwaitSince == 0) vialQuickbarAwaitSince = now;
             if (now - vialQuickbarAwaitSince > 4_000_000_000L)
                 throw new AssertionError("Collected Vial id " + vialItemId + " is absent from native quickbar "
-                        + Arrays.toString(app.CZ().quickbar));
+                        + Arrays.toString(app.Dp().quickbar));
             return false;
         }
         vialQuickbarReply = new Confirm();
-        app.GI()
-                .bU(com.threerings.projectx.item.client.L.class)
+        app.Hb()
+                .bY(com.threerings.projectx.item.client.N.class)
                 .a(vialItemId, com.threerings.projectx.item.data.ItemCodes.Location.QUICKBAR, 3, vialQuickbarReply);
         started = now;
         stage = 29;
@@ -5890,52 +5903,55 @@ public final class CombatRenderingCheck {
 
     private long findItemId(String config) {
         if (config == null) return 0;
-        for (var item : app.CZ().items) if (item.c(app).getName().equals(config)) return item.Wg();
+        for (var item : app.Dp().items) if (item.c(app).getName().equals(config)) return item.acC();
         return 0;
     }
 
     private int itemCount(String config) {
         if (config == null) return 0;
         int count = 0;
-        for (var item : app.CZ().items) if (item.c(app).getName().equals(config)) count += item.getCount();
+        for (var item : app.Dp().items) if (item.c(app).getName().equals(config)) count += item.getCount();
         return count;
     }
     // The stock jar contains both a package and a class named tudey.a;
     // Java source cannot name its obfuscated view/sprite types directly.
     private record View(Object value) {
         Sprite PO() throws Exception {
-            Object sprite = value.getClass().getMethod("Qy").invoke(value);
+            // aly() is the controlled/own sprite; fall back to UQ() (camera target,
+            // and the only synthetic sprite in the Ready Room).
+            Object sprite = value.getClass().getMethod("aly").invoke(value);
+            if (sprite == null) sprite = value.getClass().getMethod("UQ").invoke(value);
             return sprite == null ? null : new Sprite(sprite);
         }
 
         Sprite gk(int id) throws Exception {
-            Object sprite = value.getClass().getMethod("gt", int.class).invoke(value, id);
+            Object sprite = value.getClass().getMethod("hK", int.class).invoke(value, id);
             return sprite == null ? null : new Sprite(sprite);
         }
 
         int sceneId() throws Exception {
             var model = (com.threerings.tudey.data.TudeySceneModel)
-                    value.getClass().getMethod("SU").invoke(value);
+                    value.getClass().getMethod("YT").invoke(value);
             return model == null ? 0 : model.sceneId;
         }
 
         Object acn() throws Exception {
-            return value.getClass().getMethod("Jz").invoke(value);
+            return value.getClass().getMethod("Kp").invoke(value);
         }
     }
 
     private record Sprite(Object value) {
         Actor acU() throws Exception {
-            return (Actor) value.getClass().getMethod("adM").invoke(value);
+            return (Actor) value.getClass().getMethod("alR").invoke(value);
         }
 
         com.threerings.opengl.model.h acL() throws Exception {
             return (com.threerings.opengl.model.h)
-                    value.getClass().getMethod("adC").invoke(value);
+                    value.getClass().getMethod("Vi").invoke(value);
         }
 
         Object implementation() throws Exception {
-            return value.getClass().getMethod("adL").invoke(value);
+            return value.getClass().getMethod("alQ").invoke(value);
         }
     }
 
@@ -6031,7 +6047,7 @@ public final class CombatRenderingCheck {
         boolean done;
         String reason;
 
-        public void xB() {
+        public void xP() {
             done = true;
         }
 

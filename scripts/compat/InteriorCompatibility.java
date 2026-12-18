@@ -58,7 +58,7 @@ public final class InteriorCompatibility {
         var pc = manager.d(ActorConfig.class, PC_CONFIG);
         if (pc == null || !PC_CONFIG.equals(pc.getName()))
             throw new AssertionError("Stock dungeon actor config reference missing");
-        var original = pc.ai(manager);
+        var original = pc.ah(manager);
         if (!(original instanceof DungeonActorConfig.Dungeoneer dungeonConfig)
                 || !(dungeonConfig.sprite instanceof DungeonActorSpriteConfig.Dungeoneer dungeonSprite)
                 || dungeonSprite.model == null
@@ -175,29 +175,29 @@ public final class InteriorCompatibility {
                         true));
 
         var input = new v(new ByteArrayInputStream(bytes.toByteArray()));
-        input.qe();
-        input.qe();
-        DObject player = ((ObjectResponse<?>) input.qe()).yk();
+        input.qt();
+        input.qt();
+        DObject player = ((ObjectResponse<?>) input.qt()).yC();
         if (player == null) throw new AssertionError("Missing stock player object");
-        var server = (ServerObject) ((ObjectResponse<?>) input.qe()).yk();
-        checkServer(server);
-        var throttle = (com.threerings.presents.net.UpdateThrottleMessage) input.qe();
+        var server = (ServerObject) ((ObjectResponse<?>) input.qt()).yC();
+        checkServer(server, registry);
+        var throttle = (com.threerings.presents.net.UpdateThrottleMessage) input.qt();
         if (throttle.messagesPerSec != SessionCodec.TCP_MESSAGES_PER_SECOND)
             throw new AssertionError("Native TCP fallback throttle did not decode");
-        var party = (DungeonPartyObject) ((ObjectResponse<?>) input.qe()).yk();
+        var party = (DungeonPartyObject) ((ObjectResponse<?>) input.qt()).yC();
         checkParty(party, knight, profile, kind);
 
-        var moveNotification = (EventNotification) input.qe();
-        var move = (InvocationResponseEvent) moveNotification.yj();
+        var moveNotification = (EventNotification) input.qt();
+        var move = (InvocationResponseEvent) moveNotification.yB();
         boolean configSeen = false, modelSeen = false;
-        for (Object argument : move.yd()) {
+        for (Object argument : move.yv()) {
             if (argument instanceof com.threerings.projectx.dungeon.data.LevelSceneConfig) configSeen = true;
             if (argument instanceof com.threerings.tudey.data.TudeySceneModel) modelSeen = true;
         }
         if (!configSeen || !modelSeen)
             throw new AssertionError("Interior sceneMove response has wrong config/model for " + kind);
 
-        DObject place = ((ObjectResponse<?>) input.qe()).yk();
+        DObject place = ((ObjectResponse<?>) input.qt()).yC();
         if (!(place instanceof ProjectXSceneObject) || place instanceof TownSceneObject)
             throw new AssertionError(
                     "Interior scene snapshot must decode as ProjectXSceneObject, got " + place.getClass());
@@ -212,18 +212,18 @@ public final class InteriorCompatibility {
                 || projectScene.mapIcons == null)
             throw new AssertionError("Interior ProjectXSceneObject is missing native place fields");
 
-        var added = (SceneDeltaEvent) ((EventNotification) input.qe()).yj();
-        if (added.aej() == null || added.aej().length != 1 || !(added.aej()[0] instanceof Dungeoneer actor))
+        var added = (SceneDeltaEvent) ((EventNotification) input.qt()).yB();
+        if (added.ane() == null || added.ane().length != 1 || !(added.ane()[0] instanceof Dungeoneer actor))
             throw new AssertionError("Interior actor add did not decode as Dungeoneer");
         checkActor(actor, initial, knight, profile, manager);
 
-        var changed = (SceneDeltaEvent) ((EventNotification) input.qe()).yj();
-        if (changed.aek() == null || changed.aek().length != 1)
+        var changed = (SceneDeltaEvent) ((EventNotification) input.qt()).yB();
+        if (changed.anf() == null || changed.anf().length != 1)
             throw new AssertionError("Missing Dungeoneer update delta");
-        Object deltaMask = field(changed.aek()[0], "_mask");
-        if (!Arrays.equals(new byte[] {(byte) 0xdc, 1, 0, 0, 0}, (byte[]) field(deltaMask, "agL")))
-            throw new AssertionError("Dungeoneer ActorDelta must use the stock five-byte field mask");
-        Actor applied = (Actor) changed.aek()[0].apply(actor);
+        Object deltaMask = field(changed.anf()[0], "_mask");
+        if (!Arrays.equals(new byte[] {(byte) 0xdc, 1, 0, 0, 0, 0, 0, 0, 0}, (byte[]) field(deltaMask, "agN")))
+            throw new AssertionError("Dungeoneer ActorDelta must use the stock nine-byte field mask");
+        Actor applied = (Actor) changed.anf()[0].apply(actor);
         if (!(applied instanceof Dungeoneer moved)) throw new AssertionError("Dungeoneer delta changed actor type");
         checkActor(moved, updated, knight, profile, manager);
         if (input.available() != 0) throw new AssertionError("Unexpected trailing stock reader data");
@@ -236,32 +236,56 @@ public final class InteriorCompatibility {
                 || party.health == null
                 || party.status == null
                 || party.speakService == null
-                || party.dungeonPartyService != null)
+                || party.dungeonPartyService == null)
             throw new AssertionError("Party object service/set nullability differs from native minimal-party snapshot");
         if (party.members.size() != 1 || party.health.size() != 1 || party.status.size() != 1)
             throw new AssertionError("Party member/health/status sets must each contain the owner's entry");
         PartyMember member = party.members.iterator().next();
-        if (member.Qu() != PLAYER_OID
+        if (member.VU() != PLAYER_OID
                 || member.joinOrder != 0
                 || !knight.name().equals(member.name.toString())
                 || member.color != (256 | knight.color()))
             throw new AssertionError("Native party member identity/color mismatch: " + member);
         if (member.helm == null
-                || !knight.helm().equals(member.helm.getName())
-                || member.portrait != null
+                || !"item/gear/helm/samurai/model_recolor.dat".equals(member.helm.getName())
+                || !Integer.valueOf(256 | knight.color())
+                        .equals(member.helm.lh().get("Colorization"))
+                || member.portrait == null
+                || !"character/pc/model.dat".equals(member.portrait.getName())
+                || !Integer.valueOf(256 | knight.color())
+                        .equals(member.portrait.lh().get("Colorization"))
+                || !member.helm.equals(member.portrait.lh().get("Helmet"))
                 || member.weapons == null
-                || member.weapons.length != 0
-                || member.steamId != 0) throw new AssertionError("Native party member equipment fields mismatch");
+                || member.weapons.length != 4
+                || member.weapons[0] == null
+                || !"Weapon/Sword/Calibur".equals(member.weapons[0].getName())
+                || member.weapons[1] == null
+                || !"Weapon/Gun/Blaster".equals(member.weapons[1].getName())
+                || member.weapons[2] != null
+                || member.weapons[3] != null
+                || member.steamId != 0)
+            throw new AssertionError("Native party member equipment fields mismatch: helm="
+                    + (member.helm == null ? null : member.helm.getName())
+                    + " portrait="
+                    + (member.portrait == null ? null : member.portrait.getName())
+                    + " weapons="
+                    + (member.weapons == null
+                            ? null
+                            : Arrays.stream(member.weapons)
+                                    .map(w -> w == null ? null : w.getName())
+                                    .toList())
+                    + " steamId="
+                    + member.steamId);
         Health health = party.health.iterator().next();
-        if (health.Qu() != PLAYER_OID
+        if (health.VU() != PLAYER_OID
                 || health.current != 1
                 || health.maximum != 1
                 || health.bonus != 0
-                || party.z(member.name))
+                || party.B(member.name))
             throw new AssertionError(
                     "Native peaceful owner health must be positive and not trigger the stock dead-party predicate");
         Status status = party.status.iterator().next();
-        if (status.Qu() != PLAYER_OID || status.conditions != null || status.expires != null || status.flags != 1)
+        if (status.VU() != PLAYER_OID || status.conditions != null || status.expires != null || status.flags != 1)
             throw new AssertionError(
                     "Native peaceful status entry must be keyed to the owner with null conditions and an emergency revive");
         if (profile.items().size() != 5) throw new AssertionError("Invalid party fixture profile");
@@ -297,7 +321,7 @@ public final class InteriorCompatibility {
                 || party.allowFriends
                 || party.allowGuild
                 || !party.restricted
-                || party.hasPickups
+                || party.hasPickups != kind.equals("training")
                 || party.dismissStamp != 0)
             throw new AssertionError("LevelPartyObject enum/default flags mismatch: difficulty=" + party.difficulty
                     + " level=" + party.levelType + " floor="
@@ -306,24 +330,49 @@ public final class InteriorCompatibility {
                     + party.hasPickups + " dismiss=" + party.dismissStamp);
     }
 
-    private static void checkServer(ServerObject server) throws Exception {
+    private static void checkServer(ServerObject server, SceneRegistry registry) throws Exception {
+        int expectedGates = 1
+                + (registry.hasTutorial() ? 1 : 0)
+                + (registry.openingGateId(org.tortodrone.core.character.OpeningMission.ANCIENT_GENERATOR) != 0 ? 1 : 0)
+                + registry.availableGates().size();
         if (server == null
                 || server.towns == null
-                || server.towns.size() != 1
+                || server.towns.size() != 3
                 || server.gates == null
-                || server.gates.size() != 1)
+                || server.gates.size() != expectedGates)
             throw new AssertionError(
-                    "Peaceful interior server snapshot must contain one home town and one gate summary");
+                    "Peaceful interior server snapshot must contain Haven, both Rescue Camp states and the "
+                            + "stock gate summaries: towns="
+                            + (server == null ? null : server.towns == null ? null : server.towns.size())
+                            + " gates="
+                            + (server == null ? null : server.gates == null ? null : server.gates.size())
+                            + " expectedGates="
+                            + expectedGates);
         if (server.disabledMissionPrefixes == null || !server.disabledMissionPrefixes.isEmpty())
             throw new AssertionError("Peaceful interior server snapshot unexpectedly carries mission-prefix state");
-        TownSummary town = server.towns.iterator().next();
-        if (integer(town, "_townId") != 1
-                || town.defaultSceneId != 1
-                || !"m.haven".equals(town.name)
-                || !"town".equals(town.icon))
+        Map<Integer, TownSummary> towns = new HashMap<>();
+        for (var town : server.towns) towns.put(town.defaultSceneId, town);
+        TownSummary haven = towns.get(1);
+        if (haven == null
+                || integer(haven, "_townId") != 1
+                || !"m.haven".equals(haven.name)
+                || !"town".equals(haven.icon)
+                || haven.flags != 0
+                || haven.description != null
+                || java.lang.reflect.Array.getLength(field(haven, "colorizations")) != 0)
             throw new AssertionError("Peaceful interior source town must be the stock home-town summary");
-        GateSummary gate = server.gates.iterator().next();
-        if (integer(gate, "_gateId") != 0
+        for (int[] camp : new int[][] {{217, 5}, {218, 6}}) {
+            TownSummary town = towns.get(camp[0]);
+            if (town == null
+                    || integer(town, "_townId") != camp[1]
+                    || !("m.rescue_camp_state_" + (camp[0] == 217 ? 1 : 2)).equals(town.name)
+                    || !"town".equals(town.icon)
+                    || town.flags != (camp[0] == 217 ? 1 : 0))
+                throw new AssertionError("Peaceful interior Rescue Camp town summary mismatch for " + camp[0]);
+        }
+        GateSummary gate = null;
+        for (var candidate : server.gates) if (integer(candidate, "_gateId") == 0) gate = candidate;
+        if (gate == null
                 || !"".equals(field(gate, "_name"))
                 || !"".equals(field(gate, "_icon"))
                 || !"".equals(field(gate, "_description")))
@@ -357,7 +406,7 @@ public final class InteriorCompatibility {
         if (actorConfig == null
                 || !PC_CONFIG.equals(actorConfig.getName())
                 || !(resolvedConfig != null
-                        && resolvedConfig.ai(manager) instanceof DungeonActorConfig.Dungeoneer dungeonConfig
+                        && resolvedConfig.ah(manager) instanceof DungeonActorConfig.Dungeoneer dungeonConfig
                         && dungeonConfig.sprite instanceof DungeonActorSpriteConfig.Dungeoneer sprite
                         && sprite.model != null
                         && "character/pc/model_level.dat".equals(sprite.model.getName())
@@ -422,7 +471,7 @@ public final class InteriorCompatibility {
         Object resource =
                 Class.forName("com.threerings.b.f").getConstructor(String.class).newInstance("rsrc/");
         resource.getClass()
-                .getMethod("gf", String.class)
+                .getMethod("gR", String.class)
                 .invoke(resource, game.resolve("rsrc").toString());
         var manager = (ConfigManager) ConfigManager.class
                 .getConstructor(Class.forName("com.threerings.b.f"), com.threerings.util.R.class, String.class)
@@ -443,8 +492,11 @@ public final class InteriorCompatibility {
                 "visited",
                 "spawn",
                 "depth",
+                "zoneId",
+                "instanceId",
                 "hasPickups",
                 "dismissStamp",
+                "loveLevelInfo",
                 "dungeonPartyService",
                 "memberLimit",
                 "gateId",
@@ -475,7 +527,11 @@ public final class InteriorCompatibility {
                 "timer",
                 "globals",
                 "eventItem",
-                "eventItems");
+                "eventItems",
+                "exitPushGate",
+                "mineralTheme",
+                "mineralTier",
+                "brokenItemIds");
         fields(
                 GateSummary.class,
                 "_gateId",
@@ -503,7 +559,8 @@ public final class InteriorCompatibility {
                 "speakService",
                 "tudeySceneService",
                 "projectXSceneService",
-                "mapIcons");
+                "mapIcons",
+                "waypoints");
         fields(
                 Dungeoneer.class,
                 "_config",
@@ -523,10 +580,36 @@ public final class InteriorCompatibility {
                 "_description",
                 "_helpTip",
                 "_lift",
+                "_carrySpeed",
+                "_vehicle",
+                "_vehicleSeat",
+                "_seatedAt",
+                "_vehicleSpeed",
+                "_vehicleTurn",
+                "_tooWideForTracks",
+                "_drivingHeavy",
+                "_driveSpeed",
+                "_boostReadies",
+                "_boostStarts",
+                "_boostEnds",
+                "_boostCrashed",
+                "_drifting",
+                "_driftDirection",
+                "_driftCharge",
+                "_draftCharge",
+                "_turboEnds",
+                "_hornSounded",
+                "_jumping",
+                "_fell",
+                "_overLedges",
+                "_jumpStarts",
+                "_jumpElevation",
+                "_jumpHeight",
                 "_sprite",
                 "_weapon",
                 "_shield",
                 "_shieldCostume",
+                "_mineral",
                 "_conditions",
                 "_shieldRegenStart",
                 "_shieldHit",
@@ -535,9 +618,20 @@ public final class InteriorCompatibility {
                 "_impulse",
                 "_target",
                 "_hitTime",
+                "_mineralPulseTime",
+                "_mineralPulse",
+                "_mineralPulseWarning",
                 "_chainCount",
                 "_chainResetTime",
                 "_spriteId",
+                "_crane",
+                "_steered",
+                "_rival",
+                "_rivalAt",
+                "_raceAhead",
+                "_raceNext",
+                "_formSpeed",
+                "_formEnds",
                 "_spriteAttack",
                 "_nextDodge",
                 "_status",
@@ -568,7 +662,7 @@ public final class InteriorCompatibility {
     }
 
     private static void fields(Class<?> type, String... expected) throws Exception {
-        Object streamer = Streamer.bR(type);
+        Object streamer = Streamer.bV(type);
         Field field = null;
         for (Class<?> current = streamer.getClass();
                 current != null && field == null;

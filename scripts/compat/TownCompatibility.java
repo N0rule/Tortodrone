@@ -400,9 +400,9 @@ public final class TownCompatibility {
                         Map.of(),
                         true));
         var in = new v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.ql();
-        in.ql();
-        var player = (PlayerObject) ((ObjectResponse) in.ql()).yo();
+        in.qt();
+        in.qt();
+        var player = (PlayerObject) ((ObjectResponse) in.qt()).yC();
         apply(in, player);
         apply(in, player);
         if (!field(player.items.iterator().next(), "_level").equals(2))
@@ -425,23 +425,26 @@ public final class TownCompatibility {
         if (!(player.uniqueDialog instanceof com.threerings.projectx.shop.data.UniqueShopInfo))
             throw new AssertionError("Native shop stock missing");
         for (int i = 0; i < 3; i++)
-            if (!(in.ql() instanceof EventNotification)) throw new AssertionError("Missing Town callback");
-        var featuredReply = (com.threerings.presents.dobj.InvocationResponseEvent) ((EventNotification) in.ql()).yn();
+            if (!(in.qt() instanceof EventNotification)) throw new AssertionError("Missing Town callback");
+        var featuredReply = (com.threerings.presents.dobj.InvocationResponseEvent) ((EventNotification) in.qt()).yB();
         var nativeFeatured = ((com.threerings.projectx.auction.data.ListingsPage)
-                        featuredReply.yh()[0])
+                        featuredReply.yv()[0])
                 .listings.getFirst();
         if (nativeFeatured.featured == null
                 || nativeFeatured.featured.total != 10
                 || nativeFeatured.featured.remaining != 9
                 || nativeFeatured.myAuction) throw new AssertionError("Featured stock/ownership fields differ");
-        var depotReply = (com.threerings.presents.dobj.InvocationResponseEvent) ((EventNotification) in.ql()).yn();
+        var depotReply = (com.threerings.presents.dobj.InvocationResponseEvent) ((EventNotification) in.qt()).yB();
         var nativeGood = (com.threerings.projectx.mission.data.RankGood)
-                ((Map<?, ?>) depotReply.yh()[0]).get(7);
+                ((Map<?, ?>) depotReply.yv()[0]).get(7);
         if (nativeGood == null
                 || !field(nativeGood.good, "_realPrice").equals(500)
                 || !field(nativeGood.good, "_realEnergy").equals(200)
                 || !nativeGood.special
-                || !nativeGood.UF()
+                || !nativeGood.aaL()
+                || !nativeGood.good.afV()
+                || nativeGood.aeg()
+                || nativeGood.aeh()
                 || !field(nativeGood.good, "_originalPrice").equals(400)
                 || !field(nativeGood.good, "_sale").equals(true)
                 || nativeGood.promoHeader != null
@@ -449,41 +452,41 @@ public final class TownCompatibility {
         if (bytes.size() - in.available() != callbackEnd)
             throw new AssertionError(
                     "Callback boundary differs by " + (bytes.size() - in.available() - callbackEnd) + " bytes");
-        var added = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        var nativeActor = (com.threerings.projectx.data.actor.Knight) added.afd()[0];
+        var added = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        var nativeActor = (com.threerings.projectx.data.actor.Knight) added.ane()[0];
         if (field(nativeActor, "_sprite") == null)
             throw new AssertionError("Native equipped sprite absent from Knight");
-        var delta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        nativeActor = (com.threerings.projectx.data.actor.Knight) delta.afe()[0].apply(nativeActor);
+        var delta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        nativeActor = (com.threerings.projectx.data.actor.Knight) delta.anf()[0].apply(nativeActor);
         if (field(nativeActor, "_sprite") != null) throw new AssertionError("Native sprite removal delta failed");
-        var petAdded = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        var nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petAdded.afd()[0];
+        var petAdded = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        var nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petAdded.ane()[0];
         if (!field(nativePet, "_knightId").equals(42)) throw new AssertionError("Pet owner missing");
-        var petDelta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petDelta.afe()[0].apply(nativePet);
+        var petDelta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petDelta.anf()[0].apply(nativePet);
         if (!field(nativePet, "_follow").equals(true)
                 || !field(nativePet, "_shieldHealth").equals(40)
                 || ((int[]) field(nativePet, "_nextSkill"))[2] != 300
                 || !field(nativePet, "_shieldPower").equals("0")) throw new AssertionError("Native pet delta differs");
-        var dungeonAdd = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        var nativeDungeon = dungeonAdd.afd()[0];
+        var dungeonAdd = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        var nativeDungeon = dungeonAdd.ane()[0];
         if (!field(nativeDungeon, "_spriteId").equals(companion.id())
                 || !field(nativeDungeon, "_spriteAttack").equals(1))
             throw new AssertionError("Dungeon companion identity missing");
-        var dungeonUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
-        nativeDungeon = (com.threerings.tudey.data.actor.Actor) dungeonUpdate.afe()[0].apply(nativeDungeon);
+        var dungeonUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
+        nativeDungeon = (com.threerings.tudey.data.actor.Actor) dungeonUpdate.anf()[0].apply(nativeDungeon);
         if (!field(nativeDungeon, "_spriteId").equals(companion.id()))
             throw new AssertionError("Dungeon companion delta differs");
         if (bytes.size() - in.available() != beforeAuxiliary)
             throw new AssertionError("Dungeon packet boundary differs by "
                     + (bytes.size() - in.available() - beforeAuxiliary) + " bytes");
-        var auxAdd = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
+        var auxAdd = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
         if (bytes.size() - in.available() != afterAuxiliary)
             throw new AssertionError("Auxiliary packet boundary differs by "
                     + (bytes.size() - in.available() - afterAuxiliary) + " bytes");
-        var auxUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.ql()).yn();
+        var auxUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
         for (int i = 0; i < 3; i++) {
-            var nativeAux = auxUpdate.afe()[i].apply(auxAdd.afd()[i]);
+            var nativeAux = auxUpdate.anf()[i].apply(auxAdd.ane()[i]);
             if (i == 1 && !field(nativeAux, "_endPoint").equals(new com.threerings.math.Vector2f(4, 0)))
                 throw new AssertionError("Laser endpoint differs");
             if (i == 2 && !field(nativeAux, "_followId").equals(42))
@@ -543,24 +546,24 @@ public final class TownCompatibility {
         Harness.append(
                 bytes, codec.townResult(1002, (short) 8, new org.tortodrone.core.wire.Multiset(Map.of(71L, 1)), owner));
         var in = new v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.ql();
-        in.ql();
+        in.qt();
+        in.qt();
         for (String command : List.of("forge", "show_arsenal_station")) {
-            var event = (MessageEvent) ((EventNotification) in.ql()).yn();
-            var action = (com.threerings.tudey.config.ClientActionConfig.ControllerAction) event.yh()[0];
+            var event = (MessageEvent) ((EventNotification) in.qt()).yB();
+            var action = (com.threerings.tudey.config.ClientActionConfig.ControllerAction) event.yv()[0];
             if (!event.getName().equals("forceClientAction")
                     || !action.command.equals(command)
                     || !action.argument.equals("")) throw new AssertionError("Native controller action layout differs");
         }
-        var scene = (com.threerings.projectx.data.ProjectXSceneObject) ((ObjectResponse) in.ql()).yo();
+        var scene = (com.threerings.projectx.data.ProjectXSceneObject) ((ObjectResponse) in.qt()).yC();
         if (scene.mapIcons.size() != registry.entry().map().content().mapIcons().size() || scene.mapIcons.isEmpty())
             throw new AssertionError("Native scene minimap markers missing");
         for (var icon : scene.mapIcons)
             if (!icon.getIcon().startsWith("ui/minimap/")) throw new AssertionError("Non-stock minimap icon");
-        var policy = (AttributeChangedEvent) ((EventNotification) in.ql()).yn();
+        var policy = (AttributeChangedEvent) ((EventNotification) in.qt()).yB();
         if (policy.getValue() != PlayerObject.EquipPolicy.ANY)
             throw new AssertionError("Native equipment policy differs");
-        var player = (PlayerObject) ((ObjectResponse) in.ql()).yo();
+        var player = (PlayerObject) ((ObjectResponse) in.qt()).yC();
         apply(in, player);
         var gift = (com.threerings.projectx.item.data.GiftBoxItem)
                 player.items.iterator().next();
@@ -568,8 +571,8 @@ public final class TownCompatibility {
                 || !field(gift, "_wrapperName").equals("Gift-Alice")
                 || ((com.google.common.collect.Multiset<?>) field(gift, "_gifts")).size() != 1)
             throw new AssertionError("Native gift contents or author fields differ");
-        var unwrapped = (InvocationResponseEvent) ((EventNotification) in.ql()).yn();
-        if (!unwrapped.yh()[0].equals(com.google.common.collect.ImmutableMultiset.of(71L)) || in.available() != 0)
+        var unwrapped = (InvocationResponseEvent) ((EventNotification) in.qt()).yB();
+        if (!unwrapped.yv()[0].equals(com.google.common.collect.ImmutableMultiset.of(71L)) || in.available() != 0)
             throw new AssertionError("Native unwrap callback differs");
     }
 
@@ -609,7 +612,7 @@ public final class TownCompatibility {
             throws Exception {
         var bytes = new ByteArrayOutputStream();
         var nativeOut = new com.threerings.io.w(bytes);
-        nativeOut.bf(new com.threerings.presents.net.ForwardEventRequest(event));
+        nativeOut.bi(new com.threerings.presents.net.ForwardEventRequest(event));
         nativeOut.flush();
         return (SessionDecoder.Invocation)
                 new HandshakeCodec().sessionRequest(bytes.toByteArray()).event();
@@ -642,8 +645,8 @@ public final class TownCompatibility {
     }
 
     private static void apply(v in, DObject object) throws Exception {
-        var event = ((EventNotification) in.ql()).yn();
-        if (event instanceof CompoundEvent compound) for (var child : compound.xI()) child.b(object);
+        var event = ((EventNotification) in.qt()).yB();
+        if (event instanceof CompoundEvent compound) for (var child : compound.xW()) child.b(object);
         else event.b(object);
     }
 }
