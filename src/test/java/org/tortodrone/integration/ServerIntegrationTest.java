@@ -27,6 +27,8 @@ public final class ServerIntegrationTest {
         Path sourceJar = Path.of(args[0]).toAbsolutePath();
         Path directory = Files.createTempDirectory("tortodrone-server-test-");
         try {
+            String expectedVersion = bundled("/version.txt");
+            String startupBanner = startupBanner();
             // Each deployment owns data beside its JAR, including custom-config runs.
             Path jar = directory.resolve("tortodrone.jar");
             org.tortodrone.support.TestDeployment.copyServer(sourceJar, jar);
@@ -43,11 +45,9 @@ public final class ServerIntegrationTest {
                 String output = new String(
                                 version.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
                         .trim();
-                String expected;
-                try (var resource = ServerIntegrationTest.class.getResourceAsStream("/version.txt")) {
-                    expected = new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
-                }
-                check(version.exitValue() == 0 && output.equals("Tortodrone " + expected), "packaged release version");
+                check(
+                        version.exitValue() == 0 && output.equals("Tortodrone " + expectedVersion),
+                        "packaged release version");
                 check(!Files.exists(directory.resolve("data")), "version command does not create runtime state");
             } finally {
                 version.destroyForcibly();
@@ -133,7 +133,7 @@ public final class ServerIntegrationTest {
             check(
                     log.contains("/DEBUG]: SecureRequest") && log.contains("/WARN]: Normal login rejected"),
                     "debug detail and warning levels");
-            check(log.contains("[ServerMain/INFO]: Starting Tortodrone server version "), "versioned startup banner");
+            check(log.contains(startupBanner), "versioned startup banner with tested client version");
             checkLogFormat(log);
             check(log.contains("Server stopped."), "clean shutdown log");
             String publicValue =
@@ -338,7 +338,7 @@ public final class ServerIntegrationTest {
         String log = Files.readString(data.resolve("logs/latest.log"));
         checkLogFormat(log);
         check(
-                log.contains("[ServerMain/INFO]: Starting Tortodrone server version ")
+                log.contains(startupBanner())
                         && log.contains("/INFO]: Normal login accepted")
                         && log.contains("/INFO]: Character saved"),
                 "normal lifecycle and save logs");
@@ -598,6 +598,18 @@ public final class ServerIntegrationTest {
     private static void seed(Path jar, Path directory) throws Exception {
         accountCommand(
                 jar, directory, "--create-account", "tortodrone", "tortodrone\ntortodrone\n", true, "Account created.");
+    }
+
+    private static String startupBanner() throws IOException {
+        return "[ServerMain/INFO]: Starting Tortodrone server version " + bundled("/version.txt")
+                + " | Tested client version " + bundled("/tested-client-version.txt");
+    }
+
+    private static String bundled(String resource) throws IOException {
+        try (var input = ServerIntegrationTest.class.getResourceAsStream(resource)) {
+            if (input == null) throw new IOException("Missing test resource " + resource);
+            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+        }
     }
 
     private static void checkLogFormat(String log) {

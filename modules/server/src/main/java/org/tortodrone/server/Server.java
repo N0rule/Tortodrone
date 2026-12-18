@@ -52,7 +52,8 @@ public final class Server {
                     FileLock lock = channel.tryLock()) {
                 if (lock == null) throw new IOException("Another server is using this JAR's data directory");
                 log = new ServerLog(dataDirectory.resolve("logs"));
-                log.info("Starting Tortodrone server version " + version());
+                log.info("Starting Tortodrone server version " + version() + " | Tested client version "
+                        + testedClientVersion());
                 ServerSettings settings = ServerSettings.load(config);
                 log.setDebugEnabled(settings.logMode() == ServerSettings.LogMode.DEBUG);
                 log.debug("Log mode: " + settings.logMode().name().toLowerCase(java.util.Locale.ROOT));
@@ -149,11 +150,19 @@ public final class Server {
     }
 
     private static String version() throws IOException {
-        try (var source = Server.class.getResourceAsStream("/version.txt")) {
-            if (source == null) throw new IOException("Missing bundled server version");
-            String version = new String(source.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
-            if (version.isEmpty()) throw new IOException("Empty bundled server version");
-            return version;
+        return bundledText("/version.txt", "server version");
+    }
+
+    private static String testedClientVersion() throws IOException {
+        return bundledText("/tested-client-version.txt", "tested client version");
+    }
+
+    private static String bundledText(String resource, String label) throws IOException {
+        try (var source = Server.class.getResourceAsStream(resource)) {
+            if (source == null) throw new IOException("Missing bundled " + label);
+            String value = new String(source.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+            if (value.isEmpty()) throw new IOException("Empty bundled " + label);
+            return value;
         }
     }
 
