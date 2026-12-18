@@ -25,16 +25,29 @@ public final class ServerLogTest {
                         "interactive banner is colonized with spacing around it");
                 log.info("Runtime line");
                 log.warn("Warning line");
+                log.info("WebUI Ready http://127.0.0.1:8080");
+                log.localNotice("WebUI first-run setup code: 12345678");
                 check(
                         lines.get(4).contains("\u001b[36mINFO\u001b[0m")
                                 && lines.get(4).contains("Runtime line")
                                 && lines.get(5).contains("\u001b[93mWARN\u001b[0m")
                                 && lines.get(5).contains("Warning line"),
                         "interactive runtime logs color INFO and WARN levels");
+                check(
+                        lines.get(6).contains("\u001b[36mINFO\u001b[0m")
+                                && lines.get(6).endsWith("WebUI Ready http://127.0.0.1:8080"),
+                        "interactive console colors WebUI INFO tag");
+                check(
+                        lines.get(7).contains("\u001b[36mINFO\u001b[0m")
+                                && lines.get(7).endsWith("WebUI first-run setup code: 12345678")
+                                && !lines.get(7).contains("\u001b[1m"),
+                        "interactive setup notice uses the same INFO tag without styling the message");
                 String persisted = Files.readString(colored.resolve("latest.log"));
                 check(
                         persisted.contains("[main/INFO]: Runtime line")
                                 && persisted.contains("[main/WARN]: Warning line")
+                                && persisted.contains("[main/INFO]: WebUI Ready http://127.0.0.1:8080")
+                                && !persisted.contains("12345678")
                                 && !persisted.contains("\u001b[")
                                 && !persisted.contains("banner")
                                 && !persisted.contains("  banner"),

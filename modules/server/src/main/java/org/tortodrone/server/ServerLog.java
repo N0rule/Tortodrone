@@ -67,9 +67,12 @@ public final class ServerLog implements AutoCloseable {
 
     /** Local-only setup notices bypass log files and WebUI observers. */
     synchronized void localNotice(String message) {
-        String line = format(LocalDateTime.now(), "INFO", Thread.currentThread().getName(), safe(message));
-        if (consoleOutput == null) System.out.println(line);
-        else consoleOutput.accept(line);
+        message = safe(message);
+        var now = LocalDateTime.now();
+        String line = format(now, "INFO", Thread.currentThread().getName(), message);
+        String consoleLine = consoleLine("INFO", Thread.currentThread().getName(), message, line, now);
+        if (consoleOutput == null) System.out.println(consoleLine);
+        else consoleOutput.accept(consoleLine);
     }
 
     public AutoCloseable subscribe(Consumer<Event> observer) {
