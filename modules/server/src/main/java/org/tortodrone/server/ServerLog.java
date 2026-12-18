@@ -28,6 +28,14 @@ public final class ServerLog implements AutoCloseable {
     synchronized void setConsoleOutput(Consumer<String> output) {
         consoleOutput = output;
     }
+    /** Local-only startup banner lines bypass log files and WebUI observers. */
+    synchronized void banner(String text) {
+        for (String line : text.split("\\R", -1)) {
+            if (consoleOutput == null) System.out.println(line);
+            else consoleOutput.accept(line);
+        }
+    }
+
     /** Local-only setup notices bypass log files and WebUI observers. */
     synchronized void localNotice(String message) {
         String line = format("INFO", Thread.currentThread().getName(), safe(message));

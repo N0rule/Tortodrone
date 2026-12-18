@@ -21,6 +21,14 @@ import org.tortodrone.server.security.HandshakeKeys;
 
 /** Standalone server entry point, independent of the game installation and launcher. */
 public final class Server {
+    private static final String STARTUP_BANNER = String.join(
+            System.lineSeparator(),
+            "  ______           __            __",
+            " /_  __/___  _____/ /_____  ____/ /________  ____  ___",
+            "  / / / __ \\/ ___/ __/ __ \\/ __  / ___/ __ \\/ __ \\/ _ \\",
+            " / / / /_/ / /  / /_/ /_/ / /_/ / /  / /_/ / / / /  __/",
+            "/_/  \\____/_/   \\__/\\____/\\__,_/_/   \\____/_/ /_/\\___/");
+
     public static void main(String[] args) {
         Thread.currentThread().setName("ServerMain");
         ServerLog log = null;
@@ -52,6 +60,7 @@ public final class Server {
                     FileLock lock = channel.tryLock()) {
                 if (lock == null) throw new IOException("Another server is using this JAR's data directory");
                 log = new ServerLog(dataDirectory.resolve("logs"));
+                log.banner(STARTUP_BANNER);
                 log.info("Starting Tortodrone server version " + version() + " | Tested client version "
                         + testedClientVersion());
                 ServerSettings settings = ServerSettings.load(config);

@@ -16,6 +16,14 @@ public final class ServerLogTest {
                 try (var subscription = log.subscribe(observed::add)) {
                     var local = new ArrayList<String>();
                     log.setConsoleOutput(local::add);
+                    log.banner("  banner\n / line");
+                    check(
+                            local.equals(List.of("  banner", " / line"))
+                                    && observed.isEmpty()
+                                    && !Files.readString(root.resolve("latest.log"))
+                                            .contains("banner"),
+                            "startup banner is raw console-only output");
+                    local.clear();
                     log.localNotice("Private setup notice");
                     check(
                             local.size() == 1
