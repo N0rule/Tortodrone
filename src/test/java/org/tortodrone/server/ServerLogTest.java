@@ -9,6 +9,48 @@ public final class ServerLogTest {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("tortodrone-log-");
         try {
+            Path interactive = Files.createTempDirectory("tortodrone-log-color-");
+            try (var log = new ServerLog(interactive, true)) {
+                var lines = new ArrayList<String>();
+                log.setConsoleOutput(lines::add);
+                log.banner("  banner\n / line");
+                log.section("System");
+                log.startup("OS: Linux (amd64)");
+                log.info("Connected | session=1");
+                log.localNotice("WebUI first-run setup code: 12345678");
+                check(
+                        lines.get(0).isEmpty()
+                                && lines.get(1).contains("\u001b[")
+                                && lines.get(1).contains("banner")
+                                && lines.get(2).contains(" / line")
+                                && lines.get(3).isEmpty()
+                                && lines.get(5).contains("System")
+                                && lines.get(6).startsWith("  ")
+                                && lines.get(6).contains("OS:")
+                                && lines.get(6).contains("Linux (amd64)")
+                                && lines.get(6).contains("\u001b["),
+                        "interactive console styles banner, section and startup labels");
+                check(
+                        lines.get(7).contains("Connected | session=1")
+                                && lines.get(7).contains("\u001b["),
+                        "interactive runtime log keeps timestamp styling beside operation");
+                check(
+                        lines.get(8).contains("WebUI first-run setup code: 12345678")
+                                && !lines.get(8).matches("(?s).*\\[\\d{2}-\\d{2}-\\d{4}.*"),
+                        "interactive private notice stays local and compact");
+                String persisted = Files.readString(interactive.resolve("latest.log"));
+                check(
+                        persisted.contains("/INFO]: OS: Linux (amd64)")
+                                && persisted.contains("/INFO]: Connected | session=1")
+                                && !persisted.contains("\u001b[")
+                                && !persisted.contains("banner")
+                                && !persisted.contains("System")
+                                && !persisted.contains("12345678"),
+                        "interactive presentation stays out of persisted logs");
+            } finally {
+                Files.deleteIfExists(interactive.resolve("latest.log"));
+                Files.deleteIfExists(interactive);
+            }
             try (var log = new ServerLog(root)) {
                 log.setConsoleOutput(line -> {});
                 log.configure(1024, 2);
