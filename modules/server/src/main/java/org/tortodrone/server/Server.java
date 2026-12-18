@@ -61,7 +61,7 @@ public final class Server {
                 if (lock == null) throw new IOException("Another server is using this JAR's data directory");
                 log = new ServerLog(dataDirectory.resolve("logs"));
                 log.banner(STARTUP_BANNER);
-                log.startup("Starting Tortodrone server version " + version() + " | Tested client version "
+                log.info("Starting Tortodrone server version " + version() + " | Tested client version "
                         + testedClientVersion());
                 ServerSettings settings = ServerSettings.load(config);
                 log.setDebugEnabled(settings.logMode() == ServerSettings.LogMode.DEBUG);
@@ -109,7 +109,7 @@ public final class Server {
                             var codePrinted = new java.util.concurrent.atomic.AtomicBoolean();
                             Runnable webReady = handler == null
                                     ? () -> {}
-                                    : () -> startupLog.startup("WebUI Ready "
+                                    : () -> startupLog.info("WebUI Ready "
                                             + String.join(
                                                     ", ",
                                                     settings.webui().browserAddresses(http.address(), http.port())));
@@ -187,7 +187,6 @@ public final class Server {
             Runnable setupNotice)
             throws Exception {
         long startup = System.nanoTime();
-        log.section("System");
         hostDiagnostics(log);
         var content = initialContent == null
                 ? org.tortodrone.resources.ContentManager.load(dataDirectory.getParent(), settings)
@@ -197,8 +196,7 @@ public final class Server {
         scenes.parties().capacity(settings.partyMaxPlayers());
         var catalog = content.items();
         for (String warning : content.warnings()) log.warn(warning);
-        log.section("Content");
-        log.startup("Unified content: " + content.scenes().sceneCount() + " maps, "
+        log.info("Unified content: " + content.scenes().sceneCount() + " maps, "
                 + content.items().entries().size() + " items");
         content.resources()
                 .forEach((name, resource) ->
@@ -207,11 +205,10 @@ public final class Server {
         try (ServerSocket listener = new ServerSocket()) {
             Path keys = dataDirectory.resolve("keys");
             boolean generate = !Files.exists(keys.resolve("private.pk8"));
-            log.section("Storage");
-            log.startup(generate ? "Generating server keypair" : "Loading server keypair");
+            log.info(generate ? "Generating server keypair" : "Loading server keypair");
             PrivateKey key = HandshakeKeys.loadOrCreate(keys);
             if (generate)
-                log.startup("Public key : "
+                log.info("Public key : "
                         + Files.readString(keys.resolve("public.txt")).trim());
             // The console/WebUI and the game share this single account store and writer path.
             {
@@ -230,9 +227,9 @@ public final class Server {
                         bytes -> log.warn(
                                 "SQLite WAL is large; bytes=" + bytes + "; a maintenance checkpoint is pending"),
                         log::warn);
-                log.startup("Database: SQLite WAL; schema=" + org.tortodrone.storage.Database.SCHEMA_VERSION
+                log.info("Database: SQLite WAL; schema=" + org.tortodrone.storage.Database.SCHEMA_VERSION
                         + "; application=" + Integer.toHexString(org.tortodrone.storage.Database.APPLICATION_ID));
-                log.startup("Loaded " + scenes.catalog().sceneCount() + " maps, "
+                log.info("Loaded " + scenes.catalog().sceneCount() + " maps, "
                         + catalog.entries().size() + " items, "
                         + accounts.list().size() + " accounts");
                 listener.bind(new InetSocketAddress(address, settings.port()));
@@ -299,13 +296,12 @@ public final class Server {
                 var inventoryExpiry = new InventoryExpirySweeper(accounts, log)) {
             log.debug("Limits: " + maxClients
                     + " clients; 64 KiB upstream / 1 MiB downstream frame; 15 s handshake / 60 s session idle timeout");
-            log.section("Ready");
-            log.startup("Done! Listening on " + listener.getInetAddress().getHostAddress() + ":"
-                    + listener.getLocalPort() + " (TCP)");
+            log.info("Done! Listening on " + listener.getInetAddress().getHostAddress() + ":" + listener.getLocalPort()
+                    + " (TCP)");
             webReady.run();
-            log.startup("Server ready ("
+            log.info("Server ready ("
                     + String.format(java.util.Locale.ROOT, "%.3fs", (System.nanoTime() - startup) / 1e9) + ")");
-            log.startup("Type help for server commands.");
+            log.info("Type help for server commands.");
             setupNotice.run();
             while (!listener.isClosed()) {
                 Socket client;
@@ -353,10 +349,10 @@ public final class Server {
 
     private static void hostDiagnostics(ServerLog log) {
         var metrics = RuntimeMetrics.capture();
-        log.startup("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ")");
-        log.startup("Java: " + System.getProperty("java.runtime.version") + " / " + System.getProperty("java.vendor"));
-        log.startup("CPU: " + metrics.processors() + " logical processors");
-        log.startup("Heap: " + RuntimeMetrics.mib(metrics.heapUsed()) + " / " + RuntimeMetrics.mib(metrics.heapMax())
+        log.info("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ")");
+        log.info("Java: " + System.getProperty("java.runtime.version") + " / " + System.getProperty("java.vendor"));
+        log.info("CPU: " + metrics.processors() + " logical processors");
+        log.info("Heap: " + RuntimeMetrics.mib(metrics.heapUsed()) + " / " + RuntimeMetrics.mib(metrics.heapMax())
                 + " MiB");
         log.debug("Host: os-version=" + System.getProperty("os.version") + "; physical-total=" + metrics.physicalTotal()
                 + "; physical-free=" + metrics.physicalFree() + "; process-uptime-ms=" + metrics.processUptime()

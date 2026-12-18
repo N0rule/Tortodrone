@@ -20,10 +20,8 @@ public final class ServerLog implements AutoCloseable {
     private static final String BOLD = "\u001b[1m";
     private static final String CYAN = "\u001b[36m";
     private static final String BRIGHT_CYAN = "\u001b[96m";
-    private static final String BRIGHT_GREEN = "\u001b[92m";
     private static final String BRIGHT_YELLOW = "\u001b[93m";
     private static final String BRIGHT_RED = "\u001b[91m";
-    private static final String BRIGHT_WHITE = "\u001b[97m";
     private static final String GRAY = "\u001b[90m";
 
     private final Path directory;
@@ -44,27 +42,11 @@ public final class ServerLog implements AutoCloseable {
     synchronized void banner(String text) {
         if (colorConsole) emit("");
         for (String line : text.split("\\R", -1)) {
-            if (consoleOutput == null) System.out.println(colorConsole ? BOLD + BRIGHT_CYAN + line + RESET : line);
-            else consoleOutput.accept(colorConsole ? BOLD + BRIGHT_CYAN + line + RESET : line);
+            String output = colorConsole ? BOLD + BRIGHT_CYAN + line + RESET : line;
+            if (consoleOutput == null) System.out.println(output);
+            else consoleOutput.accept(output);
         }
         if (colorConsole) emit("");
-    }
-
-    /** Interactive-console section label; never written to logs or observers. */
-    synchronized void section(String title) {
-        if (!colorConsole) return;
-        emit("");
-        emit("  " + DIM + "── " + RESET + BOLD + BRIGHT_CYAN + safe(title) + RESET + DIM + " ──" + RESET);
-    }
-
-    /** Local-only setup notices bypass log files and WebUI observers. */
-    synchronized void localNotice(String message) {
-        message = safe(message);
-        String line = colorConsole
-                ? "  " + BOLD + BRIGHT_YELLOW + message + RESET
-                : format(LocalDateTime.now(), "INFO", Thread.currentThread().getName(), message);
-        if (consoleOutput == null) System.out.println(line);
-        else consoleOutput.accept(line);
     }
 
     private void emit(String line) {
@@ -81,6 +63,13 @@ public final class ServerLog implements AutoCloseable {
                 && System.getenv("WT_SESSION") == null
                 && System.getenv("COLORTERM") == null) return false;
         return true;
+    }
+
+    /** Local-only setup notices bypass log files and WebUI observers. */
+    synchronized void localNotice(String message) {
+        String line = format(LocalDateTime.now(), "INFO", Thread.currentThread().getName(), safe(message));
+        if (consoleOutput == null) System.out.println(line);
+        else consoleOutput.accept(line);
     }
 
     public AutoCloseable subscribe(Consumer<Event> observer) {
@@ -147,27 +136,22 @@ public final class ServerLog implements AutoCloseable {
     }
 
     void info(String message) {
-        write("INFO", message, false);
-    }
-
-    /** Infra startup step: normal file event, compact styled line on interactive terminals. */
-    void startup(String message) {
-        write("INFO", message, true);
+        write("INFO", message);
     }
 
     void warn(String message) {
-        write("WARN", message, false);
+        write("WARN", message);
     }
 
     void error(String message) {
-        write("ERROR", message, false);
+        write("ERROR", message);
     }
 
     synchronized void debug(String message) {
-        if (debugEnabled) write("DEBUG", message, false);
+        if (debugEnabled) write("DEBUG", message);
     }
 
-    private synchronized void write(String level, String message, boolean startup) {
+    private synchronized void write(String level, String message) {
         if (closed) return;
         message = safe(message);
         var timestamp = Instant.now();
@@ -176,7 +160,7 @@ public final class ServerLog implements AutoCloseable {
         String line = format(now, level, thread, message);
         var event = new Event(timestamp, level, thread, message, line);
         if (level.equals("WARN") || level.equals("ERROR")) recentFailure = event;
-        String consoleLine = consoleLine(level, thread, message, line, now, startup);
+        String consoleLine = consoleLine(level, thread, message, line, now);
         if (consoleOutput == null) System.out.println(consoleLine);
         else consoleOutput.accept(consoleLine);
         int length = line.getBytes(StandardCharsets.UTF_8).length
@@ -232,10 +216,8 @@ public final class ServerLog implements AutoCloseable {
         return "[" + timestamp.format(TIME) + "] [" + thread + "/" + level + "]: " + message;
     }
 
-    private String consoleLine(
-            String level, String thread, String message, String plain, LocalDateTime timestamp, boolean startup) {
+    private String consoleLine(String level, String thread, String message, String plain, LocalDateTime timestamp) {
         if (!colorConsole) return plain;
-        if (startup) return "  " + styleStartup(level, message) + RESET;
         String levelColor = switch (level) {
             case "DEBUG" -> GRAY;
             case "WARN" -> BRIGHT_YELLOW;
@@ -244,25 +226,6 @@ public final class ServerLog implements AutoCloseable {
         };
         return DIM + "[" + timestamp.format(TIME) + "] [" + thread + "/" + RESET + levelColor + level + RESET + DIM
                 + "]: " + RESET + message;
-    }
-
-    private static String styleStartup(String level, String message) {
-        if (level.equals("WARN")) return BRIGHT_YELLOW + message;
-        if (level.equals("ERROR")) return BRIGHT_RED + message;
-        if (message.startsWith("Starting Tortodrone server version ")) return BOLD + BRIGHT_WHITE + message;
-        if (message.startsWith("Done! Listening on ") || message.startsWith("Server ready ("))
-            return BOLD + BRIGHT_GREEN + message;
-        if (message.startsWith("WebUI Ready ")) return BOLD + BRIGHT_CYAN + message;
-        if (message.startsWith("Type help for server commands.")) return GRAY + message;
-        if (message.startsWith("Generating server keypair") || message.startsWith("Loading server keypair"))
-            return CYAN + message;
-        int colon = message.indexOf(": ");
-        if (colon > 0 && colon <= 24) {
-            String label = message.substring(0, colon + 1);
-            if (label.matches("[A-Za-z][A-Za-z /-]*:"))
-                return BOLD + CYAN + label + RESET + " " + message.substring(colon + 2);
-        }
-        return message;
     }
 
     @Override
