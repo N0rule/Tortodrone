@@ -4,7 +4,7 @@ import { itemLine, itemTile } from './items.js';
 import { emptyState } from './states.js';
 import { exportRows } from './export.js';
 import { DataTable } from './table.js';
-import { toast } from './toast.js';
+import { toast } from '../../../../assets/components/toast.js';
 
 /** Bounded server pages; obsolete search results never replace the latest results. */
 export function itemPicker(

@@ -2,6 +2,7 @@ package org.tortodrone.server;
 
 import java.io.*;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import org.jline.reader.EndOfFileException;
@@ -21,6 +22,11 @@ final class ServerConsole implements AutoCloseable {
     private final Object executionLock = new Object();
     private final Prompts prompts;
     private WebIdentities webIdentities;
+    private volatile List<String> webUiAdminUrls = List.of();
+
+    void setWebUiAdminUrls(List<String> urls) {
+        this.webUiAdminUrls = urls == null ? List.of() : List.copyOf(urls);
+    }
 
     interface Prompts {
         char[] password(String prompt) throws IOException;
@@ -153,7 +159,8 @@ final class ServerConsole implements AutoCloseable {
                 && !command.equals("players")
                 && !command.equals("start")
                 && !command.equals("restart")
-                && !command.equals("shutdown")) {
+                && !command.equals("shutdown")
+                && !command.equals("webui")) {
             showHelp(ConsoleHelp.topic(command, ""));
             return;
         }
@@ -321,6 +328,12 @@ final class ServerConsole implements AutoCloseable {
     }
 
     private void webui(String[] words) throws IOException {
+        if (words.length == 1) {
+            if (webUiAdminUrls.isEmpty())
+                log.info("WebUI is disabled; enable webui-enabled: true in config/server.yml to serve the WebUI.");
+            else log.localNotice("WebUI admin URL: " + String.join(", ", webUiAdminUrls));
+            return;
+        }
         boolean list = words.length == 2 && words[1].equals("list");
         boolean user = words.length == 4 && words[1].equals("user");
         boolean password = words.length == 3 && words[1].equals("password");

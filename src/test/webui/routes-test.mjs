@@ -37,7 +37,13 @@ export function routes(java) {
 
 const java = serverSources.map((path) => readFileSync(join(root, path), 'utf8')).join('\n');
 const vocabulary = routes(java);
-const frontend = walk(join(root, 'frontend/assets'))
+const frontend = walk(join(root, 'frontend/admin/app/assets'))
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+const playerVocabulary = routes(
+    readFileSync(join(root, 'modules/server/src/main/java/org/tortodrone/web/PlayerApi.java'), 'utf8')
+);
+const portalFrontend = walk(join(root, 'frontend/assets/portal'))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
 
@@ -59,9 +65,20 @@ test('every server route is named by the WebUI', () => {
     assert.deepEqual(missing, [], `routes with no frontend call: ${missing.join(', ')}`);
 });
 
+test('every player portal route is named by the portal frontend', () => {
+    assert.ok(playerVocabulary.length >= 8, `only ${playerVocabulary.length} player routes found`);
+    const missing = playerVocabulary.filter(
+        (route) =>
+            !portalFrontend.includes(`'${route}'`) &&
+            !portalFrontend.includes(`"${route}"`) &&
+            !portalFrontend.includes(`\`${route}\``)
+    );
+    assert.deepEqual(missing, [], `player routes with no portal call: ${missing.join(', ')}`);
+});
+
 test('the confirmation argument matches the route for every write', () => {
     // The server repeats the browser confirmation server-side, so every write
     // helper must post the route it names.
-    const writes = readFileSync(join(root, 'frontend/assets/api.js'), 'utf8');
+    const writes = readFileSync(join(root, 'frontend/admin/app/assets/api.js'), 'utf8');
     assert.match(writes, /confirmation/, 'api.js must send a confirmation field');
 });

@@ -1,4 +1,4 @@
-import { symbol as uiSymbol } from './components/symbols.js';
+import { symbol as uiSymbol } from '../../../assets/components/symbols.js';
 import { api } from './api.js';
 import {
     $,
@@ -17,9 +17,9 @@ import { route, go } from './router.js';
 import { loadAssets } from './components/items.js';
 import { dialogDirty, closeDialog } from './components/dialog.js';
 import { createPalette } from './components/palette.js';
-import { toast } from './components/toast.js';
+import { toast } from '../../../assets/components/toast.js';
 import { skeleton, errorState } from './components/states.js';
-import * as prefs from './prefs.js';
+import * as prefs from '../../../assets/prefs.js';
 import * as overview from './pages/overview.js';
 import * as players from './pages/players.js';
 import * as accounts from './pages/accounts.js';

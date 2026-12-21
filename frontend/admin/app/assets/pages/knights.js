@@ -1,4 +1,4 @@
-import { symbol } from '../components/symbols.js';
+import { symbol } from '../../../../assets/components/symbols.js';
 import { api } from '../api.js';
 import { itemPicker } from '../components/item-picker.js';
 import { el, button, routeLink, toolbar, panel, badge, gameMasterBadge, status, facts, details, input, select, tabs, text, number, copy, date } from '../ui.js';

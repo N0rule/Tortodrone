@@ -8,7 +8,7 @@ export async function run({ disposable = false } = {}) {
         disposable && ['127.0.0.1', 'localhost'].includes(location.hostname),
         'Disposable fixture required'
     );
-    const manifest = await (await fetch('/admin/assets/game/manifest.json')).json();
+    const manifest = await (await fetch('/assets/game/manifest.json')).json();
     check(manifest.symbols?.brand, 'Packaged Trojan horse icon');
     for (const name of [
         'equipment',
@@ -28,7 +28,7 @@ export async function run({ disposable = false } = {}) {
         const node = symbol(name),
             image = node.querySelector('image');
         check(
-            image && image.getAttribute('href').startsWith('/admin/assets/game/icons/'),
+            image && image.getAttribute('href').startsWith('/assets/game/icons/'),
             'Native icon restored: ' + name
         );
         const response = await fetch(image.getAttribute('href'));
@@ -75,7 +75,7 @@ export async function run({ disposable = false } = {}) {
         );
         check(symbol('search') === null, 'No invented magnifier');
         check(
-            symbol('brand').getAttribute('src') === '/admin/assets/icons/mark.svg',
+            symbol('brand').getAttribute('src') === '/assets/icons/mark.svg',
             'The product mark is the app logo, not game art'
         );
     } finally {

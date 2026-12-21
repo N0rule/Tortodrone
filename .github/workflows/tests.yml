@@ -65,7 +65,9 @@ jobs:
         shell: bash
         run: |
           for module in frontend/assets/*.js frontend/assets/components/*.js \
-                        frontend/assets/pages/*.js; do
+                        frontend/assets/portal/*.js \
+                        frontend/admin/app/assets/*.js frontend/admin/app/assets/components/*.js \
+                        frontend/admin/app/assets/pages/*.js; do
             node --check "$module"
           done
 

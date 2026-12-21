@@ -14,16 +14,18 @@ import org.tortodrone.server.WebIdentities;
 /** ServiceLoader entry for the optional WebUI; owns the admin service for the process. */
 public final class AdminFrontend implements WebFrontend, WebFrontend.Factory {
     private final AdminService service;
+    private final WebSecurity security;
     private final AdminHandler handler;
     private final String setupCode;
 
     /** ServiceLoader instantiation only. */
     public AdminFrontend() {
-        this(null, null, null);
+        this(null, null, null, null);
     }
 
-    private AdminFrontend(AdminService service, AdminHandler handler, String setupCode) {
+    private AdminFrontend(AdminService service, WebSecurity security, AdminHandler handler, String setupCode) {
         this.service = service;
+        this.security = security;
         this.handler = handler;
         this.setupCode = setupCode;
     }
@@ -43,7 +45,7 @@ public final class AdminFrontend implements WebFrontend, WebFrontend.Factory {
         var identities = new WebIdentityStore(data);
         var security = new WebSecurity(settings.webui(), identities, data);
         var handler = new AdminHandler(security, identities, service, deployment.resolve("webui"));
-        return new AdminFrontend(service, handler, security.setupCode());
+        return new AdminFrontend(service, security, handler, security.setupCode());
     }
 
     @Override
@@ -59,6 +61,16 @@ public final class AdminFrontend implements WebFrontend, WebFrontend.Factory {
     @Override
     public String setupCode() {
         return setupCode;
+    }
+
+    @Override
+    public boolean setupRequired() throws IOException {
+        return security != null && security.setupRequired();
+    }
+
+    @Override
+    public String adminPath() {
+        return security == null ? null : security.adminPath();
     }
 
     @Override

@@ -175,9 +175,9 @@ include the game store and the WebUI identity store:
 
 Procedure with existing tools only: start
 `./gradlew benchmark --args="--seconds 20 --clients 16 --instances 2"`, read the fresh
-`WebUI Ready http://127.0.0.1:<port>` URL and `WebUI first-run setup code` from that
-deployment's `server-16.log`, complete `/admin/api/setup`, then poll
-`/admin/api/status`. The counters reset on process exit, so a sample must be taken
+`WebUI Ready http://127.0.0.1:<port>/admin/<secret>/` URL and `WebUI first-run setup code` from that
+deployment's `server-16.log`, complete `POST /admin/<secret>/api/setup`, then poll
+`/admin/<secret>/api/status`. The counters reset on process exit, so a sample must be taken
 while the run's disposable server is alive.
 
 `SQLITE_BUSY`, WAL-size, checkpoint and sweep-cost series are recorded from

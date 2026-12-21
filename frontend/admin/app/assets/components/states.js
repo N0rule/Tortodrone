@@ -1,5 +1,5 @@
 import { el, button } from '../ui.js';
-import { symbol } from './symbols.js';
+import { symbol } from '../../../../assets/components/symbols.js';
 
 /**
  * Placeholder blocks shown while a page's first read is in flight. They keep the

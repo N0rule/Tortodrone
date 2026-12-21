@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.*;
+import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.ContentFiles;
 import org.tortodrone.core.config.WebSettings;
 
@@ -15,16 +16,23 @@ import org.tortodrone.core.config.WebSettings;
 public final class WebSecurity {
     public record Session(String token, String csrf, WebIdentityStore.Identity identity, long expires, long lastUsed) {}
 
+    public record PlayerSession(String token, String csrf, AccountStore.Account account, long expires, long lastUsed) {}
+
     private final WebSettings settings;
     private final WebIdentityStore identities;
+    private final String adminPath;
     private final String proxySecret;
     private final Map<String, Session> sessions = new HashMap<>();
+    private final Map<String, PlayerSession> playerSessions = new HashMap<>();
     private final java.util.function.LongSupplier clock;
     private String setupCode;
     private int setupFailures;
-    private static final int LOGIN_LIMIT = 10, MAX_LOGIN_ADDRESSES = 1024;
-    /** Per-address one-minute windows; bounded so hostile addresses cannot grow the map. */
+    private static final int LOGIN_LIMIT = 10, REGISTER_LIMIT = 5, MAX_LOGIN_ADDRESSES = 1024;
+    /** Per-address one-minute windows; bounded so hostile addresses cannot grow the maps. */
     private final Map<String, long[]> loginWindows = new LinkedHashMap<>(16, 0.75f, true);
+
+    private final Map<String, long[]> playerLoginWindows = new LinkedHashMap<>(16, 0.75f, true);
+    private final Map<String, long[]> playerRegisterWindows = new LinkedHashMap<>(16, 0.75f, true);
 
     public WebSecurity(WebSettings settings, WebIdentityStore identities, Path data) throws IOException {
         this(settings, identities, data, System::currentTimeMillis);
@@ -34,6 +42,7 @@ public final class WebSecurity {
             throws IOException {
         this.settings = settings;
         this.identities = identities;
+        this.adminPath = identities.adminPath();
         this.clock = clock;
         setupCode = identities.bootstrapAvailable()
                 ? String.format(Locale.ROOT, "%08d", new java.security.SecureRandom().nextInt(100_000_000))
@@ -108,23 +117,44 @@ public final class WebSecurity {
                 && b != null
                 && MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
     }
+
+    public String adminPath() {
+        return adminPath;
+    }
+
+    public String adminPrefix() {
+        return "/admin/" + adminPath + "/";
+    }
+
     /**
      * Throttle by remote address. Direct HTTP gets one bucket per client; behind the TLS proxy every
      * client shares the loopback peer's bucket, so a proxy deployment must rate-limit there as well.
      */
     public synchronized boolean allowLogin(String remoteAddress) {
+        return allowInWindow(loginWindows, remoteAddress, LOGIN_LIMIT);
+    }
+
+    public synchronized boolean allowPlayerLogin(String remoteAddress) {
+        return allowInWindow(playerLoginWindows, remoteAddress, LOGIN_LIMIT);
+    }
+
+    public synchronized boolean allowPlayerRegister(String remoteAddress) {
+        return allowInWindow(playerRegisterWindows, remoteAddress, REGISTER_LIMIT);
+    }
+
+    private boolean allowInWindow(Map<String, long[]> windows, String remoteAddress, int limit) {
         long now = clock.getAsLong();
-        long[] window = loginWindows.get(remoteAddress);
+        long[] window = windows.get(remoteAddress);
         if (window == null) {
-            if (loginWindows.size() >= MAX_LOGIN_ADDRESSES)
-                loginWindows.remove(loginWindows.keySet().iterator().next());
+            if (windows.size() >= MAX_LOGIN_ADDRESSES)
+                windows.remove(windows.keySet().iterator().next());
             window = new long[] {now, 0};
-            loginWindows.put(remoteAddress, window);
+            windows.put(remoteAddress, window);
         } else if (now - window[0] > 60_000) {
             window[0] = now;
             window[1] = 0;
         }
-        return ++window[1] <= LOGIN_LIMIT;
+        return ++window[1] <= limit;
     }
 
     public synchronized Session login(String username, char[] password) throws IOException {
@@ -163,19 +193,8 @@ public final class WebSecurity {
 
     public synchronized Session session(HttpExchange e) throws IOException {
         prune();
-        var cookies = e.getRequestHeaders().get("Cookie");
-        if (cookies == null) return null;
-        String prefix = cookieName() + "=";
-        String token = null;
-        for (String cookie : cookies)
-            for (String part : cookie.split(";")) {
-                String p = part.strip();
-                if (!p.startsWith(prefix)) continue;
-                if (token != null) return null;
-                token = p.substring(prefix.length());
-                if (token.length() >= 2 && token.startsWith("\"") && token.endsWith("\""))
-                    token = token.substring(1, token.length() - 1);
-            }
+        String token = readCookie(e, cookieName());
+        if (token == null) return null;
         var s = sessions.get(token);
         if (s == null) return null;
         if (!identities.current(s.identity())) {
@@ -191,20 +210,93 @@ public final class WebSecurity {
         sessions.remove(s.token());
     }
 
+    public synchronized PlayerSession startPlayerSession(AccountStore.Account account) throws IOException {
+        prunePlayerSessions();
+        if (playerSessions.size() >= 512) throw new IOException("Session limit reached");
+        long now = clock.getAsLong();
+        var s = new PlayerSession(
+                WebIdentityStore.token(), WebIdentityStore.token(), account, now + 8 * 60 * 60_000, now);
+        playerSessions.put(s.token(), s);
+        return s;
+    }
+
+    public synchronized PlayerSession playerSession(HttpExchange e, AccountStore accounts) throws IOException {
+        prunePlayerSessions();
+        String token = readCookie(e, playerCookieName());
+        if (token == null) return null;
+        var s = playerSessions.get(token);
+        if (s == null) return null;
+        if (!accounts.current(s.account())) {
+            playerSessions.remove(token);
+            return null;
+        }
+        var updated = new PlayerSession(s.token(), s.csrf(), s.account(), s.expires(), clock.getAsLong());
+        playerSessions.put(token, updated);
+        return updated;
+    }
+
+    /** End every existing web session for this account and issue a fresh session with the new auth revision. */
+    public synchronized PlayerSession reissuePlayerSession(PlayerSession current, AccountStore.Account updated)
+            throws IOException {
+        prunePlayerSessions();
+        if (current != null) playerSessions.remove(current.token());
+        playerSessions.values().removeIf(s -> s.account().id() == updated.id());
+        return startPlayerSession(updated);
+    }
+
+    public synchronized void logoutPlayer(PlayerSession s) {
+        playerSessions.remove(s.token());
+    }
+
+    private static String readCookie(HttpExchange e, String name) {
+        var cookies = e.getRequestHeaders().get("Cookie");
+        if (cookies == null) return null;
+        String prefix = name + "=";
+        String token = null;
+        for (String cookie : cookies)
+            for (String part : cookie.split(";")) {
+                String p = part.strip();
+                if (!p.startsWith(prefix)) continue;
+                if (token != null) return null;
+                token = p.substring(prefix.length());
+                if (token.length() >= 2 && token.startsWith("\"") && token.endsWith("\""))
+                    token = token.substring(1, token.length() - 1);
+            }
+        return token;
+    }
+
     private void prune() {
         long now = clock.getAsLong();
         sessions.values().removeIf(s -> s.expires() <= now || now - s.lastUsed() > 30 * 60_000);
+    }
+
+    private void prunePlayerSessions() {
+        long now = clock.getAsLong();
+        playerSessions.values().removeIf(s -> s.expires() <= now || now - s.lastUsed() > 30 * 60_000);
     }
 
     private String cookieName() {
         return settings.directHttp() ? "tortodrone-http" : "__Secure-tortodrone";
     }
 
+    private String playerCookieName() {
+        return settings.directHttp() ? "tortodrone-player-http" : "__Secure-tortodrone-player";
+    }
+
     public void cookie(HttpExchange e, Session s) {
         e.getResponseHeaders()
                 .set(
                         "Set-Cookie",
-                        cookieName() + "=" + (s == null ? "" : s.token()) + "; Path=/admin/; HttpOnly; "
+                        cookieName() + "=" + (s == null ? "" : s.token()) + "; Path=" + adminPrefix()
+                                + "; HttpOnly; " + (settings.directHttp() ? "" : "Secure; ")
+                                + "SameSite=Strict; Max-Age=" + (s == null ? 0 : 28800));
+    }
+
+    public void playerCookie(HttpExchange e, PlayerSession s) {
+        e.getResponseHeaders()
+                .set(
+                        "Set-Cookie",
+                        playerCookieName() + "=" + (s == null ? "" : s.token()) + "; Path=/; HttpOnly; "
                                 + (settings.directHttp() ? "" : "Secure; ") + "SameSite=Strict; Max-Age="
                                 + (s == null ? 0 : 28800));
     }

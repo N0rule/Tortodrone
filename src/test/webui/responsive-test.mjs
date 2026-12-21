@@ -11,9 +11,11 @@ const root = new URL('../../../', import.meta.url).pathname;
 const components = readFileSync(`${root}frontend/assets/css/components.css`, 'utf8');
 const base = readFileSync(`${root}frontend/assets/css/base.css`, 'utf8');
 const layout = readFileSync(`${root}frontend/assets/css/layout.css`, 'utf8');
-const table = readFileSync(`${root}frontend/assets/components/table.js`, 'utf8');
+const table = readFileSync(`${root}frontend/admin/app/assets/components/table.js`, 'utf8');
 const pages = readFileSync(`${root}frontend/assets/css/pages.css`, 'utf8');
-const html = readFileSync(`${root}frontend/index.html`, 'utf8');
+const portalCss = readFileSync(`${root}frontend/assets/css/portal.css`, 'utf8');
+const html = readFileSync(`${root}frontend/admin/app/index.html`, 'utf8');
+const portalHtml = readFileSync(`${root}frontend/index.html`, 'utf8');
 
 /**
  * The declarations inside the card-mode breakpoint. It is 900px, not 760px: at 844x390
@@ -34,6 +36,7 @@ function mobileBlock(css) {
 
 test('the document declares a responsive viewport', () => {
     assert.match(html, /name="viewport"[^>]*width=device-width/);
+    assert.match(portalHtml, /name="viewport"[^>]*width=device-width/);
 });
 
 test('tables become labelled cards below 900px', () => {
@@ -95,7 +98,13 @@ test('the shell fits a 360px viewport', () => {
     // Wide minimums are the usual cause of horizontal overflow on phones, and they are
     // written both ways: `min-width` and `min-inline-size`. Scanning two of the four
     // sheets, in one spelling only, promised more than it checked.
-    const sheets = { 'base.css': base, 'layout.css': layout, 'components.css': components, 'pages.css': pages };
+    const sheets = {
+        'base.css': base,
+        'layout.css': layout,
+        'components.css': components,
+        'pages.css': pages,
+        'portal.css': portalCss
+    };
     for (const [name, css] of Object.entries(sheets)) {
         // Breakpoint *conditions* are not declarations: `@media (min-width: 1700px)`
         // is how a wide layout is opted into, not a 1,700px floor on every screen.

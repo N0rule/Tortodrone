@@ -552,8 +552,8 @@ export async function run(group, { disposable = false, username, knight } = {}) 
                 maximum = 0;
             window.fetch = async (resource, options) => {
                 const url = String(resource),
-                    status = holdStatus && url.startsWith('/admin/api/status'),
-                    logs = holdLogs && url.startsWith('/admin/api/logs');
+                    status = holdStatus && url.includes('/api/status'),
+                    logs = holdLogs && url.includes('/api/logs');
                 if (status) holdStatus = false;
                 if (logs) {
                     inFlight++;

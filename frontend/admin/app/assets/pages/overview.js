@@ -19,7 +19,7 @@ import {
 import { chart } from '../components/chart.js';
 import { confirm, field, openDialog } from '../components/dialog.js';
 import { DataTable } from '../components/table.js';
-import { symbol } from '../components/symbols.js';
+import { symbol } from '../../../../assets/components/symbols.js';
 
 /* The tile's figure, not the record's. duration() prints three units, and "102h 59m
    59s" is wider than any tile in the strip holds — the second line it bought there grew

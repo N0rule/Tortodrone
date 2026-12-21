@@ -25,7 +25,7 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 
 - **Unmodified client** — connect with your own official installation through [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom). No client patches are required.
 - **Portable server** — one JAR plus `config/`, `content/`, `webui/`, and `plugins/`; no external database or runtime services.
-- **Built-in administration** — manage accounts, knights, inventory, economy, and News from the terminal or the WebUI, with a searchable command palette, role-aware pages, stored browser preferences, bulk row actions, CSV/JSON export and a remote console, and inspect formed guilds, their wells and rosters ([WebUI guide](docs/webui.md)).
+- **Built-in administration and player portal** — players register a normal game account and inspect their own knights at the public portal, while administrators manage accounts, knights, inventory, economy, and News from the terminal or the secret-path WebUI, with a searchable command palette, role-aware pages, stored browser preferences, bulk row actions, CSV/JSON export and a remote console, and inspect formed guilds, their wells and rosters ([WebUI guide](docs/webui.md)).
 - **Opening content included** — new knights start in Crash Site and travel directly to Haven after completion, without the legacy Rescue Camp missions. Seventeen maps are bundled; no separate import is needed.
 - **Source-available** — build, inspect, and modify the server under the project license.
 
@@ -36,10 +36,10 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 | **Java** | **JDK 25**. Any OpenJDK 25 distribution works; Temurin is a convenient default, not a requirement. A full JDK is needed because first-start WebUI artwork preparation uses `javac`. |
 | **Spiral Knights** | Your own official installation. The client and launcher are not included. |
 | **Launcher** | [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom) (recommended) or another launcher that can override the server address, port, and public key. |
-| **Network** | TCP `47624` for the game. HTTP `8080` for the WebUI and public News. |
+| **Network** | TCP `47624` for the game. HTTP `8080` for the player portal, WebUI and public News. |
 | **Source builds** | Git and JDK 25. No system Gradle, Node.js, Python, or database server is required. |
 
-Defaults: game TCP `47624`, WebUI and News HTTP `8080`, settings in `config/server.yml`, and runtime data in `data/` beside the JAR.
+Defaults: game TCP `47624`, player portal, WebUI and News HTTP `8080`, settings in `config/server.yml`, and runtime data in `data/` beside the JAR.
 
 ## Quick start
 
@@ -122,7 +122,7 @@ The first start creates `data/`. With the WebUI enabled (the default), the serve
 Hosting works without a client; the WebUI falls back to built-in icons.
 
 > [!NOTE]
-> Keep the terminal open while the server is running. The console prints the available WebUI addresses and a one-time setup code after startup. To stop the server cleanly, type `shutdown` and confirm.
+> Keep the terminal open while the server is running. While first-run WebUI setup is pending, startup prints the secret admin URL and a one-time setup code. After setup, startup logs only the public player portal address; type `webui` in the console to print the admin URL again. To stop the server cleanly, type `shutdown` and confirm.
 
 ### Step 4: Create a game account
 
@@ -179,11 +179,11 @@ game.publicKey=<complete contents of data/keys/public.txt>
 
 Log in with the **Tortodrone username and password** created in Step 4, even if your client is installed through Steam or has the Steam API initialized. Your Steam or official-server account does not automatically become a Tortodrone account; Steam tickets and saved session credentials are not supported. A new knight enters Crash Site automatically. An existing completed knight returns to the native Ready Room, where **Return to Game** uses its saved destination.
 
-### Step 6: Open the WebUI (optional)
+### Step 6: Open the player portal or WebUI (optional)
 
-On the server computer, visit [http://localhost:8080/admin/](http://localhost:8080/admin/). Startup also prints the available WebUI addresses for LAN access.
+On the server computer, visit [http://localhost:8080/](http://localhost:8080/) for the public **player portal**. Players register a normal game account (usable in the client right away), sign in, inspect and delete their own knights, and change their password. Game Master accounts also see an **Admin panel** button that links to the secret administration address.
 
-The first visit asks you to create an administrator. Enter the eight-digit one-time setup code printed in the **server console** after startup. WebUI accounts are separate from game accounts and GM roles. See [Operations](docs/operations.md#secure-webui-setup) for LAN access and HTTPS proxy setup.
+While first-run setup is pending, startup prints the full admin URL (for example `http://192.168.1.50:8080/admin/<secret>/`) together with the one-time setup code. Open that address to create the first administrator; `/admin/` and any wrong secret return a plain 404. After setup, startup logs only the player portal address; type `webui` in the server console to print the secret admin URL again. The secret is generated once per installation, stored in `data/webui.sqlite` and never written to logs or APIs. The admin panel always requires its own sign-in and separate WebUI accounts; see [Operations](docs/operations.md#secure-webui-setup) for LAN access and HTTPS proxy setup.
 
 ## Playing with others
 
@@ -231,7 +231,7 @@ log-retention: 5
 | `party-max-players` | `4` | Maximum knights in one player party (1–16). Admission policy only: the client holds no size of its own. `PartyCapacitySessionTest` puts nine knights in one party and one Training simulation and refuses the tenth, and the same run reached sixteen. The client's dungeon HUD above four is unverified. |
 | `startup-map` | `haven` | Installed map folder used by the startup flow; it must be a town. |
 | `welcome-message` | `Welcome to Tortodrone!` | Shown once in chat after a knight enters the world. Set `""` to disable. |
-| `webui-enabled` | `true` | Enables administration and WebUI routes. |
+| `webui-enabled` | `true` | Enables the player portal, News and secret-path administration. |
 | `webui/content_url-port` | `8080` | Shared HTTP port for the WebUI and public News. |
 | `webui-public-url` | `0.0.0.0` | Automatic address selection; use a concrete address for a fixed public URL. |
 | `webui-tls-mode` | `http` | Direct HTTP on a trusted network, or `reverse-proxy` for HTTPS. |
@@ -256,7 +256,7 @@ Private runtime state lives in **`data/` beside the JAR**, regardless of the wor
 | Path | Contents |
 | --- | --- |
 | `data/tortodrone.db` | Game accounts, knights, inventory, currencies, progression, and economy records. |
-| `data/webui.sqlite` | WebUI identities and audit records. |
+| `data/webui.sqlite` | WebUI identities, audit records and the secret admin path. |
 | `data/keys/` | The server key pair. Preserve it across updates. |
 | `data/logs/` | Rotated server logs. |
 | `webui/assets/game/` | Regenerable WebUI artwork; preserved across frontend rebuilds, with no duplicate cache. |
@@ -347,8 +347,8 @@ Imported definitions and passing serialization tests do not establish full gamep
 | Port already in use | Stop the other process or change the relevant port in `config/server.yml`. |
 | Startup asks for a client folder | Enter the folder containing `code/projectx-pcode.jar` and `rsrc/`, or leave it blank. Use `--skip-client-assets` for unattended hosting. |
 | Startup rejects settings or the database schema | Restore the previous working configuration or backup. Do not hand-edit saved state to force startup. |
-| WebUI does not load | Check `webui-enabled: true` and open `http://localhost:8080/admin/` on the server computer. |
-| WebUI setup code is missing | The code is printed in the server console after startup. Restarting the process generates a new code. |
+| WebUI does not load | Check `webui-enabled: true`; open `http://localhost:8080/` for the player portal, and run `webui` in the server console to print the secret admin URL. |
+| WebUI setup code is missing | The code is printed in the server console after startup while setup is pending. Restarting the process generates a new code. |
 | Changed map content is not appearing | Validate and restart the server; resolve reported customized build conflicts in a separate candidate. See [Content](docs/content.md). |
 
 ### Client connection
@@ -380,7 +380,7 @@ More diagnostic guidance is in [Operations](docs/operations.md#diagnosis). Logs 
 
 ```text
 modules/              server implementation, six dependency-checked projects
-frontend/             administration frontend, copied beside the JAR
+frontend/             player portal and administration frontend, copied beside the JAR
 content/              maintained server definitions and bundled maps
 config/               default configuration template
 scripts/              import, inspection, and compatibility tools

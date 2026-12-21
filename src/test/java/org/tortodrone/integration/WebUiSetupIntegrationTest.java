@@ -35,11 +35,15 @@ public final class WebUiSetupIntegrationTest {
             Path config = root.resolve("config");
             Files.createDirectories(config);
             Files.writeString(config.resolve("server.yml"), "server-port: 0\nwebui/content_url-port: 0\n");
+            String secret;
             try (var server = new Running(root)) {
                 server.ready();
                 server.await("WebUI first-run setup code: ");
                 String code = server.setupCode();
                 check(code != null, "first-run code appears only in local console output");
+                secret = server.adminSecret();
+                check(secret != null && secret.length() >= 22, "first-run startup prints secret admin path");
+                String adminPrefix = "/admin/" + secret + "/";
                 String output = server.output();
                 check(
                         output.indexOf("Done! Listening on") < output.indexOf("WebUI Ready ")
@@ -47,29 +51,30 @@ public final class WebUiSetupIntegrationTest {
                                 && output.indexOf("Type help for server commands.")
                                         < output.indexOf("WebUI first-run setup code:"),
                         "usable WebUI URL and private setup code follow startup messages in order");
-                var rootPage = HttpClient.newHttpClient()
-                        .send(
-                                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/"))
-                                        .GET()
-                                        .build(),
-                                HttpResponse.BodyHandlers.ofString());
+                var httpClient = HttpClient.newHttpClient();
+                var rootPage = httpClient.send(
+                        HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/"))
+                                .GET()
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
                 check(
-                        rootPage.statusCode() == 302
-                                && rootPage.headers()
-                                        .firstValue("Location")
-                                        .orElse("")
-                                        .equals("/admin/"),
-                        "bare IP redirects to WebUI on the same listener");
-                var admin = new Client(server.port());
+                        rootPage.statusCode() == 200 && rootPage.body().contains("Player Portal"),
+                        "root serves player portal directly on the same listener");
+                var bareAdmin = httpClient.send(
+                        HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + "/admin/"))
+                                .GET()
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+                check(bareAdmin.statusCode() == 404, "old /admin/ returns plain 404");
+                var admin = new Client(server.port(), adminPrefix);
                 check(
                         Boolean.TRUE.equals(admin.get("setup").get("required")),
                         "default configuration serves first-run WebUI without explicit enable, URL or transport settings");
-                var html = HttpClient.newHttpClient()
-                        .send(
-                                HttpRequest.newBuilder(URI.create(admin.origin + "/admin/"))
-                                        .GET()
-                                        .build(),
-                                HttpResponse.BodyHandlers.ofString());
+                var html = httpClient.send(
+                        HttpRequest.newBuilder(URI.create(admin.origin + adminPrefix))
+                                .GET()
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
                 check(
                         html.statusCode() == 200 && html.body().contains("setup-fields"),
                         "frontend assets shipped beside the single JAR");
@@ -115,7 +120,7 @@ public final class WebUiSetupIntegrationTest {
                                 "role",
                                 "VIEWER"),
                         200);
-                var viewer = new Client(server.port());
+                var viewer = new Client(server.port(), adminPrefix);
                 viewer.login("staff-viewer", PASSWORD);
                 viewer.request("webui-users", null, 403);
                 viewer.post(
@@ -130,12 +135,14 @@ public final class WebUiSetupIntegrationTest {
                                 "role",
                                 "ADMINISTRATOR"),
                         403);
-                check(
-                        !Files.readString(root.resolve("data/logs/latest.log")).contains(code),
-                        "setup code is never written to operational logs");
-                check(
-                        !Json.stringify(admin.request("logs", null, 200)).contains(code),
-                        "setup code is not exposed through WebUI logs");
+                String logFile = Files.readString(root.resolve("data/logs/latest.log"));
+                check(!logFile.contains(code), "setup code is never written to operational logs");
+                check(!logFile.contains(secret), "admin secret is never written to operational logs");
+                String webLogs = Json.stringify(admin.request("logs", null, 200));
+                check(!webLogs.contains(code), "setup code is not exposed through WebUI logs");
+                check(!webLogs.contains(secret), "admin secret is not exposed through WebUI logs");
+                String auditLog = Json.stringify(admin.request("audit", null, 200));
+                check(!auditLog.contains(secret), "admin secret is not exposed through audit trail");
                 admin.post("console", Map.of("command", "stop", "commandConfirmation", "stop"), 200);
                 await(
                         () -> {
@@ -156,7 +163,7 @@ public final class WebUiSetupIntegrationTest {
                 server.await("WebUI account saved: rescue");
                 server.send("webui list\n");
                 server.await("rescue | ADMINISTRATOR");
-                var rescue = new Client(server.port());
+                var rescue = new Client(server.port(), adminPrefix);
                 rescue.login("rescue", PASSWORD);
                 var row = rescue.user("staff-viewer");
                 rescue.post(
@@ -213,7 +220,18 @@ public final class WebUiSetupIntegrationTest {
             try (var server = new Running(root)) {
                 server.ready();
                 check(server.setupCode() == null, "setup never reopens on restart");
-                var client = new Client(server.port());
+                check(
+                        server.adminSecret() == null && !server.output().contains(secret),
+                        "post-setup startup prints only the player portal URL, never the secret admin path");
+                server.send("webui\n");
+                server.await("WebUI admin URL: ");
+                check(
+                        server.output().contains("/admin/" + secret + "/"),
+                        "bare webui console command prints the persisted secret admin URL");
+                check(
+                        !Files.readString(root.resolve("data/logs/latest.log")).contains(secret),
+                        "bare webui output stays console-only and never enters log files");
+                var client = new Client(server.port(), "/admin/" + secret + "/");
                 check(
                         Boolean.FALSE.equals(client.get("setup").get("required")),
                         "existing accounts show sign-in instead");
@@ -288,6 +306,12 @@ public final class WebUiSetupIntegrationTest {
             return Integer.parseInt(m.group(1));
         }
 
+        String adminSecret() {
+            var m = Pattern.compile("WebUI Ready http://[^\\s]+/admin/([A-Za-z0-9_-]+)/")
+                    .matcher(output());
+            return m.find() ? m.group(1) : null;
+        }
+
         String setupCode() {
             var m = Pattern.compile("WebUI first-run setup code: ([0-9]{8})").matcher(output());
             return m.find() ? m.group(1) : null;
@@ -315,11 +339,13 @@ public final class WebUiSetupIntegrationTest {
 
     private static final class Client {
         final String origin;
+        final String adminPrefix;
         final HttpClient client;
         String csrf = "";
 
-        Client(int port) {
+        Client(int port, String adminPrefix) {
             origin = "http://127.0.0.1:" + port;
+            this.adminPrefix = adminPrefix;
             client = HttpClient.newBuilder()
                     .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ORIGINAL_SERVER))
                     .connectTimeout(Duration.ofSeconds(5))
@@ -351,7 +377,7 @@ public final class WebUiSetupIntegrationTest {
         }
 
         Object request(String route, Map<String, ?> fields, int expected) throws Exception {
-            var builder = HttpRequest.newBuilder(URI.create(origin + "/admin/api/" + route))
+            var builder = HttpRequest.newBuilder(URI.create(origin + adminPrefix + "api/" + route))
                     .timeout(Duration.ofSeconds(15));
             if (fields == null) builder.GET();
             else {

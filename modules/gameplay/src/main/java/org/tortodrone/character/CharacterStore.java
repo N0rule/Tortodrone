@@ -20,7 +20,7 @@ import org.tortodrone.storage.Database;
 /** Account-owned roster with transactional SQLite saves. */
 public final class CharacterStore {
     public static final String USERNAME = AccountStore.DEFAULT_USERNAME;
-    static final int MAX_KNIGHTS = 3;
+    public static final int MAX_KNIGHTS = 3;
     private final Database database;
     private final String username;
     private final int accountId;

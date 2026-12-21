@@ -21,6 +21,12 @@ public interface WebFrontend extends AutoCloseable {
     /** One-time first-run code, or null when an administrator already exists. */
     String setupCode();
 
+    /** True while first-run administrator setup is still pending. */
+    boolean setupRequired() throws IOException;
+
+    /** Persistent URL-safe secret segment for the administration path; local console only. */
+    String adminPath();
+
     @Override
     void close();
 

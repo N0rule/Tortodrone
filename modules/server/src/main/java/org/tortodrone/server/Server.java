@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.security.PrivateKey;
+import java.util.List;
 import java.util.concurrent.Semaphore;
 import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.config.ServerSettings;
@@ -107,12 +108,27 @@ public final class Server {
                             ServerLog startupLog = log;
                             String code = setupCode;
                             var codePrinted = new java.util.concurrent.atomic.AtomicBoolean();
+                            List<String> portalUrls = handler == null
+                                    ? List.of()
+                                    : settings.webui().browserAddresses(http.address(), http.port());
+                            String adminSuffix = frontend == null ? "" : "/admin/" + frontend.adminPath() + "/";
+                            List<String> adminUrls = portalUrls.stream()
+                                    .map(url -> url + adminSuffix)
+                                    .toList();
+                            console.setWebUiAdminUrls(adminUrls);
+                            WebFrontend activeFrontend = frontend;
                             Runnable webReady = handler == null
                                     ? () -> {}
-                                    : () -> startupLog.info("WebUI Ready "
-                                            + String.join(
-                                                    ", ",
-                                                    settings.webui().browserAddresses(http.address(), http.port())));
+                                    : () -> {
+                                        boolean pending = false;
+                                        try {
+                                            pending = activeFrontend != null && activeFrontend.setupRequired();
+                                        } catch (IOException ignored) {
+                                        }
+                                        if (pending)
+                                            startupLog.localNotice("WebUI Ready " + String.join(", ", adminUrls));
+                                        else startupLog.info("WebUI Ready " + String.join(", ", portalUrls));
+                                    };
                             Runnable setupNotice = () -> {
                                 if (code != null && codePrinted.compareAndSet(false, true))
                                     startupLog.localNotice("WebUI first-run setup code: " + code);

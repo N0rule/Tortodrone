@@ -1,5 +1,5 @@
 import { el, text } from '../ui.js';
-import { symbol } from './symbols.js';
+import { symbol } from '../../../../assets/components/symbols.js';
 import { icon } from './items.js';
 
 /**

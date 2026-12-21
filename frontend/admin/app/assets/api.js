@@ -9,6 +9,9 @@ export class ApiError extends Error {
         this.status = status;
     }
 }
+/** Base path for the secret-scoped administration API (`/admin/<secret>/api/`). */
+const API_BASE = new URL('../api/', import.meta.url).pathname;
+
 export class Api {
     /** @type {Session|null} */ session = null;
     /** @template T @param {string} route @param {Record<string,string|number|boolean>} [values] @param {boolean} [write] @returns {Promise<T>} */
@@ -37,7 +40,7 @@ export class Api {
             Object.entries(values).map(([k, v]) => [k, String(v)])
         );
         return fetch(
-            '/admin/api/' + route + (write || !parameters.size ? '' : '?' + parameters),
+            API_BASE + route + (write || !parameters.size ? '' : '?' + parameters),
             {
                 method: write ? 'POST' : 'GET',
                 credentials: 'same-origin',

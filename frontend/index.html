@@ -4,42 +4,66 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <meta name="color-scheme" content="dark" />
-        <meta name="description" content="Tortodrone server administration" />
-        <title>Tortodrone</title>
-        <script src="/admin/assets/preferences.js"></script>
-        <!-- The tab icon is the pack's brand art, painted by `paintBrand()` once the
-             artwork is known. A placeholder here is a source the CSP forbids, and it
-             logged a violation on every page view. -->
+        <meta name="description" content="Tortodrone player portal" />
+        <title>Tortodrone — Player Portal</title>
+        <script src="/assets/preferences.js"></script>
         <link id="favicon" rel="icon" />
-        <link rel="modulepreload" href="/admin/assets/app.js" />
-        <link rel="stylesheet" href="/admin/assets/css/tokens.css" />
-        <link rel="stylesheet" href="/admin/assets/css/base.css" />
-        <link rel="stylesheet" href="/admin/assets/css/layout.css" />
-        <link rel="stylesheet" href="/admin/assets/css/components.css" />
-        <link rel="stylesheet" href="/admin/assets/css/pages.css" />
-        <script type="module" src="/admin/assets/app.js"></script>
+        <link rel="modulepreload" href="/assets/portal/app.js" />
+        <link rel="stylesheet" href="/assets/css/tokens.css" />
+        <link rel="stylesheet" href="/assets/css/base.css" />
+        <link rel="stylesheet" href="/assets/css/layout.css" />
+        <link rel="stylesheet" href="/assets/css/components.css" />
+        <link rel="stylesheet" href="/assets/css/pages.css" />
+        <link rel="stylesheet" href="/assets/css/portal.css" />
+        <script type="module" src="/assets/portal/app.js"></script>
     </head>
     <body>
-        <a class="skip" href="#main">Skip to content</a>
+        <a class="skip" href="#portal-main">Skip to content</a>
         <noscript>
-            <p class="notice-inline">
-                This administration interface needs JavaScript. Every operation is also available
-                from the server console.
-            </p>
+            <p class="notice-inline">The Tortodrone player portal needs JavaScript.</p>
         </noscript>
-        <div id="login" class="login">
-            <form id="login-form" method="post" class="login-panel">
-                <div class="brand"><span class="brand-mark"></span>Tortodrone</div>
-                <h1 id="login-title">Sign in</h1>
-                <p id="login-description">WebUI access</p>
+
+        <div id="auth-view" class="login">
+            <form id="auth-form" method="post" class="login-panel">
+                <div class="brand">
+                    <span class="brand-mark"></span>
+                    <span class="brand-copy">
+                        <span class="brand-name">Tortodrone</span>
+                        <span class="brand-sub">Player Portal</span>
+                    </span>
+                </div>
+                <div class="auth-tabs" role="tablist" aria-label="Account access">
+                    <button
+                        type="button"
+                        id="tab-login"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="auth-form"
+                    >
+                        Sign in
+                    </button>
+                    <button
+                        type="button"
+                        id="tab-register"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="auth-form"
+                    >
+                        Create account
+                    </button>
+                </div>
+                <h1 id="auth-title">Sign in</h1>
+                <p id="auth-description" class="muted">
+                    Use your game account username and password.
+                </p>
                 <label
                     >Username<input
                         name="username"
                         autocomplete="username"
                         required
                         minlength="3"
-                        maxlength="64"
-                        pattern="(?:[a-zA-Z0-9_]|-){3,64}"
+                        maxlength="32"
+                        pattern="[A-Za-z][A-Za-z0-9_-]{2,31}"
                 /></label>
                 <label
                     >Password<input
@@ -49,166 +73,141 @@
                         required
                         maxlength="128"
                 /></label>
-                <div id="setup-fields" hidden>
+                <div id="register-fields" hidden>
                     <label
                         >Confirm password<input
                             name="passwordConfirmation"
                             type="password"
                             autocomplete="new-password"
+                            minlength="8"
                             maxlength="128"
                             disabled
                     /></label>
-                    <label
-                        >Setup code<input
-                            name="setupCode"
-                            autocomplete="one-time-code"
-                            inputmode="numeric"
-                            pattern="[0-9]{8}"
-                            minlength="8"
-                            maxlength="8"
-                            disabled
-                    /></label>
                 </div>
-                <button type="submit" class="primary" disabled>Sign in</button>
-                <p id="login-error" class="error" role="alert"></p>
-                <small id="login-help"></small>
+                <button type="submit" id="auth-submit" class="primary">Sign in</button>
+                <p id="auth-error" class="error" role="alert"></p>
+                <div class="auth-footer">
+                    <small id="auth-help" class="muted">
+                        New accounts can log into the Spiral Knights client right away.
+                    </small>
+                    <button type="button" id="auth-theme" class="quiet sm">Theme</button>
+                </div>
             </form>
         </div>
-        <div id="shell" hidden>
-            <button id="navigation-backdrop" tabindex="-1" aria-label="Close navigation"></button>
-            <aside id="sidebar">
-                <button id="close-navigation" class="quiet" aria-label="Close navigation">
-                    Close
-                </button>
-                <a class="brand" href="#overview"
-                    ><span class="brand-mark"></span>Tortodrone</a
-                >
-                <nav id="navigation" aria-label="Administration sections"></nav>
-                <footer>
-                    <span id="identity"
-                        ><span id="identity-name"></span
-                        ><span id="identity-role" class="badge role" data-role=""></span
-                    ></span>
-                    <button id="logout" class="quiet">Sign out</button>
-                </footer>
-            </aside>
-            <div class="workspace">
-                <header class="topbar">
-                    <button
-                        id="menu"
-                        class="quiet"
-                        aria-expanded="false"
-                        aria-controls="sidebar"
-                    >
-                        Menu</button
-                    ><button
-                        id="search"
-                        class="search-trigger"
-                        aria-keyshortcuts="Control+K"
-                        aria-label="Search or jump to"
-                    >
-                        <span>Search or jump to…</span><kbd class="kbd">Ctrl K</kbd></button
-                    ><span class="topbar-meta"
-                        ><span id="connection" class="status" role="status" aria-live="polite"
-                            >Connecting</span
-                        ><button
-                            id="shortcuts"
-                            class="quiet sm"
-                            aria-label="Keyboard shortcuts"
-                            aria-keyshortcuts="?"
-                        >
-                            Shortcuts</button
-                        ><time id="clock"></time
-                    ></span>
-                </header>
-                <main id="main" tabindex="-1">
-                    <div class="page-heading">
-                        <div class="page-titles">
-                            <h1 id="title" tabindex="-1">Overview</h1>
-                            <p id="page-description" class="page-description"></p>
-                        </div>
-                        <button
-                            id="refresh"
-                            class="quiet sm"
-                            title="Reload this page (R)"
-                        >
-                            Refresh</button>
+
+        <div id="portal-shell" class="portal-shell" hidden>
+            <div class="portal-workspace">
+                <header class="portal-topbar">
+                    <a class="portal-brand" href="#characters">
+                        <span class="brand-mark"></span>
+                        <span class="brand-copy">
+                            <span class="brand-name">Tortodrone</span>
+                            <span class="brand-sub">Player Portal</span>
+                        </span>
+                    </a>
+                    <div class="portal-topbar-actions">
+                        <span class="portal-account">
+                            <span id="portal-username"></span>
+                            <span
+                                id="portal-gm-badge"
+                                class="badge role"
+                                data-role="GAME_MASTER"
+                                hidden
+                                >GM</span
+                            >
+                        </span>
+                        <a id="portal-admin-link" class="button secondary sm" hidden>Admin panel</a>
+                        <button type="button" id="portal-password" class="quiet sm">
+                            Change password
+                        </button>
+                        <button type="button" id="portal-theme" class="quiet sm">Theme</button>
+                        <button type="button" id="portal-logout" class="quiet sm">Sign out</button>
                     </div>
-                    <div id="notice" role="status" aria-live="polite" hidden></div>
-                    <div id="page-status" class="visually-hidden" role="status" aria-live="polite"></div>
-                    <section id="page" aria-label="Administration"></section>
+                </header>
+                <main id="portal-main" class="portal-main" tabindex="-1">
+                    <div class="portal-heading">
+                        <div>
+                            <h1 id="portal-title" tabindex="-1">My characters</h1>
+                            <p id="portal-description" class="page-description muted">
+                                Select a knight to inspect equipment, saved loadouts, and inventory.
+                            </p>
+                        </div>
+                        <div id="portal-heading-actions" class="toolbar"></div>
+                    </div>
+                    <section id="portal-content" aria-label="Player portal"></section>
                 </main>
             </div>
         </div>
-        <dialog id="dialog" aria-labelledby="dialog-title">
-            <form id="editor">
+
+        <dialog id="password-dialog" aria-labelledby="password-dialog-title">
+            <form id="password-form">
                 <div class="dialog-heading">
-                    <h2 id="dialog-title"></h2>
-                    <button type="button" id="close-dialog" class="quiet sm">Close</button>
+                    <h2 id="password-dialog-title">Change password</h2>
+                    <button type="button" id="password-close" class="quiet sm">Close</button>
                 </div>
-                <div id="dialog-description"></div>
-                <div id="dialog-conflict" role="alert" class="warning" hidden></div>
-                <div id="fields"></div>
-                <div class="dialog-progress-row">
-                    <p id="dialog-progress" role="status" class="muted" hidden></p>
-                    <button type="button" id="dialog-stop" class="secondary sm" hidden>
-                        Stop
-                    </button>
+                <p class="muted prose-note">
+                    Changing your password updates your game account and signs out any other active
+                    portal sessions.
+                </p>
+                <div class="portal-dialog-fields">
+                    <label
+                        >Current password<input
+                            name="currentPassword"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                            maxlength="128"
+                    /></label>
+                    <label
+                        >New password<input
+                            name="password"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            minlength="8"
+                            maxlength="128"
+                    /></label>
+                    <label
+                        >Confirm new password<input
+                            name="passwordConfirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                            minlength="8"
+                            maxlength="128"
+                    /></label>
                 </div>
-                <p id="dialog-error" role="alert" class="error"></p>
+                <p id="password-error" class="error" role="alert"></p>
                 <div class="dialog-actions">
-                    <p id="dialog-dirty" class="muted" hidden>Unsaved changes</p>
-                    <button type="button" id="cancel-dialog" class="secondary">Cancel</button
-                    ><button type="submit" id="submit-dialog">Save changes</button>
+                    <button type="button" id="password-cancel" class="secondary">Cancel</button>
+                    <button type="submit" id="password-submit" class="primary">
+                        Update password
+                    </button>
                 </div>
             </form>
         </dialog>
-        <dialog id="shortcut-dialog" class="shortcuts" aria-labelledby="shortcuts-title">
-            <div class="dialog-heading">
-                <h2 id="shortcuts-title">Keyboard shortcuts</h2>
-                <button type="button" id="shortcuts-close" class="quiet sm">
-                    Close</button
-                >
-            </div>
-            <p class="muted">
-                Shortcuts are ignored while you are typing in a field. Press
-                <kbd class="kbd">Esc</kbd> to close any dialog.
-            </p>
-            <table>
-                <caption class="visually-hidden">Keyboard shortcuts</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Keys</th>
-                        <th scope="col">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd></td>
-                        <td>Open the command palette (⌘ + K on macOS)</td>
-                    </tr>
-                    <tr>
-                        <td><kbd class="kbd">?</kbd></td>
-                        <td>Show this list</td>
-                    </tr>
-                    <tr>
-                        <td><kbd class="kbd">/</kbd></td>
-                        <td>Focus the search box on this page</td>
-                    </tr>
-                    <tr>
-                        <td><kbd class="kbd">r</kbd></td>
-                        <td>Refresh the page data</td>
-                    </tr>
-                    <tr>
-                        <td><kbd class="kbd">t</kbd></td>
-                        <td>Switch between the Tortodrone and Catppuccin themes</td>
-                    </tr>
-                    <tr>
-                        <td><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <kbd class="kbd">↵</kbd></td>
-                        <td>Move through palette results and open one</td>
-                    </tr>
-                </tbody>
-            </table>
+
+        <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+            <form id="delete-form">
+                <div class="dialog-heading">
+                    <h2 id="delete-dialog-title">Delete knight</h2>
+                    <button type="button" id="delete-close" class="quiet sm">Close</button>
+                </div>
+                <p id="delete-warning" class="prose-note"></p>
+                <div class="portal-dialog-fields">
+                    <label
+                        >Type <strong id="delete-expected-name"></strong> to confirm<input
+                            name="nameConfirmation"
+                            autocomplete="off"
+                            required
+                    /></label>
+                </div>
+                <p id="delete-error" class="error" role="alert"></p>
+                <div class="dialog-actions">
+                    <button type="button" id="delete-cancel" class="secondary">Cancel</button>
+                    <button type="submit" id="delete-submit" class="danger">Delete knight</button>
+                </div>
+            </form>
         </dialog>
     </body>
 </html>

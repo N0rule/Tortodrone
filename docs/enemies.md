@@ -306,7 +306,7 @@ Before shipping an encounter, verify:
 ## Observability
 
 Each active scene keeps monotonic spawn/despawn and path counters plus a bounded 256-sample tick
-window. `SceneSimulation.metrics()` and `/admin/api/status` expose:
+window. `SceneSimulation.metrics()` and the admin API status route (`/admin/<secret>/api/status`) expose:
 
 | Field | Meaning |
 |---|---|

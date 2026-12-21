@@ -1,6 +1,6 @@
-import { symbol } from './components/symbols.js';
+import { symbol } from '../../../assets/components/symbols.js';
 import { href } from './router.js';
-import { toast } from './components/toast.js';
+import { toast } from '../../../assets/components/toast.js';
 export const $ = (selector) => document.querySelector(selector);
 export function el(tag, text, className) {
     const node = document.createElement(tag);

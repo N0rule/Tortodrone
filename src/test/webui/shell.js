@@ -145,7 +145,7 @@ export async function run({ disposable = false } = {}) {
     await until(() => !$('#shortcut-dialog').open);
 
     // Transient notifications.
-    const { toast } = await import('/admin/assets/components/toast.js');
+    const { toast } = await import('/assets/components/toast.js');
     const notice = toast('Shell test notification');
     check(notice.getAttribute('role') === 'status', 'A success tone is a polite status');
     check(

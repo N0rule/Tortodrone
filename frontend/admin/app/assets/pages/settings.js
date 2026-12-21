@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { el, panel, toolbar, button, select, text, label, date, copy, roleBadge } from '../ui.js';
-import { toast } from '../components/toast.js';
-import * as prefs from '../prefs.js';
+import { toast } from '../../../../assets/components/toast.js';
+import * as prefs from '../../../../assets/prefs.js';
 
 const choices = {
     theme: [

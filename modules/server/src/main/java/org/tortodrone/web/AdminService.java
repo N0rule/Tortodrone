@@ -89,6 +89,20 @@ public final class AdminService implements AutoCloseable {
         });
     }
 
+    AccountStore accounts() {
+        return accounts;
+    }
+
+    ServerControl control() {
+        return control;
+    }
+
+    org.tortodrone.resources.PresentationCatalog presentation() {
+        return validatedContent == null
+                ? org.tortodrone.resources.PresentationCatalog.empty()
+                : validatedContent.presentation();
+    }
+
     public Object read(String route, Input p) throws IOException {
         return switch (route) {
             case "status" -> {

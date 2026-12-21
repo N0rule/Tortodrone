@@ -8,7 +8,7 @@ export function setSymbols(symbols = {}, ui = {}) {
 }
 function asset(value) {
     return typeof value === 'string' && /^[A-Za-z0-9_./-]+$/.test(value) && !value.includes('..')
-        ? '/admin/assets/game/' + value
+        ? '/assets/game/' + value
         : null;
 }
 /* Artwork rule: every icon in the WebUI is client art, copied out of the game

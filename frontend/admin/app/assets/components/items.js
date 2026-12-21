@@ -1,9 +1,16 @@
-import { setSymbols } from './symbols.js';
+import {
+    loadAssets,
+    icon,
+    rarityLine,
+    currency,
+    spriteIcon,
+    effectIcon
+} from '../../../../assets/components/artwork.js';
 import { el, number, heat, $, toolbar, button, details, report } from '../ui.js';
 import { openDialog } from './dialog.js';
 import { go } from '../router.js';
 import { api } from '../api.js';
-let manifest = { items: {}, ui: {}, sprites: {} };
+export { loadAssets, icon, currency, spriteIcon, effectIcon };
 const definitions = new Map();
 export async function definitionsFor(configs) {
     const missing = [...new Set(configs)].filter((c) => c && !definitions.has(c));
@@ -14,76 +21,6 @@ export async function definitionsFor(configs) {
         for (const row of rows) definitions.set(row.config, row);
     }
     return definitions;
-}
-export async function loadAssets() {
-    try {
-        const response = await fetch('/admin/assets/game/manifest.json', { cache: 'no-cache' });
-        if (response.ok) {
-            manifest = await response.json();
-            setSymbols(manifest.symbols, manifest.ui);
-            // The shell paints before the pack is known, so it is repainted now: the
-            // wordmarks and the tab icon are the client's mark, not a drawing.
-            document.dispatchEvent(new Event('symbols-ready'));
-        }
-    } catch {
-        /* Every icon has a local fallback. */
-    }
-}
-/**
- * The tile a config with no client art wears: the frame stays, the picture becomes
- * the item's initial. Hidden from assistive technology, which reads the name beside
- * it, and announced to nobody as a picture — there is no picture.
- */
-function fallbackLetter(root, config) {
-    const name = String(config ?? '')
-        .split('/')
-        .at(-1)
-        .replaceAll('_', ' ')
-        .trim();
-    root.dataset.missing = 'true';
-    root.setAttribute('aria-hidden', 'true');
-    root.append(el('span', name.slice(0, 1).toUpperCase() || '?', 'item-icon-letter'));
-}
-function path(value) {
-    return typeof value === 'string' && /^[A-Za-z0-9_./-]+$/.test(value) && !value.includes('..')
-        ? '/admin/assets/game/' + value
-        : null;
-}
-export function icon(config) {
-    const root = el('span', null, 'item-icon'),
-        source = path(manifest.items?.[config]);
-    // Only client art may appear here. An item the pack has no picture of keeps the
-    // frame and takes the first letter of its own name: an empty bordered box reads
-    // as a broken image, and a row without a frame breaks the column every other row
-    // aligns to. The letter is typography over the name, not art invented for it.
-    if (source) {
-        const image = el('img');
-        image.src = source;
-        image.alt = '';
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        image.onerror = () => {
-            image.onerror = null;
-            image.remove();
-            fallbackLetter(root, config);
-        };
-        root.append(image);
-    } else fallbackLetter(root, config);
-    // Rarity is a number the game shows as stars; the client's own presentation is
-    // repeated as gold stars, with the value still available to a tooltip and a
-    // screen reader. Overlaid on the frame it covered the art at the 32px size tiles
-    // use and hung below it at 56px.
-    return root;
-}
-/** Rarity as gold stars, the way the client shows it: one to five, never a word. */
-function rarityLine(rarity) {
-    const stars = Math.max(0, Math.min(5, Number(rarity) || 0));
-    if (!stars) return null;
-    const node = el('small', '★'.repeat(stars), 'item-rarity');
-    node.setAttribute('role', 'img');
-    node.title = `Rarity ${stars} of 5`;
-    node.setAttribute('aria-label', `Rarity ${stars} of 5`);
-    return node;
 }
 /**
  * One item, with its name as the drill-down into the shared inspector.
@@ -229,42 +166,6 @@ export async function inspectItemName(config, { definition, item, actions } = {}
     const links = actions ?? itemLinks(config, def.name);
     if (links.length) host.append(toolbar(...links));
 }
-export function currency(kind, value) {
-    const root = el('span', null, 'currency'),
-        source = path(manifest.ui?.[kind]);
-    // The figure leads and the client's coin follows it: the owner reads "12,000
-    // crowns", so the number owns the reading edge and the icon is the unit mark.
-    root.append(el('span', number(value)));
-    if (source) {
-        const image = el('img');
-        image.src = source;
-        image.alt = '';
-        image.onerror = () => {
-            image.onerror = null;
-            image.remove();
-        };
-        root.append(image);
-    }
-    // The unit word is the fallback for a missing icon, not a second label on every
-    // cell: "1,200" with the client's coin beside it needs no word.
-    if (!source) root.append(el('span', ' ' + kind, 'muted'));
-    return root;
-}
-export function spriteIcon(config, iconTier) {
-    const root = el('span', null, 'item-icon'),
-        source = path(manifest.sprites?.[`${config}:${iconTier}`]);
-    if (source) {
-        const image = el('img');
-        image.src = source;
-        image.alt = '';
-        image.onerror = () => {
-            image.onerror = null;
-            image.remove();
-        };
-        root.append(image);
-    }
-    return root;
-}
 export function itemTile(def, item, onClick, { availability = true } = {}) {
     const root = el('button', null, 'item-tile');
     root.type = 'button';
@@ -330,24 +231,6 @@ export function gearProgress(def, item) {
         node.append(bar);
     }
     return node;
-}
-/** The client's three ability marks: the gold swirl for a Unique Variant, the cyan
- * arrow for a bonus, and the magenta arrow for a penalty. The art is the game's own;
- * the solid band behind it is the stylesheet's only addition. */
-export function effectIcon(kind = 'bonus') {
-    const asset = kind === 'variant' ? 'variants' : kind,
-        source = path(manifest.ui?.[asset]);
-    if (!source) return null;
-    const image = el('img');
-    image.src = source;
-    image.alt = '';
-    image.dataset.kind = kind;
-    image.setAttribute('aria-hidden', 'true');
-    image.onerror = () => {
-        image.onerror = null;
-        image.remove();
-    };
-    return image;
 }
 /** Anything that costs the knight is the one thing the client draws in penalty
  * magenta: a decrease, a penalty, incoming damage, or a longer charge. "Reduction"

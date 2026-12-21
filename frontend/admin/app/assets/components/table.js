@@ -5,7 +5,7 @@ import { route } from '../router.js';
 const stamp = (value) => date(value);
 import { emptyState } from './states.js';
 import { exportControls } from './export.js';
-import { read, schema } from '../prefs.js';
+import { read, schema } from '../../../../assets/prefs.js';
 
 const collator = new Intl.Collator(undefined, { numeric: true });
 /** Evaluate renderers once per row; sorting must not construct cells for every comparison. */

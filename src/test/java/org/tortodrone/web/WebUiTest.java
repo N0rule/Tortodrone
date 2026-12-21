@@ -9,6 +9,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import org.tortodrone.account.AccountStore;
+import org.tortodrone.account.Passwords;
+import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.Json;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.config.WebSettings;
@@ -17,7 +19,7 @@ import org.tortodrone.server.*;
 /** Real single-listener HTTP requests, disposable identities and game data only. */
 public final class WebUiTest {
     private static final String PASSWORD = "disposable-web-password";
-    private static String secret, cookie, csrf;
+    private static String secret, cookie, csrf, adminPrefix;
     private static int port;
 
     public static void main(String[] args) throws Exception {
@@ -25,17 +27,20 @@ public final class WebUiTest {
         try {
             Path data = root.resolve("data"),
                     news = root.resolve("content/shared/news"),
-                    frontend = root.resolve("webui");
+                    frontend = root.resolve("webui"),
+                    adminFrontend = frontend.resolve("admin/app");
             Files.createDirectories(data);
             Files.createDirectories(news);
             Files.createDirectories(frontend.resolve("assets"));
+            Files.createDirectories(adminFrontend.resolve("assets/js/pages"));
             Files.write(news.resolve("public.png"), new byte[] {1, 2, 3});
-            Files.writeString(frontend.resolve("index.html"), "<html>Administration</html>");
-            Files.createDirectories(frontend.resolve("assets/js/pages"));
-            Files.writeString(frontend.resolve("assets/js/pages/fixture.js"), "export const fixture = true;");
-            Files.writeString(frontend.resolve("assets/fixture.css"), "body { color: blue; }");
-            Files.writeString(frontend.resolve("assets/manifest.json"), "{}");
-            Files.write(frontend.resolve("assets/fixture.webp"), new byte[] {1, 2, 3});
+            Files.writeString(frontend.resolve("index.html"), "<html>Player Portal</html>");
+            Files.writeString(frontend.resolve("assets/public.css"), "body { color: navy; }");
+            Files.writeString(adminFrontend.resolve("index.html"), "<html>Administration</html>");
+            Files.writeString(adminFrontend.resolve("assets/js/pages/fixture.js"), "export const fixture = true;");
+            Files.writeString(adminFrontend.resolve("assets/fixture.css"), "body { color: blue; }");
+            Files.writeString(adminFrontend.resolve("assets/manifest.json"), "{}");
+            Files.write(adminFrontend.resolve("assets/fixture.webp"), new byte[] {1, 2, 3});
             WebIdentityStore.createProxyKey(data.resolve("webui-proxy.key"));
             secret = Files.readString(data.resolve("webui-proxy.key")).strip();
             if (Files.getFileStore(data).supportsFileAttributeView("posix"))
@@ -80,6 +85,7 @@ public final class WebUiTest {
             var settings = new WebSettings(true, "https://admin.example", "reverse-proxy");
             var clock = new AtomicLong(System.currentTimeMillis());
             var security = new WebSecurity(settings, identities, data, clock::get);
+            adminPrefix = security.adminPrefix();
             var control = new ServerControl("test", data);
             try (var accounts = new AccountStore(data, false, ItemCatalog.starter());
                     var log = new ServerLog(data.resolve("logs"));
@@ -90,9 +96,30 @@ public final class WebUiTest {
                     check(
                             request("GET", "/news/public.png", null, Map.of()).status == 200,
                             "News public on shared listener");
-                    check(request("GET", "/admin/", null, Map.of()).status == 403, "direct HTTP refused");
-                    check(request("GET", "/admin/", null, headers()).status == 200, "trusted frontend");
-                    var module = request("GET", "/admin/assets/js/pages/fixture.js", null, headers());
+                    check(request("GET", adminPrefix, null, Map.of()).status == 403, "direct HTTP refused");
+                    var portalRoot = request("GET", "/", null, headers());
+                    check(
+                            portalRoot.status == 200 && portalRoot.body.contains("Player Portal"),
+                            "root serves public player portal");
+                    check(
+                            request("GET", "/assets/public.css", null, headers()).status == 200
+                                    && request("GET", "/assets/js/pages/fixture.js", null, headers()).status == 404,
+                            "public assets served at /assets/ without exposing admin-only JS");
+                    var bareAdmin = request("GET", "/admin", null, headers());
+                    var slashAdmin = request("GET", "/admin/", null, headers());
+                    var wrongAdmin = request("GET", "/admin/wrong-secret-value/", null, headers());
+                    check(
+                            bareAdmin.status == 404
+                                    && slashAdmin.status == 404
+                                    && wrongAdmin.status == 404
+                                    && bareAdmin.body.equals(slashAdmin.body)
+                                    && slashAdmin.body.equals(wrongAdmin.body)
+                                    && !bareAdmin.headers.containsKey("location")
+                                    && !slashAdmin.headers.containsKey("location")
+                                    && !wrongAdmin.headers.containsKey("location"),
+                            "/admin, /admin/ and wrong secrets all return the exact same plain 404 without redirect");
+                    check(request("GET", adminPrefix, null, headers()).status == 200, "trusted frontend");
+                    var module = request("GET", adminPrefix + "assets/js/pages/fixture.js", null, headers());
                     check(
                             module.status == 200
                                     && module.headers.get("content-type").startsWith("text/javascript"),
@@ -100,14 +127,14 @@ public final class WebUiTest {
                     var conditional = headers();
                     conditional.put("If-None-Match", module.headers.get("etag"));
                     check(
-                            request("GET", "/admin/assets/js/pages/fixture.js", null, conditional).status == 304,
+                            request("GET", adminPrefix + "assets/js/pages/fixture.js", null, conditional).status == 304,
                             "static assets revalidate by content hash");
                     String replacement = "export const fixture = false;";
-                    Path moduleFile = frontend.resolve("assets/js/pages/fixture.js");
+                    Path moduleFile = adminFrontend.resolve("assets/js/pages/fixture.js");
                     var modified = Files.getLastModifiedTime(moduleFile);
                     Files.writeString(moduleFile, replacement);
                     Files.setLastModifiedTime(moduleFile, modified);
-                    var changed = request("GET", "/admin/assets/js/pages/fixture.js", null, conditional);
+                    var changed = request("GET", adminPrefix + "assets/js/pages/fixture.js", null, conditional);
                     String expectedTag = "\""
                             + HexFormat.of()
                                     .formatHex(java.security.MessageDigest.getInstance("SHA-256")
@@ -119,49 +146,50 @@ public final class WebUiTest {
                                     && changed.headers.get("etag").equals(expectedTag),
                             "response hash follows exact served bytes even with unchanged modification time");
                     check(
-                            request("GET", "/admin/assets/missing.js", null, headers()).status == 404,
+                            request("GET", adminPrefix + "assets/missing.js", null, headers()).status == 404,
                             "missing static asset returns not found");
-                    Files.write(frontend.resolve("assets/empty.css"), new byte[0]);
-                    var empty = request("GET", "/admin/assets/empty.css", null, headers());
+                    Files.write(adminFrontend.resolve("assets/empty.css"), new byte[0]);
+                    var empty = request("GET", adminPrefix + "assets/empty.css", null, headers());
                     check(
                             empty.status == 200 && empty.body.isEmpty(),
                             "empty assets finish without a chunked response body");
-                    Files.write(frontend.resolve("assets/large.json"), new byte[2 * 1024 * 1024 + 1]);
+                    Files.write(adminFrontend.resolve("assets/large.json"), new byte[2 * 1024 * 1024 + 1]);
                     check(
-                            request("GET", "/admin/assets/large.json", null, headers()).status == 409,
+                            request("GET", adminPrefix + "assets/large.json", null, headers()).status == 409,
                             "oversized assets are refused");
                     check(
-                            request("GET", "/admin/assets/fixture.webp", null, headers())
+                            request("GET", adminPrefix + "assets/fixture.webp", null, headers())
                                     .headers
                                     .get("content-type")
                                     .equals("image/webp"),
                             "optimized image MIME");
                     check(
-                            request("GET", "/admin/assets/manifest.json", null, headers()).status == 200,
+                            request("GET", adminPrefix + "assets/manifest.json", null, headers()).status == 200,
                             "icon manifest served");
                     if (Files.getFileStore(frontend).supportsFileAttributeView("posix")) {
                         Files.writeString(root.resolve("private.json"), "private fixture");
-                        Files.createSymbolicLink(frontend.resolve("assets/escape.json"), root.resolve("private.json"));
+                        Files.createSymbolicLink(
+                                adminFrontend.resolve("assets/escape.json"), root.resolve("private.json"));
                         check(
-                                request("GET", "/admin/assets/escape.json", null, headers()).status != 200,
+                                request("GET", adminPrefix + "assets/escape.json", null, headers()).status != 200,
                                 "static assets cannot escape by symlink");
                     }
                     var bad = headers();
                     bad.put("X-Tortodrone-Proxy", "wrong");
-                    check(request("GET", "/admin/", null, bad).status == 403, "forged proxy rejected");
+                    check(request("GET", adminPrefix, null, bad).status == 403, "forged proxy rejected");
                     bad = headers();
                     bad.put("X-Forwarded-For", "127.0.0.1");
-                    check(request("GET", "/admin/", null, bad).status == 403, "untrusted forwarded chain rejected");
+                    check(request("GET", adminPrefix, null, bad).status == 403, "untrusted forwarded chain rejected");
                     bad = headers();
                     bad.put("Host", "evil.example");
-                    check(request("GET", "/admin/", null, bad).status == 403, "host rejected");
+                    check(request("GET", adminPrefix, null, bad).status == 403, "host rejected");
                     check(get("status").status == 401, "API requires authentication");
                     bad = headers();
                     bad.put("Origin", "https://evil.example");
                     check(
                             request(
                                                     "POST",
-                                                    "/admin/api/login",
+                                                    adminPrefix + "api/login",
                                                     form(Map.of("username", "administrator", "password", PASSWORD)),
                                                     bad)
                                             .status
@@ -221,7 +249,7 @@ public final class WebUiTest {
                     bad = headers();
                     bad.put("Cookie", cookie);
                     check(
-                            request("POST", "/admin/api/account-create", form(create), bad).status == 403,
+                            request("POST", adminPrefix + "api/account-create", form(create), bad).status == 403,
                             "CSRF required");
                     check(post("account-create", create).status == 200, "authorized account creation");
                     int account = accounts.list().getFirst().id();
@@ -258,10 +286,11 @@ public final class WebUiTest {
                             "destructive name confirmation required");
                     check(get("../assets/app.js").status == 404, "traversal rejected");
                     check(
-                            request("GET", "/admin/%2e%2e/data/webui.sqlite", null, authenticated()).status == 404,
+                            request("GET", adminPrefix + "%2e%2e/data/webui.sqlite", null, authenticated()).status
+                                    == 404,
                             "encoded traversal rejected");
                     check(
-                            request("GET", "/admin/assets/secret.key", null, authenticated()).status == 404,
+                            request("GET", adminPrefix + "assets/secret.key", null, authenticated()).status == 404,
                             "static allowlist");
                     var welcome = (Map<?, ?>) Json.parse(get("welcome").body);
                     check(
@@ -312,7 +341,7 @@ public final class WebUiTest {
                             "administrator reads the public server identity without private material");
                     // The identity route must stay truthful when the key file is
                     // broken, missing, or replaced, and HEAD must match GET.
-                    var head = request("HEAD", "/admin/api/identity", null, authenticated());
+                    var head = request("HEAD", adminPrefix + "api/identity", null, authenticated());
                     check(
                             head.status == 200
                                     && "no-store".equals(head.headers.get("cache-control"))
@@ -402,6 +431,7 @@ public final class WebUiTest {
                     check(security.allowLogin("203.0.113.10"), "one noisy address cannot lock out another");
                     clock.addAndGet(61_000);
                     check(security.allowLogin("203.0.113.9"), "the login window resets after a minute");
+                    playerPortal(data, accounts, security, clock);
                 }
                 httpMode(root, news, frontend, identities, service);
                 automaticHttpMode(root, news, frontend, identities, service);
@@ -489,10 +519,11 @@ public final class WebUiTest {
                         x -> {},
                         new AdminHandler(security, identities, service, frontend))) {
             port = http.port();
+            String prefix = security.adminPrefix();
             var h = new HashMap<String, String>();
             h.put("Host", "127.0.0.1:" + port);
             h.put("Origin", "http://127.0.0.1:" + port);
-            var state = request("GET", "/admin/api/setup", null, h);
+            var state = request("GET", prefix + "api/setup", null, h);
             check(
                     state.status == 200 && state.body.contains("true") && !state.body.contains(code),
                     "first-run state is public but never reveals the code");
@@ -505,15 +536,19 @@ public final class WebUiTest {
                     PASSWORD,
                     "setupCode",
                     expiredCode));
-            check(request("POST", "/admin/api/setup", form(fields), h).status == 403, "old setup capability rejected");
+            check(
+                    request("POST", prefix + "api/setup", form(fields), h).status == 403,
+                    "old setup capability rejected");
             fields.put("setupCode", code);
             var cross = new HashMap<>(h);
             cross.put("Origin", "http://evil.example");
-            check(request("POST", "/admin/api/setup", form(fields), cross).status == 403, "setup requires same Origin");
+            check(
+                    request("POST", prefix + "api/setup", form(fields), cross).status == 403,
+                    "setup requires same Origin");
             fields.put("passwordConfirmation", "mismatch");
-            check(request("POST", "/admin/api/setup", form(fields), h).status == 400, "setup password confirmation");
+            check(request("POST", prefix + "api/setup", form(fields), h).status == 400, "setup password confirmation");
             fields.put("passwordConfirmation", PASSWORD);
-            var created = request("POST", "/admin/api/setup", form(fields), h);
+            var created = request("POST", prefix + "api/setup", form(fields), h);
             check(created.status == 200, "browser creates first administrator");
             check(
                     identities.list().size() == 1
@@ -522,12 +557,12 @@ public final class WebUiTest {
             h.put("Cookie", created.headers.get("set-cookie").split(";")[0]);
             h.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(created.body)).get("csrf"));
             check(
-                    request("GET", "/admin/api/session", null, h).status == 200,
+                    request("GET", prefix + "api/session", null, h).status == 200,
                     "first-run account signs in after commit");
             check(
-                    request("POST", "/admin/api/setup", form(fields), h).status == 403 && !security.setupRequired(),
+                    request("POST", prefix + "api/setup", form(fields), h).status == 403 && !security.setupRequired(),
                     "setup is one-time");
-            var users = request("GET", "/admin/api/webui-users", null, h);
+            var users = request("GET", prefix + "api/webui-users", null, h);
             var row = (Map<?, ?>) ((List<?>) Json.parse(users.body)).getFirst();
             check(
                     row.get("revision") instanceof String
@@ -546,13 +581,13 @@ public final class WebUiTest {
                     "confirmation",
                     "webui-user-create");
             check(
-                    request("POST", "/admin/api/webui-user-create", form(create), h).status == 200,
+                    request("POST", prefix + "api/webui-user-create", form(create), h).status == 200,
                     "administrator creates more WebUI accounts");
             // A named refusal carries 422, so the operator reads the rule instead of
             // the generic "refresh and verify the selection".
             var lastAdminRefusal = request(
                     "POST",
-                    "/admin/api/webui-user-delete",
+                    prefix + "api/webui-user-delete",
                     form(Map.of(
                             "username",
                             "FirstAdmin",
@@ -569,15 +604,15 @@ public final class WebUiTest {
                     "the last-administrator refusal states the rule");
             var viewer = request(
                     "POST",
-                    "/admin/api/login",
+                    prefix + "api/login",
                     form(Map.of("username", "WebViewer", "password", PASSWORD)),
                     Map.of("Host", "127.0.0.1:" + port, "Origin", "http://127.0.0.1:" + port));
             var vh = new HashMap<>(h);
             vh.put("Cookie", viewer.headers.get("set-cookie").split(";")[0]);
             vh.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(viewer.body)).get("csrf"));
             check(
-                    request("GET", "/admin/api/webui-users", null, vh).status == 403
-                            && request("POST", "/admin/api/webui-user-create", form(create), vh).status == 403,
+                    request("GET", prefix + "api/webui-users", null, vh).status == 403
+                            && request("POST", prefix + "api/webui-user-create", form(create), vh).status == 403,
                     "viewer cannot inspect or manage WebUI identities");
             identities.revoke("FirstAdmin");
             identities.revoke("WebViewer");
@@ -606,7 +641,8 @@ public final class WebUiTest {
                 x -> {},
                 new AdminHandler(security, identities, service, frontend))) {
             port = http.port();
-            var front = request("GET", "/admin/", null, headers);
+            String prefix = security.adminPrefix();
+            var front = request("GET", prefix, null, headers);
             check(
                     front.status == 200
                             && !front.headers.containsKey("strict-transport-security")
@@ -616,17 +652,17 @@ public final class WebUiTest {
                     request("GET", "/news/public.png", null, Map.of()).status == 200,
                     "HTTP mode shares the public News listener");
             check(
-                    request("GET", "/admin/api/status", null, headers).status == 401,
+                    request("GET", prefix + "api/status", null, headers).status == 401,
                     "HTTP API still requires authentication");
             var bad = new HashMap<>(headers);
             bad.put("Host", "attacker.example");
-            check(request("GET", "/admin/", null, bad).status == 403, "HTTP Host allowlist");
+            check(request("GET", prefix, null, bad).status == 403, "HTTP Host allowlist");
             bad = new HashMap<>(headers);
             bad.put("Origin", "http://attacker.example");
             check(
                     request(
                                             "POST",
-                                            "/admin/api/login",
+                                            prefix + "api/login",
                                             form(Map.of("username", "administrator", "password", PASSWORD)),
                                             bad)
                                     .status
@@ -637,7 +673,7 @@ public final class WebUiTest {
             check(
                     request(
                                             "POST",
-                                            "/admin/api/login",
+                                            prefix + "api/login",
                                             form(Map.of("username", "administrator", "password", PASSWORD)),
                                             bad)
                                     .status
@@ -647,11 +683,11 @@ public final class WebUiTest {
                     "Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto", "X-Tortodrone-Proxy")) {
                 bad = new HashMap<>(headers);
                 bad.put(header, "spoofed");
-                check(request("GET", "/admin/", null, bad).status == 403, "HTTP rejects proxy assertions: " + header);
+                check(request("GET", prefix, null, bad).status == 403, "HTTP rejects proxy assertions: " + header);
             }
             var login = request(
                     "POST",
-                    "/admin/api/login",
+                    prefix + "api/login",
                     form(Map.of("username", "administrator", "password", PASSWORD)),
                     headers);
             check(login.status == 200, "direct HTTP administrator login");
@@ -660,55 +696,56 @@ public final class WebUiTest {
                     set.startsWith("tortodrone-http=")
                             && set.contains("HttpOnly")
                             && set.contains("SameSite=Strict")
+                            && set.contains("Path=" + prefix)
                             && !set.contains("Secure")
                             && !set.contains("Domain="),
-                    "HTTP-compatible host-only session cookie");
+                    "HTTP-compatible host-only session cookie scoped to secret admin prefix");
             var authenticated = new HashMap<>(headers);
             authenticated.put("Cookie", set.split(";")[0]);
             String csrf = (String) ((Map<?, ?>) Json.parse(login.body)).get("csrf");
-            check(request("GET", "/admin/api/status", null, authenticated).status == 200, "HTTP session round trip");
+            check(request("GET", prefix + "api/status", null, authenticated).status == 200, "HTTP session round trip");
             var quoted = new HashMap<>(authenticated);
             String pair = authenticated.get("Cookie");
             int equals = pair.indexOf('=');
             quoted.put("Cookie", pair.substring(0, equals + 1) + "\"" + pair.substring(equals + 1) + "\"");
-            check(request("GET", "/admin/api/status", null, quoted).status == 200, "quoted session cookie accepted");
+            check(request("GET", prefix + "api/status", null, quoted).status == 200, "quoted session cookie accepted");
             quoted.put("Cookie", "$Version=\"1\"\r\nCookie: " + quoted.get("Cookie"));
             check(
-                    request("GET", "/admin/api/status", null, quoted).status == 200,
+                    request("GET", prefix + "api/status", null, quoted).status == 200,
                     "split Cookie headers preserve the unique session");
             var duplicate = new HashMap<>(authenticated);
             duplicate.put("Cookie", pair + "\r\nCookie: " + pair);
             check(
-                    request("GET", "/admin/api/status", null, duplicate).status == 401,
+                    request("GET", prefix + "api/status", null, duplicate).status == 401,
                     "duplicate session cookies remain rejected");
             check(
-                    request("POST", "/admin/api/logout", "", authenticated).status == 403,
+                    request("POST", prefix + "api/logout", "", authenticated).status == 403,
                     "HTTP session still requires CSRF");
             var wrongName = new HashMap<>(authenticated);
             wrongName.put("Cookie", authenticated.get("Cookie").replace("tortodrone-http=", "__Secure-tortodrone="));
             check(
-                    request("GET", "/admin/api/status", null, wrongName).status == 401,
+                    request("GET", prefix + "api/status", null, wrongName).status == 401,
                     "HTTP and HTTPS cookie names remain separate");
             authenticated.put("X-CSRF-Token", csrf);
-            var logout = request("POST", "/admin/api/logout", "", authenticated);
+            var logout = request("POST", prefix + "api/logout", "", authenticated);
             check(
                     logout.status == 200 && logout.headers.get("set-cookie").contains("Max-Age=0"),
                     "HTTP logout clears cookie");
             check(
-                    request("GET", "/admin/api/status", null, authenticated).status == 401,
+                    request("GET", prefix + "api/status", null, authenticated).status == 401,
                     "HTTP logout revokes server session");
             login = request(
-                    "POST", "/admin/api/login", form(Map.of("username", "viewer", "password", PASSWORD)), headers);
+                    "POST", prefix + "api/login", form(Map.of("username", "viewer", "password", PASSWORD)), headers);
             check(login.status == 200, "HTTP viewer login");
             authenticated.put("Cookie", login.headers.get("set-cookie").split(";")[0]);
             authenticated.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(login.body)).get("csrf"));
-            check(request("GET", "/admin/api/status", null, authenticated).status == 200, "HTTP viewer monitoring");
+            check(request("GET", prefix + "api/status", null, authenticated).status == 200, "HTTP viewer monitoring");
             check(
-                    request("POST", "/admin/api/stop", form(Map.of("confirmation", "stop")), authenticated).status
+                    request("POST", prefix + "api/stop", form(Map.of("confirmation", "stop")), authenticated).status
                             == 403,
                     "HTTP role authorization remains enforced");
             clock.addAndGet(31 * 60_000);
-            check(request("GET", "/admin/api/status", null, authenticated).status == 401, "HTTP idle expiration");
+            check(request("GET", prefix + "api/status", null, authenticated).status == 401, "HTTP idle expiration");
         }
     }
 
@@ -727,18 +764,25 @@ public final class WebUiTest {
                 x -> {},
                 new AdminHandler(security, identities, service, frontend))) {
             port = http.port();
+            String prefix = security.adminPrefix();
+            String prefixNoSlash = prefix.substring(0, prefix.length() - 1);
             String authority = "127.0.0.1:" + port;
             var headers = new HashMap<String, String>();
             headers.put("Host", authority);
             headers.put("Origin", "http://" + authority);
             check(
-                    request("GET", "/admin/", null, headers).status == 200,
+                    request("GET", prefix, null, headers).status == 200,
                     "automatic mode accepts concrete connection address");
-            var redirect = request("GET", "/", null, headers);
+            var rootPage = request("GET", "/", null, headers);
             check(
-                    redirect.status == 302 && "/admin/".equals(redirect.headers.get("location")),
-                    "root redirects with a relative location on the same listener");
-            check(request("GET", "/admin", null, headers).status == 302, "admin without trailing slash redirects");
+                    rootPage.status == 200 && rootPage.body.contains("Player Portal"),
+                    "root serves player portal directly on the same listener");
+            var noSlash = request("GET", prefixNoSlash, null, headers);
+            check(
+                    noSlash.status == 302 && prefix.equals(noSlash.headers.get("location")),
+                    "secret admin path without trailing slash redirects to secret prefix");
+            check(request("GET", "/admin", null, headers).status == 404, "bare /admin returns plain 404");
+            check(request("GET", "/admin/", null, headers).status == 404, "/admin/ returns plain 404");
             check(request("POST", "/", form(Map.of()), headers).status == 405, "root accepts navigation only");
             check(request("GET", "/missing", null, headers).status == 404, "root context does not expose other files");
             check(
@@ -748,24 +792,22 @@ public final class WebUiTest {
             bad.put("Host", "attacker.example:" + port);
             bad.put("Origin", "http://attacker.example:" + port);
             check(
-                    request("GET", "/admin/", null, bad).status == 403,
+                    request("GET", prefix, null, bad).status == 403,
                     "automatic mode rejects arbitrary matching Host/Origin pairs");
-            check(request("GET", "/", null, bad).status == 403, "root redirect preserves Host validation");
+            check(request("GET", "/", null, bad).status == 403, "root preserves Host validation");
             bad = new HashMap<>(headers);
             bad.put("Host", "0.0.0.0:" + port);
             bad.put("Origin", "http://0.0.0.0:" + port);
-            check(
-                    request("GET", "/admin/", null, bad).status == 403,
-                    "wildcard is configuration, never a browser Host");
+            check(request("GET", prefix, null, bad).status == 403, "wildcard is configuration, never a browser Host");
             bad = new HashMap<>(headers);
             bad.put("Host", "127.0.0.1:" + (port == 65535 ? 65534 : port + 1));
-            check(request("GET", "/admin/", null, bad).status == 403, "automatic mode validates actual listener port");
+            check(request("GET", prefix, null, bad).status == 403, "automatic mode validates actual listener port");
             bad = new HashMap<>(headers);
             bad.put("Origin", "http://attacker.example:" + port);
             check(
                     request(
                                             "POST",
-                                            "/admin/api/login",
+                                            prefix + "api/login",
                                             form(Map.of("username", "administrator", "password", PASSWORD)),
                                             bad)
                                     .status
@@ -773,32 +815,294 @@ public final class WebUiTest {
                     "automatic mode keeps Origin protection");
             bad = new HashMap<>(headers);
             bad.put("X-Forwarded-Host", authority);
-            check(request("GET", "/admin/", null, bad).status == 403, "automatic mode rejects forwarded authority");
+            check(request("GET", prefix, null, bad).status == 403, "automatic mode rejects forwarded authority");
             var login = request(
                     "POST",
-                    "/admin/api/login",
+                    prefix + "api/login",
                     form(Map.of("username", "administrator", "password", PASSWORD)),
                     headers);
             check(login.status == 200, "automatic-address login");
             headers.put("Cookie", login.headers.get("set-cookie").split(";")[0]);
             headers.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(login.body)).get("csrf"));
             check(
-                    request("GET", "/admin/api/status", null, headers).status == 200,
+                    request("GET", prefix + "api/status", null, headers).status == 200,
                     "automatic-address authenticated session");
-            check(request("POST", "/admin/api/logout", "", headers).status == 200, "automatic-address logout");
+            check(request("POST", prefix + "api/logout", "", headers).status == 200, "automatic-address logout");
             check(
-                    request("GET", "/admin/api/status", null, headers).status == 401,
+                    request("GET", prefix + "api/status", null, headers).status == 401,
                     "automatic-address logout revokes session");
             var localhost = Map.of("Host", "localhost:" + port, "Origin", "http://localhost:" + port);
-            check(request("GET", "/admin/", null, localhost).status == 200, "loopback localhost alias accepted");
+            check(request("GET", prefix, null, localhost).status == 200, "loopback localhost alias accepted");
             var otherAddress = Map.of("Host", "127.0.0.2:" + port, "Origin", "http://127.0.0.2:" + port);
             check(
-                    request("GET", "/admin/", null, otherAddress).status == 403,
+                    request("GET", prefix, null, otherAddress).status == 403,
                     "Host must match the destination interface");
             check(
-                    requestTo(InetAddress.ofLiteral("127.0.0.2"), "GET", "/admin/", null, otherAddress).status == 200,
+                    requestTo(InetAddress.ofLiteral("127.0.0.2"), "GET", prefix, null, otherAddress).status == 200,
                     "one wildcard listener accepts another concrete local address");
         }
+    }
+
+    private static void playerPortal(Path data, AccountStore accounts, WebSecurity security, AtomicLong clock)
+            throws Exception {
+        // Player registration creates a regular game account immediately usable for game login.
+        check(
+                request(
+                                        "POST",
+                                        "/api/register",
+                                        form(Map.of(
+                                                "username",
+                                                "PlayerOne",
+                                                "password",
+                                                "player-pass-1",
+                                                "passwordConfirmation",
+                                                "mismatch")),
+                                        headers())
+                                .status
+                        == 400,
+                "player registration requires matching confirmation");
+        var reg = request(
+                "POST",
+                "/api/register",
+                form(Map.of(
+                        "username", "PlayerOne", "password", "player-pass-1", "passwordConfirmation", "player-pass-1")),
+                headers());
+        check(reg.status == 200, "player registration succeeds: " + reg.body);
+        String playerCookieHeader = reg.headers.get("set-cookie");
+        check(
+                playerCookieHeader.startsWith("__Secure-tortodrone-player=")
+                        && playerCookieHeader.contains("HttpOnly")
+                        && playerCookieHeader.contains("SameSite=Strict")
+                        && playerCookieHeader.contains("Path=/"),
+                "player cookie uses a separate cookie name");
+        var regBody = (Map<?, ?>) Json.parse(reg.body);
+        check(
+                Boolean.FALSE.equals(regBody.get("gameMaster")) && !regBody.containsKey("adminUrl"),
+                "registered player is non-GM and never receives adminUrl");
+        var gameAuth = accounts.login("PlayerOne", Passwords.transform("player-pass-1".toCharArray()));
+        check(
+                gameAuth.account() != null && !gameAuth.account().gameMaster(),
+                "registered portal account immediately passes game authentication as non-GM");
+        String playerCookie = playerCookieHeader.split(";")[0];
+        String playerCsrf = (String) regBody.get("csrf");
+        var playerHeaders = headers();
+        playerHeaders.put("Cookie", playerCookie);
+        playerHeaders.put("X-CSRF-Token", playerCsrf);
+        // Cross-surface cookie isolation: player cookie cannot touch admin APIs; admin cookie cannot touch player APIs.
+        check(
+                request("GET", adminPrefix + "api/status", null, playerHeaders).status == 401,
+                "player session cookie is rejected by admin API");
+        login("administrator");
+        check(
+                request("GET", "/api/characters", null, authenticated()).status == 401,
+                "admin session cookie is rejected by player API");
+
+        // Second player account to test strict ownership isolation.
+        accounts.create("PlayerTwo", "player-pass-2".toCharArray(), false);
+        int playerTwoId = accounts.list().stream()
+                .filter(a -> a.username().equals("PlayerTwo"))
+                .findFirst()
+                .orElseThrow()
+                .id();
+        var db = new org.tortodrone.storage.Database(data, false);
+        var p1Chars = new CharacterStore(db, gameAuth.account().id(), "PlayerOne", ItemCatalog.starter());
+        p1Chars.create(new org.tortodrone.core.character.Knight(
+                0,
+                "KnightOne",
+                "Gear/Helm/Spiral Sallet (Blue)",
+                "Gear/Armor/Spiral Culet (Blue)",
+                null,
+                null,
+                "Blue",
+                1,
+                2,
+                0,
+                0));
+        p1Chars.create(new org.tortodrone.core.character.Knight(
+                0,
+                "KnightTwo",
+                "Gear/Helm/Spiral Sallet (Blue)",
+                "Gear/Armor/Spiral Culet (Blue)",
+                null,
+                null,
+                "Blue",
+                1,
+                2,
+                0,
+                0));
+        new CharacterStore(db, playerTwoId, "PlayerTwo", ItemCatalog.starter())
+                .create(new org.tortodrone.core.character.Knight(
+                        0,
+                        "OtherKnight",
+                        "Gear/Helm/Spiral Sallet (Blue)",
+                        "Gear/Armor/Spiral Culet (Blue)",
+                        null,
+                        null,
+                        "Blue",
+                        1,
+                        2,
+                        0,
+                        0));
+        var list = request("GET", "/api/characters", null, playerHeaders);
+        var listJson = (Map<?, ?>) Json.parse(list.body);
+        var chars = (List<?>) listJson.get("characters");
+        check(
+                list.status == 200
+                        && ((Number) listJson.get("maxSlots")).intValue() == CharacterStore.MAX_KNIGHTS
+                        && chars.size() == 2
+                        && !list.body.contains("OtherKnight"),
+                "player sees only own knights with maxSlots=" + CharacterStore.MAX_KNIGHTS);
+        var detail = request("GET", "/api/character?name=KnightOne", null, playerHeaders);
+        check(
+                detail.status == 200
+                        && detail.body.contains("\"equipment\"")
+                        && detail.body.contains("\"loadouts\"")
+                        && detail.body.contains("\"inventory\"")
+                        && !detail.body.contains("accountId"),
+                "read-only character view returns player-appropriate equipment, loadouts and inventory");
+        check(
+                request("GET", "/api/character?name=OtherKnight", null, playerHeaders).status == 404,
+                "player cannot read another account's knight");
+        check(
+                request("POST", "/api/character", form(Map.of("name", "KnightOne")), playerHeaders).status == 404,
+                "character detail has no write route");
+
+        // Concurrent second web session for PlayerOne to test session reissue vs invalidation.
+        var secondLogin = request(
+                "POST", "/api/login", form(Map.of("username", "PlayerOne", "password", "player-pass-1")), headers());
+        check(secondLogin.status == 200, "second player web session login");
+        var secondHeaders = headers();
+        secondHeaders.put("Cookie", secondLogin.headers.get("set-cookie").split(";")[0]);
+        secondHeaders.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(secondLogin.body)).get("csrf"));
+
+        // Character deletion validation, in-game disconnect, and session reissue.
+        check(
+                request(
+                                        "POST",
+                                        "/api/character-delete",
+                                        form(Map.of("name", "KnightOne", "nameConfirmation", "knightone")),
+                                        playerHeaders)
+                                .status
+                        == 400,
+                "wrong-case character delete confirmation rejected");
+        check(
+                request(
+                                        "POST",
+                                        "/api/character-delete",
+                                        form(Map.of("name", "OtherKnight", "nameConfirmation", "OtherKnight")),
+                                        playerHeaders)
+                                .status
+                        == 404,
+                "player cannot delete another account's knight");
+        var socket = new java.net.Socket();
+        try (var ignoredLease = accounts.attach(gameAuth.account(), socket)) {
+            var deleted = request(
+                    "POST",
+                    "/api/character-delete",
+                    form(Map.of("name", "KnightOne", "nameConfirmation", "KnightOne")),
+                    playerHeaders);
+            check(
+                    deleted.status == 200 && socket.isClosed(),
+                    "exact name confirmation deletes knight and disconnects active in-game session");
+            check(
+                    request("GET", "/api/characters", null, secondHeaders).status == 401,
+                    "deleting a knight ends other web sessions for that account");
+            var deleteBody = (Map<?, ?>) Json.parse(deleted.body);
+            var reissuedSession = (Map<?, ?>) deleteBody.get("session");
+            playerHeaders.put("Cookie", deleted.headers.get("set-cookie").split(";")[0]);
+            playerHeaders.put("X-CSRF-Token", (String) reissuedSession.get("csrf"));
+        }
+        var afterDelete = request("GET", "/api/characters", null, playerHeaders);
+        check(
+                afterDelete.status == 200
+                        && !afterDelete.body.contains("KnightOne")
+                        && afterDelete.body.contains("KnightTwo"),
+                "reissued caller session stays signed in and sees updated character list");
+
+        // Password change requires current password, reissues caller session, and ends other sessions.
+        var thirdLogin = request(
+                "POST", "/api/login", form(Map.of("username", "PlayerOne", "password", "player-pass-1")), headers());
+        var thirdHeaders = headers();
+        thirdHeaders.put("Cookie", thirdLogin.headers.get("set-cookie").split(";")[0]);
+        check(
+                request(
+                                        "POST",
+                                        "/api/password",
+                                        form(Map.of(
+                                                "currentPassword",
+                                                "wrong-current",
+                                                "password",
+                                                "player-pass-new",
+                                                "passwordConfirmation",
+                                                "player-pass-new")),
+                                        playerHeaders)
+                                .status
+                        == 403,
+                "password change rejects wrong current password");
+        var pwChanged = request(
+                "POST",
+                "/api/password",
+                form(Map.of(
+                        "currentPassword",
+                        "player-pass-1",
+                        "password",
+                        "player-pass-new",
+                        "passwordConfirmation",
+                        "player-pass-new")),
+                playerHeaders);
+        check(pwChanged.status == 200, "password change succeeds");
+        check(
+                accounts.login("PlayerOne", Passwords.transform("player-pass-1".toCharArray()))
+                                        .account()
+                                == null
+                        && accounts.login("PlayerOne", Passwords.transform("player-pass-new".toCharArray()))
+                                        .account()
+                                != null,
+                "game authentication reflects changed password");
+        check(
+                request("GET", "/api/session", null, thirdHeaders).status == 401,
+                "password change ends other web sessions");
+        playerHeaders.put("Cookie", pwChanged.headers.get("set-cookie").split(";")[0]);
+        playerHeaders.put("X-CSRF-Token", (String) ((Map<?, ?>) Json.parse(pwChanged.body)).get("csrf"));
+        check(
+                request("GET", "/api/session", null, playerHeaders).status == 200,
+                "caller keeps reissued session after password change");
+        // External password change (e.g. console/admin) ends existing player web sessions too.
+        accounts.setPassword(
+                "PlayerOne",
+                "external-reset-pw".toCharArray(),
+                gameAuth.account().id());
+        check(
+                request("GET", "/api/session", null, playerHeaders).status == 401,
+                "external password change invalidates active player web sessions");
+
+        // GM game account receives adminUrl in /api/session, but admin panel still requires its own login.
+        var gmLogin = request(
+                "POST", "/api/login", form(Map.of("username", "Alice", "password", "game-password")), headers());
+        check(gmLogin.status == 200, "GM game account signs into player portal");
+        var gmBody = (Map<?, ?>) Json.parse(gmLogin.body);
+        check(
+                Boolean.TRUE.equals(gmBody.get("gameMaster")) && adminPrefix.equals(gmBody.get("adminUrl")),
+                "authenticated GM receives secret adminUrl in player session");
+        var gmHeaders = headers();
+        gmHeaders.put("Cookie", gmLogin.headers.get("set-cookie").split(";")[0]);
+        gmHeaders.put("X-CSRF-Token", (String) gmBody.get("csrf"));
+        check(
+                request("GET", adminPrefix + "api/status", null, gmHeaders).status == 401,
+                "GM player session cannot bypass admin panel login");
+
+        // Separate per-address rate-limit buckets for player login, player register, and admin login.
+        String addr = "198.51.100.42";
+        for (int i = 0; i < 10; i++) check(security.allowPlayerLogin(addr), "player login within bucket");
+        check(!security.allowPlayerLogin(addr), "player login rate-limited");
+        check(security.allowPlayerRegister(addr), "player register bucket independent of player login");
+        check(security.allowLogin(addr), "admin login bucket independent of player login");
+        for (int i = 0; i < 4; i++) check(security.allowPlayerRegister(addr), "player register within bucket");
+        check(!security.allowPlayerRegister(addr), "player register rate-limited");
+        clock.addAndGet(61_000);
+        check(
+                security.allowPlayerLogin(addr) && security.allowPlayerRegister(addr),
+                "player rate-limit windows reset after one minute");
     }
 
     private static HashMap<String, String> headers() {
@@ -818,11 +1122,11 @@ public final class WebUiTest {
     }
 
     private static Response get(String route) throws Exception {
-        return request("GET", "/admin/api/" + route, null, authenticated());
+        return request("GET", adminPrefix + "api/" + route, null, authenticated());
     }
 
     private static Response post(String route, Map<String, ?> p) throws Exception {
-        return request("POST", "/admin/api/" + route, form(p), authenticated());
+        return request("POST", adminPrefix + "api/" + route, form(p), authenticated());
     }
 
     private static String form(Map<String, ?> p) {

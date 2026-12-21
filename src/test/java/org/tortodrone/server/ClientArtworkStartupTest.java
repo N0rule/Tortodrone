@@ -186,7 +186,7 @@ public final class ClientArtworkStartupTest {
     }
 
     private static byte[] get(int port, String path) throws IOException {
-        var connection = (HttpURLConnection) URI.create("http://127.0.0.1:" + port + "/admin/assets/game/" + path)
+        var connection = (HttpURLConnection) URI.create("http://127.0.0.1:" + port + "/assets/game/" + path)
                 .toURL()
                 .openConnection();
         connection.setConnectTimeout(5000);

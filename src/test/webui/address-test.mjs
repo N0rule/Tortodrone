@@ -17,16 +17,16 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
 
-const table = read('frontend/assets/components/table.js');
-const app = read('frontend/assets/app.js');
+const table = read('frontend/admin/app/assets/components/table.js');
+const app = read('frontend/admin/app/assets/app.js');
 const layout = read('frontend/assets/css/layout.css');
 const base = read('frontend/assets/css/base.css');
 const components = read('frontend/assets/css/components.css');
-const html = read('frontend/index.html');
-const content = read('frontend/assets/pages/content.js');
-const logs = read('frontend/assets/pages/logs.js');
-const consolePage = read('frontend/assets/pages/console.js');
-const stream = read('frontend/assets/components/log-stream.js');
+const html = read('frontend/admin/app/index.html');
+const content = read('frontend/admin/app/assets/pages/content.js');
+const logs = read('frontend/admin/app/assets/pages/logs.js');
+const consolePage = read('frontend/admin/app/assets/pages/console.js');
+const stream = read('frontend/admin/app/assets/components/log-stream.js');
 
 test('a search in the address survives a cold load', () => {
     // The option is read before `this.address` is assigned: reading the field there
@@ -221,12 +221,12 @@ test('an in-app link moves the box, not only a reloaded document', () => {
     // `navigate` by re-rendering rows leaves the search box where the last visit put
     // it: the address says one thing, the list another.
     for (const [file, call] of [
-        ['frontend/assets/pages/accounts.js', "table.setQuery(params.get('search')"],
-        ['frontend/assets/pages/knights.js', "roster.setQuery(next.get('search')"],
-        ['frontend/assets/pages/mailing.js', "table.setQuery(params.get('search')"],
-        ['frontend/assets/pages/content.js', "stationTable.setQuery(params.get('merchant')"],
-        ['frontend/assets/pages/depot.js', 'offers.setQuery('],
-        ['frontend/assets/pages/players.js', 'players.setQuery(']
+        ['frontend/admin/app/assets/pages/accounts.js', "table.setQuery(params.get('search')"],
+        ['frontend/admin/app/assets/pages/knights.js', "roster.setQuery(next.get('search')"],
+        ['frontend/admin/app/assets/pages/mailing.js', "table.setQuery(params.get('search')"],
+        ['frontend/admin/app/assets/pages/content.js', "stationTable.setQuery(params.get('merchant')"],
+        ['frontend/admin/app/assets/pages/depot.js', 'offers.setQuery('],
+        ['frontend/admin/app/assets/pages/players.js', 'players.setQuery(']
     ]) {
         assert.ok(read(file).includes(call), `${file} drives its own address parameter`);
     }

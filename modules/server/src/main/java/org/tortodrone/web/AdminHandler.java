@@ -9,11 +9,12 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 import org.tortodrone.core.ContentFiles;
 
-/** Administration policy is scoped to /admin; News never passes through this handler. */
+/** Shared WebUI HTTP handler: public player portal at / and secret-scoped administration under /admin/<secret>/. */
 public final class AdminHandler implements HttpHandler {
     private final WebSecurity security;
     private final WebIdentityStore identities;
     private final AdminService service;
+    private final PlayerApi playerApi;
     private final Path frontend;
     private final Semaphore requests = new Semaphore(8), logins = new Semaphore(2);
 
@@ -21,6 +22,7 @@ public final class AdminHandler implements HttpHandler {
         this.security = security;
         this.identities = identities;
         this.service = service;
+        this.playerApi = new PlayerApi(security, service);
         this.frontend = frontend;
     }
 
@@ -152,7 +154,7 @@ public final class AdminHandler implements HttpHandler {
     private void handleTrusted(HttpExchange e) throws Exception {
         String path = e.getRequestURI().getRawPath();
         if (path.contains("%") || path.contains("..") || path.contains("\\") || path.contains("//")) {
-            send(e, 404, Map.of("error", "Not found"));
+            sendPlainNotFound(e);
             return;
         }
         boolean post = e.getRequestMethod().equals("POST");
@@ -163,28 +165,63 @@ public final class AdminHandler implements HttpHandler {
             send(e, 405, Map.of("error", "Method not allowed"));
             return;
         }
-        if (path.equals("/") || path.equals("/admin")) {
+        if (path.equals("/admin") || path.startsWith("/admin/")) {
+            handleAdmin(e, path, post);
+            return;
+        }
+        if (path.startsWith("/api/")) {
+            String route = path.substring("/api/".length());
+            int limit = 65536;
+            var p = parameters(
+                    post
+                            ? body(e, limit)
+                            : Objects.requireNonNullElse(e.getRequestURI().getRawQuery(), ""),
+                    limit);
+            playerApi.handle(e, route, post, p, remoteAddress(e));
+            return;
+        }
+        if (path.equals("/") || path.startsWith("/assets/")) {
             if (post) {
                 send(e, 405, Map.of("error", "Method not allowed"));
                 return;
             }
-            e.getResponseHeaders().set("Location", "/admin/");
+            staticPublicFile(e, path);
+            return;
+        }
+        sendPlainNotFound(e);
+    }
+
+    private void handleAdmin(HttpExchange e, String path, boolean post) throws Exception {
+        if (path.equals("/admin") || path.equals("/admin/")) {
+            sendPlainNotFound(e);
+            return;
+        }
+        String rest = path.substring("/admin/".length());
+        int slash = rest.indexOf('/');
+        String candidate = slash < 0 ? rest : rest.substring(0, slash);
+        if (!WebSecurity.equal(security.adminPath(), candidate)) {
+            sendPlainNotFound(e);
+            return;
+        }
+        if (slash < 0) {
+            if (post) {
+                send(e, 405, Map.of("error", "Method not allowed"));
+                return;
+            }
+            e.getResponseHeaders().set("Location", security.adminPrefix());
             e.sendResponseHeaders(302, -1);
             return;
         }
-        if (!path.startsWith("/admin/")) {
-            send(e, 404, Map.of("error", "Not found"));
-            return;
-        }
-        if (!path.startsWith("/admin/api/")) {
+        String sub = rest.substring(slash + 1);
+        if (!sub.startsWith("api/")) {
             if (post) {
                 send(e, 405, Map.of("error", "Method not allowed"));
                 return;
             }
-            staticFile(e, path);
+            staticAdminFile(e, sub);
             return;
         }
-        String route = path.substring("/admin/api/".length());
+        String route = sub.substring("api/".length());
         int limit = route.equals("news-upload") ? 2 * 1024 * 1024 : 65536;
         var p = parameters(
                 post
@@ -437,13 +474,33 @@ public final class AdminHandler implements HttpHandler {
         return new AdminService.Input(Map.copyOf(result));
     }
 
-    private void staticFile(HttpExchange e, String path) throws IOException {
-        String name = path.equals("/admin/") ? "index.html" : path.substring("/admin/".length());
-        String type = null;
-        if (name.equals("index.html")) type = "text/html; charset=utf-8";
-        else if (name.matches("assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+")) {
-            String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-            type = switch (extension) {
+    private void staticPublicFile(HttpExchange e, String path) throws IOException {
+        String name = path.equals("/") ? "index.html" : path.substring(1);
+        String type = staticType(name);
+        if (type == null) {
+            sendPlainNotFound(e);
+            return;
+        }
+        serveStaticFile(e, name, type);
+    }
+
+    private void staticAdminFile(HttpExchange e, String sub) throws IOException {
+        String logical = sub.isEmpty() ? "index.html" : sub;
+        String type = staticType(logical);
+        if (type == null) {
+            sendPlainNotFound(e);
+            return;
+        }
+        serveStaticFile(e, "admin/app/" + logical, type);
+    }
+
+    private static String staticType(String name) {
+        if (name.equals("index.html")) return "text/html; charset=utf-8";
+        if (name.matches("assets/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+")) {
+            int dot = name.lastIndexOf('.');
+            if (dot < 0) return null;
+            String extension = name.substring(dot + 1).toLowerCase(Locale.ROOT);
+            return switch (extension) {
                 case "js" -> "text/javascript; charset=utf-8";
                 case "css" -> "text/css; charset=utf-8";
                 case "json" -> "application/json; charset=utf-8";
@@ -455,13 +512,13 @@ public final class AdminHandler implements HttpHandler {
                 default -> null;
             };
         }
-        if (type == null) {
-            send(e, 404, Map.of("error", "Not found"));
-            return;
-        }
+        return null;
+    }
+
+    private void serveStaticFile(HttpExchange e, String name, String type) throws IOException {
         Path file = ContentFiles.relative(frontend, name);
         if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
-            send(e, 404, Map.of("error", "Not found"));
+            sendPlainNotFound(e);
             return;
         }
         int limit = 2 * 1024 * 1024;
@@ -517,7 +574,20 @@ public final class AdminHandler implements HttpHandler {
         if (payload.length > 0) e.getResponseBody().write(payload);
     }
 
-    private static void send(HttpExchange e, int status, Object result) throws IOException {
+    private static void sendPlainNotFound(HttpExchange e) throws IOException {
+        byte[] b = "Not found\n".getBytes(StandardCharsets.UTF_8);
+        e.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+        e.getResponseHeaders().set("Cache-Control", "no-store");
+        if (e.getRequestMethod().equals("HEAD")) {
+            e.getResponseHeaders().set("Content-Length", Integer.toString(b.length));
+            e.sendResponseHeaders(404, -1);
+            return;
+        }
+        e.sendResponseHeaders(404, b.length);
+        e.getResponseBody().write(b);
+    }
+
+    static void send(HttpExchange e, int status, Object result) throws IOException {
         byte[] b = WebJson.encode(result).getBytes(StandardCharsets.UTF_8);
         e.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         // Session-scoped answers, including the server identity, are never cacheable.

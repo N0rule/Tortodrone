@@ -3,7 +3,7 @@ import { itemPicker } from '../components/item-picker.js';
 import { definitionsFor, itemLine, itemLinks, inspectItemName } from '../components/items.js';
 import { openDialog, closeDialog } from '../components/dialog.js';
 import { DataTable } from '../components/table.js';
-import { symbol } from '../components/symbols.js';
+import { symbol } from '../../../../assets/components/symbols.js';
 import { route, go } from '../router.js';
 export async function mount(ctx) {
     // Read once, in `refresh()` below. The page used to issue the same `content` read

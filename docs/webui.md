@@ -1,21 +1,73 @@
 # WebUI
 
-The WebUI is the browser administration surface served under `/admin/`. It is a
-plain ES-module application with no build step, no framework and no external
-network requests: `frontend/` is copied to `webui/` beside the JAR by
-`./gradlew buildWebui`, and the server serves those files verbatim.
+The browser surface on the shared HTTP listener is split into two areas that
+share one visual style:
 
-- **Scope:** accounts, knights, inventory, economy, Depot, auctions, player mail,
-  Uplink News, content catalogue, console, logs, WebUI access, the audit trail and
-  browser-local preferences.
-- **Roles:** `VIEWER` monitors status, sessions and logs; `MODERATOR` also inspects
-  accounts and knights and can disconnect sessions; `ADMINISTRATOR` mutates
-  accounts, economy, content and process lifecycle. Navigation only offers pages
-  the role may call, and the server re-checks every request.
+- **Player portal** at `/`: the public `frontend/index.html` and
+  `frontend/assets/portal/` (plus shared `assets/` modules at `/assets/`).
+  Players register a normal game account, sign in, inspect their own knights,
+  change their password, and delete knights after typing the exact name.
+- **Administration panel** at `/admin/<secret>/`: the role-aware
+  `frontend/admin/app/` application, served with admin-only modules under
+  `/admin/<secret>/assets/`. `/admin`, `/admin/` and every wrong secret return
+  the same plain 404 without a redirect. The 192-bit URL-safe secret is
+  generated once per installation, stored in `data/webui.sqlite`, and printed
+  only on the local server console: while first-run setup is pending startup
+  logs the full admin URL(s) beside the setup code, and afterwards bare `webui`
+  prints them again. It is never written to log files, the log stream, the
+  audit trail or unauthenticated responses.
+
+Both areas are plain ES-module applications with no build step, no framework and
+no external network requests: `frontend/` is copied to `webui/` beside the JAR
+by `./gradlew buildWebui`, and the server serves those files verbatim.
+
+- **Scope:** accounts, knights, inventory, economy, Depot, auctions, player
+  mail, Uplink News, content catalogue, console, logs, WebUI access, the audit
+  trail and browser-local preferences.
+- **Roles:** `VIEWER` monitors status, sessions and logs; `MODERATOR` also
+  inspects accounts and knights and can disconnect sessions; `ADMINISTRATOR`
+  mutates accounts, economy, content and process lifecycle. Navigation only
+  offers pages the role may call, and the server re-checks every request.
 - **Transport:** same-origin only, HttpOnly session cookie plus a session-bound
-  CSRF token on every write. See
+  CSRF token on every write. Admin and player cookies have different names,
+  session tables and (for admin) a secret-prefix cookie path, so a player
+  session can never authorize an admin route. See
   [Operations](operations.md#secure-webui-setup) for direct HTTP and TLS-proxy
   deployment.
+
+## Player portal
+
+The portal is the first thing `http://<ip>:<port>/` shows. It has no email
+field; registration uses the game's normal username/password validation and the
+same 1000-account limit, stores no GM flag, and creates a game account that the
+Spiral Knights client can use immediately. Sign-in and password changes use the
+same password transform as the game client, so game and portal credentials are
+one set. Changing a password from any source ends existing portal sessions for
+that account.
+
+After sign-in, **My characters** shows one row of exactly three cards
+(`CharacterStore.MAX_KNIGHTS`). Empty slots are drawn as empty cards, and the
+row stacks into a single column on narrow screens. Each filled card shows the
+knight's name, rank, online state and equipped item icons from the server's
+client artwork pack (or built-in fallbacks when no client assets are
+available). There is no live 3D render of the character: that needs exported
+meshes or an offscreen client renderer and is not attempted here.
+
+Clicking a filled card opens a read-only view of current equipment, saved
+loadouts and inventory; it has no write routes and returns only
+player-appropriate fields, never admin view objects. **Delete knight** is
+placed under each filled card and opens a dialog that requires typing the exact
+knight name. The server rechecks ownership and confirmation, disconnects any
+active in-game session before deleting, then reissues the caller's own portal
+session and ends the account's other portal sessions. **Change password**
+requires the current password and does the same session reissue.
+
+A game account with Game Master access sees an **Admin panel** button. The
+server sends the secret admin URL only to that authenticated GM portal session,
+and the admin panel still demands its own WebUI sign-in with a WebUI identity;
+the GM player cookie cannot authorize admin APIs. Player login and registration
+have separate per-address rate-limit windows from each other and from admin
+login.
 
 ## Layout and navigation
 
@@ -496,18 +548,20 @@ administrator can therefore confirm the transport in use without reading
 
 | Path | Responsibility |
 | --- | --- |
-| `assets/app.js` | Shell: routing, session lifecycle, polling, palette wiring, shortcuts |
-| `assets/router.js` | Hash routing and deep links |
-| `assets/api.js` | Typed request boundary, CSRF, abort and deadline handling |
-| `assets/prefs.js` | Preference schema, coercion, storage and document mirroring |
-| `assets/pages/*.js` | One controller per page: `mount(ctx)` returns `{node, refresh, dispose, navigate, interval}` |
-| `assets/components/table.js` | Keyed data table with search, filters, paging, selection and export |
-| `assets/components/palette.js` | Fuzzy scoring, ranking and the command palette dialog |
-| `assets/components/toast.js` | Single notification region and toast lifecycle |
-| `assets/components/states.js` | Skeletons, empty states and error states |
-| `assets/components/export.js` | Pure CSV/JSON serialisation and download |
-| `assets/components/dialog.js` | Modal editors, confirmations and dirty-state guards |
-| `assets/css/` | `tokens.css` variables, then `base`, `layout`, `components`, `pages` |
+| `frontend/index.html`, `assets/portal/{app,characters,api}.js` | Public player portal: auth, character row, read-only detail and dialogs |
+| `assets/css/portal.css` | Player portal layout, character cards and portal-specific components |
+| `assets/{prefs.js,preferences.js,components/{artwork,symbols,toast}.js,css/{tokens,base}.css,fonts/,game/}` | Shared preferences, tokens, artwork/icons and components served at `/assets/` |
+| `admin/app/index.html` | Secret admin shell, served at `/admin/<secret>/` |
+| `admin/app/assets/app.js` | Admin shell: routing, session lifecycle, polling, palette wiring, shortcuts |
+| `admin/app/assets/router.js` | Hash routing and deep links |
+| `admin/app/assets/api.js` | Admin typed request boundary, secret prefix base, CSRF, abort and deadline handling |
+| `admin/app/assets/pages/*.js` | One controller per admin page: `mount(ctx)` returns `{node, refresh, dispose, navigate, interval}` |
+| `admin/app/assets/components/table.js` | Keyed data table with search, filters, paging, selection and export |
+| `admin/app/assets/components/palette.js` | Fuzzy scoring, ranking and the command palette dialog |
+| `admin/app/assets/components/states.js` | Skeletons, empty states and error states |
+| `admin/app/assets/components/export.js` | Pure CSV/JSON serialisation and download |
+| `admin/app/assets/components/dialog.js` | Modal editors, confirmations and dirty-state guards |
+| `assets/css/{layout,components,pages}.css` | Shared admin sheets (served from `/assets/`, used only by the admin shell) |
 
 Conventions worth keeping:
 
@@ -533,9 +587,10 @@ the code it was supposed to describe.
 
 | Asset class | Raw | Gzip | Transport |
 | --- | --- | --- | --- |
-| `index.html` | 10 160 B | 2 377 B | Gzip when the browser offers it, `must-revalidate` |
-| JavaScript (33 files under `frontend/assets`) | 646 684 B | 168 028 B | Gzip, `must-revalidate`, ETag per encoding |
-| CSS (5 sheets) | 147 834 B | 37 579 B | Gzip, `must-revalidate`, ETag per encoding |
+| `frontend/index.html` (player portal) | 9 769 B | 1 887 B | Gzip when the browser offers it, `must-revalidate` |
+| `frontend/admin/app/index.html` (admin shell, secret path) | 9 799 B | 2 323 B | Gzip when the browser offers it, `must-revalidate` |
+| JavaScript (38 files under `frontend/`) | 720 719 B | 210 947 B | Gzip, `must-revalidate`, ETag per encoding; admin-only modules are served only under `/admin/<secret>/assets/` |
+| CSS (6 sheets) | 233 662 B | 65 668 B | Gzip, `must-revalidate`, ETag per encoding |
 | Icons and artwork (5081 files, 87 MB on disk) | median icon 16 kB | n/a | `max-age=31536000, immutable` for the content-hashed `assets/game/icons/<hash>` paths |
 
 The JavaScript column is every module at once, which no single page loads: a
@@ -572,12 +627,18 @@ operation cannot ship without a control. The mapping in brief:
 | `console`, `start`, `stop`, `restart`, `shutdown`, `kick` | Console page and the Overview lifecycle strip |
 | `setup`, `login`, `logout`, `session` | First-run setup and the sign-in shell |
 
+The player portal has its own `/api/` vocabulary in `PlayerApi.java`:
+`session`, `register`, `login`, `logout`, `password`, `characters`, `character`
+and `character-delete`. Player sessions are derived from the session cookie on
+the server only, and every character route scopes its query to that account, so
+a player can never read or delete another account's knight.
+
 ## Verification
 
 ```sh
 node --test src/test/webui/*-test.mjs
 node src/test/webui/assets-check.mjs dist/webui
-node --check frontend/assets/app.js
+node --check frontend/assets/portal/app.js
 ./gradlew testUnit -PunitTests=WebUiTest,WebAdminServiceTest,WebIdentityStoreTest
 ./gradlew integrationWebUi integrationConsole
 ```
@@ -585,7 +646,7 @@ node --check frontend/assets/app.js
 `responsive-test.mjs` pins the mobile contract (card rows with `data-label`,
 hidden header row, 36 px targets from the `--control*` tokens at default size and
 44 px on a coarse pointer, and no `min-width`/`min-inline-size` wider than 360 px
-in any of the four sheets) and
+in any stylesheet including `portal.css`) and
 `routes-test.mjs` pins endpoint coverage; both fail loudly if a refactor drops
 either. The glob is deliberate: a written-out list once named a file that did not
 exist, and `node --test` exits 0 when a path is missing, so the documented command

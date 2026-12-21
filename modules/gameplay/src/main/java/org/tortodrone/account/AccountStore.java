@@ -404,11 +404,23 @@ public final class AccountStore implements AutoCloseable {
         }
     }
 
-    public synchronized void deleteKnight(String username, String knight, int expectedAccount, int expectedWorld)
+    public void deleteKnight(String username, String knight, int expectedAccount, int expectedWorld)
             throws IOException {
         validateUsername(username);
         if (database == null) throw new IOException("Local knight deletion requires SQLite storage");
-        database.deleteKnight(username, knight, expectedAccount, expectedWorld);
+        synchronized (attachments.lock(expectedAccount)) {
+            // Verify ownership and target knight before disconnecting any active session.
+            var identity = database.identity(username);
+            if (identity == null || identity.id() != expectedAccount)
+                throw new IOException("Account changed; refresh the account list");
+            var profile = worldProfile(username, knight);
+            if (profile.accountId() != expectedAccount || profile.worldId() != expectedWorld)
+                throw new IOException("Knight changed; refresh the knight list");
+            attachments.disconnect(expectedAccount);
+            database.deleteKnight(username, knight, expectedAccount, expectedWorld);
+            var roster = rosters.get(expectedAccount);
+            if (roster != null) roster.refresh();
+        }
     }
 
     private CharacterStore charactersForAdministration(String username) throws IOException {
@@ -604,6 +616,26 @@ public final class AccountStore implements AutoCloseable {
         if (database != null) return database.current(account.id(), account.authRevision());
         Stored stored = memory.get(canonical(account.username()));
         return stored != null && stored.id() == account.id() && stored.revision() == account.authRevision();
+    }
+
+    /** Refresh an already-authenticated account snapshot (e.g. after own password change or knight delete). */
+    public synchronized Account account(String username, int expectedId) throws IOException {
+        if (username == null) return null;
+        if (database != null) {
+            var identity = database.identity(username);
+            if (identity == null || (expectedId >= 0 && identity.id() != expectedId)) return null;
+            CharacterStore characters = rosters.get(identity.id());
+            if (characters == null) {
+                characters = new CharacterStore(database, identity.id(), identity.username(), catalog);
+                CharacterStore previous = rosters.putIfAbsent(identity.id(), characters);
+                if (previous != null) characters = previous;
+            }
+            return new Account(
+                    identity.id(), identity.username(), identity.gameMaster(), identity.authRevision(), characters);
+        }
+        Stored stored = memory.get(canonical(username));
+        if (stored == null || (expectedId >= 0 && stored.id() != expectedId)) return null;
+        return new Account(stored.id(), stored.username(), stored.gameMaster(), stored.revision(), stored.characters());
     }
 
     @FunctionalInterface

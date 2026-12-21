@@ -28,7 +28,7 @@ marker keeps a pre-`0.42.0` database from being mistaken for the new one.
    beside `config/`, `content/`, `webui/` and `plugins/`.
 2. Runtime state stays in `data/` beside the JAR.
 3. Hosting stays headless. Administration stays on the local console and the
-   optional WebUI under `/admin/`.
+   optional player portal at `/` with the secret-path WebUI under `/admin/<secret>/`.
 4. Native wire layouts, service ids, method ids and callbacks stay exact.
 5. Authenticated ownership, leases, revisions and GM checks stay authoritative.
 6. SQLite writes stay atomic. Durable state commits before world events publish.

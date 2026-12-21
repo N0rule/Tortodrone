@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="tortodrone">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="description" content="Tortodrone server administration" />
+        <title>Tortodrone</title>
+        <script src="/assets/preferences.js"></script>
+        <!-- The tab icon is the pack's brand art, painted by `paintBrand()` once the
+             artwork is known. A placeholder here is a source the CSP forbids, and it
+             logged a violation on every page view. -->
+        <link id="favicon" rel="icon" />
+        <link rel="modulepreload" href="./assets/app.js" />
+        <link rel="stylesheet" href="/assets/css/tokens.css" />
+        <link rel="stylesheet" href="/assets/css/base.css" />
+        <link rel="stylesheet" href="/assets/css/layout.css" />
+        <link rel="stylesheet" href="/assets/css/components.css" />
+        <link rel="stylesheet" href="/assets/css/pages.css" />
+        <script type="module" src="./assets/app.js"></script>
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <noscript>
+            <p class="notice-inline">
+                This administration interface needs JavaScript. Every operation is also available
+                from the server console.
+            </p>
+        </noscript>
+        <div id="login" class="login">
+            <form id="login-form" method="post" class="login-panel">
+                <div class="brand"><span class="brand-mark"></span>Tortodrone</div>
+                <h1 id="login-title">Sign in</h1>
+                <p id="login-description">WebUI access</p>
+                <label
+                    >Username<input
+                        name="username"
+                        autocomplete="username"
+                        required
+                        minlength="3"
+                        maxlength="64"
+                        pattern="(?:[a-zA-Z0-9_]|-){3,64}"
+                /></label>
+                <label
+                    >Password<input
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                        maxlength="128"
+                /></label>
+                <div id="setup-fields" hidden>
+                    <label
+                        >Confirm password<input
+                            name="passwordConfirmation"
+                            type="password"
+                            autocomplete="new-password"
+                            maxlength="128"
+                            disabled
+                    /></label>
+                    <label
+                        >Setup code<input
+                            name="setupCode"
+                            autocomplete="one-time-code"
+                            inputmode="numeric"
+                            pattern="[0-9]{8}"
+                            minlength="8"
+                            maxlength="8"
+                            disabled
+                    /></label>
+                </div>
+                <button type="submit" class="primary" disabled>Sign in</button>
+                <p id="login-error" class="error" role="alert"></p>
+                <small id="login-help"></small>
+            </form>
+        </div>
+        <div id="shell" hidden>
+            <button id="navigation-backdrop" tabindex="-1" aria-label="Close navigation"></button>
+            <aside id="sidebar">
+                <button id="close-navigation" class="quiet" aria-label="Close navigation">
+                    Close
+                </button>
+                <a class="brand" href="#overview"
+                    ><span class="brand-mark"></span>Tortodrone</a
+                >
+                <nav id="navigation" aria-label="Administration sections"></nav>
+                <footer>
+                    <span id="identity"
+                        ><span id="identity-name"></span
+                        ><span id="identity-role" class="badge role" data-role=""></span
+                    ></span>
+                    <button id="logout" class="quiet">Sign out</button>
+                </footer>
+            </aside>
+            <div class="workspace">
+                <header class="topbar">
+                    <button
+                        id="menu"
+                        class="quiet"
+                        aria-expanded="false"
+                        aria-controls="sidebar"
+                    >
+                        Menu</button
+                    ><button
+                        id="search"
+                        class="search-trigger"
+                        aria-keyshortcuts="Control+K"
+                        aria-label="Search or jump to"
+                    >
+                        <span>Search or jump to…</span><kbd class="kbd">Ctrl K</kbd></button
+                    ><span class="topbar-meta"
+                        ><span id="connection" class="status" role="status" aria-live="polite"
+                            >Connecting</span
+                        ><button
+                            id="shortcuts"
+                            class="quiet sm"
+                            aria-label="Keyboard shortcuts"
+                            aria-keyshortcuts="?"
+                        >
+                            Shortcuts</button
+                        ><time id="clock"></time
+                    ></span>
+                </header>
+                <main id="main" tabindex="-1">
+                    <div class="page-heading">
+                        <div class="page-titles">
+                            <h1 id="title" tabindex="-1">Overview</h1>
+                            <p id="page-description" class="page-description"></p>
+                        </div>
+                        <button
+                            id="refresh"
+                            class="quiet sm"
+                            title="Reload this page (R)"
+                        >
+                            Refresh</button>
+                    </div>
+                    <div id="notice" role="status" aria-live="polite" hidden></div>
+                    <div id="page-status" class="visually-hidden" role="status" aria-live="polite"></div>
+                    <section id="page" aria-label="Administration"></section>
+                </main>
+            </div>
+        </div>
+        <dialog id="dialog" aria-labelledby="dialog-title">
+            <form id="editor">
+                <div class="dialog-heading">
+                    <h2 id="dialog-title"></h2>
+                    <button type="button" id="close-dialog" class="quiet sm">Close</button>
+                </div>
+                <div id="dialog-description"></div>
+                <div id="dialog-conflict" role="alert" class="warning" hidden></div>
+                <div id="fields"></div>
+                <div class="dialog-progress-row">
+                    <p id="dialog-progress" role="status" class="muted" hidden></p>
+                    <button type="button" id="dialog-stop" class="secondary sm" hidden>
+                        Stop
+                    </button>
+                </div>
+                <p id="dialog-error" role="alert" class="error"></p>
+                <div class="dialog-actions">
+                    <p id="dialog-dirty" class="muted" hidden>Unsaved changes</p>
+                    <button type="button" id="cancel-dialog" class="secondary">Cancel</button
+                    ><button type="submit" id="submit-dialog">Save changes</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="shortcut-dialog" class="shortcuts" aria-labelledby="shortcuts-title">
+            <div class="dialog-heading">
+                <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+                <button type="button" id="shortcuts-close" class="quiet sm">
+                    Close</button
+                >
+            </div>
+            <p class="muted">
+                Shortcuts are ignored while you are typing in a field. Press
+                <kbd class="kbd">Esc</kbd> to close any dialog.
+            </p>
+            <table>
+                <caption class="visually-hidden">Keyboard shortcuts</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Keys</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd></td>
+                        <td>Open the command palette (⌘ + K on macOS)</td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="kbd">?</kbd></td>
+                        <td>Show this list</td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="kbd">/</kbd></td>
+                        <td>Focus the search box on this page</td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="kbd">r</kbd></td>
+                        <td>Refresh the page data</td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="kbd">t</kbd></td>
+                        <td>Switch between the Tortodrone and Catppuccin themes</td>
+                    </tr>
+                    <tr>
+                        <td><kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <kbd class="kbd">↵</kbd></td>
+                        <td>Move through palette results and open one</td>
+                    </tr>
+                </tbody>
+            </table>
+        </dialog>
+    </body>
+</html>

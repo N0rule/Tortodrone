@@ -30,6 +30,12 @@ final class AccountAttachments {
         return attachmentLocks.computeIfAbsent(account, id -> new Object());
     }
 
+    /** Synchronously disconnect any attached game session; caller must hold {@link #lock(int)}. */
+    void disconnect(int account) {
+        Attached active = sessions.get(account);
+        if (active != null) active.close();
+    }
+
     AccountStore.Session attach(AccountStore.Account account, Socket socket, Host host) throws IOException {
         synchronized (attachmentLocks.computeIfAbsent(account.id(), id -> new Object())) {
             Attached next = new Attached(account, socket, host), previous;

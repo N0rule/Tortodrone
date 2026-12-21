@@ -12,6 +12,8 @@ import org.tortodrone.server.WebIdentities;
 
 /** Independent credentials and atomic identity/audit writes. No game account or GM inference. */
 public final class WebIdentityStore implements WebIdentities {
+    private static final String ADMIN_PATH_KEY = "admin-path";
+    private static final String ADMIN_PATH_PATTERN = "[A-Za-z0-9_-]{22,128}";
     private final Path file;
 
     public WebIdentityStore(Path data) throws IOException {
@@ -26,7 +28,8 @@ public final class WebIdentityStore implements WebIdentities {
                     r.next();
                     version = r.getInt(1);
                 }
-                if (version != 0 && version != 1) throw new IOException("Unknown WebUI database schema");
+                if (version != 0 && version != 1 && version != 2)
+                    throw new IOException("Unknown WebUI database schema");
                 if (version == 0) {
                     try (var r = s.executeQuery("SELECT count(*) FROM sqlite_master WHERE type='table'")) {
                         if (r.next() && r.getInt(1) != 0) throw new IOException("Unknown WebUI database schema");
@@ -36,7 +39,18 @@ public final class WebIdentityStore implements WebIdentities {
                             "CREATE TABLE identities(username TEXT PRIMARY KEY,role TEXT NOT NULL,salt BLOB NOT NULL,verifier BLOB NOT NULL,revision INTEGER NOT NULL)");
                     s.execute(
                             "CREATE TABLE audit(id INTEGER PRIMARY KEY,time INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,outcome TEXT NOT NULL)");
-                    s.execute("PRAGMA user_version=1");
+                    s.execute("CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)");
+                    s.execute("PRAGMA user_version=2");
+                    c.commit();
+                } else if (version == 1) {
+                    Path backup = file.resolveSibling("webui.sqlite.v1.bak");
+                    if (Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)) {
+                        Files.copy(file, backup);
+                        privateFile(backup);
+                    }
+                    c.setAutoCommit(false);
+                    s.execute("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)");
+                    s.execute("PRAGMA user_version=2");
                     c.commit();
                 }
             }
@@ -229,6 +243,51 @@ public final class WebIdentityStore implements WebIdentities {
             audit(c, "local-console", "identity.revoke", username, "committed");
             return null;
         });
+    }
+
+    @Override
+    public String adminPath() throws IOException {
+        String existing = readSetting(ADMIN_PATH_KEY);
+        if (existing != null) return validateAdminPath(existing);
+        String candidate = pathSecret();
+        return write(c -> {
+            try (var p = c.prepareStatement("INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)")) {
+                p.setString(1, ADMIN_PATH_KEY);
+                p.setString(2, candidate);
+                p.executeUpdate();
+            }
+            String stored = readSetting(c, ADMIN_PATH_KEY);
+            return validateAdminPath(stored);
+        });
+    }
+
+    private String readSetting(String key) throws IOException {
+        try (var c = connect()) {
+            return readSetting(c, key);
+        } catch (SQLException failure) {
+            throw new IOException("WebUI settings unavailable", failure);
+        }
+    }
+
+    private static String readSetting(Connection c, String key) throws SQLException {
+        try (var p = c.prepareStatement("SELECT value FROM settings WHERE key=?")) {
+            p.setString(1, key);
+            try (var r = p.executeQuery()) {
+                return r.next() ? r.getString(1) : null;
+            }
+        }
+    }
+
+    private static String validateAdminPath(String value) throws IOException {
+        if (value == null || !value.matches(ADMIN_PATH_PATTERN))
+            throw new IOException("Invalid WebUI administration path secret");
+        return value;
+    }
+
+    private static String pathSecret() {
+        byte[] b = new byte[24];
+        new SecureRandom().nextBytes(b);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
     }
 
     private static void delete(Connection c, String username) throws SQLException {

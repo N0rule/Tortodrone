@@ -67,6 +67,12 @@ final class ConsoleHelp {
             new Entry("start", "", "start", "Start the stopped game listener.", "start"),
             new Entry("restart", "", "restart", "Restart the game listener and disconnect its clients.", "restart"),
             new Entry("shutdown", "", "shutdown", "Shut down the process after confirmation.", "shutdown"),
+            new Entry(
+                    "webui",
+                    "",
+                    "webui",
+                    "Print the secret WebUI administration URL(s) to this local console only.",
+                    "webui"),
             new Entry("webui", "list", "webui list", "List separate WebUI accounts and roles.", "webui list"),
             new Entry(
                     "webui",
@@ -211,7 +217,7 @@ final class ConsoleHelp {
         lines.add("  help [command] [action]  Show detailed usage and an example.");
         lines.add("  status | backup | stop  Show status, write a database snapshot, or stop the listener.");
         lines.add("  account (alias: ac)     List, create, check, reset or delete accounts; manage GM roles.");
-        lines.add("  webui                   List, create, recover or revoke WebUI accounts.");
+        lines.add("  webui                   Show the secret admin URL or manage WebUI accounts.");
         lines.add("  start | restart | shutdown   Control the game listener or confirm full shutdown.");
         lines.add("  gm                      Toggle or set an account's Game Master role.");
         lines.add("  knight                  List, inspect or delete saved knights.");

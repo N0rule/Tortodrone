@@ -42,4 +42,7 @@ public interface WebIdentities {
 
     /** Local access can recover even after intentionally revoking the last administrator. */
     void revoke(String username) throws IOException;
+
+    /** Persistent URL-safe secret segment for the administration path; never log or audit it. */
+    String adminPath() throws IOException;
 }

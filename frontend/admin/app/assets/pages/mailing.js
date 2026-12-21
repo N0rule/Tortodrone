@@ -21,7 +21,7 @@ import {
 } from '../ui.js';
 import { href } from '../router.js';
 import { DataTable } from '../components/table.js';
-import { toast } from '../components/toast.js';
+import { toast } from '../../../../assets/components/toast.js';
 // Two different confirm shapes: `confirm` takes positional route fields (a gated
 // server action), `confirmAction` takes an options object (a local, irreversible edit).
 // They were imported under one name, so the receipts Clear handed an options object to

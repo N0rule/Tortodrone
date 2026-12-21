@@ -30,6 +30,13 @@ public final class WebIdentityStoreTest {
                     "ranked roles permit their own and lower levels");
             var store = new WebIdentityStore(root);
             check(store.bootstrapAvailable(), "fresh deployment offers setup");
+            String adminPath = store.adminPath();
+            check(
+                    adminPath != null && adminPath.matches("[A-Za-z0-9_-]{32}"),
+                    "secret admin path is URL-safe with at least 128 bits of entropy");
+            check(
+                    new WebIdentityStore(root).adminPath().equals(adminPath),
+                    "secret admin path persists across restart even before setup completes");
             try (var pool = Executors.newFixedThreadPool(2)) {
                 var gate = new CountDownLatch(1);
                 var outcomes = new ArrayList<Future<Boolean>>();
@@ -131,13 +138,45 @@ public final class WebIdentityStoreTest {
                     .toList();
             check(surviving.size() == 1, "last-administrator invariant");
             check(
-                    new WebIdentityStore(root).bootstrapAvailable() == false,
-                    "setup closure survives restart without migration");
+                    new WebIdentityStore(root).bootstrapAvailable() == false
+                            && new WebIdentityStore(root).adminPath().equals(adminPath),
+                    "setup closure and secret admin path survive restart without migration");
             var viaSeam = WebFrontend.identities(root);
             check(
                     viaSeam.list().equals(store.list())
-                            && viaSeam.find(surviving.getFirst().username()).role() == WebIdentities.Role.ADMINISTRATOR,
-                    "local console reaches identities through the server seam");
+                            && viaSeam.find(surviving.getFirst().username()).role() == WebIdentities.Role.ADMINISTRATOR
+                            && viaSeam.adminPath().equals(adminPath),
+                    "local console reaches identities and secret admin path through the server seam");
+            // Ordered schema 1 -> 2 migration backs up the v1 database and generates one persistent admin path.
+            Path legacyDir = root.resolve("v1-upgrade");
+            Files.createDirectories(legacyDir);
+            Path legacyDb = legacyDir.resolve("webui.sqlite");
+            try (var c = DriverManager.getConnection("jdbc:sqlite:" + legacyDb);
+                    var s = c.createStatement()) {
+                s.execute("PRAGMA application_id=1414677591");
+                s.execute("PRAGMA user_version=1");
+                s.execute(
+                        "CREATE TABLE identities(username TEXT PRIMARY KEY,role TEXT NOT NULL,salt BLOB NOT NULL,verifier BLOB NOT NULL,revision INTEGER NOT NULL)");
+                s.execute(
+                        "CREATE TABLE audit(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,outcome TEXT NOT NULL)");
+                s.execute("CREATE TABLE state(id INTEGER PRIMARY KEY CHECK(id=1),setup_completed INTEGER NOT NULL)");
+                s.execute("INSERT INTO state(id,setup_completed) VALUES(1,1)");
+                s.execute(
+                        "INSERT INTO identities(username,role,salt,verifier,revision) VALUES('LegacyAdmin','ADMINISTRATOR',X'0102',X'0304',1)");
+            }
+            var upgraded = new WebIdentityStore(legacyDir);
+            String upgradedPath = upgraded.adminPath();
+            check(
+                    upgradedPath != null
+                            && upgradedPath.matches("[A-Za-z0-9_-]{32}")
+                            && !upgradedPath.equals(adminPath)
+                            && Files.isRegularFile(legacyDir.resolve("webui.sqlite.v1.bak"))
+                            && !upgraded.bootstrapAvailable()
+                            && upgraded.find("LegacyAdmin") != null,
+                    "v1 -> v2 migration backs up database, preserves accounts and creates a secret admin path");
+            check(
+                    new WebIdentityStore(legacyDir).adminPath().equals(upgradedPath),
+                    "upgraded secret admin path stays stable across restarts");
             check(
                     store.audit().stream().anyMatch(e -> e.get("action").equals("identity.bootstrap")),
                     "bootstrap is persistently audited");
