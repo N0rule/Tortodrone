@@ -228,9 +228,9 @@ public final class KnightCombat {
     public int activity() {
         return activity;
     }
-    /** Native Dungeoneer.ATTACK_IMPULSE_APPLIED (128): set while a knockback/dodge
+    /** Native Dungeoneer.ATTACK_IMPULSE_APPLIED (1024): set while a knockback/dodge
      * impulse is still integrating, so clients keep the pushed pose. */
-    public static final int ATTACK_IMPULSE_APPLIED_FLAG = 128;
+    public static final int ATTACK_IMPULSE_APPLIED_FLAG = 1024;
 
     public int flags() {
         return impulseApplied ? ATTACK_IMPULSE_APPLIED_FLAG : 0;

@@ -166,11 +166,11 @@ public final class SceneWeaponsTest {
                 .findFirst()
                 .orElseThrow();
         check(
-                (baseHoming.flags() & 4) != 0 && baseHoming.x() > baseAtOutbound.x(),
+                (baseHoming.flags() & 8) != 0 && baseHoming.x() > baseAtOutbound.x(),
                 "orbital bullet enters return flight toward its current owner");
         weapons.advance(1051, List.of(movedHome));
         check(
-                weapons.actors().stream().allMatch(a -> (a.flags() & 8) != 0),
+                weapons.actors().stream().allMatch(a -> (a.flags() & 16) != 0),
                 "orbital fuse expiry publishes native fizzle flags");
         var random = new FireCatalog.Action(
                 FireCatalog.Kind.RANDOM_EQUAL,

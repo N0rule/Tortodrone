@@ -49,10 +49,10 @@ public final class RespawnLifecycleTest {
                     .id();
             world.advance(removed + 250, List.of());
             world.advance(removed + 2999, List.of());
-            check((world.actor(pad).flags() & 2) == 0, "no premature countdown");
+            check((world.actor(pad).flags() & 4) == 0, "no premature countdown");
             world.advance(removed + 3000, List.of());
             check(
-                    ((world.actor(pad).flags() & 2) != 0) == (warning > 0),
+                    ((world.actor(pad).flags() & 4) != 0) == (warning > 0),
                     "authored warning controls the stock pre-generation transient");
             world.advance(removed + 4999, List.of());
             check(
@@ -62,7 +62,7 @@ public final class RespawnLifecycleTest {
             check(
                     world.actors().size() == 2
                             && world.actor(pad).entity().count() == 2
-                            && (world.actor(pad).flags() & 2) == 0,
+                            && (world.actor(pad).flags() & 4) == 0,
                     "exact deadline creates one pickup and increments the shared native generation counter");
             world.advance(removed + 5100, List.of());
             check(

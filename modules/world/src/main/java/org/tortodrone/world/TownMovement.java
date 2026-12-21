@@ -27,9 +27,9 @@ public final class TownMovement {
     // once the owning client's first input frame reports the finished scene load.
     public static final int LOADING = 1;
     public static final int USE_ITEM = 5, USE_ITEM_MILLIS = 1433;
-    /** Native Mobile.MOVING published actor flag (2): set on the pawn record while
+    /** Native Mobile.MOVING published actor flag (4): set on the pawn record while
      * the server integrates a moving input segment. */
-    public static final int PUBLISHED_MOVING_FLAG = 2;
+    public static final int PUBLISHED_MOVING_FLAG = 4;
     // Stock KnightAdvancer registers the lockbox reveal as a stationary 8250 ms activity.
     public static final int OPEN_BOX = 265, OPEN_BOX_MILLIS = 8250;
     public static final int ANIMATED_ITEM = 267;

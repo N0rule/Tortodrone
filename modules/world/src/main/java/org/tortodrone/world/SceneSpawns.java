@@ -229,7 +229,7 @@ final class SceneSpawns {
         scene.spawn(pad.binding, pad.spec.child(), pad, stamp);
         pad.count++;
         pad.nextGeneration = 0;
-        pad.flags &= ~2;
+        pad.flags &= ~4;
     }
     /**
      * Spawn catalogue-backed monsters for an authorized administrator. The complete request is
@@ -319,6 +319,11 @@ final class SceneSpawns {
             var binding = new SceneContent.Entry("spawn:" + next, origin.x(), origin.y(), origin.rotation(), spec);
             var entity = new SceneEntity(next++, stamp, binding, spec, null, scene.content());
             entity.scriptSource = source;
+            // A signal-triggered spawn inherits the handler's signal name for a scripted
+            // actor whose activation handler names it (Crash Site's end-knights squad).
+            String signal = scene.actions().activeSignal();
+            if (entity.script != null && !signal.isEmpty() && signal.equals(spec.text("script.activate-signal", "")))
+                entity.scriptActivated = true;
             if (actor.activate() && spec.integer("activate-time", 0) > 0) entity.activity = 3;
             staged.add(entity);
         }

@@ -185,7 +185,7 @@ public final class TownMovementTest {
         future.advance(150, 1050);
         check(future.x() == 0 && future.flags() == 0 && future.rotation() == 0, "future input not applied early");
         future.advance(200, 1100);
-        check(future.x() == 0 && future.flags() == 2 && future.rotation() == 1.5f, "input applies when due");
+        check(future.x() == 0 && future.flags() == 4 && future.rotation() == 1.5f, "input applies when due");
         future.advance(225, 1125);
         check(Math.abs(future.x() - .125f) < .00001, "partial tick uses elapsed scene time");
         check(future.accept(250, 0, 0, 0, 225, 1125), "future stop enqueued");
@@ -234,7 +234,7 @@ public final class TownMovementTest {
         check(
                 inventory.activity() == 0
                         && inventory.activityStarted() == 1139
-                        && inventory.flags() == 2
+                        && inventory.flags() == 4
                         && Math.abs(inventory.x() - .25f) < .00001,
                 "walking resumes at the exact closing deadline within a tick");
         inventory.resetInput(1200);
@@ -266,7 +266,7 @@ public final class TownMovementTest {
         check(peaceful.accept(150, 1, 0, 1 | 4 | 8 | 16 | 32, 150, 1050), "move with combat bits accepted");
         peaceful.advance(200, 1100);
         check(
-                peaceful.activity() == 0 && peaceful.flags() == 2 && Math.abs(peaceful.x() - .25f) < .00001,
+                peaceful.activity() == 0 && peaceful.flags() == 4 && Math.abs(peaceful.x() - .25f) < .00001,
                 "combat bits neither block walking nor become actor flags");
         var seated = movement();
         seated.resetInput(100);
@@ -313,7 +313,7 @@ public final class TownMovementTest {
         for (int time = 1100; time <= 1600; time += 100) {
             check(animated.accept(time, 0, 0, 1, time, time), "movement frame during emote");
             animated.advance(time, time);
-            check(animated.activity() == 9 && animated.flags() == 2, "movement and emote coexist before deadline");
+            check(animated.activity() == 9 && animated.flags() == 4, "movement and emote coexist before deadline");
         }
         animated.advance(1699, 1699);
         check(animated.activity() == 9, "timed activity persists until its exact deadline");
@@ -321,7 +321,7 @@ public final class TownMovementTest {
         check(
                 animated.activity() == 0
                         && animated.activityStarted() == 1700
-                        && animated.flags() == 2
+                        && animated.flags() == 4
                         && Math.abs(animated.x() - 3.5f) < .0001,
                 "timed activity ends exactly and movement integrates across deadline");
         var sleep = movement();
@@ -336,7 +336,7 @@ public final class TownMovementTest {
         check(
                 sleep.activity() == 0
                         && sleep.activityStarted() == 2000
-                        && sleep.flags() == 2
+                        && sleep.flags() == 4
                         && Math.abs(sleep.x() - .25f) < .0001,
                 "Sleep without end animation clears to idle on movement");
         var textEmote = movement();

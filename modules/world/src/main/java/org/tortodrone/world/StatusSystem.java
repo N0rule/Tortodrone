@@ -19,7 +19,7 @@ final class StatusSystem {
         entity.status.advance(
                 stamp,
                 (int) (elapsed * 1000),
-                (entity.flags & 2) != 0,
+                (entity.flags & 4) != 0,
                 amount -> {
                     if (entity.health > 0) scene.hurtForCombat(entity, (float) amount, stamp, false, false);
                 },

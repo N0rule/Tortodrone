@@ -153,7 +153,7 @@ public final class SceneSignalCounterTest {
                 .findFirst()
                 .orElseThrow();
         check(
-                (actor.flags() & 6) == 6 && actor.entity().stateEntered() == now + 1000 && !scene.walkable(3, 0, 219),
+                (actor.flags() & 12) == 12 && actor.entity().stateEntered() == now + 1000 && !scene.walkable(3, 0, 219),
                 "second switch publishes open transition at its timestamp while animation still blocks");
         scene.advance(now + 1101, List.of());
         check(

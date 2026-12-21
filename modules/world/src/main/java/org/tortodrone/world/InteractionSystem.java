@@ -146,8 +146,8 @@ final class InteractionSystem {
             if ((key
                             ? e.kind.equals("Door")
                                     && e.spec.text("door-lock", "").equals("gold")
-                                    && (e.flags & 2) == 0
-                            : e.interactive || SceneEntities.liftKind(e.kind) && (e.flags & 6) == 0)
+                                    && (e.flags & 4) == 0
+                            : e.interactive || SceneEntities.liftKind(e.kind) && (e.flags & 12) == 0)
                     && e.destroyed == Integer.MAX_VALUE) {
                 float ox = e.spec.number("interaction-offset-x", .7f), oy = e.spec.number("interaction-offset-y", 0);
                 float px = x + ox * c - oy * s, py = y + ox * s + oy * c;

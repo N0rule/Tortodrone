@@ -255,7 +255,11 @@ public final class GameplayCompatibility {
         var delta = (SceneDeltaEvent) ((EventNotification) in.ql()).yn();
         pawn = (com.threerings.projectx.dungeon.data.actor.Dungeoneer) delta.afe()[0].apply(pawn);
         Harness.check(
-                !pawn.bT(64) && pawn.bT(1) && pawn.tG().x == 4 && pawn.NX() == null && pawn.NY() == null,
+                !pawn.bT(com.threerings.projectx.dungeon.data.actor.Dungeoneer.INVULNERABLE)
+                        && pawn.bT(com.threerings.tudey.data.actor.Actor.WARP)
+                        && pawn.tG().x == 4
+                        && pawn.NX() == null
+                        && pawn.NY() == null,
                 "delta ends blinking, warps position and clears stale interaction");
         apply(in, player);
         var dialog = (com.threerings.projectx.data.ConversationDialogInfo) player.sceneDialog;

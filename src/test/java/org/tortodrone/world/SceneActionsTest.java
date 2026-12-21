@@ -106,7 +106,7 @@ public final class SceneActionsTest {
                 .filter(a -> a.entity().kind().equals("Door"))
                 .findFirst()
                 .orElseThrow();
-        check((opened.flags() & 6) == 6, "door publishes OPEN and TRANSITION flags at the scheduled time");
+        check((opened.flags() & 12) == 12, "door publishes OPEN and TRANSITION flags at the scheduled time");
         scene.advance(time + 5201, List.of());
         check(scene.walkable(3, 0, 219), "native transition completion releases collision");
         isolated.advance(time + 10000, List.of());

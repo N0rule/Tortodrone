@@ -56,6 +56,10 @@ public final class SceneMovementScriptTest {
             check(
                     x >= previous && x - previous <= .101f,
                     "script uses normal speed/collision integration, never a goal teleport");
+            if (x > previous)
+                check(
+                        (world.actors().getFirst().flags() & 4) != 0,
+                        "moving scripted NPCs publish the current client's MOVING flag (4)");
             previous = x;
         }
         var end = world.actors().getFirst();
@@ -63,7 +67,7 @@ public final class SceneMovementScriptTest {
                 end.x() == 3
                         && end.y() == 0
                         && Math.abs(end.rotation() - Math.PI / 2) < .0001
-                        && (end.flags() & 2) == 0,
+                        && (end.flags() & 4) == 0,
                 "native wait, tagged move, exact legal arrival and final rotation complete");
         check(peer.actors().getFirst().x() == 0, "script state belongs to its own scene");
         fields.put("collision-mask", "1");

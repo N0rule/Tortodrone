@@ -279,7 +279,7 @@ final class SceneEntity {
             state = 99; // Installed native TerritoryProp constructor's neutral colorId.
         }
         if (kind.equals("Switch")) {
-            flags |= 2; // Native Switch constructor's START flag, including help bubbles.
+            flags |= 4; // Native Switch constructor's START flag (4), including help bubbles.
             int startup = spec.integer("startup-state", 0);
             if (startup != 0) {
                 // Authored native Startup State: the placeable's Startup handler signals
@@ -288,10 +288,10 @@ final class SceneEntity {
                 if (startup < 0 || startup >= spec.integer("switch-states", 0))
                     throw new IllegalArgumentException("Invalid native switch startup state");
                 state = startup;
-                flags &= ~2;
+                flags &= ~4;
             }
         }
-        if (spec.flag("start-open", false)) flags |= 2;
+        if (spec.flag("start-open", false)) flags |= 4;
         cycle = spec.text("cycle", "");
         int split = cycle.lastIndexOf('|');
         if (split >= 0) cycle = cycle.substring(split + 1);

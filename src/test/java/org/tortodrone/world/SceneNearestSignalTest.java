@@ -152,7 +152,7 @@ public final class SceneNearestSignalTest {
     private static Set<String> opened(SceneEntities scene) {
         var result = new HashSet<String>();
         for (var actor : scene.actors())
-            if (actor.entity() != null && actor.entity().kind().equals("Door") && (actor.flags() & 2) != 0)
+            if (actor.entity() != null && actor.entity().kind().equals("Door") && (actor.flags() & 4) != 0)
                 result.add(actor.entity().key());
         return result;
     }

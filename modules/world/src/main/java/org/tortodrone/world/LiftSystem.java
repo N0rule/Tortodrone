@@ -55,7 +55,7 @@ final class LiftSystem {
         e.carrier = 0;
         e.owner = player.id();
         e.ownerOid = player.clientOid();
-        e.flags = e.flags & ~4 | 2;
+        e.flags = e.flags & ~8 | 4;
         e.faction = player.id();
         e.excluded = new int[0];
         e.x = player.x();
@@ -80,7 +80,7 @@ final class LiftSystem {
                 ? scene.entity(prompt.actorId())
                 : null;
         e.carrier = 0;
-        e.flags &= ~6;
+        e.flags &= ~12;
         float distance = (ScenePortals.PAWN_RADIUS + e.spec.number("radius", 0)) * 1.01f;
         var target = snapTarget(e, player);
         float x = target == null ? player.x() + (float) Math.cos(player.rotation()) * distance : target.x;
@@ -101,7 +101,7 @@ final class LiftSystem {
         if (unlock != null
                 && unlock.kind.equals("Door")
                 && unlock.spec.text("door-lock", "").equals("gold")
-                && (unlock.flags & 2) == 0) {
+                && (unlock.flags & 4) == 0) {
             scene.entitySignal(unlock, "open", stamp);
             e.destroyed = stamp;
             e.scriptDestroyed = true;
@@ -115,7 +115,7 @@ final class LiftSystem {
         for (var e : List.copyOf(scene.entityValues()))
             if (e.carrier == player) {
                 e.carrier = 0;
-                e.flags &= ~6;
+                e.flags &= ~12;
                 if (e.vial != null) e.destroyed = stamp;
             }
     }
@@ -132,7 +132,7 @@ final class LiftSystem {
                 }
             return;
         }
-        if ((e.flags & 2) == 0) return;
+        if ((e.flags & 4) == 0) return;
         float distance = e.speed * elapsed;
         boolean collided = false;
         int steps = Math.max(1, (int) Math.ceil(Math.abs(distance) / .1f));
@@ -168,7 +168,7 @@ final class LiftSystem {
     }
 
     private void land(SceneEntity e, int stamp) {
-        e.flags &= ~2;
+        e.flags &= ~4;
         scene.potLand(e, stamp);
         String graph = e.vial == null ? e.spec.text("land-action", "") : e.vial.text("use-action", "");
         if (!graph.isBlank())

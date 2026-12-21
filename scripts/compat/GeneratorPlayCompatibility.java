@@ -506,7 +506,7 @@ public final class GeneratorPlayCompatibility {
         boolean done(ActorState own, Target target) {
             if (target.actor() == null) return Math.hypot(target.x() - own.x(), target.y() - own.y()) < .25;
             var kind = target.kind();
-            if (kind.equals("Door")) return (target.actor().flags() & 2) != 0;
+            if (kind.equals("Door")) return (target.actor().flags() & 4) != 0;
             if (kind.equals("DungeonLift")) return own.sceneKnight().lift() == target.id();
             if (kind.equals("Switch"))
                 return target.actor().entity().state() != 0
@@ -612,7 +612,7 @@ public final class GeneratorPlayCompatibility {
                 if (obstacle.id() != target.id()
                         && obstacle.entity() != null
                         && obstacle.entity().destroyed() == Integer.MAX_VALUE
-                        && !(obstacle.entity().kind().equals("Door") && (obstacle.flags() & 6) == 2)) {
+                        && !(obstacle.entity().kind().equals("Door") && (obstacle.flags() & 12) == 4)) {
                     var spec =
                             place.simulation().interactionSource(obstacle.id()).specification();
                     if (spec == null || (spec.integer("collision-flags", 0) & 137) == 0) continue;

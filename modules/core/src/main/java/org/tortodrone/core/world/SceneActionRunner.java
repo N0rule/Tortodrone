@@ -93,7 +93,7 @@ final class SceneActionRunner {
 
     private record Compiled(SceneActions.Rule rule, State state) {}
 
-    private record Pending(long due, long order, Node node, String source, String activator) {}
+    private record Pending(long due, long order, Node node, String source, String activator, String signal) {}
 
     private static final int MAX_PENDING = 4096, MAX_PER_TICK = 1024;
 
@@ -114,6 +114,7 @@ final class SceneActionRunner {
     private int activeSources;
     private boolean closed, advanced;
     private int lastAdvanced;
+    private String activeSignal = "";
 
     private SceneActions.TargetResolution targetResolution = (target, stamp, source, activator) -> List.of();
     private SceneActions.SourceSignals sourceSignals = (name, stamp, source) -> false;
@@ -257,7 +258,7 @@ final class SceneActionRunner {
                     || !rule.name().equals(name)
                     || receiver != null && !rule.source().equals(receiver)) continue;
             if (rule.event().equals("signal")) {
-                enqueue(state.root, stamp, rule.source(), source);
+                enqueue(state.root, stamp, rule.source(), source, rule.name());
                 continue;
             }
             boolean already = state.active.containsKey(source);
@@ -267,7 +268,8 @@ final class SceneActionRunner {
             }
             if (!already) activeSources++;
             state.active.put(source, true);
-            if (!already && rule.event().equals("signal-start")) enqueue(state.root, stamp, rule.source(), source);
+            if (!already && rule.event().equals("signal-start"))
+                enqueue(state.root, stamp, rule.source(), source, rule.name());
         }
     }
     /** Signal(Source) addresses each of the receiver's handlers once, regardless of tag aliases. */
@@ -282,7 +284,7 @@ final class SceneActionRunner {
                     || !rule.source().equals(receiver)
                     || !rule.name().equals(name)) continue;
             if (rule.event().equals("signal")) {
-                enqueue(state.root, stamp, rule.source(), source);
+                enqueue(state.root, stamp, rule.source(), source, rule.name());
                 continue;
             }
             boolean already = state.active.containsKey(source);
@@ -292,7 +294,8 @@ final class SceneActionRunner {
             }
             if (!already) activeSources++;
             state.active.put(source, true);
-            if (!already && rule.event().equals("signal-start")) enqueue(state.root, stamp, rule.source(), source);
+            if (!already && rule.event().equals("signal-start"))
+                enqueue(state.root, stamp, rule.source(), source, rule.name());
         }
     }
     /** Equal-time actions retain authored order; overdue work executes on the current scene tick. */
@@ -323,8 +326,18 @@ final class SceneActionRunner {
     private void drain(int stamp, int[] budget) {
         while (!pending.isEmpty() && pending.peek().due() <= stamp && budget[0] > 0) {
             var task = pending.remove();
-            execute(task.node(), stamp, task.source(), task.activator(), budget);
+            activeSignal = task.signal();
+            try {
+                execute(task.node(), stamp, task.source(), task.activator(), budget);
+            } finally {
+                activeSignal = "";
+            }
         }
+    }
+
+    /** The signal name whose handler spawned the currently executing action, or empty. */
+    String activeSignal() {
+        return activeSignal;
     }
 
     private boolean execute(Node node, long due, String source, String activator, int[] budget) {
@@ -385,11 +398,13 @@ final class SceneActionRunner {
                             node,
                             Math.addExact(due, Math.max(0, timer.interval() + timer.offset())),
                             source,
-                            activator);
+                            activator,
+                            activeSignal);
                 }
                 boolean success = execute(node.children.getFirst(), due, source, activator, budget);
                 if (timer.limit() == 0 || --node.remaining > 0)
-                    success = enqueue(node, Math.addExact(due, timer.interval()), source, activator) && success;
+                    success = enqueue(node, Math.addExact(due, timer.interval()), source, activator, activeSignal)
+                            && success;
                 yield success;
             }
             case SourceEffect effect -> effects.apply(effect, Math.toIntExact(due), source);
@@ -432,7 +447,8 @@ final class SceneActionRunner {
                                                         + random.nextInt(delay.variance() * 2)
                                                         - delay.variance())),
                         source,
-                        activator);
+                        activator,
+                        activeSignal);
             case Sequence sequence -> {
                 boolean success = true;
                 for (var child : node.children)
@@ -467,11 +483,15 @@ final class SceneActionRunner {
     }
 
     private boolean enqueue(Node node, long due, String source, String activator) {
+        return enqueue(node, due, source, activator, "");
+    }
+
+    private boolean enqueue(Node node, long due, String source, String activator, String signal) {
         if (closed || pending.size() >= MAX_PENDING || due > Integer.MAX_VALUE) {
             rejected++;
             return false;
         }
-        pending.add(new Pending(due, order++, node, source, activator));
+        pending.add(new Pending(due, order++, node, source, activator, signal));
         return true;
     }
 

@@ -830,6 +830,10 @@ public final class SceneActions {
     public void signalSource(String receiver, String name, int stamp, String source) {
         runner.signalSource(receiver, name, stamp, source);
     }
+    /** The triggering signal name while a signal handler action is executing, or empty. */
+    public String activeSignal() {
+        return runner.activeSignal();
+    }
     /** Equal-time actions retain authored order; overdue work executes on the current scene tick. */
     public void advance(int stamp) {
         runner.advance(stamp);

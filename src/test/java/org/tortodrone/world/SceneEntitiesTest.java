@@ -476,7 +476,7 @@ public final class SceneEntitiesTest {
         world.advance(stamp, List.of(dead));
         check(
                 world.actor(cube.id()).activity() == 0
-                        && (world.actor(cube.id()).flags() & 16) == 0,
+                        && (world.actor(cube.id()).flags() & 32) == 0,
                 "cube ignores defeated knights");
         var live = new ActorState(219, 1001, "Fixture", 256, stamp, 6, -12.5f, 0, 0, 0, 0, stamp, model, false);
         world.advance(stamp + 50, List.of(live));
@@ -591,7 +591,7 @@ public final class SceneEntitiesTest {
         if (clear) {
             check(!map.collision().walkableSegment(x, y, x - .6f, y), "regression crosses pawn-only static collision");
             check(
-                    lift != null && (lift.flags() & 2) != 0 && Math.abs(lift.x() - (x - .6f)) < .001,
+                    lift != null && (lift.flags() & 4) != 0 && Math.abs(lift.x() - (x - .6f)) < .001,
                     "native thrown mask admits flight through pawn-only blockers");
             check(lift.entity().lift().faction() == 219, "throw retains owning actor faction");
         } else check(lift == null, "native thrown blockers still shatter a vial");

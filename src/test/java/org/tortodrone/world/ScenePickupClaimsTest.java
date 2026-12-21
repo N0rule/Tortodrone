@@ -52,11 +52,11 @@ public final class ScenePickupClaimsTest {
         int birth = expiring.actors().getFirst().created();
         expiring.advance(birth + 4999, List.of());
         check(
-                expiring.actors().stream().allMatch(x -> (x.flags() & 2) == 0),
+                expiring.actors().stream().allMatch(x -> (x.flags() & 4) == 0),
                 "pickup is steady before its last five seconds");
         expiring.advance(birth + 5001, List.of());
         check(
-                expiring.actors().stream().allMatch(x -> (x.flags() & 2) != 0),
+                expiring.actors().stream().allMatch(x -> (x.flags() & 4) != 0),
                 "native pickup flag starts the original expiry blinking");
         expiring.advance(birth + 10001, List.of());
         check(

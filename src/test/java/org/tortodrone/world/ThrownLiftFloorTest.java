@@ -75,7 +75,7 @@ public final class ThrownLiftFloorTest {
         check(
                 Math.abs(liftZ(world, "raised") - floor) < 1e-4,
                 "the landed lift rests on the raised floor at z=" + liftZ(world, "raised"));
-        check((flags(world, "raised") & 2) == 0, "the landed lift stops flying instead of sinking through the layer");
+        check((flags(world, "raised") & 4) == 0, "the landed lift stops flying instead of sinking through the layer");
     }
 
     /** A layer at elevation zero keeps the authored one-unit launch, so nothing regresses. */

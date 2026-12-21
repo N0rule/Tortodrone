@@ -131,9 +131,9 @@ final class SceneShots {
                     fizzle,
                     orbit);
             int flags = spec.flags()
-                    | (spec.nativeType().equals("BULLET") ? 2 : 0)
-                    | (fizzle ? (orbit == null ? 4 : 8) : 0)
-                    | (returning ? 4 : 0);
+                    | (spec.nativeType().equals("BULLET") ? 4 : 0)
+                    | (fizzle ? (orbit == null ? 8 : 16) : 0)
+                    | (returning ? 8 : 0);
             return new ActorState(
                     id,
                     source.ownerOid,

@@ -1715,7 +1715,8 @@ public final class CombatRenderingCheck {
         if (now - exploreRocketAt > 45_000_000_000L) {
             var states = authoritative.values().stream()
                     .filter(a -> a.PF() != null && ROCKET_BLOCK.equals(a.PF().getName()))
-                    .map(a -> a.vP() + "@" + a.tQ() + "=" + a.bT(2))
+                    .map(a -> a.vP() + "@" + a.tQ() + "="
+                            + a.bT(com.threerings.projectx.dungeon.data.actor.Block.VANISHED))
                     .toList();
             throw new AssertionError("no rocket reached the client; knight at " + own.tQ() + " blocks " + states);
         }
@@ -2018,7 +2019,7 @@ public final class CombatRenderingCheck {
             }
             if (actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
                     && monster.amQ() >= 4
-                    && actor.bT(16)
+                    && actor.bT(com.threerings.projectx.dungeon.data.actor.Monster.TARGETED)
                     && actor.PF()
                             .getName()
                             .startsWith("Character/Scripted/Missions/Tutorial/Crashsite/Mini Boss/Knights/")) {
@@ -2272,7 +2273,8 @@ public final class CombatRenderingCheck {
                             || (spec.integer("collision-flags", 0) & mask) == 0
                             || spec.text("damage-action", "").equals("destroy")
                             || Set.of("TimedBlock", "StoneBlock").contains(spec.text("kind", ""))
-                            || spec.text("kind", "").equals("Door") && obstacle.bT(2)) continue;
+                            || spec.text("kind", "").equals("Door")
+                                    && obstacle.bT(com.threerings.projectx.dungeon.data.actor.Door.OPEN)) continue;
                     float sx = obstacle.tQ().x, sy = obstacle.tQ().y, sh = obstacle.tR();
                     // A scripted reposition can leave the knight overlapping a door or a
                     // helper's footprint. Ignore anything already covering the pawn so
@@ -3441,7 +3443,7 @@ public final class CombatRenderingCheck {
                     if (actor.vP() == vialLiftActor
                             && actor instanceof com.threerings.projectx.dungeon.data.actor.DungeonLift
                             && actor.PF().getName().equals("Dynamic/Lift Objects/Throwing Vial")
-                            && actor.bT(2)
+                            && actor.bT(com.threerings.tudey.data.actor.Mobile.MOVING)
                             && field(actor, "_faction").getInt(actor) == app.Dp().pawnId) {
                         thrown = actor;
                         break;
@@ -4254,7 +4256,8 @@ public final class CombatRenderingCheck {
         }
         if (now - started > 25_000_000_000L)
             throw new AssertionError("Arsenal/blink timeout: prompt=" + own.OA() + " policy=" + app.Dp().equipPolicy
-                    + " flags=" + own.bT(64) + " visible=" + blinkVisible + " hidden=" + blinkHidden + " position="
+                    + " flags=" + own.bT(com.threerings.projectx.dungeon.data.actor.Dungeoneer.INVULNERABLE)
+                    + " visible=" + blinkVisible + " hidden=" + blinkHidden + " position="
                     + own.tQ());
         if (stage == 2) {
             if (arsenalStationOnly && now - started < 1_000_000_000L)
@@ -4945,7 +4948,7 @@ public final class CombatRenderingCheck {
                     if (actor == boss || !(actor instanceof com.threerings.projectx.dungeon.data.actor.Monster monster))
                         continue;
                     if (monster.amQ() < 4
-                            || !actor.bT(16)
+                            || !actor.bT(com.threerings.projectx.dungeon.data.actor.Monster.TARGETED)
                             || !actor.PF()
                                     .getName()
                                     .startsWith("Character/Scripted/Missions/Tutorial/Crashsite/Mini Boss/Knights/"))
@@ -5122,7 +5125,9 @@ public final class CombatRenderingCheck {
         String hazardConfig = "Bomb/Monster/" + (hazardRound % 2 == 0 ? "ScorcherTorch" : "Oil Slick");
         if (stage == 70) {
             var pot = authoritative.values().stream()
-                    .filter(a -> a.PF().getName().equals(potConfig) && !a.bT(2) && !a.bT(4))
+                    .filter(a -> a.PF().getName().equals(potConfig)
+                            && !a.bT(com.threerings.projectx.data.actor.Lift.LIFTED)
+                            && !a.bT(com.threerings.tudey.data.actor.Mobile.MOVING))
                     .findFirst()
                     .orElse(null);
             if (pot == null) {

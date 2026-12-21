@@ -797,11 +797,11 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     public boolean carry(int id, ActorState player, int stamp) {
         var e = entities.get(id);
-        if (e == null || !liftKind(e.kind) || e.destroyed != Integer.MAX_VALUE || (e.flags & 6) != 0) return false;
+        if (e == null || !liftKind(e.kind) || e.destroyed != Integer.MAX_VALUE || (e.flags & 12) != 0) return false;
         e.carrier = e.owner = player.id();
         e.ownerOid = player.clientOid();
         e.dropPoint = null;
-        e.flags |= 4;
+        e.flags |= 8;
         return true;
     }
 
@@ -1121,7 +1121,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
     static final float ROUNDHOUSE_MEDIUM_RADIUS = 1.5f;
 
     void scriptedProgram(SceneEntity e, int stamp, float elapsed) {
-        e.flags &= ~2;
+        e.flags &= ~4;
         if (e.scriptStep >= e.program.steps().size()) return;
         var step = e.program.steps().get(e.scriptStep);
         boolean starting = e.scriptStarted == Integer.MIN_VALUE;

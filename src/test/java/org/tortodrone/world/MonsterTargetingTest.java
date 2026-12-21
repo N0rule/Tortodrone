@@ -144,7 +144,7 @@ public final class MonsterTargetingTest {
                 219);
         world.advance(4050, List.of(knight));
         check(
-                (world.actors().getFirst().flags() & 16) == 0,
+                (world.actors().getFirst().flags() & 32) == 0,
                 "a genuinely killed hostile is released while friendly actors remain alive");
         var peaceful =
                 new SceneEntities(new SceneContent(List.of(helper, friend), Map.of()), SceneWeaponsTest.openTerrain());
@@ -152,7 +152,7 @@ public final class MonsterTargetingTest {
         peaceful.attacks((actor, action) -> refused.add(actor));
         for (int stamp = 1000; stamp < 4000; stamp += 50) peaceful.advance(stamp, List.of(knight));
         check(
-                refused.isEmpty() && (peaceful.actors().getFirst().flags() & 16) == 0,
+                refused.isEmpty() && (peaceful.actors().getFirst().flags() & 32) == 0,
                 "no hostile monster means no invented player/friendly target");
         f.putAll(Map.of(
                 "follow.kind",
@@ -173,7 +173,7 @@ public final class MonsterTargetingTest {
         check(
                 follower.actors().getFirst().x() >= 2
                         && follower.actors().getFirst().x() < 4
-                        && (follower.actors().getFirst().flags() & 16) == 0,
+                        && (follower.actors().getFirst().flags() & 32) == 0,
                 "victimless helper follows its scene member at native evaluations and stops within three center units");
         var remote = new SceneEntities(
                 new SceneContent(

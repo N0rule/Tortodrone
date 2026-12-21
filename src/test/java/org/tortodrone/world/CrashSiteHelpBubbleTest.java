@@ -56,7 +56,7 @@ public final class CrashSiteHelpBubbleTest {
     private static Set<String> visible(SceneEntities entities) {
         var result = new HashSet<String>();
         for (var actor : entities.actors())
-            if (actor.config().name().equals(BUBBLE) && actor.entity().state() == 0 && (actor.flags() & 2) != 0)
+            if (actor.config().name().equals(BUBBLE) && actor.entity().state() == 0 && (actor.flags() & 4) != 0)
                 result.add(String.valueOf(actor.config().arguments().get("Message")));
         return result;
     }

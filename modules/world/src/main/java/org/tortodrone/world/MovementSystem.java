@@ -50,7 +50,7 @@ final class MovementSystem {
                 if (obstacle == mover
                         || obstacle.destroyed != Integer.MAX_VALUE
                         || obstacle.carrier != 0
-                        || obstacle.kind.equals("Door") && (obstacle.flags & 6) == 2
+                        || obstacle.kind.equals("Door") && (obstacle.flags & 12) == 4
                         || (obstacle.collisionFlags & mask) == 0) continue;
                 if (mover.shape != null && obstacle.shape != null
                         ? SceneCollision.overlaps(
@@ -118,7 +118,7 @@ final class MovementSystem {
                     && obstacle.destroyed == Integer.MAX_VALUE
                     && obstacle.carrier == 0
                     && (obstacle.collisionFlags & mask) != 0
-                    && !(obstacle.kind.equals("Door") && (obstacle.flags & 6) == 2))
+                    && !(obstacle.kind.equals("Door") && (obstacle.flags & 12) == 4))
                 for (int i = 1; i <= steps; i++) {
                     float px = x + (tx - x) * i / steps, py = y + (ty - y) * i / steps;
                     if (mover.shape != null && obstacle.shape != null
@@ -154,7 +154,7 @@ final class MovementSystem {
                 ty = e.scriptGoal.y(),
                 speed = e.speed * e.status.state().modifiers().speed();
         if (Math.hypot(tx - e.x, ty - e.y) <= speed * elapsed) {
-            moveEntity(e, tx, ty);
+            if (moveEntity(e, tx, ty)) e.flags |= 4;
             if (Math.hypot(tx - e.x, ty - e.y) < .0001) {
                 e.path = List.of();
                 return true;
@@ -204,7 +204,7 @@ final class MovementSystem {
         if (!scriptRotate(e, angle, elapsed, turnRate)) return false;
         float distance = (float) Math.hypot(point.x() - e.x, point.y() - e.y),
                 step = Math.min(distance, speed * elapsed);
-        if (moveEntity(e, e.x + (float) Math.cos(angle) * step, e.y + (float) Math.sin(angle) * step)) e.flags |= 2;
+        if (moveEntity(e, e.x + (float) Math.cos(angle) * step, e.y + (float) Math.sin(angle) * step)) e.flags |= 4;
         else {
             e.path = List.of();
             e.nextPath = stamp + 250;
@@ -225,7 +225,7 @@ final class MovementSystem {
     }
 
     void scriptedMovement(SceneEntity e, int stamp, float elapsed) {
-        e.flags &= ~2;
+        e.flags &= ~4;
         if (e.scriptStep >= 4) return;
         if (e.scriptStep == 0) {
             if (!e.spec.text("script.activate-signal", "").isEmpty() && !e.scriptActivated) return;
@@ -261,7 +261,7 @@ final class MovementSystem {
             // A full-circle uniform turn has the same law around any reflection base.
             e.wanderRotation = (float) (scene.random().nextDouble() * 2 * Math.PI - Math.PI);
             e.wanderPhase = 1;
-            e.flags &= ~2;
+            e.flags &= ~4;
         }
         if (e.wanderPhase == 1) {
             if (!e.status.state().modifiers().canRotate()) return;
@@ -275,9 +275,9 @@ final class MovementSystem {
         }
         float step = e.speed * e.status.state().modifiers().speed() * elapsed;
         if (moveEntity(e, e.x + (float) Math.cos(e.direction) * step, e.y + (float) Math.sin(e.direction) * step))
-            e.flags |= 2;
+            e.flags |= 4;
         else {
-            e.flags &= ~2;
+            e.flags &= ~4;
             e.wanderPhase = 0;
         }
     }
@@ -332,7 +332,7 @@ final class MovementSystem {
         float walk = Math.min(
                 (float) Math.hypot(tx - e.x, ty - e.y),
                 e.speed * e.status.state().modifiers().speed() * elapsed);
-        if (moveEntity(e, e.x + (float) Math.cos(angle) * walk, e.y + (float) Math.sin(angle) * walk)) e.flags |= 2;
+        if (moveEntity(e, e.x + (float) Math.cos(angle) * walk, e.y + (float) Math.sin(angle) * walk)) e.flags |= 4;
         else {
             e.path = List.of();
         }
@@ -344,14 +344,14 @@ final class MovementSystem {
         e.target = 0;
         e.targetMode = null;
         e.targetModeUpdate = false;
-        e.flags &= ~18;
+        e.flags &= ~36;
         float dx = e.homeX - e.x, dy = e.homeY - e.y, distance = (float) Math.hypot(dx, dy);
         if (distance <= .25f) {
             e.returning = false;
             e.band = SceneMonsterBand.DORMANT;
             e.nextThink = stamp;
             e.path = List.of();
-            e.flags &= ~2;
+            e.flags &= ~4;
             return;
         }
         if (e.leashHeal > 0 && e.health > 0 && e.health < e.maximumHealth)
@@ -387,8 +387,8 @@ final class MovementSystem {
                 (float) Math.hypot(tx - e.x, ty - e.y),
                 e.speed * e.status.state().modifiers().speed() * elapsed);
         if (moveEntity(e, e.x + (float) Math.cos(e.direction) * step, e.y + (float) Math.sin(e.direction) * step))
-            e.flags |= 2;
-        else e.flags &= ~2;
+            e.flags |= 4;
+        else e.flags &= ~4;
     }
 
     void advanceImpulse(SceneEntity e, int stamp) {

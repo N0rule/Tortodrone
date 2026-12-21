@@ -116,18 +116,18 @@ public final class MovementCollisionTest {
         movement.accept(1000, 0, 0, 4, 1000, 1000, 1000);
         movement.advance(1100, 1100);
         check(
-                (movement.flags() & 128) != 0 && combat.state().impulse() != null,
+                (movement.flags() & 1024) != 0 && combat.state().impulse() != null,
                 "lunge publishes native ATTACK_IMPULSE_APPLIED alongside its impulse");
         movement.accept(1100, 0, 0, 0, 1100, 1100, 1100);
         movement.advance(1250, 1250);
         check(
-                (movement.flags() & 128) != 0 && combat.state().impulse() == null,
+                (movement.flags() & 1024) != 0 && combat.state().impulse() == null,
                 "completed impulse keeps its guard until the attack ends");
         movement.advance(1500, 1500);
-        check((movement.flags() & 128) == 0, "idle clears the lunge guard");
+        check((movement.flags() & 1024) == 0, "idle clears the lunge guard");
         combat.reset(2000);
         combat.input(1024, 2000, 2000, 0, 0, true);
-        check((movement.flags() & 128) != 0, "dodge also carries the native impulse guard");
+        check((movement.flags() & 1024) != 0, "dodge also carries the native impulse guard");
     }
 
     private static void walk(TownMovement movement, int start, float direction, int duration) {

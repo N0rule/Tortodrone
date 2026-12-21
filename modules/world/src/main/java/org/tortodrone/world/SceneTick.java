@@ -69,11 +69,11 @@ final class SceneTick {
             // Native PickupLogic flashes expiring pickups during their last five seconds.
             if (e.kind.equals("Pickup")
                     && e.spec.integer("lifespan", 0) > 0
-                    && stamp - e.created > e.spec.integer("lifespan", 0) - 5000) e.flags |= 2;
+                    && stamp - e.created > e.spec.integer("lifespan", 0) - 5000) e.flags |= 4;
             if (e.kind.equals("Generator") && e.nextGeneration > 0) {
-                e.flags = stamp + e.spec.integer("warning", 0) >= e.nextGeneration ? 2 : 0;
+                e.flags = stamp + e.spec.integer("warning", 0) >= e.nextGeneration ? 4 : 0;
                 if (SceneClock.reached(stamp, e.nextGeneration)) {
-                    e.flags &= ~2;
+                    e.flags &= ~4;
                     scene.generate(e, e.nextGeneration);
                 }
             }
@@ -127,8 +127,8 @@ final class SceneTick {
                     }
                 continue;
             }
-            if (e.kind.equals("Door") && (e.flags & 4) != 0 && stamp - e.stateEntered > e.spec.integer("door-speed", 0))
-                e.flags &= ~4;
+            if (e.kind.equals("Door") && (e.flags & 8) != 0 && stamp - e.stateEntered > e.spec.integer("door-speed", 0))
+                e.flags &= ~8;
             if (e.kind.equals("Switch")) scene.switches(e, stamp, players);
             if (e.elevator != null) scene.advanceElevator(e, stamp, players);
             if (e.spec.flag("heal-pad", false) && SceneClock.reached(stamp, e.nextHeal)) {

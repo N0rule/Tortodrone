@@ -6,7 +6,7 @@ import org.tortodrone.core.character.WorldProfile;
 /** Party health is instance state; it is never written to the account database. */
 public final class SceneHealth {
     /** Retail Dungeoneer.INVULNERABLE; its sprite flashes every 50 ms while set. */
-    public static final int INVULNERABLE_FLAG = 64, POST_HIT_MILLIS = 1000, ENTRY_PROTECTION_MILLIS = 3000;
+    public static final int INVULNERABLE_FLAG = 512, POST_HIT_MILLIS = 1000, ENTRY_PROTECTION_MILLIS = 3000;
 
     public record State(int current, int maximum, int bonus, int reviveFlags) {
         public State(int current, int maximum, int bonus) {

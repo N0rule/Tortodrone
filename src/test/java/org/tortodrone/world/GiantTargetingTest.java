@@ -104,17 +104,17 @@ public final class GiantTargetingTest {
         isolated.damage(damage(1), 0, 0, 0, 1050, 219);
         isolated.advance(3100, List.of());
         check(
-                (isolated.actors().getFirst().flags() & 16) == 0,
+                (isolated.actors().getFirst().flags() & 32) == 0,
                 "absent/cross-instance player ID and hostile peer cannot become a target");
         var playersOnly = new SceneEntities(new SceneContent(List.of(giant, hostile), Map.of()), terrain);
         playersOnly.advance(1000, List.of(pawn));
         playersOnly.advance(1050, List.of(pawn));
         check(
-                (playersOnly.actors().getFirst().flags() & 16) != 0,
+                (playersOnly.actors().getFirst().flags() & 32) != 0,
                 "mixed selector includes the authenticated scene player");
         playersOnly.playerActive(id -> false);
         playersOnly.advance(1100, List.of(pawn));
-        check((playersOnly.actors().getFirst().flags() & 16) == 0, "departed player is released immediately");
+        check((playersOnly.actors().getFirst().flags() & 32) == 0, "departed player is released immediately");
         var weapons = new SceneWeapons(terrain);
         weapons.targets(world);
         var marker = new FireCatalog.ActorSpec(

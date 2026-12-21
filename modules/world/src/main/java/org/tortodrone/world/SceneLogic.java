@@ -46,7 +46,7 @@ final class SceneLogic {
             // The Ironclaw rocket blocks fire their rocket here, on state = UP.
             stateAction(e, state);
         }
-        e.flags = state == 2 ? e.flags | 2 : e.flags & ~2;
+        e.flags = state == 2 ? e.flags | 4 : e.flags & ~4;
     }
 
     /** Run the exported action of an actor state, if the client authored one for it. */
@@ -114,7 +114,7 @@ final class SceneLogic {
     void setSwitch(SceneEntity e, int state, int stamp) {
         e.state = state;
         e.stateEntered = stamp;
-        e.flags = state == 0 ? e.flags | 2 : e.flags & ~2; // Native Switch.setState: START set exactly in state 0.
+        e.flags = state == 0 ? e.flags | 4 : e.flags & ~4; // Native Switch.setState: START (4) set exactly in state 0.
         if (e.platform != null && state == 1)
             scene.actions().perform(e.platform.pressed(), stamp, "actor:" + e.id, "actor:" + e.id);
         String effect = e.spec.text("state." + state + ".effect", "");
@@ -559,8 +559,8 @@ final class SceneLogic {
             }
         }
         if (target.kind.equals("Door") && Set.of("open", "close", "toggle").contains(name)) {
-            boolean open = name.equals("open") || name.equals("toggle") && (target.flags & 2) == 0;
-            target.flags = (open ? 2 : 0) | 4;
+            boolean open = name.equals("open") || name.equals("toggle") && (target.flags & 4) == 0;
+            target.flags = (open ? 4 : 0) | 8;
             target.stateEntered = stamp;
             for (var mover : scene.entityValues())
                 if (mover.kind.equals("Monster")) {

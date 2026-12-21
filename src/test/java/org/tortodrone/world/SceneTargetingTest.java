@@ -79,7 +79,7 @@ public final class SceneTargetingTest {
         stamp[0] += 50;
         world.advance(stamp[0], List.of(near));
         check(
-                (world.actor(enemy).flags() & 16) != 0,
+                (world.actor(enemy).flags() & 32) != 0,
                 "acquisition expands the original body shape, including player radius");
         for (; stamp[0] < 8000; stamp[0] += 50) world.advance(stamp[0], List.of(near));
         check(world.actor(enemy).x() > 3 && attacks.size() >= 2, "native targeting pursues and emits repeated attacks");
@@ -88,11 +88,11 @@ public final class SceneTargetingTest {
         var distant = player(219, 30);
         stamp[0] += 50;
         world.advance(stamp[0], List.of(distant));
-        check((world.actor(enemy).flags() & 16) != 0, "living victims are retained beyond the acquisition area");
+        check((world.actor(enemy).flags() & 32) != 0, "living victims are retained beyond the acquisition area");
         world.playerActive(id -> false);
         stamp[0] += 50;
         world.advance(stamp[0], List.of(distant));
-        check((world.actor(enemy).flags() & 16) == 0, "departed victims lose targeting immediately");
+        check((world.actor(enemy).flags() & 32) == 0, "departed victims lose targeting immediately");
         var farFields = new HashMap<>(fields);
         farFields.put("activation-radius", "1");
         var farContent = new SceneContent(
@@ -100,7 +100,7 @@ public final class SceneTargetingTest {
         var far = new SceneEntities(farContent, SceneWeaponsTest.openTerrain());
         far.advance(1000, List.of(player(220, 6.71f)));
         far.advance(1050, List.of(player(220, 6.71f)));
-        check((far.actors().getFirst().flags() & 16) == 0, "outside the expanded shape is not acquired");
+        check((far.actors().getFirst().flags() & 32) == 0, "outside the expanded shape is not acquired");
         var hitWorld = new SceneEntities(content, SceneWeaponsTest.openTerrain());
         var damager = player(219, 20);
         var peer = player(220, -2);
@@ -111,7 +111,7 @@ public final class SceneTargetingTest {
         // admission must outrank it and pursue once that uninterruptible activity clears.
         for (int at = 1150; at <= 1600; at += 50) hitWorld.advance(at, List.of(damager, peer));
         check(
-                (hitWorld.actors().getFirst().flags() & 16) != 0
+                (hitWorld.actors().getFirst().flags() & 32) != 0
                         && hitWorld.actors().getFirst().x() > 0,
                 "actual incoming damage participates in authoritative targeting");
         try {
@@ -160,8 +160,8 @@ public final class SceneTargetingTest {
         for (int time = 1000; time < 2000; time += 50) blocked.advance(time, List.of(target));
         var actor = blocked.actors().getFirst();
         check(
-                (actor.flags() & 16) != 0
-                        && (actor.flags() & 2) == 0
+                (actor.flags() & 32) != 0
+                        && (actor.flags() & 4) == 0
                         && actor.x() == 0
                         && actor.y() == 0
                         && emissions.isEmpty(),
@@ -173,7 +173,7 @@ public final class SceneTargetingTest {
         clear.attacks((pose, action) -> emissions.add(pose.activityStarted()));
         for (int time = 1000; time < 2000; time += 50) clear.advance(time, List.of(player(219, 1.5f)));
         check(
-                !emissions.isEmpty() && (clear.actors().getFirst().flags() & 2) == 0,
+                !emissions.isEmpty() && (clear.actors().getFirst().flags() & 4) == 0,
                 "zero movement speed preserves native attack execution in range");
     }
 

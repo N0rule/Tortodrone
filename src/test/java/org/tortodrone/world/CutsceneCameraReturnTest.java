@@ -69,7 +69,7 @@ public final class CutsceneCameraReturnTest {
                     camera.entity().state() == (off ? 1 : 0),
                     "camera " + camera.id() + " (" + tags + ") spawns in its authored startup state, not "
                             + camera.entity().state());
-            check(((camera.flags() & 2) == 0) == off, "camera " + camera.id() + " keeps START exactly in state 0");
+            check(((camera.flags() & 4) == 0) == off, "camera " + camera.id() + " keeps START exactly in state 0");
             check(camera.entity().stateEntered() == camera.created(), "camera enters its startup state at creation");
         }
         var signal =
@@ -85,7 +85,7 @@ public final class CutsceneCameraReturnTest {
                     .findFirst()
                     .orElseThrow();
             check(
-                    returned.entity().state() == 0 && (returned.flags() & 2) != 0,
+                    returned.entity().state() == 0 && (returned.flags() & 4) != 0,
                     "next on " + tag + " returns the camera to the free state with START re-armed");
             check(live(entities).size() == before, "returning " + tag + " touches no other actor");
         }
@@ -96,7 +96,7 @@ public final class CutsceneCameraReturnTest {
         var relocked =
                 live(entities).stream().filter(a -> a.id() == id).findFirst().orElseThrow();
         check(
-                relocked.entity().state() == 1 && (relocked.flags() & 2) == 0,
+                relocked.entity().state() == 1 && (relocked.flags() & 4) == 0,
                 "a further next re-locks the camera like DumbSwitchLogic wrap");
         System.out.println("PASS: the Ancient Generator cutscene cameras export their native two-state startup, resolve"
                 + " their Set Tag argument and return to the free camera on the authored next signal");

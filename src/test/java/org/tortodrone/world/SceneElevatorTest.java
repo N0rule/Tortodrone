@@ -92,7 +92,7 @@ public final class SceneElevatorTest {
             var activated = await(simulation, frames, s -> state(s) == 2, "fully authorized living party activates");
             check(
                     activated.players().stream()
-                            .allMatch(p -> p.activity() == TownMovement.IDLE && (p.flags() & 2) == 0),
+                            .allMatch(p -> p.activity() == TownMovement.IDLE && (p.flags() & 4) == 0),
                     "ride freezes both authoritative pawns in native activity 285");
             check(
                     !intent(first, 0, 1) && !intent(second, 0, 1) && first.takeFloorAdvance() == null,

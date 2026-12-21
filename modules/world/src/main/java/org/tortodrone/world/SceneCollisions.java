@@ -133,7 +133,7 @@ final class SceneCollisions {
         for (var e : scene.entityValues()) {
             if (e.id == ignore || e.destroyed != Integer.MAX_VALUE) continue;
             if (e.carrier != 0) continue;
-            if (e.kind.equals("Door") && (e.flags & 6) == 2) continue;
+            if (e.kind.equals("Door") && (e.flags & 12) == 4) continue;
             if ((e.collisionFlags & scene.pawnCollisionMask()) != 0 && e.containsPawn(x, y)) return false;
         }
         return true;
@@ -155,7 +155,7 @@ final class SceneCollisions {
         var result = new java.util.HashSet<Integer>();
         for (var e : scene.entityValues()) {
             if (e.collisionFlags == 0) continue;
-            boolean disabled = e.destroyed != Integer.MAX_VALUE || e.kind.equals("Door") && (e.flags & 6) == 2;
+            boolean disabled = e.destroyed != Integer.MAX_VALUE || e.kind.equals("Door") && (e.flags & 12) == 4;
             if (!disabled) continue;
             try {
                 result.add(Integer.parseInt(e.binding.key()));
@@ -176,7 +176,7 @@ final class SceneCollisions {
             if (e.id == ignore
                     || e.destroyed != Integer.MAX_VALUE
                     || e.carrier != 0
-                    || e.kind.equals("Door") && (e.flags & 6) == 2) continue;
+                    || e.kind.equals("Door") && (e.flags & 12) == 4) continue;
             if ((e.collisionFlags & scene.pawnCollisionMask()) == 0
                     && !(carrying && e.kind.equals("Door") && (e.collisionFlags & SceneEntities.LIFT_COLLISION) != 0))
                 continue;
@@ -201,7 +201,7 @@ final class SceneCollisions {
                     && e.carrier == 0
                     && e.destroyed == Integer.MAX_VALUE
                     && (e.collisionFlags & mask) != 0
-                    && !(e.kind.equals("Door") && (e.flags & 2) != 0)
+                    && !(e.kind.equals("Door") && (e.flags & 4) != 0)
                     && (shape == null || e.shape == null
                             ? e.spec.contains(e.x, e.y, e.rotation, x, y, 0)
                             : SceneCollision.overlaps(shape, x, y, rotation, e.shape, e.x, e.y, e.rotation, 0)))

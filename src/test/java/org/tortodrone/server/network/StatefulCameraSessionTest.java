@@ -83,7 +83,7 @@ public final class StatefulCameraSessionTest {
                             "camera " + camera.id() + " starts in native state 1, not "
                                     + camera.entity().state());
                     check(
-                            (camera.flags() & 2) == 0,
+                            (camera.flags() & 4) == 0,
                             "camera " + camera.id() + " clears START outside state 0: flags " + camera.flags());
                     check(
                             camera.entity().stateEntered() == camera.created(),
@@ -100,7 +100,7 @@ public final class StatefulCameraSessionTest {
                             "pulse cable " + cable.id() + " starts in native state 1, not "
                                     + cable.entity().state());
                     check(
-                            (cable.flags() & 2) == 0,
+                            (cable.flags() & 4) == 0,
                             "pulse cable " + cable.id() + " clears START outside state 0: flags " + cable.flags());
                 }
                 // DumbSwitchLogic signal semantics on the tagged tutorial camera: next wraps
@@ -117,7 +117,7 @@ public final class StatefulCameraSessionTest {
                         .findFirst()
                         .orElseThrow();
                 check(
-                        rhendon.entity().state() == 0 && (rhendon.flags() & 2) != 0,
+                        rhendon.entity().state() == 0 && (rhendon.flags() & 4) != 0,
                         "signal next wraps the Off camera back to state 0 and re-arms START");
                 int entered = rhendon.entity().stateEntered();
                 signal(simulation, signal, entities, "rhendonCam", "0");
@@ -134,7 +134,7 @@ public final class StatefulCameraSessionTest {
                         .findFirst()
                         .orElseThrow();
                 check(
-                        rhendon.entity().state() == 1 && (rhendon.flags() & 2) == 0,
+                        rhendon.entity().state() == 1 && (rhendon.flags() & 4) == 0,
                         "numeric signal 1 returns the camera to native state 1 and clears START");
                 signal(simulation, signal, entities, "rhendonCam", "not-a-state");
                 rhendon = simulation.snapshot().actors().stream()

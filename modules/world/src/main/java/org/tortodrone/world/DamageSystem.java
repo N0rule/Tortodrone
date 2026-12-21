@@ -262,7 +262,7 @@ final class DamageSystem {
                     || obstacle.destroyed != Integer.MAX_VALUE
                     || obstacle.carrier != 0
                     || (obstacle.collisionFlags & mask) == 0
-                    || obstacle.kind.equals("Door") && (obstacle.flags & 6) == 2) continue;
+                    || obstacle.kind.equals("Door") && (obstacle.flags & 12) == 4) continue;
             for (int i = 0; i <= steps; i++)
                 if (obstacle.spec.contains(
                         obstacle.x,
@@ -423,7 +423,7 @@ final class DamageSystem {
     void clearLinks(SceneEntity source, int stamp, boolean ghost) {
         if (source.destroyed != Integer.MAX_VALUE) return;
         source.destroyed = stamp;
-        if (ghost) source.flags |= 2;
+        if (ghost) source.flags |= 4;
         float c = (float) Math.cos(source.rotation), s = (float) Math.sin(source.rotation);
         for (var target : scene.entityValues())
             if (target != source

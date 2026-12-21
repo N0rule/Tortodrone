@@ -20,13 +20,13 @@ import org.tortodrone.core.world.ScenePortals;
  * Session callbacks only offer publications to bounded mailboxes; no socket or storage work
  * runs on the simulation thread. Terrain and future world systems belong to this instance. */
 public final class SceneSimulation {
-    /** Native Dungeoneer TIER_ENABLED publication flag (256): served content has no gated subtown
+    /** Native Dungeoneer TIER_ENABLED publication flag (2048): served content has no gated subtown
      * segment, so live captures show it set on every Character/PC/Level pawn in every dungeon. */
-    public static final int TIER_ENABLED_FLAG = 256;
-    /** Native Knight.HIDDEN_FOR_DIALOG (32): published while the Cloak status
+    public static final int TIER_ENABLED_FLAG = 2048;
+    /** Native Knight.HIDDEN_FOR_DIALOG (64): published while the Cloak status
      * condition is active, hiding the knight from other clients' scene views.
      * Same value as Monster.CAMO, but this is the Knight/KnightData namespace. */
-    public static final int HIDDEN_FOR_DIALOG_FLAG = 32;
+    public static final int HIDDEN_FOR_DIALOG_FLAG = 64;
 
     @FunctionalInterface
     public interface RevivePayment<T> {

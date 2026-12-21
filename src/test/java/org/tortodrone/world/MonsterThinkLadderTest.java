@@ -72,7 +72,7 @@ public final class MonsterThinkLadderTest {
         for (int tick = 0; tick < 10 && world.band(id) != SceneMonsterBand.DORMANT; tick++)
             world.advance(clock[0] += 50, List.of(player(100, 0)));
         check(world.band(id) == SceneMonsterBand.DORMANT, "a player outside the radius lets the monster sleep");
-        check((world.actor(id).flags() & 16) == 0, "sleeping clears the target flag");
+        check((world.actor(id).flags() & 32) == 0, "sleeping clears the target flag");
 
         // Damage is authoritative and wakes a dormant monster even with no nearby player.
         world.damage(damage(3), 0, 0, 0, clock[0] += 50, 219);

@@ -256,7 +256,7 @@ public final class ScriptedConversationSessionTest {
     private static boolean opened(SceneRegistry registry) {
         return registry.entry().simulation().snapshot().actors().stream()
                 .filter(actor -> actor.entity() != null && actor.entity().kind().equals("Door"))
-                .anyMatch(actor -> (actor.flags() & 2) != 0);
+                .anyMatch(actor -> (actor.flags() & 4) != 0);
     }
 
     private static void await(Check condition) throws Exception {

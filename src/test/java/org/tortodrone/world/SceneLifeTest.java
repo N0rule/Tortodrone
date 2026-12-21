@@ -412,7 +412,7 @@ public final class SceneLifeTest {
             var revived = await(queue, s -> s.health(219).current() > 0);
             check(
                     revived.actors().getFirst().activity() == TownMovement.RESURRECT
-                            && (revived.actors().getFirst().flags() & 64) != 0,
+                            && (revived.actors().getFirst().flags() & SceneHealth.INVULNERABLE_FLAG) != 0,
                     "Training revival restores health and streams the native protection flag");
             check(revived.actors().getFirst().interaction() == null, "revival clears the corpse prompt");
             check(revived.health(219).reviveFlags() == 0, "the pending automatic charge is consumed exactly once");

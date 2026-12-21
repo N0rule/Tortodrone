@@ -61,21 +61,21 @@ public final class OneTimeButtonTest {
         check(state(world, "button") == 0, "dead pawn cannot activate a tutorial mechanism");
         world.advance(now + 100, List.of(pose(.7f, 0, 0, now)));
         check(
-                state(world, "button") == 1 && state(world, "gate") == 6 && !world.walkable(0, 3, 219),
+                state(world, "button") == 1 && state(world, "gate") == 12 && !world.walkable(0, 3, 219),
                 "native .4 button plus pawn radius activates once; opening animation retains collision");
         world.advance(now + 600, List.of(pose(0, 0, 0, now)));
         check(
-                state(world, "gate") == 6 && !world.walkable(0, 3, 219),
+                state(world, "gate") == 12 && !world.walkable(0, 3, 219),
                 "native strict animation boundary still retains collision at exactly 500 ms");
         world.advance(now + 601, List.of(pose(0, 0, 0, now)));
         check(
-                state(world, "gate") == 2 && world.walkable(0, 3, 219),
+                state(world, "gate") == 4 && world.walkable(0, 3, 219),
                 "collision clears only when the authored gate opening finishes");
         world.advance(now + 700, List.of(pose(2, 0, 0, now)));
         world.advance(now + 800, List.of(pose(0, 0, 0, now)));
         world.advance(now + 20000, List.of(pose(0, 0, 0, now)));
         check(
-                state(world, "button") == 1 && state(world, "gate") == 2,
+                state(world, "button") == 1 && state(world, "gate") == 4,
                 "leaving, reentering and holding never repeat the state action or use a timed reset");
         check(
                 state(peer, "button") == 0 && state(peer, "gate") == 0,

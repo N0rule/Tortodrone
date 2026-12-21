@@ -82,7 +82,7 @@ public final class MonsterAttackMotionTest {
         world.advance(start + 500, List.of(player));
         check(
                 Math.abs(world.actors().getFirst().x() + 1.5f) < .001
-                        && (world.actors().getFirst().flags() & 64) != 0,
+                        && (world.actors().getFirst().flags() & 128) != 0,
                 "one completed native impulse retains its applied guard");
         world.advance(start + 600, List.of(player));
         check(Math.abs(world.actors().getFirst().x() + 1.5f) < .001, "later publication cannot replay attack movement");
@@ -126,7 +126,7 @@ public final class MonsterAttackMotionTest {
         legacy.advance(legacyStart + 500, List.of(player));
         legacy.advance(legacyStart + 600, List.of(player));
         check(
-                (legacy.actors().getFirst().flags() & 64) != 0,
+                (legacy.actors().getFirst().flags() & 128) != 0,
                 "legacy attack targeting also preserves the native impulse-applied flag across ticks");
         fields.remove("attack.0.impulse-duration");
         try {

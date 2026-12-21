@@ -141,7 +141,7 @@ public final class RocketBlockRocketsTest {
                     Math.abs(rocket.projectile().speed() - ROCKET_SPEED) < 1e-6f,
                     "the rocket follows its authored Bullet Speed: "
                             + rocket.projectile().speed());
-            check((rocket.flags() & 2) != 0, "the rocket flies instead of resting");
+            check((rocket.flags() & 4) != 0, "the rocket flies instead of resting");
         }
     }
 

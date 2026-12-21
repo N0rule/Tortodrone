@@ -167,7 +167,7 @@ final class CombatSystem {
                 e.targetMode = null;
                 e.targetModeUpdate = false;
                 e.path = List.of();
-                e.flags &= ~18;
+                e.flags &= ~36;
             }
             if (next == SceneMonsterBand.ENGAGED && e.band != SceneMonsterBand.ENGAGED) engagedAtTickStart++;
             e.band = next;
@@ -190,7 +190,7 @@ final class CombatSystem {
                     && engagedAtTickStart >= SceneEntities.MAX_ENGAGED_MONSTERS) {
                 e.target = 0;
                 e.targetMode = null;
-                e.flags &= ~18;
+                e.flags &= ~36;
                 return;
             }
             if (e.band != SceneMonsterBand.ENGAGED) engagedAtTickStart++;
@@ -249,8 +249,8 @@ final class CombatSystem {
         }
         float nearest =
                 target == null ? Float.POSITIVE_INFINITY : (float) Math.hypot(target.x() - e.x, target.y() - e.y);
-        e.flags &= ~18;
-        if (target != null) e.flags |= 16;
+        e.flags &= ~36;
+        if (target != null) e.flags |= 32;
         e.speed =
                 target == null ? e.spec.number("speed", 0) : e.spec.number("targeted-speed", e.spec.number("speed", 0));
         if (e.targeting != null) {
@@ -286,7 +286,7 @@ final class CombatSystem {
                 e.activity = 0;
                 e.fired.clear();
             }
-            e.flags &= ~2;
+            e.flags &= ~4;
             return;
         }
         if (e.targeting != null
@@ -314,7 +314,7 @@ final class CombatSystem {
                     e.impulseAdvanced = e.activityStarted + motion.delay();
                     scene.advanceImpulse(e, stamp);
                 }
-                e.flags |= 64;
+                e.flags |= 128;
             }
             for (String fire : e.spec.text(prefix + "fires", "").split(",")) {
                 if (fire.isBlank() || e.fired.contains(fire)) continue;
@@ -448,7 +448,7 @@ final class CombatSystem {
         float nearest = (float) Math.hypot(tx - e.x, ty - e.y);
         float step = Math.min(nearest, e.speed * e.status.state().modifiers().speed() * elapsed);
         float x = e.x + (float) Math.cos(e.direction) * step, y = e.y + (float) Math.sin(e.direction) * step;
-        if (scene.moveEntity(e, x, y)) e.flags |= 2;
+        if (scene.moveEntity(e, x, y)) e.flags |= 4;
     }
 
     boolean beginAttack(SceneEntity e, int slot, int stamp) {
@@ -466,7 +466,7 @@ final class CombatSystem {
         e.activity = 4 + slot;
         e.activityStarted = stamp;
         e.fired.clear();
-        e.flags &= ~64;
+        e.flags &= ~128;
         return true;
     }
     /** Candidate entities whose indexed extent can touch the box, in insertion order.
@@ -507,7 +507,7 @@ final class CombatSystem {
                         && obstacle.destroyed == Integer.MAX_VALUE
                         && obstacle.carrier == 0
                         && (obstacle.collisionFlags & 129) != 0
-                        && !(obstacle.kind.equals("Door") && (obstacle.flags & 6) == 2))
+                        && !(obstacle.kind.equals("Door") && (obstacle.flags & 12) == 4))
                     for (int i = 0; i <= steps; i++)
                         if (obstacle.spec.contains(
                                 obstacle.x,

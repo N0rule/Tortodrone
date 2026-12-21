@@ -103,7 +103,7 @@ public final class ScenePathingTest {
         world.playerTargetable(id -> false);
         world.advance(stamp + 3100, List.of(player));
         check(
-                (world.actor(first.id()).flags() & 16) == 0,
+                (world.actor(first.id()).flags() & 32) == 0,
                 "Cloak terminates enemy targeting without disabling physical collision or damage");
         var dynamic = new java.util.concurrent.atomic.AtomicBoolean(true);
         ScenePathing.Traversal traversal = (x, y, tx, ty) -> {

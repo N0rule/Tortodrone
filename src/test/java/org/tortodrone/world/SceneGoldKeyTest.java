@@ -35,16 +35,16 @@ public final class SceneGoldKeyTest {
                 "another knight cannot borrow a carried key for its prompt");
         entities.dropLift(key, peer, now);
         check(
-                (actor(entities, "door").flags() & 2) == 0 && entities.actor(key) != null,
+                (actor(entities, "door").flags() & 4) == 0 && entities.actor(key) != null,
                 "foreign drop changes neither door nor key");
         entities.dropLift(key, player(219, -5, 0, now), now);
         check(
-                (actor(entities, "door").flags() & 2) == 0 && entities.actor(key) != null,
+                (actor(entities, "door").flags() & 4) == 0 && entities.actor(key) != null,
                 "dropping away from the door cannot consume a key or unlock remotely");
         check(entities.carry(key, owner, now + 1), "dropped key remains reusable");
         entities.dropLift(key, player(219, 1.5f, 0, now + 1), now + 1);
         check(
-                (actor(entities, "door").flags() & 6) == 6
+                (actor(entities, "door").flags() & 12) == 12
                         && entities.actor(key) == null
                         && !entities.walkable(3, 0, 219),
                 "owned drop atomically consumes one scene key and starts the blocked native door animation");
@@ -152,9 +152,9 @@ public final class SceneGoldKeyTest {
                     () -> pawn(scene, 219).activity() == 271 && pawn(scene, 220).activity() == 271,
                     "concurrent intents begin the normal drop animation");
             check(
-                    (door(scene).flags() & 2) == 0,
+                    (door(scene).flags() & 4) == 0,
                     "pressing the button alone does not unlock before the native drop event");
-            await(() -> (door(scene).flags() & 2) != 0, "the actual timed drop opens the door");
+            await(() -> (door(scene).flags() & 4) != 0, "the actual timed drop opens the door");
             await(
                     () -> pawn(scene, 219).sceneKnight().lift() == 0
                             && pawn(scene, 220).sceneKnight().lift() == 0,
