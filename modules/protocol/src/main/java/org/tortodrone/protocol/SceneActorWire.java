@@ -316,8 +316,11 @@ final class SceneActorWire extends WireWriter {
         if (combatChanged) {
             var combat = a.combat();
             weapon(out, a.id(), combat);
-            string(out, combat == null ? null : combat.shield());
-            string(out, combat == null ? null : combat.shieldCostume());
+            // ReflectiveDelta streams every mutable field through the generic object
+            // writer (class code + value, or short zero for null), not as a declared
+            // String field (boolean + UTF).
+            value(out, combat == null ? null : combat.shield());
+            value(out, combat == null ? null : combat.shieldCostume());
         }
         if (interior && sceneData)
             conditions(
@@ -649,9 +652,9 @@ final class SceneActorWire extends WireWriter {
                 }
                 case "Block" -> out.writeInt(e.hitTime());
                 case "Pickup" -> {
-                    primitiveInts(out, null);
+                    deltaPrimitiveInts(out, null);
                     if (e.pickup() != null)
-                        primitiveInts(
+                        deltaPrimitiveInts(
                                 out,
                                 new int[] {e.pickup().playerOid(), e.pickup().activated()});
                 }
@@ -665,7 +668,7 @@ final class SceneActorWire extends WireWriter {
                     out.writeFloat(e.lift() == null ? 0 : e.lift().z());
                     dropPoint(out, e.lift());
                     out.writeInt(e.lift() == null ? 0 : e.lift().faction());
-                    primitiveInts(out, e.lift() == null ? null : e.lift().excluded());
+                    deltaPrimitiveInts(out, e.lift() == null ? null : e.lift().excluded());
                 }
                 case "Lift" -> {
                     out.writeFloat(a.direction());
@@ -680,6 +683,18 @@ final class SceneActorWire extends WireWriter {
                 case "Actor", "Bomb" -> {}
                 default -> throw new IOException("Unsupported prepared actor delta");
             }
+    }
+
+    /** A delta's int[] field is a generic object: class code plus length and values, or a
+     *  two-byte zero for null. The create stream's declared field is a boolean present flag. */
+    protected void deltaPrimitiveInts(DataOutputStream out, int[] values) throws IOException {
+        if (values == null) {
+            out.writeShort(0);
+            return;
+        }
+        type(out, "[I");
+        out.writeInt(values.length);
+        for (int value : values) out.writeInt(value);
     }
 
     protected void dropPoint(DataOutputStream out, org.tortodrone.core.world.SceneLiftState lift) throws IOException {

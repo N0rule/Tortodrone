@@ -474,6 +474,7 @@ public final class TownCodec extends WireWriter {
                 o.writeInt(sceneOid);
                 o.writeInt(org.tortodrone.core.world.SceneConversation.SERVICE);
                 o.writeLong(0);
+                o.writeBoolean(false); // confirmStyle (new trailing field; standard dialog)
             });
         });
     }
