@@ -82,7 +82,7 @@ public final class PartyAnnouncementSessionTest {
                 session.subscribeInteriorParty((short) 7);
                 check(session.publishedParty() != null, "the town party object is published");
                 check(
-                        socket.text().contains("com.threerings.projectx.dungeon.data.LevelPartyObject"),
+                        socket.awaitText("com.threerings.projectx.dungeon.data.LevelPartyObject"),
                         "the town party is a LevelPartyObject");
                 check(
                         socket.text().contains("com.threerings.projectx.dungeon.data.PartyMarshaller"),
@@ -92,13 +92,17 @@ public final class PartyAnnouncementSessionTest {
                 session.townInvocation(gateStart("shadow_beast"));
                 enter(session, registry, 351);
                 check(session.announcedPartyOid() == party, "the mission keeps the party identity");
-                check(
-                        occurrences(socket.text(), "partyOid") == 2,
-                        "the changed payload drops and re-announces the same identity");
+                long oidDeadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+                int oidCount = occurrences(socket.text(), "partyOid");
+                while (oidCount < 2 && System.nanoTime() < oidDeadline) {
+                    Thread.sleep(10);
+                    oidCount = occurrences(socket.text(), "partyOid");
+                }
+                check(oidCount == 2, "the changed payload drops and re-announces the same identity");
                 socket.clear();
                 session.subscribeInteriorParty((short) 9);
                 check(
-                        socket.text().contains("com.threerings.projectx.dungeon.data.MissionPartyObject"),
+                        socket.awaitText("com.threerings.projectx.dungeon.data.MissionPartyObject"),
                         "the mission party is re-encoded as MissionPartyObject");
                 check(session.sceneRun() != null, "the mission lobby owns the run the party object describes");
             }
@@ -159,6 +163,12 @@ public final class PartyAnnouncementSessionTest {
 
         String text() {
             return bytes.toString(StandardCharsets.ISO_8859_1);
+        }
+
+        boolean awaitText(String text) throws InterruptedException {
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+            while (!this.text().contains(text) && System.nanoTime() < deadline) Thread.sleep(10);
+            return this.text().contains(text);
         }
 
         void clear() {
