@@ -463,8 +463,8 @@ public final class CheckCombatRendering {
                             ? 1500
                             : exploreOnly
                                     ? (exploreInteract || exploreExit
-                                                    ? 300
-                                                    : exploreBreak || exploreRocket || exploreShell ? 180 : 120)
+                                            ? 300
+                                            : exploreBreak || exploreRocket || exploreShell ? 180 : 120)
                                     : playabilityOnly
                                             ? 240
                                             : rapidOnly
