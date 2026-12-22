@@ -74,6 +74,14 @@
     flex: 1 1 auto;
     overflow: auto;
     min-height: 0;
+    /* The rail fills the sidebar, so this grid has a definite height; its rows must
+       not follow. `align-content: normal` is `stretch`, which spends the free height
+       on every auto track: on a 1440px-tall window the fourteen rows became 53px (63px
+       in the two-row group), each group's own grid stretched its heading away from its
+       rows, and the category gaps grew with the window instead of the type. Start
+       keeps every row on `--control-sm` and leaves the leftover at the footer, which
+       `margin-top: auto` already owns. */
+    align-content: start;
 }
 /* Only when the list is longer than its column: the last item fades into the footer
    instead of ending in a hard cut with nothing to say there is more. */
@@ -270,6 +278,12 @@ main {
     overflow-x: hidden;
     padding-bottom: 50px;
     scrollbar-gutter: stable;
+    /* The scroll viewport fills the workspace; its content must not. Without this a
+       page shorter than the window (Preferences, three panels) stretched its one grid
+       row to the viewport, and the stack inside it stretched its panels in turn, so
+       every short page carried the leftover height as blank padding under the last
+       line. Start leaves the space below the content, where the scroll bar expects it. */
+    align-content: start;
 }
 @keyframes page-enter {
     from {
@@ -519,6 +533,10 @@ main {
     display: grid;
     gap: 2px;
     padding-bottom: 4px;
+    /* A group is a heading and its run of rows, and the stretch that a tall rail put
+       on this box spread those two rows apart: the name floated away from the links it
+       names. Hug the top like the rail does. */
+    align-content: start;
 }
 /* A named group, not a shout. Tracked capitals above every group were the same
    template device the page heading used, and the rail is the one place the group is

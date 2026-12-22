@@ -126,3 +126,29 @@ test('every touch target the coarse-pointer block sizes covers the drawer too', 
     const tokens = readFileSync(`${root}frontend/assets/css/tokens.css`, 'utf8');
     assert.match(tokens, /--control-lg:\s*4[4-9]px/, 'the coarse-pointer step must clear 44px');
 });
+
+/** The declarations of the one rule whose selector is exactly `selector`. */
+function ruleOf(css, selector) {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`));
+    return match ? match[1] : null;
+}
+
+test('the fixed-height shell grids hug their content', () => {
+    // `#navigation` and `#page` fill the shell (`flex: 1 1 auto`), so their rows have a
+    // definite height and `align-content: normal` — which computes to `stretch` — spends
+    // every spare pixel on the auto tracks. On a 1440px-tall window that turned the 32px
+    // nav rows into 53px (63px where a group had fewer rows to share the stretch), pulled
+    // each group's heading away from its links, and stretched a short page's panels to the
+    // viewport. Only a browser shows these numbers, so pin the declaration that keeps it
+    // from coming back.
+    for (const [selector, reason] of [
+        ['#navigation', 'the rail fills the sidebar but its rows must not stretch'],
+        ['.nav-section', 'a group keeps its heading above its own rows'],
+        ['#page', 'the scroll viewport fills the workspace but its content must not']
+    ]) {
+        const declarations = ruleOf(layout, selector);
+        assert.ok(declarations, `layout.css must keep a ${selector} rule`);
+        assert.match(declarations, /align-content:\s*start/, reason);
+    }
+});
