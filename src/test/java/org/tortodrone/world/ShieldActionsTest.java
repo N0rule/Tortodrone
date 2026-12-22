@@ -25,8 +25,8 @@ public final class ShieldActionsTest {
                 .filter(s -> s.health() > 0
                         && s.bash() != null
                         && !s.config().contains("(Dev)")
-                        && fires.find(s.config(), 284) != null
-                        && ((Number) fires.find(s.config(), 284)
+                        && fires.find(s.config(), KnightCombat.DEFENSE) != null
+                        && ((Number) fires.find(s.config(), KnightCombat.DEFENSE)
                                                 .attack()
                                                 .arguments()
                                                 .get("rarity"))
@@ -61,10 +61,10 @@ public final class ShieldActionsTest {
         sceneWeapons.targets(world);
         var state = new KnightCombat.State(null, shield.config(), null, shield.health(), 0, 0, 0, null);
         var model = new StarterCatalog.Model("Character/PC/Level", Map.of());
-        var player =
-                new ActorState(219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, 287, 1000, model, false, state);
+        var player = new ActorState(
+                219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, KnightCombat.BASH, 1000, model, false, state);
         world.advance(1000, List.of(player));
-        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), 287, 1000, 500, 1600));
+        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), KnightCombat.BASH, 1000, 500, 1600));
         sceneWeapons.advance(1549, List.of(player));
         check(damage.isEmpty(), "bash sweep is not armed before its configured delay");
         sceneWeapons.advance(1551, List.of(player));
@@ -80,10 +80,24 @@ public final class ShieldActionsTest {
         sceneWeapons = new SceneWeapons(map.collision());
         sceneWeapons.catalog(fires);
         sceneWeapons.targets(bumpWorld);
-        var defense =
-                new ActorState(219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, 284, 2000, model, false, state);
+        var defense = new ActorState(
+                219,
+                1001,
+                "Fixture",
+                256,
+                1000,
+                5.5f,
+                -12.5f,
+                0,
+                0,
+                0,
+                KnightCombat.DEFENSE,
+                2000,
+                model,
+                false,
+                state);
         bumpWorld.advance(2000, List.of(defense));
-        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), 284, 2000, 0, 600000));
+        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), KnightCombat.DEFENSE, 2000, 0, 600000));
         sceneWeapons.advance(2001, List.of(defense));
         bumpWorld.advance(2100, List.of(defense));
         check(
@@ -102,25 +116,53 @@ public final class ShieldActionsTest {
         bumpWorld = new SceneEntities(content, map.collision());
         sceneWeapons.targets(bumpWorld);
         bumpWorld.advance(2200, List.of(defense));
-        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), 284, 2200, 0, 600000));
-        var repeated =
-                new ActorState(219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, 284, 2200, model, false, state);
+        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), KnightCombat.DEFENSE, 2200, 0, 600000));
+        var repeated = new ActorState(
+                219,
+                1001,
+                "Fixture",
+                256,
+                1000,
+                5.5f,
+                -12.5f,
+                0,
+                0,
+                0,
+                KnightCombat.DEFENSE,
+                2200,
+                model,
+                false,
+                state);
         sceneWeapons.advance(2201, List.of(repeated));
         check(sceneWeapons.effects().size() == effects, "rapid shield toggling cannot bypass the native bump cooldown");
-        var cooled =
-                new ActorState(219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, 284, 3600, model, false, state);
-        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), 284, 3600, 0, 600000));
+        var cooled = new ActorState(
+                219,
+                1001,
+                "Fixture",
+                256,
+                1000,
+                5.5f,
+                -12.5f,
+                0,
+                0,
+                0,
+                KnightCombat.DEFENSE,
+                3600,
+                model,
+                false,
+                state);
+        sceneWeapons.attack(219, new KnightCombat.AttackStart(shield.config(), KnightCombat.DEFENSE, 3600, 0, 600000));
         sceneWeapons.advance(3601, List.of(cooled));
         check(sceneWeapons.effects().size() == effects + 1, "shield bump becomes available after its cooldown");
         var empty = new SceneWeapons(map.collision());
         empty.catalog(fires);
         empty.targets(new SceneEntities(new SceneContent(List.of(), Map.of()), map.collision()));
-        empty.attack(219, new KnightCombat.AttackStart(shield.config(), 284, 2000, 0, 600000));
+        empty.attack(219, new KnightCombat.AttackStart(shield.config(), KnightCombat.DEFENSE, 2000, 0, 600000));
         empty.advance(2001, List.of(defense));
         check(empty.effects().isEmpty(), "shield bump has no effect without a nearby monster");
         var basic = weapons.shields().stream()
-                .filter(s -> fires.find(s.config(), 284) != null
-                        && ((Number) fires.find(s.config(), 284)
+                .filter(s -> fires.find(s.config(), KnightCombat.DEFENSE) != null
+                        && ((Number) fires.find(s.config(), KnightCombat.DEFENSE)
                                                 .attack()
                                                 .arguments()
                                                 .get("rarity"))
@@ -130,9 +172,23 @@ public final class ShieldActionsTest {
                 .orElseThrow();
         var basicState = new KnightCombat.State(null, basic.config(), null, basic.health(), 0, 0, 0, null);
         var basicOwner = new ActorState(
-                219, 1001, "Fixture", 256, 1000, 5.5f, -12.5f, 0, 0, 0, 284, 4000, model, false, basicState);
+                219,
+                1001,
+                "Fixture",
+                256,
+                1000,
+                5.5f,
+                -12.5f,
+                0,
+                0,
+                0,
+                KnightCombat.DEFENSE,
+                4000,
+                model,
+                false,
+                basicState);
         empty.targets(new SceneEntities(content, map.collision()));
-        empty.attack(219, new KnightCombat.AttackStart(basic.config(), 284, 4000, 0, 600000));
+        empty.attack(219, new KnightCombat.AttackStart(basic.config(), KnightCombat.DEFENSE, 4000, 0, 600000));
         empty.advance(4001, List.of(basicOwner));
         check(empty.effects().isEmpty(), "low-rarity shields cannot execute the guarded bump");
         var plain = new SceneContent.Spec(Map.of("defense.normal", "40"));

@@ -6,6 +6,7 @@ import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.ProjectileState;
 import org.tortodrone.core.world.SceneEffect;
 import org.tortodrone.protocol.SessionCodec;
@@ -24,7 +25,7 @@ public final class RestorationCompatibility {
         int checked = 0;
         for (String name :
                 List.of("Fiery Diskgun", "Static Diskgun", "Overcharged Mixmaster (OLD)", "Celestial Orbitgun (OLD)"))
-            for (int activity : List.of(292, 290)) {
+            for (int activity : List.of(KnightCombat.NORMAL, KnightCombat.CHARGED)) {
                 var scene = new SceneWeapons(maps.entry().collision());
                 var owner = new ActorState(
                         51,
@@ -91,7 +92,7 @@ public final class RestorationCompatibility {
                 "Virulent Catalyzer",
                 "Biohazard",
                 "Pollinator")) {
-            var fire = catalog.find("Weapon/Handgun/" + name, 292)
+            var fire = catalog.find("Weapon/Handgun/" + name, KnightCombat.NORMAL)
                     .fireRefs()
                     .getFirst()
                     .action();

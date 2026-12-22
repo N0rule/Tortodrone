@@ -80,10 +80,22 @@ public final class VortexBombTest {
             }
         });
         var player = new ActorState(
-                219, 1001, "Fixture", 0, 100, 0, 0, 0, 0, 0, 290, 100, new StarterCatalog.Model("Fixture", Map.of()));
+                219,
+                1001,
+                "Fixture",
+                0,
+                100,
+                0,
+                0,
+                0,
+                0,
+                0,
+                KnightCombat.CHARGED,
+                100,
+                new StarterCatalog.Model("Fixture", Map.of()));
         int[] playerImpulses = {0};
         world.playerImpulse((id, impulse) -> playerImpulses[0]++);
-        scene.attack(player.id(), new KnightCombat.AttackStart(name, 290, 100, 0, 400));
+        scene.attack(player.id(), new KnightCombat.AttackStart(name, KnightCombat.CHARGED, 100, 0, 400));
         for (int stamp = 101; stamp <= 6001; stamp += 25) {
             world.advance(stamp, List.of(player));
             scene.advance(stamp, List.of(player));

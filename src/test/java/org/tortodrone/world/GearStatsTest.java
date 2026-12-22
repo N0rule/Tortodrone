@@ -239,7 +239,11 @@ public final class GearStatsTest {
                 List.of(),
                 "");
         var fire = new FireCatalog.AttackFire(
-                "Fixture", 292, region, 1, List.of(new FireCatalog.FireRef(region, 0, 0, true, 0, 0, 0, spawn, null)));
+                "Fixture",
+                KnightCombat.NORMAL,
+                region,
+                1,
+                List.of(new FireCatalog.FireRef(region, 0, 0, true, 0, 0, 0, spawn, null)));
         var weapons = new SceneWeapons(map.collision());
         weapons.catalog(new FireCatalog(List.of(fire), Map.of()));
         var current = new java.util.concurrent.atomic.AtomicReference<>(damage);
@@ -254,8 +258,9 @@ public final class GearStatsTest {
                 hits.add((GearStats.Damage) config.arguments().getOrDefault("equipment-damage", GearStats.Damage.NONE));
             }
         });
-        var owner = new ActorState(10, 1001, "Fixture", 0, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 100, region);
-        weapons.attack(10, new KnightCombat.AttackStart("Fixture", 292, 100, 0, 500));
+        var owner = new ActorState(
+                10, 1001, "Fixture", 0, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 100, region);
+        weapons.attack(10, new KnightCombat.AttackStart("Fixture", KnightCombat.NORMAL, 100, 0, 500));
         current.set(GearStats.Damage.NONE);
         weapons.advance(101, List.of(owner));
         weapons.advance(301, List.of(owner));
@@ -263,8 +268,9 @@ public final class GearStatsTest {
         weapons.cancel(10);
         hits.clear();
         current.set(damage);
-        weapons.attack(10, new KnightCombat.AttackStart("Fixture", 292, 400, 0, 500), fire);
-        var pet = new ActorState(10, 1001, "Fixture", 0, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 400, region);
+        weapons.attack(10, new KnightCombat.AttackStart("Fixture", KnightCombat.NORMAL, 400, 0, 500), fire);
+        var pet = new ActorState(
+                10, 1001, "Fixture", 0, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 400, region);
         weapons.advance(401, List.of(pet));
         weapons.advance(601, List.of(pet));
         check(

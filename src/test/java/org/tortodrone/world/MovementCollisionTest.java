@@ -8,6 +8,7 @@ import org.tortodrone.character.*;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.CollisionMap;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneCollision;
 import org.tortodrone.core.world.SceneContent;
@@ -126,7 +127,7 @@ public final class MovementCollisionTest {
         movement.advance(1500, 1500);
         check((movement.flags() & 1024) == 0, "idle clears the lunge guard");
         combat.reset(2000);
-        combat.input(1024, 2000, 2000, 0, 0, true);
+        combat.input(InputBits.DODGE, 2000, 2000, 0, 0, true);
         check((movement.flags() & 1024) != 0, "dodge also carries the native impulse guard");
     }
 

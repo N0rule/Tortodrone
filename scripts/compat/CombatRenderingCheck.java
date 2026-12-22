@@ -17,9 +17,12 @@ import org.lwjgl.opengl.GL11;
 import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.resources.SceneCatalog;
+import org.tortodrone.world.TownMovement;
 
 /** Unchanged native controller/sprite/framebuffer probe; launched only by CheckCombatRendering. */
 public final class CombatRenderingCheck {
@@ -33,25 +36,31 @@ public final class CombatRenderingCheck {
             BOMB = "Weapon/Bomb/Blast Bomb";
     private static final String NEEDLE = "Weapon/Handgun/Blitz Needle";
     private static final List<Action> ACTIONS = List.of(
-            new Action("sword", SWORD, 4, 120, 292, false),
-            new Action("sword-charge", SWORD, 4, 4000, 290, false),
-            new Action("gun", GUN, 4, 120, 292, true),
-            new Action("gun-charge", GUN, 4, 4000, 290, true),
+            new Action("sword", SWORD, 4, 120, KnightCombat.NORMAL, false),
+            new Action("sword-charge", SWORD, 4, 4000, KnightCombat.CHARGED, false),
+            new Action("gun", GUN, 4, 120, KnightCombat.NORMAL, true),
+            new Action("gun-charge", GUN, 4, 4000, KnightCombat.CHARGED, true),
             // An early release emits the stock one-millisecond, invisible Dud.
-            new Action("bomb", BOMB, 4, 120, 289, false),
-            new Action("bomb-charge", BOMB, 4, 4000, 290, true),
-            new Action("defense", SWORD, 64, 700, 284, false),
-            new Action("bash", SWORD, 2048, 120, 287, false),
-            new Action("dodge", SWORD, 1024, 120, 286, false),
-            new Action("blitz-needle", NEEDLE, 4, 120, 292, true),
-            new Action("blitz-needle-charge", NEEDLE, 4, 4000, 290, true),
-            new Action("amputator", "Weapon/Sword/Amputator", 4, 120, 292, false),
-            new Action("amputator-charge", "Weapon/Sword/Amputator", 4, 4000, 290, true),
-            new Action("combuster-charge", "Weapon/Sword/Combuster", 4, 4000, 290, true),
-            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, 292, true),
-            new Action("pulsar-charge", "Weapon/Handgun/Pulsar", 4, 4000, 290, true),
-            new Action("alchemer-charge", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 4000, 290, true),
-            new Action("tortofist-charge", "Weapon/Handgun/Tortafist/Grand Tortofist", 4, 4000, 290, true));
+            new Action("bomb", BOMB, 4, 120, KnightCombat.INCOMPLETE, false),
+            new Action("bomb-charge", BOMB, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("defense", SWORD, InputBits.DEFEND, 700, KnightCombat.DEFENSE, false),
+            new Action("bash", SWORD, InputBits.SHIELD_BASH, 120, KnightCombat.BASH, false),
+            new Action("dodge", SWORD, InputBits.DODGE, 120, KnightCombat.DODGE, false),
+            new Action("blitz-needle", NEEDLE, 4, 120, KnightCombat.NORMAL, true),
+            new Action("blitz-needle-charge", NEEDLE, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("amputator", "Weapon/Sword/Amputator", 4, 120, KnightCombat.NORMAL, false),
+            new Action("amputator-charge", "Weapon/Sword/Amputator", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("combuster-charge", "Weapon/Sword/Combuster", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, KnightCombat.NORMAL, true),
+            new Action("pulsar-charge", "Weapon/Handgun/Pulsar", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("alchemer-charge", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 4000, KnightCombat.CHARGED, true),
+            new Action(
+                    "tortofist-charge",
+                    "Weapon/Handgun/Tortafist/Grand Tortofist",
+                    4,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true));
     /**
      * Broad but shallow client smoke: one press per weapon family picks up equipment
      * convergence, authoritative activity, native animation and projectiles. Sword/gun presses
@@ -59,30 +68,30 @@ public final class CombatRenderingCheck {
      * projectile, because an early bomb release only emits the stock invisible Dud.
      */
     private static final List<Action> RAPID_ACTIONS = List.of(
-            new Action("sword", SWORD, 4, 120, 292, false),
-            new Action("sword-charge", SWORD, 4, 4000, 290, false),
-            new Action("gun", GUN, 4, 120, 292, true),
-            new Action("gun-charge", GUN, 4, 4000, 290, true),
+            new Action("sword", SWORD, 4, 120, KnightCombat.NORMAL, false),
+            new Action("sword-charge", SWORD, 4, 4000, KnightCombat.CHARGED, false),
+            new Action("gun", GUN, 4, 120, KnightCombat.NORMAL, true),
+            new Action("gun-charge", GUN, 4, 4000, KnightCombat.CHARGED, true),
             // Deliberate early release: keeps the stock one-millisecond Dud path covered.
-            new Action("bomb", BOMB, 4, 120, 289, false),
-            new Action("bomb-charge", BOMB, 4, 4000, 290, true),
-            new Action("defense", SWORD, 64, 700, 284, false),
-            new Action("bash", SWORD, 2048, 120, 287, false),
-            new Action("dodge", SWORD, 1024, 120, 286, false),
-            new Action("troika", "Weapon/Sword/Troika", 4, 120, 292, false),
-            new Action("cutter", "Weapon/Sword/Cutter", 4, 120, 292, false),
-            new Action("flourish", "Weapon/Sword/Flourish", 4, 120, 292, false),
-            new Action("rocket-hammer", "Weapon/Sword/Rocket Hammer 3", 4, 120, 292, false),
-            new Action("combuster", "Weapon/Sword/Combuster", 4, 120, 292, false),
-            new Action("magnus", "Weapon/Handgun/Magnus", 4, 120, 292, true),
-            new Action("needle", NEEDLE, 4, 120, 292, true),
-            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, 292, true),
-            new Action("alchemer", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 120, 292, true),
-            new Action("tortofist", "Weapon/Handgun/Tortafist/Grand Tortofist", 4, 120, 292, false),
-            new Action("crystal-bomb", "Weapon/Bomb/Crystal Bomb", 4, 4000, 290, true),
-            new Action("vaporizer", "Weapon/Bomb/Fiery Vaporizer", 4, 4000, 290, true),
-            new Action("electron-bomb", "Weapon/Bomb/Electron Bomb", 4, 4000, 290, true),
-            new Action("vortex", "Weapon/Bomb/Graviton Vortex", 4, 4000, 290, true));
+            new Action("bomb", BOMB, 4, 120, KnightCombat.INCOMPLETE, false),
+            new Action("bomb-charge", BOMB, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("defense", SWORD, InputBits.DEFEND, 700, KnightCombat.DEFENSE, false),
+            new Action("bash", SWORD, InputBits.SHIELD_BASH, 120, KnightCombat.BASH, false),
+            new Action("dodge", SWORD, InputBits.DODGE, 120, KnightCombat.DODGE, false),
+            new Action("troika", "Weapon/Sword/Troika", 4, 120, KnightCombat.NORMAL, false),
+            new Action("cutter", "Weapon/Sword/Cutter", 4, 120, KnightCombat.NORMAL, false),
+            new Action("flourish", "Weapon/Sword/Flourish", 4, 120, KnightCombat.NORMAL, false),
+            new Action("rocket-hammer", "Weapon/Sword/Rocket Hammer 3", 4, 120, KnightCombat.NORMAL, false),
+            new Action("combuster", "Weapon/Sword/Combuster", 4, 120, KnightCombat.NORMAL, false),
+            new Action("magnus", "Weapon/Handgun/Magnus", 4, 120, KnightCombat.NORMAL, true),
+            new Action("needle", NEEDLE, 4, 120, KnightCombat.NORMAL, true),
+            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, KnightCombat.NORMAL, true),
+            new Action("alchemer", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 120, KnightCombat.NORMAL, true),
+            new Action("tortofist", "Weapon/Handgun/Tortafist/Grand Tortofist", 4, 120, KnightCombat.NORMAL, false),
+            new Action("crystal-bomb", "Weapon/Bomb/Crystal Bomb", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("vaporizer", "Weapon/Bomb/Fiery Vaporizer", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("electron-bomb", "Weapon/Bomb/Electron Bomb", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("vortex", "Weapon/Bomb/Graviton Vortex", 4, 4000, KnightCombat.CHARGED, true));
 
     private final ProjectXApp app;
     private final Path output;
@@ -725,32 +734,76 @@ public final class CombatRenderingCheck {
             new EquipmentGroup("armor-normal", "Gear/Armor/Spiral Culet (Blue)", 1, 0, 300, 0, false),
             new EquipmentGroup("armor-dual", "Gear/Armor/Wolver Coat", 1, 0, 300, 0, false),
             new EquipmentGroup("armor-status", "Gear/Armor/Vog Cub Coat", 1, 0, 300, 0, false),
-            new EquipmentGroup("shield-defense", "Gear/Shield/Proto Shield", 2, 64, 700, 284, false),
-            new EquipmentGroup("shield-bash", "Gear/Shield/Defender", 2, 2048, 120, 287, false),
-            new EquipmentGroup("shield-buckler", "Gear/Shield/Swiftstrike Buckler", 2, 2048, 120, 287, false),
-            new EquipmentGroup("sword-three-hit-charge", SWORD, 6, 4, 4000, 290, false),
-            new EquipmentGroup("sword-heavy-charge", "Weapon/Sword/Troika", 6, 4, 4000, 290, false),
+            new EquipmentGroup(
+                    "shield-defense",
+                    "Gear/Shield/Proto Shield",
+                    2,
+                    InputBits.DEFEND,
+                    700,
+                    KnightCombat.DEFENSE,
+                    false),
+            new EquipmentGroup(
+                    "shield-bash", "Gear/Shield/Defender", 2, InputBits.SHIELD_BASH, 120, KnightCombat.BASH, false),
+            new EquipmentGroup(
+                    "shield-buckler",
+                    "Gear/Shield/Swiftstrike Buckler",
+                    2,
+                    InputBits.SHIELD_BASH,
+                    120,
+                    KnightCombat.BASH,
+                    false),
+            new EquipmentGroup("sword-three-hit-charge", SWORD, 6, 4, 4000, KnightCombat.CHARGED, false),
+            new EquipmentGroup("sword-heavy-charge", "Weapon/Sword/Troika", 6, 4, 4000, KnightCombat.CHARGED, false),
             // Cutter's ghost damage actors have a one-millisecond fuse, like the
             // native Dud. Their visible charge is an animation, not projectile flight.
-            new EquipmentGroup("sword-five-hit-charge", "Weapon/Sword/Cutter", 6, 4, 4000, 290, false),
-            new EquipmentGroup("sword-saber-charge", "Weapon/Sword/Flourish", 6, 4, 4000, 290, false),
-            new EquipmentGroup("sword-rocket-charge", "Weapon/Sword/Rocket Hammer 3", 6, 4, 4000, 290, false),
-            new EquipmentGroup("sword-status-charge", "Weapon/Sword/Combuster", 6, 4, 4000, 290, true),
-            new EquipmentGroup("gun-simple", GUN, 6, 4, 120, 292, true),
-            new EquipmentGroup("gun-heavy-charge", "Weapon/Handgun/Magnus", 6, 4, 4000, 290, true),
-            new EquipmentGroup("gun-needle-charge", NEEDLE, 6, 4, 4000, 290, true),
-            new EquipmentGroup("gun-pulse-charge", "Weapon/Handgun/Pulsar", 6, 4, 4000, 290, true),
-            new EquipmentGroup("gun-alchemer-charge", "Weapon/Handgun/Voltech Alchemer Mk II", 6, 4, 4000, 290, true),
+            new EquipmentGroup("sword-five-hit-charge", "Weapon/Sword/Cutter", 6, 4, 4000, KnightCombat.CHARGED, false),
+            new EquipmentGroup("sword-saber-charge", "Weapon/Sword/Flourish", 6, 4, 4000, KnightCombat.CHARGED, false),
             new EquipmentGroup(
-                    "gun-tortofist-charge", "Weapon/Handgun/Tortafist/Grand Tortofist", 6, 4, 4000, 290, true),
-            new EquipmentGroup("bomb-charge-only", BOMB, 6, 4, 4000, 290, true),
-            new EquipmentGroup("bomb-shard", "Weapon/Bomb/Crystal Bomb", 6, 4, 4000, 290, true),
-            new EquipmentGroup("bomb-chemical", "Weapon/Bomb/Fiery Vaporizer", 6, 4, 4000, 290, true),
-            new EquipmentGroup("bomb-relic", "Weapon/Bomb/Electron Bomb", 6, 4, 4000, 290, true),
-            new EquipmentGroup("bomb-vortex", "Weapon/Bomb/Graviton Vortex", 6, 4, 4000, 290, true),
-            new EquipmentGroup("sprite-drakon", "Drakon", -1, 128, 120, 288, true),
-            new EquipmentGroup("sprite-maskeraith", "Maskeraith", -1, 128, 120, 288, true),
-            new EquipmentGroup("sprite-seraphynx-aura", "Seraphynx", -1, 384, 120, 288, false));
+                    "sword-rocket-charge", "Weapon/Sword/Rocket Hammer 3", 6, 4, 4000, KnightCombat.CHARGED, false),
+            new EquipmentGroup("sword-status-charge", "Weapon/Sword/Combuster", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("gun-simple", GUN, 6, 4, 120, KnightCombat.NORMAL, true),
+            new EquipmentGroup("gun-heavy-charge", "Weapon/Handgun/Magnus", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("gun-needle-charge", NEEDLE, 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("gun-pulse-charge", "Weapon/Handgun/Pulsar", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "gun-alchemer-charge",
+                    "Weapon/Handgun/Voltech Alchemer Mk II",
+                    6,
+                    4,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
+            new EquipmentGroup(
+                    "gun-tortofist-charge",
+                    "Weapon/Handgun/Tortafist/Grand Tortofist",
+                    6,
+                    4,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
+            new EquipmentGroup("bomb-charge-only", BOMB, 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("bomb-shard", "Weapon/Bomb/Crystal Bomb", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("bomb-chemical", "Weapon/Bomb/Fiery Vaporizer", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("bomb-relic", "Weapon/Bomb/Electron Bomb", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("bomb-vortex", "Weapon/Bomb/Graviton Vortex", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "sprite-drakon", "Drakon", -1, InputBits.SPRITE_SKILL_1, 120, TownMovement.SPRITE_COMMAND, true),
+            new EquipmentGroup(
+                    "sprite-maskeraith",
+                    "Maskeraith",
+                    -1,
+                    InputBits.SPRITE_SKILL_1,
+                    120,
+                    TownMovement.SPRITE_COMMAND,
+                    true),
+            new EquipmentGroup(
+                    "sprite-seraphynx-aura",
+                    "Seraphynx",
+                    -1,
+                    InputBits.SPRITE_SKILL_3,
+                    120,
+                    TownMovement.SPRITE_COMMAND,
+                    false));
 
     /** Armor and shield slots the rapid smoke equips without an action press. */
     private static final List<EquipmentGroup> RAPID_EQUIPMENT = List.of(
@@ -763,9 +816,24 @@ public final class CombatRenderingCheck {
 
     /** Battle sprites and the native skill flags that trigger each one. */
     private static final List<EquipmentGroup> RAPID_SPRITES = List.of(
-            new EquipmentGroup("sprite-drakon", "Drakon", -1, 128, 120, 288, true),
-            new EquipmentGroup("sprite-maskeraith", "Maskeraith", -1, 128, 120, 288, true),
-            new EquipmentGroup("sprite-seraphynx-aura", "Seraphynx", -1, 384, 120, 288, false));
+            new EquipmentGroup(
+                    "sprite-drakon", "Drakon", -1, InputBits.SPRITE_SKILL_1, 120, TownMovement.SPRITE_COMMAND, true),
+            new EquipmentGroup(
+                    "sprite-maskeraith",
+                    "Maskeraith",
+                    -1,
+                    InputBits.SPRITE_SKILL_1,
+                    120,
+                    TownMovement.SPRITE_COMMAND,
+                    true),
+            new EquipmentGroup(
+                    "sprite-seraphynx-aura",
+                    "Seraphynx",
+                    -1,
+                    InputBits.SPRITE_SKILL_3,
+                    120,
+                    TownMovement.SPRITE_COMMAND,
+                    false));
 
     private static void seedEquipment(Path data) throws Exception {
         try (var store = new AccountStore(data)) {
@@ -796,11 +864,13 @@ public final class CombatRenderingCheck {
                 var town = account.characters().services().town(store.townRules());
                 int knight = account.characters().roster().getFirst().id();
                 for (String config : List.of("Drakon", "Maskeraith", "Seraphynx")) {
+                    // Current client: ProjectXAdminMarshaller.a(ConfigReference, callback) is 7,
+                    // the stock create-sprite tool.
                     var created = town.adminSprite(
                                     account.id(),
                                     knight,
                                     account.authRevision(),
-                                    8,
+                                    7,
                                     List.of(new org.tortodrone.core.wire.ConfigReference(config, Map.of())))
                             .profile();
                     int id = created.town().sprites().stream()
@@ -939,7 +1009,7 @@ public final class CombatRenderingCheck {
             if (group.slot == -1) {
                 var pet = authoritative.values().stream()
                         .filter(a -> a instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p
-                                && p.amQ() == (group.flags >>> 7))
+                                && p.amQ() == (group.flags >>> InputBits.SPRITE_SKILL_SHIFT))
                         .findFirst()
                         .orElse(null);
                 if (pet == null
@@ -2114,7 +2184,7 @@ public final class CombatRenderingCheck {
                     }
                 } else moveToward(view, nearest.tQ().x - own.tQ().x, nearest.tQ().y - own.tQ().y, moving);
                 boolean swing = !firing && (now - tutorialEnemySince) % 1_250_000_000L < 100_000_000L;
-                flags(view, (moving ? 1 : 0) | (swing ? 4 : 0) | (firing ? 64 : 0));
+                flags(view, (moving ? 1 : 0) | (swing ? 4 : 0) | (firing ? InputBits.DEFEND : 0));
                 if (!moving) {
                     tutorialProgressAt = now;
                     tutorialBestDistance = Double.POSITIVE_INFINITY;
@@ -2195,7 +2265,7 @@ public final class CombatRenderingCheck {
             boolean guard = tutorialGiantDamage
                     && boss instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
                     && (monster.amQ() == 4 || monster.amQ() == 5 && lastStamp - monster.amR() < 2800);
-            flags(view, guard ? 64 : (now - tutorialCombatAt) % 1_250_000_000L < 100_000_000L ? 4 : 0);
+            flags(view, guard ? InputBits.DEFEND : (now - tutorialCombatAt) % 1_250_000_000L < 100_000_000L ? 4 : 0);
             float giantHealth = monsterHealth(boss);
             if (!(giantHealth >= tutorialGiantHealth)) {
                 tutorialGiantHealth = giantHealth;
@@ -3952,7 +4022,7 @@ public final class CombatRenderingCheck {
             }
             int elapsed = (int) ((now - started) / 1_000_000L);
             if (elapsed >= 120) flags(view, 0);
-            int activity = group.flags >>> 7;
+            int activity = group.flags >>> InputBits.SPRITE_SKILL_SHIFT;
             boolean applied = false;
             for (var actor : authoritative.values())
                 if (actor instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p && p.amQ() == activity) {
@@ -4025,7 +4095,7 @@ public final class CombatRenderingCheck {
                         throw new AssertionError("Native shield did not equip for the rapid bump");
                     return true;
                 }
-                flags(view, 64);
+                flags(view, InputBits.DEFEND);
                 rapidBumpHeld = true;
                 started = now;
                 return true;
@@ -4124,7 +4194,7 @@ public final class CombatRenderingCheck {
             if (equip.reason != null) throw new AssertionError(equip.reason);
             if (now - started < 700_000_000L) return;
             capture("shield-bump-before");
-            flags(view, 64);
+            flags(view, InputBits.DEFEND);
             started = now;
             stage = 71;
             return;
@@ -4839,7 +4909,7 @@ public final class CombatRenderingCheck {
                 capture("multiplayer-training");
                 stage = 6;
             }
-            if (stage == 6 && remote != null && remote.amQ() >= 292) {
+            if (stage == 6 && remote != null && remote.amQ() >= KnightCombat.NORMAL) {
                 var sprite = view.gk(remote.vP());
                 if (sprite != null && activityPlaying(sprite, remote.amQ())) {
                     capture("multiplayer-remote-combat");

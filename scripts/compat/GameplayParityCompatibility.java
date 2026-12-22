@@ -9,6 +9,7 @@ import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneDamage;
 import org.tortodrone.core.world.SceneEffect;
 import org.tortodrone.core.world.SceneEntityState;
@@ -32,11 +33,12 @@ public final class GameplayParityCompatibility {
         Harness.check(
                 charged.amount == 9999 && charged.flags == 3,
                 "actual Ban Stick item binds player-inclusive heavy damage");
-        for (var fire : fires.find("Weapon/Sword/The Ban Stick", 290).fireRefs())
+        for (var fire :
+                fires.find("Weapon/Sword/The Ban Stick", KnightCombat.CHARGED).fireRefs())
             Harness.check(
                     SceneDamage.number(fire.action().config().arguments().get("damage"), "flags", 0) == charged.flags,
                     "served heavy target mask matches native item binding");
-        for (int activity : new int[] {292, 293, 294})
+        for (int activity : new int[] {KnightCombat.NORMAL, KnightCombat.NORMAL + 1, KnightCombat.NORMAL + 2})
             for (var fire : fires.find("Weapon/Sword/The Ban Stick", activity).fireRefs())
                 Harness.check(
                         SceneDamage.number(fire.action().config().arguments().get("damage"), "flags", 0) == 2,
@@ -55,7 +57,7 @@ public final class GameplayParityCompatibility {
                 var spawn = (ActionConfig.SpawnActor) nativeFire.action;
                 var spawner = manager.a(ActorConfig.class, spawn.actor).al(manager);
                 var timer = (HandlerConfig.Timer) spawner.handlers[0];
-                var served = petFires.find(name + "|0|" + power + "|NORMAL", 292);
+                var served = petFires.find(name + "|0|" + power + "|NORMAL", KnightCombat.NORMAL);
                 var servedSpawner = served.fireRefs().getFirst().action().actor();
                 if (timer.limit > 0)
                     Harness.check(

@@ -93,7 +93,7 @@ public final class SceneElevatorTest {
             check(
                     activated.players().stream()
                             .allMatch(p -> p.activity() == TownMovement.IDLE && (p.flags() & 4) == 0),
-                    "ride freezes both authoritative pawns in native activity 285");
+                    "ride freezes both authoritative pawns in the native idle activity");
             check(
                     !intent(first, 0, 1) && !intent(second, 0, 1) && first.takeFloorAdvance() == null,
                     "transit rejects movement and offers no early travel request");
@@ -295,7 +295,7 @@ public final class SceneElevatorTest {
         mover.advance(Integer.MIN_VALUE + 500, 0);
         check(
                 mover.x() == 0
-                        && mover.activity() == 285
+                        && mover.activity() == TownMovement.IDLE
                         && !mover.accept(Integer.MIN_VALUE + 501, 0, 0, 1, Integer.MIN_VALUE + 501, 0),
                 "transit stays frozen through scene clock wrap");
         check(

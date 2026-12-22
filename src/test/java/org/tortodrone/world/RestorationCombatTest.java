@@ -44,10 +44,13 @@ public final class RestorationCombatTest {
                     0,
                     0,
                     0,
-                    292,
+                    KnightCombat.NORMAL,
                     start,
                     new StarterCatalog.Model("Fixture", Map.of()));
-            weapons.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Slicer/Mandolin", 292, start, 0, 2000));
+            weapons.attack(
+                    10,
+                    new KnightCombat.AttackStart(
+                            "Weapon/Handgun/Slicer/Mandolin", KnightCombat.NORMAL, start, 0, 2000));
             int target = entities.actors().getFirst().id();
             for (int t = start + 1; t < start + 800; t += 16) {
                 weapons.advance(t, List.of(owner));
@@ -92,7 +95,19 @@ public final class RestorationCombatTest {
 
     private static ActorState owner(int id) {
         return new ActorState(
-                id, 1000 + id, "Fixture", 0, 1, -3, 0, 0, 0, 0, 292, 1, new StarterCatalog.Model("Fixture", Map.of()));
+                id,
+                1000 + id,
+                "Fixture",
+                0,
+                1,
+                -3,
+                0,
+                0,
+                0,
+                0,
+                KnightCombat.NORMAL,
+                1,
+                new StarterCatalog.Model("Fixture", Map.of()));
     }
 
     private static void advance(
@@ -121,7 +136,7 @@ public final class RestorationCombatTest {
             var second = owner(11);
             var owners = List.of(first, second);
             int id = entities.actors().getFirst().id();
-            var normal = fires.find("Weapon/Handgun/" + name, 292)
+            var normal = fires.find("Weapon/Handgun/" + name, KnightCombat.NORMAL)
                     .fireRefs()
                     .getFirst()
                     .action();
@@ -145,7 +160,7 @@ public final class RestorationCombatTest {
             float health = entities.actor(id).entity().health();
             check(
                     weapons.fire(
-                            fires.find("Weapon/Handgun/" + name, 290)
+                            fires.find("Weapon/Handgun/" + name, KnightCombat.CHARGED)
                                     .fireRefs()
                                     .getFirst()
                                     .action(),
@@ -185,7 +200,7 @@ public final class RestorationCombatTest {
     private static void legacy(FireCatalog fires) throws Exception {
         for (String name :
                 List.of("Fiery Diskgun", "Static Diskgun", "Overcharged Mixmaster (OLD)", "Celestial Orbitgun (OLD)"))
-            for (int activity : List.of(292, 290)) {
+            for (int activity : List.of(KnightCombat.NORMAL, KnightCombat.CHARGED)) {
                 var entities = target();
                 var weapons = new SceneWeapons(SceneWeaponsTest.openTerrain());
                 weapons.targets(entities);
@@ -231,7 +246,7 @@ public final class RestorationCombatTest {
         weapons.catalog(fires);
         weapons.targets(entities);
         var owner = owner(10);
-        var normal = fires.find("Weapon/Handgun/Catalyzer", 292)
+        var normal = fires.find("Weapon/Handgun/Catalyzer", KnightCombat.NORMAL)
                 .fireRefs()
                 .getFirst()
                 .action();
@@ -245,7 +260,7 @@ public final class RestorationCombatTest {
                         == 2,
                 "lethal regression has two live tags");
         weapons.fire(
-                fires.find("Weapon/Handgun/Catalyzer", 290)
+                fires.find("Weapon/Handgun/Catalyzer", KnightCombat.CHARGED)
                         .fireRefs()
                         .getFirst()
                         .action(),

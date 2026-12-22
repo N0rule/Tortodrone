@@ -27,7 +27,7 @@ public final class EnemyItemStatusTest {
         enemyBehavior(prepared, terrain);
         int clouds = 0;
         for (var attack : fires.entries())
-            if (attack.weaponConfig().startsWith("Weapon/Bomb/") && attack.activity() == 290) {
+            if (attack.weaponConfig().startsWith("Weapon/Bomb/") && attack.activity() == KnightCombat.CHARGED) {
                 var actors = new ArrayList<FireCatalog.ActorSpec>();
                 attack.fireRefs().forEach(ref -> collect(ref.action(), actors));
                 var cloud = actors.stream()
@@ -41,19 +41,19 @@ public final class EnemyItemStatusTest {
             }
         check(clouds == 33, "all 33 chemical bomb definitions exercise real enemy hits");
         for (var sample : List.of(
-                new Sample("Weapon/Sword/Vile Striker", 292, "Poison", .8f),
-                new Sample("Weapon/Sword/Blazebrand", 290, "Fire", 1.3f),
-                new Sample("Weapon/Sword/Blizzbrand", 290, "Freeze", 1.3f),
-                new Sample("Weapon/Sword/Gran Faust", 290, "Curse", 1.3f),
-                new Sample("Weapon/Handgun/Frost Gun", 292, "Freeze", 1.6f),
-                new Sample("Weapon/Handgun/Stun Gun", 292, "Stun", 1.6f),
-                new Sample("Weapon/Handgun/Zapper", 292, "Shock", 1.6f),
-                new Sample("Weapon/Handgun/Obsidian Carbine", 292, "Poison", 1.6f),
-                new Sample("Weapon/Handgun/Slicer/Toxic Slicer", 292, "Poison", 1.6f, 0, .5f),
-                new Sample("Weapon/Handgun/Slicer/Botulent Slicer", 292, "Poison", 1.6f, 0, .5f),
-                new Sample("Weapon/Handgun/Slicer/Queasinart", 292, "Poison", 1.6f, 0, .5f),
-                new Sample("Weapon/Sword/Ice Axe, Tech Azure", 293, "Freeze", 1.6f),
-                new Sample("Weapon/Bomb/Cold Snap", 290, "Freeze", 1.6f)))
+                new Sample("Weapon/Sword/Vile Striker", KnightCombat.NORMAL, "Poison", .8f),
+                new Sample("Weapon/Sword/Blazebrand", KnightCombat.CHARGED, "Fire", 1.3f),
+                new Sample("Weapon/Sword/Blizzbrand", KnightCombat.CHARGED, "Freeze", 1.3f),
+                new Sample("Weapon/Sword/Gran Faust", KnightCombat.CHARGED, "Curse", 1.3f),
+                new Sample("Weapon/Handgun/Frost Gun", KnightCombat.NORMAL, "Freeze", 1.6f),
+                new Sample("Weapon/Handgun/Stun Gun", KnightCombat.NORMAL, "Stun", 1.6f),
+                new Sample("Weapon/Handgun/Zapper", KnightCombat.NORMAL, "Shock", 1.6f),
+                new Sample("Weapon/Handgun/Obsidian Carbine", KnightCombat.NORMAL, "Poison", 1.6f),
+                new Sample("Weapon/Handgun/Slicer/Toxic Slicer", KnightCombat.NORMAL, "Poison", 1.6f, 0, .5f),
+                new Sample("Weapon/Handgun/Slicer/Botulent Slicer", KnightCombat.NORMAL, "Poison", 1.6f, 0, .5f),
+                new Sample("Weapon/Handgun/Slicer/Queasinart", KnightCombat.NORMAL, "Poison", 1.6f, 0, .5f),
+                new Sample("Weapon/Sword/Ice Axe, Tech Azure", KnightCombat.NORMAL + 1, "Freeze", 1.6f),
+                new Sample("Weapon/Bomb/Cold Snap", KnightCombat.CHARGED, "Freeze", 1.6f)))
             weapon(prepared, fires, controls, terrain, sample);
         System.out.println(
                 "PASS: 33 chemical bomb blasts/clouds, cloud timing/range/masks/expiry, sword/gun/bomb statuses and enemy stun/freeze/poison behavior");
@@ -135,9 +135,9 @@ public final class EnemyItemStatusTest {
         attack.fireRefs().forEach(ref -> collect(ref.action(), actors));
         var bomb = actors.getFirst();
         int stamp = SceneClock.now() + 10, burst = stamp + bomb.fuse();
-        var player = owner(stamp, 290);
+        var player = owner(stamp, KnightCombat.CHARGED);
         var players = List.of(player);
-        scene.attack(player.id(), new KnightCombat.AttackStart(name, 290, stamp, 0, 1000));
+        scene.attack(player.id(), new KnightCombat.AttackStart(name, KnightCombat.CHARGED, stamp, 0, 1000));
         world.advance(stamp, players);
         scene.advance(stamp + 1, players);
         scene.advance(burst, players);
@@ -187,8 +187,9 @@ public final class EnemyItemStatusTest {
         var player = owner(stamp, sample.activity());
         var players = List.of(player);
         var weapon = controls.find(sample.weapon());
-        var timing =
-                sample.activity() == 290 ? weapon.charged() : weapon.attacks().get(sample.activity() - 292);
+        var timing = sample.activity() == KnightCombat.CHARGED
+                ? weapon.charged()
+                : weapon.attacks().get(sample.activity() - KnightCombat.NORMAL);
         scene.attack(
                 player.id(),
                 new KnightCombat.AttackStart(sample.weapon(), sample.activity(), stamp, timing.land(), timing.clear()));

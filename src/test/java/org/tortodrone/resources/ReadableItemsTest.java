@@ -13,6 +13,7 @@ import org.tortodrone.core.Yaml;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.EquipmentCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.WeaponCatalog;
 import org.tortodrone.support.ContentFixture;
@@ -145,10 +146,10 @@ public final class ReadableItemsTest {
             var controller = new KnightCombat(definitions.weapons());
             controller.equipment(profile(config, WorldProfile.Slot.SWORD));
             controller.reset(1000);
-            controller.input(4, 1000, 1000, 0, 0, true);
-            check(controller.activity() == 292, "first named swing maps to native first activity");
-            controller.input(4, 1433, 1433, 0, 0, true);
-            check(controller.activity() == 293, "second swing rearms at 433 ms");
+            controller.input(InputBits.ACTION, 1000, 1000, 0, 0, true);
+            check(controller.activity() == KnightCombat.NORMAL, "first named swing maps to native first activity");
+            controller.input(InputBits.ACTION, 1433, 1433, 0, 0, true);
+            check(controller.activity() == KnightCombat.NORMAL + 1, "second swing rearms at 433 ms");
             controller.advance(1533, (float) Math.PI / 2);
             var impulse = controller.state().impulse();
             check(
@@ -156,28 +157,28 @@ public final class ReadableItemsTest {
                             && Math.abs(impulse.y() - 1.25f) < .00001f
                             && Math.abs(impulse.fraction(1608) - .75f) < .00001f,
                     "second swing preserves rotated impulse and native eased integration");
-            controller.input(4, 1866, 1866, 0, 0, true);
-            check(controller.activity() == 294, "third named swing maps to native third activity");
+            controller.input(InputBits.ACTION, 1866, 1866, 0, 0, true);
+            check(controller.activity() == KnightCombat.NORMAL + 2, "third named swing maps to native third activity");
             controller.advance(1966, 0);
             check(controller.state().impulse().x() == 2, "third swing preserves movement");
             controller.advance(2743, 0);
             check(controller.activity() == 0, "third action clears at its unchanged deadline");
             controller.reset(5000);
-            controller.input(4, 5000, 5000, 0, 0, true);
-            controller.input(4, 5000, 5433, 0, 0, true);
+            controller.input(InputBits.ACTION, 5000, 5000, 0, 0, true);
+            controller.input(InputBits.ACTION, 5000, 5433, 0, 0, true);
             check(controller.activity() == KnightCombat.CHARGE, "held input enters charge at rearm");
             controller.input(0, 5000, 5433 + 3123, 0, 0, true);
             check(controller.activity() == KnightCombat.CHARGED, "customized full charge duration takes effect");
             controller.reset(10000);
-            controller.input(4, 10000, 10000, 0, 0, true);
-            controller.input(4, 10000, 10433, 0, 0, true);
+            controller.input(InputBits.ACTION, 10000, 10000, 0, 0, true);
+            controller.input(InputBits.ACTION, 10000, 10433, 0, 0, true);
             controller.input(0, 10000, 10434, 0, 0, true);
             check(
-                    controller.activity() == 293,
+                    controller.activity() == KnightCombat.NORMAL + 1,
                     "early sword release uses next normal swing, never the incomplete bomb-style action");
             controller.equipment(profile("Weapon/Bomb/Ash of Agni", WorldProfile.Slot.BOMB));
             controller.reset(20000);
-            controller.input(4, 20000, 20000, 0, 0, true);
+            controller.input(InputBits.ACTION, 20000, 20000, 0, 0, true);
             controller.input(0, 20000, 20001, 0, 0, true);
             check(
                     controller.activity() == KnightCombat.INCOMPLETE,
@@ -295,7 +296,7 @@ public final class ReadableItemsTest {
                 1,
                 List.of(new WorldProfile.Item(1, WorldProfile.Slot.SHIELD, shield.config(), null, 0, 2, true))));
         controller.reset(1000);
-        controller.input(64, 1000, 1000, 0, 0, true);
+        controller.input(InputBits.DEFEND, 1000, 1000, 0, 0, true);
         check(
                 controller.movementScale() == .75f,
                 "shield movement edit drives actual equipped defending speed with the full equipment catalog");

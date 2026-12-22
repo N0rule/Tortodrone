@@ -6,6 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 
 public final class FireCatalogTest {
     public static void main(String[] args) throws Exception {
@@ -181,11 +182,15 @@ public final class FireCatalogTest {
                     "Values",
                     new FireCatalog.ListValue("java.lang.Float", List.of(1.25f, 2f)));
             var attack = new FireCatalog.AttackFire(
-                    "Weapon/Gun/Test", 292, new StarterCatalog.Model("Attack/Test", attackArgs), 1f, List.of(ref));
+                    "Weapon/Gun/Test",
+                    KnightCombat.NORMAL,
+                    new StarterCatalog.Model("Attack/Test", attackArgs),
+                    1f,
+                    List.of(ref));
             Path file = root.resolve("fires.json");
             FireCatalog.write(file, List.of(attack), Map.of("DamageRegion", 1));
             FireCatalog loaded = FireCatalog.load(file);
-            var result = loaded.find("weapon/gun/test", 292);
+            var result = loaded.find("weapon/gun/test", KnightCombat.NORMAL);
             check(
                     result != null && result.equals(attack),
                     "attack refs, arguments, nested projectile and action metadata round trip");
@@ -273,7 +278,7 @@ public final class FireCatalogTest {
                     legacy,
                     List.of(new FireCatalog.AttackFire(
                             "Weapon/Legacy",
-                            292,
+                            KnightCombat.NORMAL,
                             new StarterCatalog.Model("Attack/Legacy", Map.of()),
                             1,
                             List.of(oldRef))),
@@ -285,7 +290,7 @@ public final class FireCatalogTest {
             Files.writeString(legacy, org.tortodrone.core.Json.stringify(oldRoot));
             check(
                     FireCatalog.load(legacy)
-                            .find("Weapon/Legacy", 292)
+                            .find("Weapon/Legacy", KnightCombat.NORMAL)
                             .fireRefs()
                             .getFirst()
                             .action()

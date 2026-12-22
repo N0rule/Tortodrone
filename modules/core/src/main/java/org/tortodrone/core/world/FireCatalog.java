@@ -593,6 +593,9 @@ public final class FireCatalog {
     }
 
     private static boolean activityValid(int a) {
-        return a == 284 || a == 287 || a >= 289 && a <= 291 || a >= 292 && a < 324;
+        return a == KnightCombat.DEFENSE
+                || a == KnightCombat.BASH
+                || a >= KnightCombat.INCOMPLETE && a <= KnightCombat.COOLDOWN
+                || a >= KnightCombat.NORMAL && a < KnightCombat.NORMAL + WeaponCatalog.MAX_ATTACKS;
     }
 }

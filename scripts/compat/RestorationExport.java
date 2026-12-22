@@ -3,6 +3,7 @@ import com.threerings.projectx.item.config.ItemConfig;
 import java.nio.file.*;
 import java.util.*;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 
 /** Re-export only recovered legacy/catalyst graphs; merge by weapon/activity to preserve other repairs. */
 public final class RestorationExport {
@@ -34,10 +35,11 @@ public final class RestorationExport {
                             || name.endsWith("/Overcharged Mixmaster"))) continue;
             rarity.setInt(null, weapon.rarity);
             for (int i = 0; i < weapon.attacks.length; i++)
-                FireCatalogExport.addAttack(manager, name, 292 + i, weapon.attacks[i].ref, entries);
-            FireCatalogExport.addAttack(manager, name, 289, weapon.incompleteChargedAttack, entries);
-            FireCatalogExport.addAttack(manager, name, 290, weapon.chargedAttack, entries);
-            FireCatalogExport.addAttack(manager, name, 291, weapon.cooldownAttack, entries);
+                FireCatalogExport.addAttack(manager, name, KnightCombat.NORMAL + i, weapon.attacks[i].ref, entries);
+            FireCatalogExport.addAttack(
+                    manager, name, KnightCombat.INCOMPLETE, weapon.incompleteChargedAttack, entries);
+            FireCatalogExport.addAttack(manager, name, KnightCombat.CHARGED, weapon.chargedAttack, entries);
+            FireCatalogExport.addAttack(manager, name, KnightCombat.COOLDOWN, weapon.cooldownAttack, entries);
             System.out.println("EXPORTED " + name);
         }
         FireCatalog.write(out, entries, Map.of());

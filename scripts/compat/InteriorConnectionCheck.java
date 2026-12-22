@@ -15,6 +15,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.resources.SceneCatalog;
 import org.tortodrone.world.*;
@@ -505,7 +506,7 @@ public final class InteriorConnectionCheck {
                 if (config.contains("/Bomb/")) {
                     await(() -> {
                         try {
-                            return (int) field(actor(), "_activity") == 283;
+                            return (int) field(actor(), "_activity") == KnightCombat.CHARGE;
                         } catch (Exception e) {
                             return false;
                         }
@@ -518,7 +519,7 @@ public final class InteriorConnectionCheck {
                 await(() -> {
                     try {
                         int activity = (int) field(actor(), "_activity");
-                        return activity >= 289 && activity != 291;
+                        return activity >= KnightCombat.INCOMPLETE && activity != KnightCombat.COOLDOWN;
                     } catch (Exception e) {
                         return false;
                     }

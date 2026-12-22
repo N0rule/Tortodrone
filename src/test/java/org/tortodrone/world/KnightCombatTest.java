@@ -3,6 +3,7 @@ package org.tortodrone.world;
 import java.util.*;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.EquipmentCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneStatus;
 import org.tortodrone.core.world.WeaponCatalog;
@@ -24,77 +25,90 @@ public final class KnightCombatTest {
         var controller = new KnightCombat(catalog);
         controller.equipment(profile("Sword", "Gun"));
         controller.reset(100);
-        controller.input(4, 100, 100, 0, 0, true);
+        controller.input(InputBits.ACTION, 100, 100, 0, 0, true);
         check(
-                controller.activity() == 292 && controller.state().chainCount() == 1,
+                controller.activity() == KnightCombat.NORMAL
+                        && controller.state().chainCount() == 1,
                 "fresh action starts native sword attack");
-        controller.input(4, 150, 150, 1, 0, true);
+        controller.input(InputBits.ACTION, 150, 150, 1, 0, true);
         check(controller.started() == 100, "attack cannot restart before its rearm");
-        controller.input(4, 300, 300, 1, 0, true);
-        check(controller.activity() == 293 && controller.state().chainCount() == 2, "new press chains after rearm");
-        controller.input(4, 300, 500, 1, 0, true);
+        controller.input(InputBits.ACTION, 300, 300, 1, 0, true);
         check(
-                controller.activity() == 283 && controller.started() == 500,
+                controller.activity() == KnightCombat.NORMAL + 1
+                        && controller.state().chainCount() == 2,
+                "new press chains after rearm");
+        controller.input(InputBits.ACTION, 300, 500, 1, 0, true);
+        check(
+                controller.activity() == KnightCombat.CHARGE && controller.started() == 500,
                 "held action charges at exact rearm deadline");
         check(
                 controller.chargeHit(1400)
-                        && controller.activity() == 283
+                        && controller.activity() == KnightCombat.CHARGE
                         && controller.started() == 1400 - (int) (1000 * KnightCombat.CHARGE_INTERRUPT),
                 "a hit cannot interrupt a held charge; it keeps 33% of the full charge time elapsed");
-        controller.input(4, 300, 1400 + 1000 - (int) (1000 * KnightCombat.CHARGE_INTERRUPT) - 1, 1, 0, true);
+        controller.input(
+                InputBits.ACTION, 300, 1400 + 1000 - (int) (1000 * KnightCombat.CHARGE_INTERRUPT) - 1, 1, 0, true);
         controller.input(0, 300, 1400 + 1000 - (int) (1000 * KnightCombat.CHARGE_INTERRUPT) - 1, 1, 0, true);
-        check(controller.activity() != 290, "the rewound charge needs the remaining 67% before releasing charged");
+        check(
+                controller.activity() != KnightCombat.CHARGED,
+                "the rewound charge needs the remaining 67% before releasing charged");
         controller.reset(3000);
-        controller.input(4, 3000, 3000, 0, 0, true);
-        controller.input(4, 3000, 3200, 1, 0, true);
-        check(controller.activity() == 283 && controller.started() == 3200, "the charge is held again");
+        controller.input(InputBits.ACTION, 3000, 3000, 0, 0, true);
+        controller.input(InputBits.ACTION, 3000, 3200, 1, 0, true);
+        check(controller.activity() == KnightCombat.CHARGE && controller.started() == 3200, "the charge is held again");
         check(!new KnightCombat(catalog).chargeHit(3300), "only a held charge resists interruption");
         controller.input(0, 3000, 4200, 1, 0, true);
-        check(controller.activity() == 290, "release after weapon charge duration uses charged activity");
-        controller.reset(2000);
-        controller.input(8, 2000, 2000, 0, 0, true);
-        check(controller.state().weapon().config().equals("Gun"), "weapon selection maps to equipped slot seven");
-        controller.input(8 | 4 | 1, 2050, 2050, 0, 0, true);
         check(
-                controller.activity() == 292 && controller.allowsMovement(),
+                controller.activity() == KnightCombat.CHARGED,
+                "release after weapon charge duration uses charged activity");
+        controller.reset(2000);
+        controller.input(InputBits.weaponSlot(1), 2000, 2000, 0, 0, true);
+        check(controller.state().weapon().config().equals("Gun"), "weapon selection maps to equipped slot seven");
+        controller.input(InputBits.weaponSlot(1) | InputBits.ACTION | InputBits.MOVING, 2050, 2050, 0, 0, true);
+        check(
+                controller.activity() == KnightCombat.NORMAL && controller.allowsMovement(),
                 "gun uses its own movement-enabled attack definition");
         controller.reset(2500);
-        controller.input(56, 2500, 2500, 0, 0, true);
+        controller.input(InputBits.weaponSlot(7), 2500, 2500, 0, 0, true);
         check(
                 controller.state().weapon().config().equals("Gun"),
                 "locked/out-of-range weapon slot cannot select foreign equipment");
-        controller.input(8 | 64, 2550, 2550, 0, 0, true);
-        check(controller.activity() == 284, "owned shield enters native defense");
+        controller.input(InputBits.weaponSlot(1) | InputBits.DEFEND, 2550, 2550, 0, 0, true);
+        check(controller.activity() == KnightCombat.DEFENSE, "owned shield enters native defense");
         check(
                 controller.movementScale() == .5f
                         && controller.state().equipmentModifiers().defendingSpeed() == -.5f,
                 "legacy weapon-only deployment retains shield slowdown and its stock modifier state");
-        controller.input(8 | 64 | 2048, 2600, 2600, 0, 0, true);
-        check(controller.activity() == 287, "owned shield uses its configured bash");
+        controller.input(InputBits.weaponSlot(1) | InputBits.DEFEND | InputBits.SHIELD_BASH, 2600, 2600, 0, 0, true);
+        check(controller.activity() == KnightCombat.BASH, "owned shield uses its configured bash");
         controller.reset(3000);
-        controller.input(8 | 1024 | 1, 3000, 3000, 0, (float) Math.PI / 2, true);
-        check(controller.activity() == 286 && controller.state().nextDodge() == 5000, "dodge uses exported cooldown");
+        controller.input(
+                InputBits.weaponSlot(1) | InputBits.DODGE | InputBits.MOVING, 3000, 3000, 0, (float) Math.PI / 2, true);
+        check(
+                controller.activity() == KnightCombat.DODGE
+                        && controller.state().nextDodge() == 5000,
+                "dodge uses exported cooldown");
         check(Math.abs(controller.state().impulse().y() - 5) < .00001, "moving dodge follows movement direction");
         controller.advance(3625, 0);
         controller.retireImpulse(3625);
-        controller.input(8 | 1024, 3700, 3700, 0, 0, true);
+        controller.input(InputBits.weaponSlot(1) | InputBits.DODGE, 3700, 3700, 0, 0, true);
         check(controller.activity() == 0, "dodge cannot repeat within cooldown");
         controller.equipment(profile("Bomb", "Gun"));
         controller.reset(6000);
         controller.input(0, 6000, 6000, 0, 0, true);
-        controller.input(4, 6001, 6001, 0, 0, true);
-        check(controller.activity() == 283, "charge-only bomb begins charging");
+        controller.input(InputBits.ACTION, 6001, 6001, 0, 0, true);
+        check(controller.activity() == KnightCombat.CHARGE, "charge-only bomb begins charging");
         controller.input(0, 6001, 6100, 0, 0, true);
-        check(controller.activity() == 289, "early bomb release uses incomplete charged attack");
+        check(controller.activity() == KnightCombat.INCOMPLETE, "early bomb release uses incomplete charged attack");
         controller.reset(7000);
-        controller.input(4, 7000, 7000, 0, 0, false);
+        controller.input(InputBits.ACTION, 7000, 7000, 0, 0, false);
         check(controller.activity() == 0, "inventory or another town activity blocks combat input");
         var zeroCooldown =
                 new WeaponCatalog.Weapon("Sword", 1000, 1, 0, false, false, 1, 1, List.of(hit), hit, hit, hit);
         var cooldownController = new KnightCombat(new WeaponCatalog(List.of(zeroCooldown), List.of(), 2000));
         cooldownController.equipment(profile("Sword", "Gun"));
         cooldownController.reset(8000);
-        cooldownController.input(4, 8000, 8000, 0, 0, true);
+        cooldownController.input(InputBits.ACTION, 8000, 8000, 0, 0, true);
         cooldownController.advance(8200, 0);
         check(
                 cooldownController.activity() == KnightCombat.COOLDOWN
@@ -115,8 +129,8 @@ public final class KnightCombatTest {
         check(
                 Math.abs(geared.movementScale() - 1.16f) < .00001,
                 "equipped gear and selected weapon speed bonuses aggregate");
-        geared.input(4, 9000, 9000, 0, 0, true);
-        geared.input(4, 9000, 9167, 0, 0, true);
+        geared.input(InputBits.ACTION, 9000, 9000, 0, 0, true);
+        geared.input(InputBits.ACTION, 9000, 9167, 0, 0, true);
         check(geared.activity() == KnightCombat.CHARGE, "attack-speed bonus advances the held-charge rearm deadline");
         geared.input(0, 9000, 9687, 0, 0, true);
         check(
@@ -128,7 +142,7 @@ public final class KnightCombatTest {
         stunned.status(new SceneStatus.Modifiers(1, .5f, 1, 1, 1, true, true, true, false, false));
         var starts = new ArrayList<KnightCombat.AttackStart>();
         stunned.attacks(starts::add);
-        stunned.input(4, 10000, 10000, 0, 0, true);
+        stunned.input(InputBits.ACTION, 10000, 10000, 0, 0, true);
         check(
                 starts.size() == 1
                         && starts.getFirst().land() == 200
@@ -143,14 +157,16 @@ public final class KnightCombatTest {
         combat.equipment(profile("Sword", "Gun"));
         var movement = new TownMovement(SceneWeaponsTest.openTerrain(), 0, 0, 0);
         movement.combat(combat);
-        check(movement.accept(1000, 0, 0, 8 | 1, 1000, 1000), "owned gun/movement intent accepted");
+        check(
+                movement.accept(1000, 0, 0, InputBits.weaponSlot(1) | InputBits.MOVING, 1000, 1000),
+                "owned gun/movement intent accepted");
         movement.advance(1000, 1000);
         check(combat.state().weapon().config().equals("Gun"), "native input selects the owned second weapon");
         movement.advance(1601, 1601);
         check(
                 combat.state().weapon().config().equals("Gun") && (movement.flags() & 1) == 0 && movement.x() == 0,
                 "stale input stops walking without inventing a slot-zero selection");
-        movement.accept(1602, 0, 0, 8 | 64, 1602, 1602);
+        movement.accept(1602, 0, 0, InputBits.weaponSlot(1) | InputBits.DEFEND, 1602, 1602);
         movement.advance(1602, 1602);
         check(combat.activity() == KnightCombat.DEFENSE, "shield held with the selected gun");
         movement.advance(2203, 2203);

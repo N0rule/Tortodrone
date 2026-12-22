@@ -88,7 +88,7 @@ final class PetCompanion {
         var attack = simulation.petFires.find(
                 name + "|" + sprite.powers().get(selected * 3 + 1) + "|"
                         + sprite.powers().get(selected * 3 + 2) + "|" + damage,
-                292);
+                KnightCombat.NORMAL);
         if (attack == null) return;
         int power = sprite.powers().get(selected * 3),
                 recharge =
@@ -110,7 +110,9 @@ final class PetCompanion {
         rearm = stamp + ((Number) attack.attack().arguments().getOrDefault("rearm", clear - stamp)).intValue();
         int land = ((Number) attack.attack().arguments().getOrDefault("land", 0)).intValue();
         simulation.weapons.attack(
-                id, new KnightCombat.AttackStart(attack.weaponConfig(), 292, stamp, land, clear - stamp), attack);
+                id,
+                new KnightCombat.AttackStart(attack.weaponConfig(), KnightCombat.NORMAL, stamp, land, clear - stamp),
+                attack);
     }
     /** Sprite swaps cancel the skill and shield but preserve recharge deadlines. */
     void changeSprite() {

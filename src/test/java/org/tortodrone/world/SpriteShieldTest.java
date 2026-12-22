@@ -12,6 +12,7 @@ import org.tortodrone.core.town.*;
 import org.tortodrone.core.town.TownState;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.SceneDamage;
@@ -99,7 +100,7 @@ public final class SpriteShieldTest {
             immunity.setInt(otherHealth, 0);
             stamp = SceneClock.now();
             check(
-                    member.input(stamp, 0, 0, 384, stamp, stamp, System.nanoTime() / 1_000_000),
+                    member.input(stamp, 0, 0, InputBits.SPRITE_SKILL_3, stamp, stamp, System.nanoTime() / 1_000_000),
                     "native Aura input accepted");
             long deadline = System.nanoTime() + 2_000_000_000L;
             ActorState pet = null;

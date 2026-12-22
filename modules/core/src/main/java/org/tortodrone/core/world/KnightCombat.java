@@ -5,15 +5,19 @@ import org.tortodrone.core.character.WorldProfile;
 
 /** Stock 2026 interior input state. Peaceful town Knights never instantiate this controller. */
 public final class KnightCombat {
-    public static final int HURT_DEFENSE = 277,
-            CHARGE = 283,
-            DEFENSE = 284,
-            DODGE = 286,
-            BASH = 287,
-            INCOMPLETE = 289,
-            CHARGED = 290,
-            COOLDOWN = 291,
-            NORMAL = 292;
+    // Current stock activity numbers (Dungeoneer/ProjectX item configs). The 2026-12-18 client
+    // inserted the vehicle RIDE(274) and knight CREATE_KNIGHT(275) activities, which moved every
+    // later activity up two; the client's KnightSprite.ActivityAnimation is authoritative
+    // (DEFENSE 286, DODGE 288, BASH 289, CHARGE 285, CHARGE_ATTACK 292, ATTACK1 294).
+    public static final int HURT_DEFENSE = 279,
+            CHARGE = 285,
+            DEFENSE = 286,
+            DODGE = 288,
+            BASH = 289,
+            INCOMPLETE = 291,
+            CHARGED = 292,
+            COOLDOWN = 293,
+            NORMAL = 294;
     // Stock dodge: 625 ms impulse window at magnitude 5 (Stock DungeoneerLogic).
     public static final int DODGE_IMPULSE_MILLIS = 625;
     // Stock shield-hit pose length before control returns.

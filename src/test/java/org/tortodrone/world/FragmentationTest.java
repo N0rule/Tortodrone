@@ -14,7 +14,7 @@ public final class FragmentationTest {
         var catalog = FireCatalog.load(org.tortodrone.support.ContentFixture.path("combat/fires.json"));
         int checked = 0;
         for (var attack : catalog.entries()) {
-            if (attack.activity() != 290 || attack.fireRefs().size() != 1) continue;
+            if (attack.activity() != KnightCombat.CHARGED || attack.fireRefs().size() != 1) continue;
             var action = attack.fireRefs().getFirst().action();
             if (action.actor() == null || !action.actor().config().name().startsWith("Bomb/Parts/Shard/Bomb (Timer)"))
                 continue;
@@ -43,7 +43,7 @@ public final class FragmentationTest {
                     0,
                     0,
                     0,
-                    290,
+                    KnightCombat.CHARGED,
                     100,
                     new StarterCatalog.Model("Fixture", Map.of()));
             var hits = new ArrayList<Integer>();
@@ -58,7 +58,7 @@ public final class FragmentationTest {
                     hits.add(stamp);
                 }
             });
-            scene.attack(71, new KnightCombat.AttackStart(attack.weaponConfig(), 290, 100, 0, 5000));
+            scene.attack(71, new KnightCombat.AttackStart(attack.weaponConfig(), KnightCombat.CHARGED, 100, 0, 5000));
             scene.advance(101, List.of(owner));
             int burst = 100 + timer.delay();
             scene.advance(burst + 1, List.of(owner));

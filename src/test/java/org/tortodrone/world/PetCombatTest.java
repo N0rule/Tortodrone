@@ -12,6 +12,8 @@ import org.tortodrone.core.town.TownCatalog;
 import org.tortodrone.core.town.TownState;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.WeaponCatalog;
 import org.tortodrone.resources.SceneCatalog;
@@ -99,7 +101,7 @@ public final class PetCombatTest {
                     "pet is owned by its knight and never becomes a player occupant");
             stamp = SceneClock.now();
             check(
-                    member.input(stamp, 0, 0, 128, stamp, stamp, System.nanoTime() / 1_000_000),
+                    member.input(stamp, 0, 0, InputBits.SPRITE_SKILL_1, stamp, stamp, System.nanoTime() / 1_000_000),
                     "native skill intent accepted");
             boolean fired = false, command = false, knightCommand = false;
             long deadline = System.nanoTime() + 2_000_000_000L;
@@ -112,7 +114,7 @@ public final class PetCombatTest {
                                 && a.pet().nextSkill().getFirst() > snapshot.timestamp());
                 knightCommand |= snapshot.players().stream()
                         .anyMatch(a -> a.id() == 10
-                                && a.activity() == 288
+                                && a.activity() == TownMovement.SPRITE_COMMAND
                                 && a.sceneKnight().spriteAttack() == 0);
                 fired = snapshot.actors().stream()
                         .anyMatch(a -> a.projectile() != null
@@ -142,7 +144,7 @@ public final class PetCombatTest {
                         .findFirst()
                         .orElseThrow();
                 var attack = FireCatalog.load(org.tortodrone.support.ContentFixture.path("town/pet-fires.json"))
-                        .find("Sprite/Drakon/Firebolt|0|0|NORMAL", 292);
+                        .find("Sprite/Drakon/Firebolt|0|0|NORMAL", KnightCombat.NORMAL);
                 int rearm = ((Number) attack.attack().arguments().get("rearm")).intValue(),
                         clear = ((Number) attack.attack().arguments().get("clear")).intValue();
                 check(rearm < clear, "native Firebolt has a follow window before its animation clears");
@@ -155,7 +157,7 @@ public final class PetCombatTest {
                         "Sprite resumes following at native rearm while the skill animation continues");
             }
             stamp = SceneClock.now();
-            member.input(stamp, 0, 0, 256, stamp, stamp, System.nanoTime() / 1_000_000);
+            member.input(stamp, 0, 0, InputBits.SPRITE_SKILL_2, stamp, stamp, System.nanoTime() / 1_000_000);
             Thread.sleep(100);
             check(
                     instance.simulation().snapshot().actors().stream()

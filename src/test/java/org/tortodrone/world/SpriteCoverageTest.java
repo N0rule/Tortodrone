@@ -5,6 +5,7 @@ import static org.tortodrone.support.TestWire.check;
 import java.util.*;
 import org.tortodrone.core.town.TownCatalog;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 
 /**
  * Every sprite skill the shipped catalogue declares must resolve to a captured fire graph.
@@ -15,7 +16,7 @@ import org.tortodrone.core.world.FireCatalog;
  * every base and ultimate attack, all sixteen power-pair tiers and all four harness damage types.
  */
 public final class SpriteCoverageTest {
-    private static final int SPRITE_ACTIVITY = 292;
+    private static final int SPRITE_ACTIVITY = KnightCombat.NORMAL;
     private static final List<String> DAMAGE = List.of("NORMAL", "PIERCING", "ELEMENTAL", "SHADOW");
 
     public static void main(String[] args) throws Exception {

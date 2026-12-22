@@ -5,6 +5,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 
 /** Read-only stock skill-graph extraction. The archive supplies additional stripped server fields. */
 public final class PetCatalogExport {
@@ -64,7 +65,11 @@ public final class PetCatalogExport {
                         ref.ld().put("Damage Type", damage);
                         ref.ld().put("Damage Type Str", damage.name());
                         FireCatalogExport.addAttack(
-                                manager, name + "|" + p1 + "|" + p2 + "|" + damage.name(), 292, ref, entries);
+                                manager,
+                                name + "|" + p1 + "|" + p2 + "|" + damage.name(),
+                                KnightCombat.NORMAL,
+                                ref,
+                                entries);
                     }
         Files.createDirectories(out);
         FireCatalog.write(out.resolve("fires.json"), entries, Map.of());

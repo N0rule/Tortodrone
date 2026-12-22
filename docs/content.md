@@ -278,7 +278,7 @@ python3 scripts/content/import_mission_routes.py --gates /path/to/live-MissionGa
   java -Dtortodrone.deployment=/tmp/tortodrone-check scripts/build/StockTools.java \
     gear-stats-check "/path/to/Spiral Knights"
   ```
-- **Battle Sprites:** all 27 base/ultimate attacks (1,728 power/damage combinations) are covered (`SpriteCoverageTest`). Skill use plays knight activity 288 (750 ms) and writes the used skill's harness-adjusted recharge to all three pet cooldown slots. Health, charge, speed, resistance, and family-damage perks apply; defense-type perks have no captured defense value and add no defense.
+- **Battle Sprites:** all 27 base/ultimate attacks (1,728 power/damage combinations) are covered (`SpriteCoverageTest`). Skill use plays knight activity 290 (750 ms) and writes the used skill's harness-adjusted recharge to all three pet cooldown slots. Health, charge, speed, resistance, and family-damage perks apply; defense-type perks have no captured defense value and add no defense.
 - **Traps & statuses:** `shared/trap-cycles.yml` defines stock presets (`up`, `down`, `warn`, `offset` in **seconds**). Serialized status graphs live in `_internal/statuses.json`; `shared/statuses.yml` permits only existing numeric overrides.
 
 ## Town editing

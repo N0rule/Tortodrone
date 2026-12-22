@@ -9,6 +9,7 @@ import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
@@ -119,7 +120,7 @@ public final class SceneLifeTest {
         combat.equipment(profile);
         health.equipment(profile);
         combat.reset(1000);
-        combat.input(64, 1000, 1000, 0, 0, true);
+        combat.input(InputBits.DEFEND, 1000, 1000, 0, 0, true);
         check(
                 health.hit(damage(40), 1000, 1, combat).amount() == 0
                         && health.state().current() == 200
@@ -133,7 +134,7 @@ public final class SceneLifeTest {
                         && combat.state().shieldHealth() == 60,
                 "shield reaction cannot be damaged again");
         combat.advance(1411, 0);
-        combat.input(64, 1411, 1411, 0, 0, true);
+        combat.input(InputBits.DEFEND, 1411, 1411, 0, 0, true);
         check(
                 health.hit(damage(80), 1411, 1, combat).amount() == 20
                         && combat.state().shieldHealth() == 0
@@ -157,7 +158,7 @@ public final class SceneLifeTest {
         var mixedCombat = new KnightCombat(catalog);
         mixedCombat.equipment(profile);
         mixedCombat.reset(12000);
-        mixedCombat.input(64, 12000, 12000, 0, 0, true);
+        mixedCombat.input(InputBits.DEFEND, 12000, 12000, 0, 0, true);
         var compound = new FireCatalog.DataValue(
                 "com.threerings.projectx.dungeon.config.DamageConfig$Compound",
                 List.of(new FireCatalog.FieldValue(
@@ -208,7 +209,7 @@ public final class SceneLifeTest {
         Object poison = condition(statusContent, "Poison");
         for (int stamp : new int[] {13000, 13411, 14000}) {
             statusCombat.advance(stamp, 0);
-            statusCombat.input(64, stamp, stamp, 0, 0, true);
+            statusCombat.input(InputBits.DEFEND, stamp, stamp, 0, 0, true);
             statusHealth.hit(poison, stamp, 1, statusCombat);
             check(statusHealth.status().conditions().isEmpty(), "surviving shield blocks status application");
             check(
@@ -216,7 +217,7 @@ public final class SceneLifeTest {
                     "status shield cost respects its one-second cooloff");
         }
         statusCombat.advance(15000, 0);
-        statusCombat.input(64, 15000, 15000, 0, 0, true);
+        statusCombat.input(InputBits.DEFEND, 15000, 15000, 0, 0, true);
         statusHealth.hit(poison, 15000, 1, statusCombat);
         check(
                 statusCombat.state().shieldHealth() == 0

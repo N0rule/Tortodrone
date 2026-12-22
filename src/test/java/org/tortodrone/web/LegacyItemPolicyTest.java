@@ -79,7 +79,7 @@ public final class LegacyItemPolicyTest {
             var entry = items.find(config);
             check(entry.stockId() != 0 && entry.slot() != null, "reference record keeps its pinned binding: " + config);
             check(weapons.find(config) != null, "reference record keeps its pinned weapon controls: " + config);
-            for (int activity : List.of(289, 290, 292))
+            for (int activity : List.of(KnightCombat.INCOMPLETE, KnightCombat.CHARGED, KnightCombat.NORMAL))
                 check(
                         fires.find(config, activity) != null,
                         "reference record keeps its pinned fire graph: " + config + "/" + activity);
@@ -117,18 +117,18 @@ public final class LegacyItemPolicyTest {
 
     /** A live handgun fires the two-disk volley its own graph authors; the reference record does not borrow it. */
     private static void stockHandgunsFireAsAuthored(FireCatalog fires) throws Exception {
-        var volley = spawnedDisks(fires, ORBITGUN, 292);
+        var volley = spawnedDisks(fires, ORBITGUN, KnightCombat.NORMAL);
         check(
                 volley.equals(List.of(MIXER_DISK, MIXER_DISK)),
                 "the stock Orbitgun spawns its authored two-disk volley: " + volley);
-        var reference = spawnedDisks(fires, "Weapon/Handgun/Fiery Diskgun", 292);
+        var reference = spawnedDisks(fires, "Weapon/Handgun/Fiery Diskgun", KnightCombat.NORMAL);
         check(
                 reference.contains(DISKGUN_CARRIER) && !reference.contains(MIXER_DISK),
                 "the reference Diskgun fires its own stock carrier instead of the live Mixer-disk graph: " + reference);
         // The retired deviation collapsed MultiSpawnPrespawned to its first child; the authored
         // charge graph is four disks, and the interpreter no longer rewrites it.
         var charged = new ArrayList<String>();
-        for (var ref : fires.find(ORBITGUN, 290).fireRefs()) authoredActors(ref.action(), charged);
+        for (var ref : fires.find(ORBITGUN, KnightCombat.CHARGED).fireRefs()) authoredActors(ref.action(), charged);
         check(
                 charged.size() == 4 && charged.stream().allMatch(name -> name.startsWith(MIXER_DISK + " (Charged)")),
                 "the stock Orbitgun charge authors its four-disk volley: " + charged);

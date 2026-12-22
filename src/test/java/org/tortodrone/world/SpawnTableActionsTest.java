@@ -7,6 +7,7 @@ import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneDamage;
 import org.tortodrone.resources.ContentManager;
 
@@ -14,7 +15,7 @@ import org.tortodrone.resources.ContentManager;
 public final class SpawnTableActionsTest {
     public static void main(String[] args) throws Exception {
         var content = ContentManager.load(Path.of("."));
-        var attack = content.fires().find("Weapon/Sword/Sealed Sword", 290);
+        var attack = content.fires().find("Weapon/Sword/Sealed Sword", KnightCombat.CHARGED);
         check(attack != null, "native Sealed Sword charge exists");
         var tables = new ArrayList<FireCatalog.Action>();
         attack.fireRefs().forEach(ref -> collect(ref.action(), tables));

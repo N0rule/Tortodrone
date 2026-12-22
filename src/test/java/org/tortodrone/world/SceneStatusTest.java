@@ -8,6 +8,7 @@ import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
@@ -115,7 +116,14 @@ public final class SceneStatusTest {
         movement.status(frozen.status().modifiers());
         combat.impulse(new KnightCombat.Impulse(1000, 500, 5, 0));
         check(combat.state().impulse() == null, "freeze rejects newly applied impulses as well as existing ones");
-        movement.accept(1000, 1, 0, 1 | 64 | 1024 | 2048, 1000, 1000, 1000);
+        movement.accept(
+                1000,
+                1,
+                0,
+                InputBits.MOVING | InputBits.DEFEND | InputBits.DODGE | InputBits.SHIELD_BASH,
+                1000,
+                1000,
+                1000);
         movement.advance(1200, 1200);
         check(
                 movement.x() == map.spawnX()

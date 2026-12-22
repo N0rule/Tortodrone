@@ -66,8 +66,10 @@ public final class WeaponCompatibility {
                     EquipmentCatalog.Modifiers.ZERO,
                     modifiers);
             var model = new StarterCatalog.Model("Character/PC/Level", Map.of());
-            var a = new ActorState(51, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, 292, 100, model, false, first);
-            var b = new ActorState(51, 1001, "Fixture", 257, 100, 1, 0, 1, 0, 128, 286, 150, model, false, changed);
+            var a = new ActorState(
+                    51, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 100, model, false, first);
+            var b = new ActorState(
+                    51, 1001, "Fixture", 257, 100, 1, 0, 1, 0, 128, KnightCombat.DODGE, 150, model, false, changed);
             var codec = new SessionCodec(items);
             var bytes = new ByteArrayOutputStream();
             for (byte[] frame : List.of(

@@ -11,6 +11,7 @@ import java.util.*;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.FireCatalog.*;
+import org.tortodrone.core.world.KnightCombat;
 
 /** Exports numeric stock attack/fire-action references; never copies client assets or code. */
 public final class FireCatalogExport {
@@ -48,7 +49,7 @@ public final class FireCatalogExport {
             damageRarity = item.rarity;
             if (previous != null) {
                 if (item instanceof ItemConfig.Weapon weapon) {
-                    var charged = previous.find(config.getName(), 290);
+                    var charged = previous.find(config.getName(), KnightCombat.CHARGED);
                     if (charged != null
                             && (sealed
                                     ? config.getName().equals("Weapon/Sword/Sealed Sword")
@@ -63,7 +64,7 @@ public final class FireCatalogExport {
                                                             .anyMatch(ref -> chemicalCloud(ref.action()))
                                                     : charged.fireRefs().stream()
                                                             .anyMatch(ref -> fragmentation(ref.action()))))
-                        addAttack(manager, config.getName(), 290, weapon.chargedAttack, entries);
+                        addAttack(manager, config.getName(), KnightCombat.CHARGED, weapon.chargedAttack, entries);
                 }
                 continue;
             }
@@ -97,8 +98,9 @@ public final class FireCatalogExport {
                                 entry.weaponConfig(), entry.activity(), entry.attack(), entry.fireSpeed(), refs));
             }
             entries = new ArrayList<>(previous.entries().stream()
-                    .map(entry ->
-                            entry.activity() == 290 ? replacements.getOrDefault(entry.weaponConfig(), entry) : entry)
+                    .map(entry -> entry.activity() == KnightCombat.CHARGED
+                            ? replacements.getOrDefault(entry.weaponConfig(), entry)
+                            : entry)
                     .toList());
             UNSUPPORTED.putAll(previous.unsupportedTypes());
         }
@@ -116,14 +118,14 @@ public final class FireCatalogExport {
             var generatedRows = (List<Map<String, Object>>) generated.get("entries");
             var rows = new HashMap<String, Map<String, Object>>();
             for (var row : generatedRows)
-                if (((Number) row.get("activity")).intValue() == 290 && repaired.contains(row.get("weapon")))
-                    rows.put((String) row.get("weapon"), row);
+                if (((Number) row.get("activity")).intValue() == KnightCombat.CHARGED
+                        && repaired.contains(row.get("weapon"))) rows.put((String) row.get("weapon"), row);
             @SuppressWarnings("unchecked")
             var existingRows = (List<Map<String, Object>>) document.get("entries");
             document.put(
                     "entries",
                     existingRows.stream()
-                            .map(row -> ((Number) row.get("activity")).intValue() == 290
+                            .map(row -> ((Number) row.get("activity")).intValue() == KnightCombat.CHARGED
                                     ? rows.getOrDefault(row.get("weapon"), row)
                                     : row)
                             .toList());
@@ -252,16 +254,16 @@ public final class FireCatalogExport {
             ConfigManager manager, String name, ItemConfig.Weapon weapon, List<AttackFire> entries) throws Exception {
         for (int i = 0; i < weapon.attacks.length; i++) {
             AttackConfig.AttackReference r = weapon.attacks[i];
-            addAttack(manager, name, 292 + i, r == null ? null : r.ref, entries);
+            addAttack(manager, name, KnightCombat.NORMAL + i, r == null ? null : r.ref, entries);
         }
-        addAttack(manager, name, 289, weapon.incompleteChargedAttack, entries);
-        addAttack(manager, name, 290, weapon.chargedAttack, entries);
-        addAttack(manager, name, 291, weapon.cooldownAttack, entries);
+        addAttack(manager, name, KnightCombat.INCOMPLETE, weapon.incompleteChargedAttack, entries);
+        addAttack(manager, name, KnightCombat.CHARGED, weapon.chargedAttack, entries);
+        addAttack(manager, name, KnightCombat.COOLDOWN, weapon.cooldownAttack, entries);
     }
 
     private static void addShield(
             ConfigManager manager, String name, ItemConfig.Shield shield, List<AttackFire> entries) throws Exception {
-        addAttack(manager, name, 287, shield.bash, entries);
+        addAttack(manager, name, KnightCombat.BASH, shield.bash, entries);
         ActionConfig defense = shield.action;
         if (defense instanceof DungeonActionConfig.FireAction fire && fire.fireAction == null) {
             // Reconstructed missing binding to the surviving stock push-back base;
@@ -273,7 +275,7 @@ public final class FireCatalogExport {
         if (defense != null)
             entries.add(new AttackFire(
                     name,
-                    284,
+                    KnightCombat.DEFENSE,
                     new StarterCatalog.Model("ShieldDefense", Map.of("rarity", shield.rarity)),
                     1,
                     List.of(new FireRef(

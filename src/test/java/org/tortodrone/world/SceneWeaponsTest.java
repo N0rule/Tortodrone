@@ -89,8 +89,9 @@ public final class SceneWeaponsTest {
         var grenade = attack("Bomb", bomb);
         var weapons = new SceneWeapons(map.collision());
         weapons.catalog(new FireCatalog(List.of(gun, grenade), Map.of()));
-        var owner = new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 100, model);
-        weapons.attack(10, new KnightCombat.AttackStart("Gun", 292, 100, 50, 500));
+        var owner = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 100, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Gun", KnightCombat.NORMAL, 100, 50, 500));
         weapons.advance(150, List.of(owner));
         check(weapons.actors().isEmpty(), "stock fire deadline is strict");
         weapons.advance(151, List.of(owner));
@@ -109,8 +110,9 @@ public final class SceneWeaponsTest {
         check(weapons.effects().isEmpty(), "expired bullet cannot invent hit rewards or effects");
         weapons.advance(500, List.of(owner));
         check(weapons.actors().isEmpty(), "destroyed projectile is removed after publication");
-        weapons.attack(10, new KnightCombat.AttackStart("Bomb", 292, 500, 0, 500));
-        var later = new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 500, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Bomb", KnightCombat.NORMAL, 500, 0, 500));
+        var later = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 500, model);
         weapons.advance(501, List.of(later));
         check(weapons.actors().size() == 1, "bomb drop is a native bomb actor");
         check(
@@ -126,9 +128,21 @@ public final class SceneWeaponsTest {
                 "detonation child projectile is queued without mutating the active iteration");
         weapons.cancel(10);
         check(weapons.actors().isEmpty(), "detach clears only owner's ephemeral actors");
-        weapons.attack(10, new KnightCombat.AttackStart("Gun", 292, 725, 50, 500));
-        var transitioned =
-                new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 293, 750, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Gun", KnightCombat.NORMAL, 725, 50, 500));
+        var transitioned = new ActorState(
+                10,
+                1001,
+                "Fixture",
+                257,
+                100,
+                map.spawnX(),
+                map.spawnY(),
+                0,
+                0,
+                0,
+                KnightCombat.NORMAL + 1,
+                750,
+                model);
         weapons.advance(776, List.of(transitioned));
         check(weapons.actors().isEmpty(), "activity transition before land deadline cancels the pending projectile");
         var orbit = new FireCatalog.OrbitSpec(.1f, 0, 0, 2, 100, 250, "SOURCE", false, null, null, null);
@@ -138,9 +152,10 @@ public final class SceneWeaponsTest {
         var doubleDisk =
                 new FireCatalog.ActorSpec("COMPOUND_ORBITAL_BULLET", model, 250, 2, 0, 2, 0, 0, 1, null, compoundOrbit);
         weapons.catalog(new FireCatalog(List.of(attack("Disk", disk), attack("Double Disk", doubleDisk)), Map.of()));
-        weapons.attack(10, new KnightCombat.AttackStart("Disk", 292, 800, 0, 500));
-        weapons.attack(10, new KnightCombat.AttackStart("Double Disk", 292, 800, 0, 500));
-        var home = new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 800, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Disk", KnightCombat.NORMAL, 800, 0, 500));
+        weapons.attack(10, new KnightCombat.AttackStart("Double Disk", KnightCombat.NORMAL, 800, 0, 500));
+        var home = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 800, model);
         weapons.advance(801, List.of(home));
         weapons.advance(901, List.of(home));
         var baseAtOutbound = weapons.actors().stream()
@@ -159,7 +174,19 @@ public final class SceneWeaponsTest {
                         && compoundAtOutbound.projectile().orbit().relativeY() > .09f,
                 "compound orbital bullet sums both authored orbit vectors");
         var movedHome = new ActorState(
-                10, 1001, "Fixture", 257, 100, map.spawnX() + 1, map.spawnY(), 0, 0, 0, 292, 1001, model);
+                10,
+                1001,
+                "Fixture",
+                257,
+                100,
+                map.spawnX() + 1,
+                map.spawnY(),
+                0,
+                0,
+                0,
+                KnightCombat.NORMAL,
+                1001,
+                model);
         weapons.advance(1001, List.of(movedHome));
         var baseHoming = weapons.actors().stream()
                 .filter(a -> a.projectile().nativeType().equals("ORBITAL_BULLET"))
@@ -193,11 +220,12 @@ public final class SceneWeaponsTest {
                 "");
         var randomRef = new FireCatalog.FireRef(model, 0, 0, true, 0, 0, 0, random, null);
         weapons.catalog(new FireCatalog(
-                List.of(new FireCatalog.AttackFire("Random", 292, model, 1, List.of(randomRef))), Map.of()));
+                List.of(new FireCatalog.AttackFire("Random", KnightCombat.NORMAL, model, 1, List.of(randomRef))),
+                Map.of()));
         int before = weapons.effects().size();
-        weapons.attack(10, new KnightCombat.AttackStart("Random", 292, 1100, 0, 500));
-        var randomOwner =
-                new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 1100, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Random", KnightCombat.NORMAL, 1100, 0, 500));
+        var randomOwner = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 1100, model);
         weapons.advance(1101, List.of(randomOwner));
         check(weapons.effects().size() == before + 1, "equal-weight random fires exactly one authored branch");
         weapons.cancel(10);
@@ -244,14 +272,14 @@ public final class SceneWeaponsTest {
         weapons.catalog(new FireCatalog(
                 List.of(new FireCatalog.AttackFire(
                         "Pollen",
-                        292,
+                        KnightCombat.NORMAL,
                         model,
                         1,
                         List.of(new FireCatalog.FireRef(model, 0, 0, true, 0, 0, 0, multi, null)))),
                 Map.of()));
-        weapons.attack(10, new KnightCombat.AttackStart("Pollen", 292, 1200, 0, 500));
-        var pollenOwner =
-                new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 1200, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Pollen", KnightCombat.NORMAL, 1200, 0, 500));
+        var pollenOwner = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 1200, model);
         weapons.advance(1201, List.of(pollenOwner));
         check(
                 weapons.actors().get(0).config().arguments().get("Pollen Color").equals("Red")
@@ -285,9 +313,9 @@ public final class SceneWeaponsTest {
                 "");
         var outer = new FireCatalog.ActorSpec("BOMB", model, 1, 0, 0, 0, 0, 0, 0, spawnAgain);
         weapons.catalog(new FireCatalog(List.of(attack("Recursive", outer)), Map.of()));
-        weapons.attack(10, new KnightCombat.AttackStart("Recursive", 292, 1300, 0, 500));
-        var recursiveOwner =
-                new ActorState(10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, 292, 1300, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Recursive", KnightCombat.NORMAL, 1300, 0, 500));
+        var recursiveOwner = new ActorState(
+                10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 1300, model);
         weapons.advance(1301, List.of(recursiveOwner));
         weapons.advance(1302, List.of(recursiveOwner));
         check(
@@ -304,7 +332,9 @@ public final class SceneWeaponsTest {
 
     private static void banStickDamageIsAuthored() throws Exception {
         var catalog = FireCatalog.load(org.tortodrone.support.ContentFixture.path("combat/fires.json"));
-        for (int activity : new int[] {292, 293, 294, 290}) {
+        for (int activity :
+                new int[] {KnightCombat.NORMAL, KnightCombat.NORMAL + 1, KnightCombat.NORMAL + 2, KnightCombat.CHARGED
+                }) {
             var monster = new SceneContent.Spec(Map.of(
                     "native-type",
                     "Monster",
@@ -341,7 +371,7 @@ public final class SceneWeaponsTest {
                     far = entities.actors().get(1).id();
             for (var fire : catalog.find("Weapon/Sword/The Ban Stick", activity).fireRefs())
                 check(weapons.fire(fire.action(), owner, 101), "authored Ban Stick action executes");
-            if (activity == 290) {
+            if (activity == KnightCombat.CHARGED) {
                 check(
                         !health.get(10).alive() && !health.get(11).alive(),
                         "native mask 3 deliberately kills the wielder and nearby players");
@@ -371,8 +401,8 @@ public final class SceneWeaponsTest {
                 hits.add(region);
             }
         });
-        var owner = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, 292, 100, model);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Autogun", 292, 100, 0, 500));
+        var owner = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 100, model);
+        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Autogun", KnightCombat.NORMAL, 100, 0, 500));
         scene.advance(101, List.of(owner));
         check(
                 !hits.isEmpty() && scene.actors().getFirst().x() < 1,
@@ -382,8 +412,10 @@ public final class SceneWeaponsTest {
                 "server-spawned Autogun bullets do not receive client prediction ownership");
         scene.cancel(10);
         hits.clear();
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Celestial Orbitgun", 292, 200, 0, 500));
-        var gunner = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, 292, 200, model);
+        scene.attack(
+                10,
+                new KnightCombat.AttackStart("Weapon/Handgun/Celestial Orbitgun", KnightCombat.NORMAL, 200, 0, 500));
+        var gunner = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 200, model);
         for (int t = 201; t < 1000; t += 25) scene.advance(t, List.of(gunner));
         check(!hits.isEmpty(), "orbital collision executes source FIZZLE=false shutdown damage");
         scene.cancel(10);
@@ -394,8 +426,10 @@ public final class SceneWeaponsTest {
 
             public void damage(StarterCatalog.Model region, float x, float y, float rotation, int stamp, int owner) {}
         });
-        var north = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, (float) Math.PI / 2, 0, 0, 290, 1100, model);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Sword/Divine Avenger", 290, 1100, 0, 2000));
+        var north = new ActorState(
+                10, 1001, "Fixture", 0, 1, 0, 0, (float) Math.PI / 2, 0, 0, KnightCombat.CHARGED, 1100, model);
+        scene.attack(
+                10, new KnightCombat.AttackStart("Weapon/Sword/Divine Avenger", KnightCombat.CHARGED, 1100, 0, 2000));
         for (int t = 1101; t < 1700; t += 25) scene.advance(t, List.of(north));
         var blades = scene.actors().stream()
                 .filter(a -> a.config().name().equals("Bullet/Sword/Avenger"))
@@ -409,8 +443,9 @@ public final class SceneWeaponsTest {
                                 == 3,
                 "Divine Avenger emits three separated beams relative to the attack direction");
         scene.cancel(10);
-        var west = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, (float) Math.PI, 0, 0, 290, 1800, model);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Sword/Gran Faust", 290, 1800, 0, 2000));
+        var west = new ActorState(
+                10, 1001, "Fixture", 0, 1, 0, 0, (float) Math.PI, 0, 0, KnightCombat.CHARGED, 1800, model);
+        scene.attack(10, new KnightCombat.AttackStart("Weapon/Sword/Gran Faust", KnightCombat.CHARGED, 1800, 0, 2000));
         for (int t = 1801; t < 2400; t += 25) scene.advance(t, List.of(west));
         var faust = scene.actors().stream()
                 .filter(a -> a.config().name().equals("Bullet/Sword/Gran Faust (Charged)"))
@@ -418,7 +453,7 @@ public final class SceneWeaponsTest {
         check(
                 faust.size() == 1 && Math.abs(faust.getFirst().rotation() - (float) Math.PI) < .001f,
                 "Gran Faust releases one beam in the attack direction");
-        var alchemer = catalog.find("Weapon/Handgun/Prismatech Alchemer", 290)
+        var alchemer = catalog.find("Weapon/Handgun/Prismatech Alchemer", KnightCombat.CHARGED)
                 .fireRefs()
                 .getFirst()
                 .action()
@@ -433,7 +468,7 @@ public final class SceneWeaponsTest {
                         && Math.abs(shards.get(1).rotation() - (float) (Math.PI * 1.25)) < .001,
                 "charged Alchemer splits into the two archived backward directions");
         check(
-                catalog.find("Weapon/Handgun/Tortafist/Grand Tortofist", 290)
+                catalog.find("Weapon/Handgun/Tortafist/Grand Tortofist", KnightCombat.CHARGED)
                                 .fireRefs()
                                 .getFirst()
                                 .action()
@@ -455,10 +490,11 @@ public final class SceneWeaponsTest {
                 pops.add(x);
             }
         });
-        var bomber = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, 290, 2500, model);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Bomb/Rock Salt Bomb", 290, 2500, 0, 2000));
+        var bomber = new ActorState(10, 1001, "Fixture", 0, 1, 0, 0, 0, 0, 0, KnightCombat.CHARGED, 2500, model);
+        scene.attack(
+                10, new KnightCombat.AttackStart("Weapon/Bomb/Rock Salt Bomb", KnightCombat.CHARGED, 2500, 0, 2000));
         int burst = 2500
-                + catalog.find("Weapon/Bomb/Rock Salt Bomb", 290)
+                + catalog.find("Weapon/Bomb/Rock Salt Bomb", KnightCombat.CHARGED)
                         .fireRefs()
                         .getFirst()
                         .action()
@@ -540,9 +576,10 @@ public final class SceneWeaponsTest {
             var scene = new SceneWeapons(terrain);
             scene.catalog(catalog);
             scene.targets(targets);
-            var owner = new ActorState(10, 1001, "Fixture", 0, 100, 0, 0, 0, 0, 0, 290, 100, model);
+            var owner = new ActorState(10, 1001, "Fixture", 0, 100, 0, 0, 0, 0, 0, KnightCombat.CHARGED, 100, model);
             var timing = timings.find(name).charged();
-            scene.attack(10, new KnightCombat.AttackStart(name, 290, 100, timing.land(), timing.clear()));
+            scene.attack(
+                    10, new KnightCombat.AttackStart(name, KnightCombat.CHARGED, 100, timing.land(), timing.clear()));
             for (int stamp = 101; stamp < 6500; stamp += 20) scene.advance(stamp, List.of(owner));
             check(targets.actors().getFirst().entity().health() < 1, name + " charge reduces real monster HP");
             if (name.endsWith("Magnus")
@@ -560,8 +597,10 @@ public final class SceneWeaponsTest {
         var scene = new SceneWeapons(terrain);
         scene.catalog(catalog);
         scene.targets(target);
-        var owner = new ActorState(10, 1001, "Fixture", 0, 100, 0, 0, (float) Math.PI / 2, 0, 0, 290, 100, model);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Nova Driver", 290, 100, 0, 1000));
+        var owner = new ActorState(
+                10, 1001, "Fixture", 0, 100, 0, 0, (float) Math.PI / 2, 0, 0, KnightCombat.CHARGED, 100, model);
+        scene.attack(
+                10, new KnightCombat.AttackStart("Weapon/Handgun/Nova Driver", KnightCombat.CHARGED, 100, 0, 1000));
         List<ActorState> shards = List.of();
         for (int stamp = 101; stamp < 600; stamp += 10) {
             scene.advance(stamp, List.of(owner));
@@ -586,7 +625,7 @@ public final class SceneWeaponsTest {
 
     private static void authoredHeavyAttacks() throws Exception {
         var catalog = FireCatalog.load(org.tortodrone.support.ContentFixture.path("combat/fires.json"));
-        var charge = catalog.find("Weapon/Sword/Combuster", 290);
+        var charge = catalog.find("Weapon/Sword/Combuster", KnightCombat.CHARGED);
         var carrier = charge.fireRefs().getLast().action().actor();
         var trail = carrier.timers().getFirst().action().actor();
         check(
@@ -612,7 +651,7 @@ public final class SceneWeaponsTest {
                                 .equals(carrier.config().arguments().get("Burst Scale")),
                 "burst trails retain the weapon's color, player damage and explosion size");
         var model = new StarterCatalog.Model("Fixture", Map.of());
-        var owner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, 290, 100, model);
+        var owner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, KnightCombat.CHARGED, 100, model);
         var hits = new ArrayList<StarterCatalog.Model>();
         var scene = new SceneWeapons(openTerrain());
         scene.catalog(catalog);
@@ -625,7 +664,7 @@ public final class SceneWeaponsTest {
                 hits.add(region);
             }
         });
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Sword/Combuster", 290, 100, 0, 2000));
+        scene.attack(10, new KnightCombat.AttackStart("Weapon/Sword/Combuster", KnightCombat.CHARGED, 100, 0, 2000));
         int trails = 0;
         var ids = new HashSet<Integer>();
         for (int time = 101; time < 1000; time += 25) {
@@ -642,8 +681,11 @@ public final class SceneWeaponsTest {
         check(hits.size() >= 5, "burst bombs execute their damage actions");
         scene.cancel(10);
         hits.clear();
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Tortafist/Grand Tortofist", 290, 1100, 0, 2000));
-        var later = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, 290, 1100, model);
+        scene.attack(
+                10,
+                new KnightCombat.AttackStart(
+                        "Weapon/Handgun/Tortafist/Grand Tortofist", KnightCombat.CHARGED, 1100, 0, 2000));
+        var later = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, KnightCombat.CHARGED, 1100, model);
         boolean missile = false;
         for (int time = 1101; time < 4100; time += 25) {
             scene.advance(time, List.of(later));
@@ -651,8 +693,8 @@ public final class SceneWeaponsTest {
         }
         check(missile && !hits.isEmpty(), "Tortofist carrier expiry emits a missile that detonates with damage");
         scene.cancel(10);
-        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Pulsar", 292, 4200, 0, 2000));
-        var gunner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, 292, 4200, model);
+        scene.attack(10, new KnightCombat.AttackStart("Weapon/Handgun/Pulsar", KnightCombat.NORMAL, 4200, 0, 2000));
+        var gunner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 4200, model);
         for (int time = 4201; time < 5400; time += 25) scene.advance(time, List.of(gunner));
         check(
                 scene.actors().stream()
@@ -663,7 +705,7 @@ public final class SceneWeaponsTest {
         scene.cancel(10);
         scene.advance(6000, List.of());
         check(scene.actors().isEmpty(), "travel cancels pending lifecycle actions and child actors");
-        var alchemer = catalog.find("Weapon/Handgun/Voltech Alchemer Mk II", 292)
+        var alchemer = catalog.find("Weapon/Handgun/Voltech Alchemer Mk II", KnightCombat.NORMAL)
                 .fireRefs()
                 .getFirst()
                 .action()
@@ -700,7 +742,11 @@ public final class SceneWeaponsTest {
                 List.of(),
                 "");
         var fire = new FireCatalog.AttackFire(
-                "Gun", 292, model, 2, List.of(new FireCatalog.FireRef(model, 135, 90, true, 0, 0, 0, action, null)));
+                "Gun",
+                KnightCombat.NORMAL,
+                model,
+                2,
+                List.of(new FireCatalog.FireRef(model, 135, 90, true, 0, 0, 0, action, null)));
         var weapons = new SceneWeapons(terrain);
         weapons.catalog(new FireCatalog(List.of(fire), Map.of()));
         var hit = new WeaponCatalog.Attack(135, 270, 900, true, -1, -1, 0, 0);
@@ -724,7 +770,7 @@ public final class SceneWeaponsTest {
         combat.attacks(start -> weapons.attack(10, start));
         combat.reset(100);
         combat.input(4, 100, 100, 0, 0, true);
-        var owner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, 292, 100, model);
+        var owner = new ActorState(10, 1001, "Fixture", 257, 100, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 100, model);
         // Native fire animation speed is fireSpeed * attackSpeed: land=120,
         // delay=60 and refractory=40 after the 1.125 equipment multiplier.
         weapons.advance(280, List.of(owner));
@@ -759,7 +805,11 @@ public final class SceneWeaponsTest {
                 List.of(),
                 "");
         return new FireCatalog.AttackFire(
-                weapon, 292, model, 1, List.of(new FireCatalog.FireRef(model, 0, 0, true, 0, 0, 0, action, null)));
+                weapon,
+                KnightCombat.NORMAL,
+                model,
+                1,
+                List.of(new FireCatalog.FireRef(model, 0, 0, true, 0, 0, 0, action, null)));
     }
 
     private static void check(boolean condition, String label) {

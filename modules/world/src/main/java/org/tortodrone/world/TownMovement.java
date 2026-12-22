@@ -35,9 +35,11 @@ public final class TownMovement {
     public static final int ANIMATED_ITEM = 267;
     // Stock EmoteConfig sorted animation index 17, plus 9; end index adds 20 emotes.
     public static final int SIT = 26, SIT_END = 46, SIT_END_MILLIS = 1333;
-    // Current stock Dungeoneer activities; never use the archive's 2011 numbering.
-    public static final int HURT = 274, SHOCKED = 278, DYING = 280, DEAD = 281, RESURRECT = 282;
-    public static final int IDLE = 285; // Current Dungeoneer frozen elevator pose.
+    // Current stock Dungeoneer activities; never use the archive's 2011 numbering. The
+    // 2026-12-18 client inserted RIDE(274) and CREATE_KNIGHT(275), shifting this band by two
+    // (KnightSprite.ActivityAnimation: idle 287, shocked 280, death 282, dead 283).
+    public static final int HURT = 276, SHOCKED = 280, DYING = 282, DEAD = 283, RESURRECT = 284;
+    public static final int IDLE = 287; // Current Dungeoneer frozen elevator pose.
     // DungeoneerAdvancer registers HURT_SOFT as Activity(true, 500):
     // movement and rotation continue during the reaction, independently of its animation.
     public static final int HURT_MILLIS = 500, DYING_MILLIS = 1290, RESURRECT_MILLIS = 400;
@@ -45,8 +47,8 @@ public final class TownMovement {
     // 277 ms; both throw (270) and drop (271) play for 767 ms before control returns.
     public static final int LIFT_POSE = 268, LIFTED_POSE = 269, THROW_POSE = 270, DROP_POSE = 271;
     public static final int LIFT_MILLIS = 277, THROWN_MILLIS = 767;
-    /** Retail sprite command: activity 288, movement allowed, 750 ms. */
-    public static final int SPRITE_COMMAND = 288, SPRITE_COMMAND_MILLIS = 750;
+    /** Retail sprite command: activity 290 (sprite_activate), movement allowed, 750 ms. */
+    public static final int SPRITE_COMMAND = 290, SPRITE_COMMAND_MILLIS = 750;
     // Server policy: how far a client-supplied input stamp may lead or lag the scene
     // clock before the frame is refused as unsynchronized.
     public static final int CLOCK_TOLERANCE_MILLIS = 10000;
