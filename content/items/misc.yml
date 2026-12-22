@@ -202,6 +202,10 @@ items:
     name: Arcana Recipe
     category: Recipe
     rarity: 5
+  archaic_cradle_crate:
+    name: Archaic Cradle Crate
+    category: Usable
+    subcategory: Prize Box
   argent_peacemaker_recipe:
     name: Argent Peacemaker Recipe
     category: Recipe
@@ -3051,6 +3055,18 @@ items:
     name: Slime Lockbox
     category: Usable
     subcategory: Lockbox
+  item_00h:
+    name: Slime Lockbox
+    category: Usable
+    subcategory: Lockbox
+  item_00i:
+    name: Slime Lockbox
+    category: Usable
+    subcategory: Lockbox
+  item_00j:
+    name: Slime Lockbox
+    category: Usable
+    subcategory: Lockbox
   item_1000:
     name: '1000'
     category: Ticket
@@ -3395,6 +3411,11 @@ items:
     category: Furnishing
     subcategory: Knight Statue
   knight_statue_medium:
+    name: Knight Statue, Medium
+    category: Furnishing
+    subcategory: Knight Statue
+    legacy: reference-only
+  knight_statue_medium_s575864796_cb30c6406fd4:
     name: Knight Statue, Medium
     category: Furnishing
     subcategory: Knight Statue
@@ -6538,8 +6559,22 @@ items:
     rarity: 0
     permanent: true
     locked: true
+    legacy: reference-only
   test_2:
     name: Test 2
+    category: Artifact
+    rarity: 0
+    permanent: true
+    locked: true
+    legacy: reference-only
+  test_2_s1297778366_1fc838b87535:
+    name: Test 2
+    category: Artifact
+    rarity: 0
+    permanent: true
+    locked: true
+  test_s3442687404_87aa90b8f35b:
+    name: Test
     category: Artifact
     rarity: 0
     permanent: true
@@ -6930,6 +6965,11 @@ items:
     category: Usable
     subcategory: Eye
     stackable: true
+  watch_commendation:
+    name: Watch Commendation
+    category: Token
+    stackable: true
+    locked: true
   weapon_base:
     name: Weapon Base
     category: Internal
@@ -7018,6 +7058,11 @@ items:
     name: Wicked Prize Box, Complete
     category: Usable
     subcategory: Prize Box
+  wild:
+    name: Wild Eyes
+    category: Usable
+    subcategory: Eye
+    stackable: true
   wild_hunting_blade_recipe:
     name: Wild Hunting Blade Recipe
     category: Recipe
@@ -7060,6 +7105,11 @@ items:
     name: Winter Wrapping (White)
     category: Usable
     subcategory: Wrapping Paper
+    stackable: true
+  wintercheer:
+    name: WinterCheer Eyes
+    category: Usable
+    subcategory: Eye
     stackable: true
   winterfest_present:
     name: Winterfest Present
@@ -7122,6 +7172,10 @@ items:
     subcategory: Trophy
     rarity: 0
     stackable: true
+  wintertech_mk_ii_prize_box:
+    name: WinterTech Mk II Prize Box
+    category: Usable
+    subcategory: Prize Box
   wintertech_prize_box:
     name: WinterTech Prize Box
     category: Usable

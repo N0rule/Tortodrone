@@ -87,6 +87,7 @@ Furni/Clutter/Spiral Order/Sundries 01,Prop,partial,"native inventory/transfer; 
 "Furni/Feature/Chess Minis/Rook, White",Actor,partial,"native inventory/transfer; requires design-room placement/removal, no supported non-guild design scene"
 "Furni/Feature/Chess Minis/Rook, Winterfest Red",Actor,partial,"native inventory/transfer; requires design-room placement/removal, no supported non-guild design scene"
 "Furni/Feature/Chess Minis/Rook, Winterfest White",Actor,partial,"native inventory/transfer; requires design-room placement/removal, no supported non-guild design scene"
+"Furni/Feature/Dev/Knight Statue, Medium",KnightStatue,unusable,no supported furniture inventory/design-room representation
 Furni/Feature/Knight Statue,KnightStatue,unusable,no supported furniture inventory/design-room representation
 Furni/Feature/Knight Statue - Relaxed,KnightStatue,unusable,no supported furniture inventory/design-room representation
 "Furni/Feature/Knight Statue - Relaxed, Large",KnightStatue,unusable,no supported furniture inventory/design-room representation
@@ -263,6 +264,15 @@ Instant/Lethal Damage,InstantAction,partial,native self-damage supported; Unlock
 Pickup/Capsule/Artillery Beacon,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 Pickup/Capsule/Auto Turret Kit,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 Pickup/Capsule/Blazing Speed,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
+Pickup/Capsule/Buffs/Dev/Attack Up,Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Attack Up, Super",Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Attack Up, Ultra",Capsule,unusable,no prepared scene item-use definition
+Pickup/Capsule/Buffs/Dev/Defense Up,Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Defense Up, Super",Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Defense Up, Ultra",Capsule,unusable,no prepared scene item-use definition
+Pickup/Capsule/Buffs/Dev/Speed Up,Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Speed Up, Super",Capsule,unusable,no prepared scene item-use definition
+"Pickup/Capsule/Buffs/Dev/Speed Up, Ultra",Capsule,unusable,no prepared scene item-use definition
 Pickup/Capsule/Buffs/Test/Attack Up,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 "Pickup/Capsule/Buffs/Test/Attack Up, Super",Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 "Pickup/Capsule/Buffs/Test/Attack Up, Ultra",Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
@@ -289,26 +299,26 @@ Pickup/Capsule/Orbital Barrier/Shock Barrier,Capsule,partial,native action graph
 Pickup/Capsule/Slime/Luck Potion,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 Pickup/Capsule/Slime/Luck Potion 2,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
 Pickup/Capsule/Slime/Luck Potion 3,Capsule,partial,native action graph is incomplete or unsupported in the supported scenes
-Sprite/Drakon Egg,SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Divine",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Grey",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Gun Pup",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Piggy",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Shadow",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Drakon Egg, Spiraltail",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-Sprite/Maskerraith Egg,SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Freeze",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Grey",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Punkin",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Snarblepup",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Spiralhorn",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Maskerraith Egg, Volcanic",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-Sprite/Seraphynx Egg,SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Seraphynx Egg, Black",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Seraphynx Egg, Grey",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Seraphynx Egg, Grey (gry)",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Seraphynx Egg, Love Puppy",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
-"Sprite/Seraphynx Egg, Tan",SpriteEgg,partial,"all 27 captured skill and ultimate attacks and their 1,728 power and damage variants fire; sprite defense-type perks declare only a category and rank, so they add no defense"
+Sprite/Drakon Egg,SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Divine",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Grey",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Gun Pup",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Piggy",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Shadow",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Drakon Egg, Spiraltail",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+Sprite/Maskerraith Egg,SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Freeze",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Grey",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Punkin",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Snarblepup",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Spiralhorn",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Maskerraith Egg, Volcanic",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+Sprite/Seraphynx Egg,SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Seraphynx Egg, Black",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Seraphynx Egg, Grey",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Seraphynx Egg, Grey (gry)",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Seraphynx Egg, Love Puppy",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
+"Sprite/Seraphynx Egg, Tan",SpriteEgg,partial,"quill attachments, advanced pet triggers and some perk effects remain incomplete"
 Ticket/Guild/Bond/1000,GuildBond,unusable,no item-use handler for GuildBond
 Ticket/Guild/Bond/10000,GuildBond,unusable,no item-use handler for GuildBond
 Ticket/Guild/Bond/2000,GuildBond,unusable,no item-use handler for GuildBond
@@ -373,6 +383,8 @@ Ticket/Guild/Upgrade/Members 250,Ticket,unusable,requires guild services
 Ticket/Guild/Upgrade/Members 300,Ticket,unusable,requires guild services
 Ticket/Guild/Upgrade/Storage,Ticket,unusable,requires guild services
 Upgrade/Coin Bonus,Upgrade,partial,native timed activation/extension and bonus synchronization; Coliseum rewards unavailable
+Upgrade/Eye/Wild,Eye,unusable,no item-use handler for Eye
+Upgrade/Eye/WinterCheer,Eye,unusable,no item-use handler for Eye
 Upgrade/Lockbox,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 "Upgrade/Lockbox, Copper",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 "Upgrade/Lockbox, Gold",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -381,7 +393,7 @@ Upgrade/Lockbox,Lockbox,partial,native opening with documented candidates and ex
 "Upgrade/Lockbox, Steel",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 "Upgrade/Lockbox, Titanium",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Character,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Lockboxes/Mystery,Lockbox,disabled,native method 13 supported; reward pool unavailable or incomplete; see box-support.csv
+Upgrade/Lockboxes/Mystery,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Lockboxes/Slime/000,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/001,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/002,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -399,6 +411,9 @@ Upgrade/Lockboxes/Slime/00D,Lockbox,partial,native opening with documented candi
 Upgrade/Lockboxes/Slime/00E,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/00F,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/00G,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Lockboxes/Slime/00H,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
+Upgrade/Lockboxes/Slime/00I,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
+Upgrade/Lockboxes/Slime/00J,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Lockboxes/Slime/403,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/40G,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/40N,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -407,14 +422,14 @@ Upgrade/Lockboxes/Slime/41D,Lockbox,partial,native opening with documented candi
 Upgrade/Lockboxes/Slime/509,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/50E,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A10,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Lockboxes/Slime/A12,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Lockboxes/Slime/A12,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Lockboxes/Slime/A14,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A16,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A17,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A18,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A19,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A1A,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Lockboxes/Slime/A1B,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Lockboxes/Slime/A1B,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Lockboxes/Slime/A1H,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A1I,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Lockboxes/Slime/A1J,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -474,13 +489,14 @@ Upgrade/Prize Box/Anniversary 2019/2019 Prize Box 3,Lockbox,partial,native openi
 Upgrade/Prize Box/Anniversary 2019/2019 Prize Box 4,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Anniversary Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Anniversary Prize Box 2014,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Anniversary Prize Box 2015,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Anniversary Prize Box 2016,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Anniversary Prize Box 2015,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
+Upgrade/Prize Box/Anniversary Prize Box 2016,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Anniversary Prize Box 2017,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Anniversary Prize Box 2018,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Anniversary Prize Box 2019,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-"Upgrade/Prize Box/Anniversary Prize Box, Complete",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Anniversary Prize Box 2018,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
+Upgrade/Prize Box/Anniversary Prize Box 2019,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
+"Upgrade/Prize Box/Anniversary Prize Box, Complete",Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Aquamarine Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Archaic Cradle Crate,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Autumn Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Battle Boar Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Bejeweled Stranger Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -524,9 +540,9 @@ Upgrade/Prize Box/Equinox Prize Box,Lockbox,partial,native opening with document
 Upgrade/Prize Box/Extraordinary Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Fall Equinox Prize Box 2014,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Fall Equinox Prize Box 2015,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Fall Equinox Prize Box 2016,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Fall Equinox Prize Box 2016,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Fall Equinox Prize Box 2017,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Fall Equinox Prize Box 2018,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Fall Equinox Prize Box 2018,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/FlowerTech Mk II Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/FlowerTech Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Frenzy Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -600,9 +616,9 @@ Upgrade/Prize Box/Spiraltail Prize Box,Lockbox,partial,native opening with docum
 Upgrade/Prize Box/Splash Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Spring Equinox Prize Box 2015,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Spring Equinox Prize Box 2016,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Spring Equinox Prize Box 2017,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Spring Equinox Prize Box 2017,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Spring Equinox Prize Box 2018,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
-Upgrade/Prize Box/Spring Equinox Prize Box 2019,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/Spring Equinox Prize Box 2019,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/Spritely Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Stormy Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Stranger Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -617,6 +633,7 @@ Upgrade/Prize Box/Warm Forge Prize Box,Lockbox,partial,native opening with docum
 Upgrade/Prize Box/Wicked Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Wicked Prize Box 2016,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 "Upgrade/Prize Box/Wicked Prize Box, Complete",Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
+Upgrade/Prize Box/WinterTech Mk II Prize Box,Lockbox,disabled,native method 12 supported; reward pool unavailable or incomplete; see box-support.csv
 Upgrade/Prize Box/WinterTech Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Winterfest Present,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
 Upgrade/Prize Box/Winterfest Prize Box,Lockbox,partial,native opening with documented candidates and explicit estimated odds; see box-support.csv and content.md
@@ -642,3 +659,11 @@ Weapon/Handgun/Static Diskgun,Handgun,reconstructed,native startup/orbitals rest
 Weapon/Handgun/Toxic Catalyzer,Handgun,reconstructed,tag activation/geometry reconstructed; exact original blast growth/propagation unverified; see content.md
 Weapon/Handgun/Virulent Catalyzer,Handgun,reconstructed,tag activation/geometry reconstructed; exact original blast growth/propagation unverified; see content.md
 Weapon/Handgun/Volatile Catalyzer,Handgun,reconstructed,tag activation/geometry reconstructed; exact original blast growth/propagation unverified; see content.md
+Weapon/Sword/Dev/Frost Sword,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 0,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 0 (SHD),Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 1,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 2,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 3,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 4,Sword,partial,no attack graph
+Weapon/Sword/Dev/Ideal Sword 5,Sword,partial,no attack graph

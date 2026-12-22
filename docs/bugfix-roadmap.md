@@ -1195,7 +1195,7 @@ key sits on the YAML record (`legacy: reference-only`, the only accepted value, 
 labels and display names rather than into `ItemCatalog.Entry`. That is deliberate: the pinned
 `catalog-baseline.json` digest is taken over the *written* entry, so a serialized flag would
 have moved the hash and the migration history with it. `LegacyItemPolicyTest` re-writes the
-whole 9,355-entry catalogue and compares the digest, which is the check that keeps a future
+whole pinned catalogue and compares the digest, which is the check that keeps a future
 refactor from "simplifying" the flag into the entry.
 
 **Hiding is one predicate, refused in one place.** `ItemCatalog.search` and `page` skip
@@ -1520,7 +1520,7 @@ Known traps (already paid for, do not rediscover)
   built from native/metadata.properties.
 - Do not "fix" the spike-seal softlock by ignoring retained dead actors in SceneTick's
   remaining predicate; SceneActionsTest proves that retention is load-bearing.
-- The five legacy item configs stay pinned (see content/_internal/provenance/legacy-items.txt
+- The recorded legacy item configs stay pinned (see content/_internal/provenance/legacy-items.txt
   and LegacyItemGapTest). Do not grant, list or equip them, and do not delete them: they
   carry `legacy: reference-only` in content, `ItemCatalog.require` refuses their grants, and
   that marker must stay out of the written entry or `catalog-baseline.json` moves.

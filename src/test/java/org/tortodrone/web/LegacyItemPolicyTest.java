@@ -25,7 +25,7 @@ import org.tortodrone.storage.Database;
 import org.tortodrone.world.SceneWeapons;
 
 /**
- * Policy for the five pinned records the installed client cannot resolve.
+ * Policy for the pinned records the installed client cannot resolve.
  *
  * <p>They stay in the item, combat, progression and fire catalogs so the catalogue digest and the
  * migration history hold, but they are reference data only: nothing lists them, nothing grants or
@@ -34,7 +34,7 @@ import org.tortodrone.world.SceneWeapons;
  * mechanic, not the stock game, so it is gone and the stock handguns fire exactly as authored.
  */
 public final class LegacyItemPolicyTest {
-    private static final List<String> LEGACY = List.of(
+    private static final List<String> PINNED = List.of(
             "Weapon/Handgun/Celestial Orbitgun (OLD)",
             "Weapon/Handgun/Fiery Diskgun",
             "Weapon/Handgun/Overcharged Mixmaster (OLD)",
@@ -48,22 +48,35 @@ public final class LegacyItemPolicyTest {
         var content = ItemYaml.read(Path.of("content/items"), WeaponCatalog.STOCK_DODGE_COOLDOWN_MS);
         var items = content.items();
         var fires = FireCatalog.load(org.tortodrone.support.ContentFixture.path("combat/fires.json"));
-        pinnedRecordsStillParse(items, content.weapons(), fires);
+        var legacy = legacy();
+        pinnedRecordsStillParse(items, content.weapons(), fires, legacy);
         catalogueDigestHolds(items);
         noLiveWeaponBorrowsAnotherGraph(fires);
         stockHandgunsFireAsAuthored(fires);
-        webUiListsAndGrantsNothing(items);
-        System.out.println("PASS: the five pinned records still load and stay digest-stable, nothing lists or"
+        webUiListsAndGrantsNothing(items, legacy);
+        System.out.println("PASS: the recorded legacy records still load and stay digest-stable, nothing lists or"
                 + " grants them, and every live handgun fires its own authored graph");
     }
 
+    private static List<String> legacy() throws IOException {
+        var result = new ArrayList<String>();
+        for (String line : Files.readAllLines(Path.of("content/_internal/provenance/legacy-items.txt"))) {
+            String entry = line.trim();
+            if (!entry.isEmpty() && !entry.startsWith("#")) result.add(entry);
+        }
+        return List.copyOf(result);
+    }
+
     /** The reference records keep their bindings and their reconstructed weapon/fire definitions. */
-    private static void pinnedRecordsStillParse(ItemCatalog items, WeaponCatalog weapons, FireCatalog fires)
-            throws IOException {
-        check(items.legacyConfigs().equals(new TreeSet<>(LEGACY)), "exactly the audited five are flagged");
-        for (String config : LEGACY) {
+    private static void pinnedRecordsStillParse(
+            ItemCatalog items, WeaponCatalog weapons, FireCatalog fires, List<String> legacy) throws IOException {
+        check(items.legacyConfigs().equals(new TreeSet<>(legacy)), "exactly the recorded legacy configs are flagged");
+        for (String config : legacy) {
             var entry = items.find(config);
             check(entry != null && items.legacy(entry), "reference record still loads: " + config);
+        }
+        for (String config : PINNED) {
+            var entry = items.find(config);
             check(entry.stockId() != 0 && entry.slot() != null, "reference record keeps its pinned binding: " + config);
             check(weapons.find(config) != null, "reference record keeps its pinned weapon controls: " + config);
             for (int activity : List.of(289, 290, 292))
@@ -152,7 +165,7 @@ public final class LegacyItemPolicyTest {
     }
 
     /** No WebUI route lists a reference record, and no grant or equip route accepts one. */
-    private static void webUiListsAndGrantsNothing(ItemCatalog items) throws Exception {
+    private static void webUiListsAndGrantsNothing(ItemCatalog items, List<String> legacy) throws Exception {
         var root = Files.createTempDirectory("tortodrone-legacy-web-");
         var data = root.resolve("data");
         try (var accounts = new AccountStore(data, false, items, TownCatalog.empty());
@@ -165,12 +178,12 @@ public final class LegacyItemPolicyTest {
                                             new AdminService.Input(
                                                     Map.of("search", "Diskgun", "grantable", "true", "size", "100")))
                                     instanceof AdminViews.ItemPage grantable
-                            && grantable.entries().stream().noneMatch(e -> LEGACY.contains(e.config())),
+                            && grantable.entries().stream().noneMatch(e -> legacy.contains(e.config())),
                     "the WebUI grant picker offers no reference record");
             var listed = (AdminViews.ItemPage)
                     service.read("catalogue", new AdminService.Input(Map.of("search", "Diskgun", "size", "100")));
             check(
-                    listed.entries().stream().noneMatch(e -> LEGACY.contains(e.config())),
+                    listed.entries().stream().noneMatch(e -> legacy.contains(e.config())),
                     "the WebUI catalogue lists no reference record: "
                             + listed.entries().stream()
                                     .map(AdminViews.Item::config)
@@ -183,17 +196,22 @@ public final class LegacyItemPolicyTest {
                     !searched.isEmpty()
                             && searched.stream()
                                     .map(row -> String.valueOf(((Map<?, ?>) row).get("config")))
-                                    .noneMatch(LEGACY::contains),
+                                    .noneMatch(legacy::contains),
                     "the WebUI item search returns no reference record: " + searched.size() + " rows");
-            var detail = (AdminViews.Item)
-                    service.read("item", new AdminService.Input(Map.of("config", "Weapon/Handgun/Fiery Diskgun")));
-            check(
-                    !detail.grantable() && detail.reason().equals(ItemCatalog.LEGACY_REFUSAL),
-                    "a reference record stays inspectable but never reads as grantable: " + detail.reason());
-            for (String config : LEGACY)
+            for (String config : legacy) {
+                var page = (AdminViews.ItemPage)
+                        service.read("catalogue", new AdminService.Input(Map.of("search", config, "size", "100")));
+                check(
+                        page.entries().stream().noneMatch(e -> e.config().equals(config)),
+                        "the WebUI catalogue lists no legacy record: " + config);
+                var detail = (AdminViews.Item) service.read("item", new AdminService.Input(Map.of("config", config)));
+                check(
+                        !detail.grantable() && detail.reason().equals(ItemCatalog.LEGACY_REFUSAL),
+                        "a reference record stays inspectable but never reads as grantable: " + config);
                 refused(
                         () -> accounts.grantItems("Fixture", "Legacy-Knight", config, 1, -1, -1),
                         "no admin grant reaches " + config);
+            }
 
             accounts.create("Fixture", "fixture-password".toCharArray(), false);
             int account = accounts.list().getFirst().id();
@@ -216,7 +234,7 @@ public final class LegacyItemPolicyTest {
                 db.close();
             }
             var profile = accounts.worldProfile("Fixture", "Legacy-Knight");
-            for (String config : LEGACY) {
+            for (String config : PINNED) {
                 var grant = new LinkedHashMap<String, String>();
                 grant.put("confirmation", "item-grant");
                 grant.put("username", "Fixture");

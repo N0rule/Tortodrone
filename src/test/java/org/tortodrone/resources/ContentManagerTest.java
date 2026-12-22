@@ -19,7 +19,7 @@ public final class ContentManagerTest {
         var baseline = ContentManager.load(Path.of("."));
         check(
                 baseline.scenes().scenes().size() == 19
-                        && baseline.items().entries().size() == 9355,
+                        && baseline.items().entries().size() == 9687,
                 "all verified maps and items retained");
         var opening = org.tortodrone.world.SceneRegistry.create(baseline).tutorial();
         check(
@@ -32,8 +32,8 @@ public final class ContentManagerTest {
                         && opening.entrance().y() == -30.5f,
                 "bundled defaults route the verified Crash Site exit directly to Haven's authored spawn");
         check(
-                baseline.weapons().weapons().size() == 386
-                        && baseline.weapons().shields().size() == 123,
+                baseline.weapons().weapons().size() == 394
+                        && baseline.weapons().shields().size() == 146,
                 "verified combat controls retained");
         check(
                 baseline.scenes().scenes().stream()
@@ -240,7 +240,7 @@ public final class ContentManagerTest {
             Files.delete(gear);
             Yaml.write(gear, yaml);
             check(
-                    baseline.items().entries().size() == 9355
+                    baseline.items().entries().size() == 9687
                             && baseline.scenes()
                                     .scene(294)
                                     .content()

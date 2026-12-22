@@ -45,6 +45,30 @@ items:
             startsAfterMs: 525
             durationMs: 800
             forwardImpulse: 6
+    legacy: reference-only
+  aegis_shield_bash_s2622260377_4de3afcf90e6:
+    name: Aegis, Shield Bash
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
   airbraker_shield:
     name: Airbraker Shield
     category: Shield
@@ -298,12 +322,19 @@ items:
         speed: -0.04
       BOMB:
         speed: -0.04
+  base_s0_c5fcef69801d:
+    name: Base
+    category: Internal
+    subcategory: Base
+    rarity: 0
+    bindsWhenEquipped: true
   base_s0_d766e2f3f134:
     name: Base
     category: Internal
     subcategory: Base
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
   black_kat_cloak:
     name: Black Kat Cloak
     category: Armor
@@ -922,6 +953,17 @@ items:
     modifiers:
       HANDGUN:
         attackSpeed: 0.04
+  deadzone:
+    name: Deadzone
+    category: Shield
+    rarity: 1
+    bindsWhenEquipped: true
+    shield:
+      health: 10000
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 100
   deep_sea_cuirass:
     name: Deep Sea Cuirass
     category: Armor
@@ -932,12 +974,30 @@ items:
     category: Helmet
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
+  def_100_s1188346250_0121f2a61773:
+    name: Def 100
+    category: Helmet
+    rarity: 0
+    bindsWhenEquipped: true
   def_150:
     name: Def 150
     category: Helmet
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
+  def_150_s1188346405_a8484437ffc3:
+    name: Def 150
+    category: Helmet
+    rarity: 0
+    bindsWhenEquipped: true
   def_50:
+    name: Def 50
+    category: Helmet
+    rarity: 0
+    bindsWhenEquipped: true
+    legacy: reference-only
+  def_50_s1700901858_09eada50ab3c:
     name: Def 50
     category: Helmet
     rarity: 0
@@ -988,6 +1048,30 @@ items:
             startsAfterMs: 525
             durationMs: 800
             forwardImpulse: 6
+    legacy: reference-only
+  defender_shield_bash_s2057033317_d72a44d7e4d2:
+    name: Defender, Shield Bash
+    category: Shield
+    rarity: 2
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
   dev_deadzone:
     name: (Dev) Deadzone
     category: Shield
@@ -999,36 +1083,43 @@ items:
         fullHealthAfterMs: 6000
         delayAfterHitMs: 3000
         delayAfterBreakMs: 100
+    legacy: reference-only
   dev_easymode:
     name: (Dev) EasyMode
     category: Trinket
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_modeltester_s0_210874099af8:
     name: (Dev) ModelTester
     category: Shield
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_modeltester_s0_9f2d8c27926d:
     name: (Dev) ModelTester
     category: Armor
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_modeltester_s0_f58c044d4ae5:
     name: (Dev) ModelTester
     category: Helmet
     rarity: 5
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_nobody_s2299321176_726631f5675d:
     name: (Dev) Nobody
     category: Helmet
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_nobody_s3453254647_3235caabf572:
     name: (Dev) Nobody
     category: Armor
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_nuke_pave:
     name: (Dev) Nuke-Pave
     category: Shield
@@ -1041,6 +1132,7 @@ items:
         fullHealthAfterMs: 6000
         delayAfterHitMs: 3000
         delayAfterBreakMs: 8000
+    legacy: reference-only
   dev_ooo_crest:
     name: (Dev) OOO Crest
     category: Shield
@@ -1053,6 +1145,7 @@ items:
         fullHealthAfterMs: 6000
         delayAfterHitMs: 3000
         delayAfterBreakMs: 8000
+    legacy: reference-only
   dev_shield_bracelet:
     name: (Dev) Shield Bracelet
     category: Shield
@@ -1065,11 +1158,13 @@ items:
         fullHealthAfterMs: 6000
         delayAfterHitMs: 3000
         delayAfterBreakMs: 8000
+    legacy: reference-only
   dev_snipe:
     name: (Dev) Snipe
     category: Helmet
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_translocator:
     name: (Dev) Translocator
     category: Shield
@@ -1081,6 +1176,7 @@ items:
         fullHealthAfterMs: 6000
         delayAfterHitMs: 3000
         delayAfterBreakMs: 1000
+    legacy: reference-only
   dewy_wetstone_pendant:
     name: Dewy Wetstone Pendant
     category: Trinket
@@ -1234,6 +1330,11 @@ items:
     name: Early Riser Ring
     category: Trinket
     rarity: 3
+    bindsWhenEquipped: true
+  easymode:
+    name: EasyMode
+    category: Trinket
+    rarity: 5
     bindsWhenEquipped: true
   elemental_cloak:
     name: Elemental Cloak
@@ -1657,6 +1758,30 @@ items:
             durationMs: 800
             forwardImpulse: 6
   great_defender_shield_bash:
+    name: Great Defender, Shield Bash
+    category: Shield
+    rarity: 3
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+    legacy: reference-only
+  great_defender_shield_bash_s1913620530_a037b29725be:
     name: Great Defender, Shield Bash
     category: Shield
     rarity: 3
@@ -2634,6 +2759,30 @@ items:
             startsAfterMs: 525
             durationMs: 800
             forwardImpulse: 6
+    legacy: reference-only
+  mighty_defender_shield_bash_s3574598117_e4de92952ced:
+    name: Mighty Defender, Shield Bash
+    category: Shield
+    rarity: 4
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
   mighty_shell:
     name: Mighty Shell
     category: Shield
@@ -2691,6 +2840,21 @@ items:
     category: Trinket
     rarity: 5
     bindsWhenEquipped: true
+  modeltester_s0_4c6bd138c340:
+    name: ModelTester
+    category: Armor
+    rarity: 5
+    bindsWhenEquipped: true
+  modeltester_s0_9101279ce094:
+    name: ModelTester
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+  modeltester_s0_ac0e6f96955c:
+    name: ModelTester
+    category: Helmet
+    rarity: 5
+    bindsWhenEquipped: true
   nameless_hat:
     name: Nameless Hat
     category: Helmet
@@ -2739,6 +2903,16 @@ items:
         speed: -0.04
       BOMB:
         speed: -0.04
+  nobody_s2299321176_87fec4f764ac:
+    name: Nobody
+    category: Helmet
+    rarity: 0
+    bindsWhenEquipped: true
+  nobody_s3453254647_bb98e8c42080:
+    name: Nobody
+    category: Armor
+    rarity: 0
+    bindsWhenEquipped: true
   node_slime_amethyst_s3628879722_e495bb2a8ab2:
     name: Node Slime, Amethyst
     category: Shield
@@ -3366,6 +3540,18 @@ items:
             startsAfterMs: 525
             durationMs: 800
             forwardImpulse: 6
+  nuke_pave:
+    name: Nuke-Pave
+    category: Shield
+    rarity: 1
+    bindsWhenEquipped: true
+    shield:
+      health: 10000
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
   omega_shell:
     name: Omega Shell
     category: Shield
@@ -3421,6 +3607,18 @@ items:
         speed: -0.04
       BOMB:
         speed: -0.04
+  ooo_crest:
+    name: OOO Crest
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
   owlite_shield:
     name: Owlite Shield
     category: Shield
@@ -3801,6 +3999,30 @@ items:
             durationMs: 800
             forwardImpulse: 6
   proto_shield_shield_bash:
+    name: Proto Shield, Shield Bash
+    category: Shield
+    rarity: 0
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+    legacy: reference-only
+  proto_shield_shield_bash_s2791521223_c0aab3f80c38:
     name: Proto Shield, Shield Bash
     category: Shield
     rarity: 0
@@ -4871,6 +5093,18 @@ items:
     category: Helmet
     rarity: 5
     bindsWhenEquipped: true
+  shield_bracelet:
+    name: Shield Bracelet
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
   shining_ward:
     name: Shining Ward
     category: Shield
@@ -5066,6 +5300,11 @@ items:
     name: Snarbolax Coat
     category: Armor
     rarity: 5
+    bindsWhenEquipped: true
+  snipe:
+    name: Snipe
+    category: Helmet
+    rarity: 0
     bindsWhenEquipped: true
   snowy_white_laurel:
     name: Snowy White Laurel
@@ -5865,6 +6104,12 @@ items:
     category: Helmet
     rarity: 0
     bindsWhenEquipped: true
+    legacy: reference-only
+  sword_plus_s1493188425_b6883959c412:
+    name: Sword Plus
+    category: Helmet
+    rarity: 0
+    bindsWhenEquipped: true
   teddy_bear_buckler:
     name: Teddy Bear Buckler
     category: Shield
@@ -6162,6 +6407,49 @@ items:
     category: Trinket
     rarity: 4
     bindsWhenEquipped: true
+  tortodrone_shell:
+    name: Tortodrone Shell
+    category: Shield
+    rarity: 3
+    bindsWhenEquipped: true
+    shield:
+      health: 87
+      defendingSpeedAdjustment: -0.75
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+    modifiers:
+      NONE:
+        attackSpeed: 0.12
+      SWORD:
+        attackSpeed: 0.12
+      HANDGUN:
+        attackSpeed: 0.12
+      BOMB:
+        attackSpeed: 0.12
+  translocator:
+    name: Translocator
+    category: Shield
+    rarity: 1
+    bindsWhenEquipped: true
+    shield:
+      health: 10000
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 1000
   tri_guard_armor:
     name: Tri-Guard Armor
     category: Armor
@@ -6177,6 +6465,294 @@ items:
     category: Trinket
     rarity: 2
     bindsWhenEquipped: true
+  triceratops_skull_base:
+    name: Triceratops Skull
+    category: Internal
+    subcategory: Base
+    rarity: 5
+    bindsWhenEquipped: true
+  triceratops_skull_cool:
+    name: Triceratops Skull, Cool
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_divine:
+    name: Triceratops Skull, Divine
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_dusky:
+    name: Triceratops Skull, Dusky
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_fancy:
+    name: Triceratops Skull, Fancy
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_frosty:
+    name: Triceratops Skull, Frosty
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_heavy:
+    name: Triceratops Skull, Heavy
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_military:
+    name: Triceratops Skull, Military
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_prismatic:
+    name: Triceratops Skull, Prismatic
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_recolor:
+    name: Triceratops Skull
+    category: Internal
+    subcategory: Base
+    rarity: 5
+    bindsWhenEquipped: true
+  triceratops_skull_regal:
+    name: Triceratops Skull, Regal
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_shadow:
+    name: Triceratops Skull, Shadow
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_toasty:
+    name: Triceratops Skull, Toasty
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
+  triceratops_skull_volcanic:
+    name: Triceratops Skull, Volcanic
+    category: Shield
+    rarity: 5
+    bindsWhenEquipped: true
+    shield:
+      health: 50
+      defendingSpeedAdjustment: -0.5
+      regeneration:
+        fullHealthAfterMs: 6000
+        delayAfterHitMs: 3000
+        delayAfterBreakMs: 8000
+      bash:
+        healthCostFraction: 0.5
+        action:
+          timing:
+            effectStartsAfterMs: 500
+            nextAttackAfterMs: 1500
+            actionEndsAfterMs: 1600
+          movement:
+            startsAfterMs: 525
+            durationMs: 800
+            forwardImpulse: 6
   true_love_locket:
     name: True Love Locket
     category: Trinket

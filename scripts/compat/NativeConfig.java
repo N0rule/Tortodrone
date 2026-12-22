@@ -15,7 +15,7 @@ public final class NativeConfig {
                 Class.forName("com.threerings.b.f").getConstructor(String.class).newInstance("rsrc/");
         resources
                 .getClass()
-                .getMethod("gf", String.class)
+                .getMethod("gR", String.class)
                 .invoke(resources, game.resolve("rsrc").toString());
         var manager = (ConfigManager) ConfigManager.class
                 .getConstructor(Class.forName("com.threerings.b.f"), com.threerings.util.R.class, String.class)

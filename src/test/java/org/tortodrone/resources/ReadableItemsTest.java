@@ -26,9 +26,9 @@ public final class ReadableItemsTest {
             var source = ItemYaml.read(Path.of("content/items"), 1200);
             var items = source.items();
             check(
-                    items.entries().size() == 9355
-                            && source.weapons().weapons().size() == 386
-                            && source.weapons().shields().size() == 123,
+                    items.entries().size() == 9687
+                            && source.weapons().weapons().size() == 394
+                            && source.weapons().shields().size() == 146,
                     "all indexed records retained");
             check(
                     items.resolveConfig("wrench_wand").equals("Weapon/Sword/Wrench Wand"),
@@ -133,7 +133,7 @@ public final class ReadableItemsTest {
             ItemMigration.migrate(candidate, round);
             equalTrees(candidate.resolve("content"), round.resolve("content"));
             System.out.println(
-                    "PASS: 9355 item identities, 386 weapons, 123 shields; deterministic export; legacy/customized roundtrip; native/Town equivalence; strict fields/ranges/order; immutable IDs and offline data safety");
+                    "PASS: 9687 item identities, 394 weapons, 146 shields; deterministic export; legacy/customized roundtrip; native/Town equivalence; strict fields/ranges/order; immutable IDs and offline data safety");
         } finally {
             ContentFixture.delete(temp);
         }

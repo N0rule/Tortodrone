@@ -5470,6 +5470,66 @@ items:
             startsAfterMs: 0
             durationMs: 175
             forwardImpulse: 1
+    legacy: reference-only
+  frost_sword_s2736060743_fae5f52e30d6:
+    name: Frost Sword
+    category: Sword
+    rarity: 3
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 571
+            nextAttackAfterMs: 921
+            actionEndsAfterMs: 1810
+          movement:
+            startsAfterMs: 300
+            durationMs: 200
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
   frozen_pulsar:
     name: Frozen Pulsar
     category: Handgun
@@ -7553,7 +7613,127 @@ items:
             startsAfterMs: 0
             durationMs: 175
             forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_0_s3734152381_643d25348fb7:
+    name: Ideal Sword
+    category: Sword
+    rarity: 0
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
   ideal_sword_0_shd:
+    name: Ideal Sword
+    category: Sword
+    rarity: 0
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_0_shd_s3992384639_8922bbd40563:
     name: Ideal Sword
     category: Sword
     rarity: 0
@@ -7671,7 +7851,127 @@ items:
             startsAfterMs: 0
             durationMs: 175
             forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_1_s3734152382_12e83975aac4:
+    name: Ideal Sword
+    category: Sword
+    rarity: 1
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
   ideal_sword_2:
+    name: Ideal Sword
+    category: Sword
+    rarity: 2
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_2_s3734152383_d49e991a8fa5:
     name: Ideal Sword
     category: Sword
     rarity: 2
@@ -7789,6 +8089,66 @@ items:
             startsAfterMs: 0
             durationMs: 175
             forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_3_s3734152384_f62d21edc461:
+    name: Ideal Sword
+    category: Sword
+    rarity: 3
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
   ideal_sword_4:
     name: Ideal Sword
     category: Sword
@@ -7848,7 +8208,127 @@ items:
             startsAfterMs: 0
             durationMs: 175
             forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_4_s3734152385_0be138eb8881:
+    name: Ideal Sword
+    category: Sword
+    rarity: 4
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
   ideal_sword_5:
+    name: Ideal Sword
+    category: Sword
+    rarity: 5
+    bindsWhenEquipped: true
+    combat:
+      movement:
+        whileAttacking: 1
+        whileCharging: 1
+      combo:
+        maximumAttacks: 3
+        repeatSequence: true
+        attacks:
+          first_swing:
+            step: 1
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+          second_swing:
+            step: 2
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 433
+              actionEndsAfterMs: 766
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
+          third_swing:
+            step: 3
+            timing:
+              effectStartsAfterMs: 200
+              nextAttackAfterMs: 877
+              actionEndsAfterMs: 877
+            movement:
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2
+      charge:
+        fullChargeAfterMs: 3000
+        fullChargeAction:
+          timing:
+            effectStartsAfterMs: 526
+            nextAttackAfterMs: 759
+            actionEndsAfterMs: 1648
+          movement:
+            startsAfterMs: 500
+            durationMs: 150
+            forwardImpulse: 1
+        incompleteChargeAction:
+          timing:
+            effectStartsAfterMs: 175
+            nextAttackAfterMs: 408
+            actionEndsAfterMs: 741
+          movement:
+            startsAfterMs: 0
+            durationMs: 175
+            forwardImpulse: 1
+    legacy: reference-only
+  ideal_sword_5_s3734152386_0db450f8ddff:
     name: Ideal Sword
     category: Sword
     rarity: 5

@@ -90,9 +90,6 @@ public final class WebUiAssetsExport {
                 .colorizations;
         Files.createDirectories(out.resolve("icons"));
         int missing = 0;
-        // Resolve once, outside per-icon fallback handling: an incompatible API must stop extraction.
-        var originalItem = ClientArtworkApi.method(
-                ItemConfig.class, "original item", false, ItemConfig.Original.class, ConfigManager.class);
         var itemConfigs = configurations(manager, ItemConfig.class);
         var spriteConfigs = configurations(manager, BattleSpriteConfig.class);
         var navigation = new TreeMap<String, String>();
@@ -163,9 +160,8 @@ public final class WebUiAssetsExport {
         progress();
         for (var config : itemConfigs) {
             try {
-                var item = (ItemConfig.Original) ClientArtworkApi.invoke(originalItem, config, manager);
-                if (item != null && item.icon != null && !item.icon.file.isBlank())
-                    items.put(config.getName(), write(item.icon));
+                IconConfig.ColorizedImage icon = config.abE();
+                if (icon != null && !icon.file.isBlank()) items.put(config.getName(), write(icon));
                 else missing++;
             } catch (RuntimeException | IOException unavailable) {
                 missing++;

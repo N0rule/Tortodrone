@@ -6,8 +6,59 @@
 #   javac --release 25 -cp "$(ls "$SK"/code/*.jar | tr '\n' ':')" -d /tmp/item-gap \
 #       scripts/compat/NativeConfig.java scripts/compat/ItemGapProbe.java
 #   java -cp "/tmp/item-gap:$(ls "$SK"/code/*.jar | tr '\n' ':')" ItemGapProbe "$SK" .
+Costume/Armor/(Dev) ModelTester
+Costume/Helm/(Dev) ModelTester
+Furni/Feature/Knight Statue, Medium
+Gear/Armor/(Dev) ModelTester
+Gear/Armor/(Dev) Nobody
+Gear/Helm/(Dev) ModelTester
+Gear/Helm/(Dev) Nobody
+Gear/Helm/(Dev) Snipe
+Gear/Helm/Test/Base
+Gear/Helm/Test/Def 100
+Gear/Helm/Test/Def 150
+Gear/Helm/Test/Def 50
+Gear/Helm/Test/Sword Plus
+Gear/Shield/(Dev) Deadzone
+Gear/Shield/(Dev) ModelTester
+Gear/Shield/(Dev) Nuke-Pave
+Gear/Shield/(Dev) OOO Crest
+Gear/Shield/(Dev) Shield Bracelet
+Gear/Shield/(Dev) Translocator
+Gear/Shield/(TEST) Shield Bash/Aegis, Shield Bash
+Gear/Shield/(TEST) Shield Bash/Defender, Shield Bash
+Gear/Shield/(TEST) Shield Bash/Great Defender, Shield Bash
+Gear/Shield/(TEST) Shield Bash/Mighty Defender, Shield Bash
+Gear/Shield/(TEST) Shield Bash/Proto Shield, Shield Bash
+Gear/Trinket/(Dev) EasyMode
+Pickup/Capsule/Buffs/Test/Attack Up
+Pickup/Capsule/Buffs/Test/Attack Up, Super
+Pickup/Capsule/Buffs/Test/Attack Up, Ultra
+Pickup/Capsule/Buffs/Test/Defense Up
+Pickup/Capsule/Buffs/Test/Defense Up, Super
+Pickup/Capsule/Buffs/Test/Defense Up, Ultra
+Pickup/Capsule/Buffs/Test/Speed Up
+Pickup/Capsule/Buffs/Test/Speed Up, Super
+Pickup/Capsule/Buffs/Test/Speed Up, Ultra
+Pickup/Capsule/Test/Cloak
+Pickup/Capsule/Test/Curse
+Pickup/Capsule/Test/Fire
+Pickup/Capsule/Test/Freeze
+Pickup/Capsule/Test/Poison
+Pickup/Capsule/Test/Sleep
+Pickup/Capsule/Test/Stun
+Story/Test
+Story/Test 2
 Weapon/Handgun/Celestial Orbitgun (OLD)
 Weapon/Handgun/Fiery Diskgun
 Weapon/Handgun/Overcharged Mixmaster (OLD)
 Weapon/Handgun/Static Diskgun
 Weapon/Sword/Amputator (Calibur)
+Weapon/Sword/Ideal Sword 0
+Weapon/Sword/Ideal Sword 0 (SHD)
+Weapon/Sword/Ideal Sword 1
+Weapon/Sword/Ideal Sword 2
+Weapon/Sword/Ideal Sword 3
+Weapon/Sword/Ideal Sword 4
+Weapon/Sword/Ideal Sword 5
+Weapon/Sword/_Frost Sword

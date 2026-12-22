@@ -21,13 +21,34 @@ items:
     subcategory: Capsule
     rarity: 1
     stackable: true
+    legacy: reference-only
+  attack_up_s1595955002_c31db1ea6867:
+    name: Attack Up
+    category: Pickup
+    subcategory: Capsule
+    rarity: 1
+    stackable: true
   attack_up_super:
     name: Attack Up, Super
     category: Pickup
     subcategory: Capsule
     rarity: 3
     stackable: true
+    legacy: reference-only
+  attack_up_super_s3206133229_57d2d4057862:
+    name: Attack Up, Super
+    category: Pickup
+    subcategory: Capsule
+    rarity: 3
+    stackable: true
   attack_up_ultra:
+    name: Attack Up, Ultra
+    category: Pickup
+    subcategory: Capsule
+    rarity: 5
+    stackable: true
+    legacy: reference-only
+  attack_up_ultra_s3207716382_3a9aa94d19b5:
     name: Attack Up, Ultra
     category: Pickup
     subcategory: Capsule
@@ -79,6 +100,13 @@ items:
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
+  cloak_s1478133672_1ded3bc8f5a9:
+    name: Cloak
+    category: Pickup
+    subcategory: Capsule
+    rarity: 0
+    stackable: true
   copper_crown:
     name: 1 Crown
     category: Pickup
@@ -95,12 +123,19 @@ items:
     subcategory: Base
     rarity: 0
     stackable: true
+  curse_s1478405226_648b82d6967c:
+    name: Curse
+    category: Pickup
+    subcategory: Capsule
+    rarity: 0
+    stackable: true
   curse_s1478405226_f08f659aa4a7:
     name: Curse
     category: Pickup
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   curse_vial:
     name: Curse Vial
     category: Pickup
@@ -125,7 +160,21 @@ items:
     subcategory: Capsule
     rarity: 1
     stackable: true
+    legacy: reference-only
+  defense_up_s3932256724_149692461f25:
+    name: Defense Up
+    category: Pickup
+    subcategory: Capsule
+    rarity: 1
+    stackable: true
   defense_up_super:
+    name: Defense Up, Super
+    category: Pickup
+    subcategory: Capsule
+    rarity: 3
+    stackable: true
+    legacy: reference-only
+  defense_up_super_s2653114899_b2e99b88ca23:
     name: Defense Up, Super
     category: Pickup
     subcategory: Capsule
@@ -137,12 +186,20 @@ items:
     subcategory: Capsule
     rarity: 5
     stackable: true
+    legacy: reference-only
+  defense_up_ultra_s2654698052_b8a81d193397:
+    name: Defense Up, Ultra
+    category: Pickup
+    subcategory: Capsule
+    rarity: 5
+    stackable: true
   fire:
     name: Fire
     category: Pickup
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   fire_barrier:
     name: Fire Barrier
     category: Pickup
@@ -167,6 +224,12 @@ items:
     subcategory: Base
     rarity: 0
     stackable: true
+  fire_s3372904286_d7284e25af95:
+    name: Fire
+    category: Pickup
+    subcategory: Capsule
+    rarity: 0
+    stackable: true
   fire_vial:
     name: Fire Vial
     category: Pickup
@@ -179,6 +242,7 @@ items:
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   freeze_barrier:
     name: Freeze Barrier
     category: Pickup
@@ -201,6 +265,12 @@ items:
     name: Freeze Vial
     category: Internal
     subcategory: Base
+    rarity: 0
+    stackable: true
+  freeze_s2963605951_f21e81d03c9c:
+    name: Freeze
+    category: Pickup
+    subcategory: Capsule
     rarity: 0
     stackable: true
   freeze_vial:
@@ -311,6 +381,7 @@ items:
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   poison_barrier:
     name: Poison Barrier
     category: Pickup
@@ -333,6 +404,12 @@ items:
     name: Poison Vial
     category: Internal
     subcategory: Base
+    rarity: 0
+    stackable: true
+  poison_s3247259184_932cabc13411:
+    name: Poison
+    category: Pickup
+    subcategory: Capsule
     rarity: 0
     stackable: true
   poison_vial:
@@ -411,10 +488,17 @@ items:
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   sleep_base:
     name: Sleep Vial
     category: Internal
     subcategory: Base
+    rarity: 0
+    stackable: true
+  sleep_s1492900527_6b022aab62df:
+    name: Sleep
+    category: Pickup
+    subcategory: Capsule
     rarity: 0
     stackable: true
   sleep_vial:
@@ -429,13 +513,34 @@ items:
     subcategory: Capsule
     rarity: 1
     stackable: true
+    legacy: reference-only
+  speed_up_s4031770797_e3488e60b2ff:
+    name: Speed Up
+    category: Pickup
+    subcategory: Capsule
+    rarity: 1
+    stackable: true
   speed_up_super:
     name: Speed Up, Super
     category: Pickup
     subcategory: Capsule
     rarity: 3
     stackable: true
+    legacy: reference-only
+  speed_up_super_s2298684698_6cd72b076af7:
+    name: Speed Up, Super
+    category: Pickup
+    subcategory: Capsule
+    rarity: 3
+    stackable: true
   speed_up_ultra:
+    name: Speed Up, Ultra
+    category: Pickup
+    subcategory: Capsule
+    rarity: 5
+    stackable: true
+    legacy: reference-only
+  speed_up_ultra_s2300267851_e50a75176d80:
     name: Speed Up, Ultra
     category: Pickup
     subcategory: Capsule
@@ -453,10 +558,17 @@ items:
     subcategory: Capsule
     rarity: 0
     stackable: true
+    legacy: reference-only
   stun_base:
     name: Stun Vial
     category: Internal
     subcategory: Base
+    rarity: 0
+    stackable: true
+  stun_s3373302242_082ab4cd428e:
+    name: Stun
+    category: Pickup
+    subcategory: Capsule
     rarity: 0
     stackable: true
   stun_vial:

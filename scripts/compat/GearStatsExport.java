@@ -37,17 +37,15 @@ public final class GearStatsExport {
                                     org.tortodrone.core.character.WorldProfile.Slot.GUN,
                                     org.tortodrone.core.character.WorldProfile.Slot.BOMB)
                             .contains(item.slot())) continue;
-            var config = cm.d(ItemConfig.class, item.config());
-            if (config == null) continue;
-            var original = config.w(cm);
+            var original = cm.d(ItemConfig.class, item.config());
             if (!(original instanceof ItemConfig.Level level)) continue;
             if (!(original instanceof ItemConfig.Gear || original instanceof ItemConfig.Weapon)) continue;
             String prefix = "gear." + items.referenceId(item) + ".";
             put(prefix + "rarity", level.rarity);
-            for (int n = 0; n < Math.max(1, level.K(cm)); n++) {
+            for (int n = 0; n < Math.max(1, level.I(cm)); n++) {
                 var current = level.c(cm, n);
                 String p = prefix + "levels." + n + ".";
-                put(p + "health-bonus", current.fz(0));
+                put(p + "health-bonus", current.go(0));
                 if (original instanceof ItemConfig.Gear gear) {
                     for (var type : DamageType.values())
                         if (type != DamageType.UNBLOCKABLE)
@@ -55,9 +53,8 @@ public final class GearStatsExport {
                                     p + "defense." + type.name().toLowerCase(Locale.ROOT),
                                     current.a(gear.defense.a(cm, type, 0, gear.rarity), type, cm, 0, gear.rarity));
                     for (int mask = 1; mask <= 1 << 21; mask <<= 1) {
-                        int resist = current.ay(gear.defense.eq(mask), 0);
-                        if (resist != 0 || level.c(cm, 0).ay(gear.defense.eq(mask), 0) != 0)
-                            put(p + "status-resist." + mask, resist);
+                        int resist = gear.defense.eZ(mask);
+                        if (resist != 0) put(p + "status-resist." + mask, resist);
                     }
                 }
                 for (var weapon : org.tortodrone.core.world.EquipmentCatalog.WeaponClass.values()) {
@@ -79,9 +76,11 @@ public final class GearStatsExport {
             }
             count++;
         }
-        for (var config : cm.be(VariantConfig.class).kR()) {
-            String prefix = "gear.variant." + config.getName() + ".";
-            for (var variant : VariantConfig.a(cm, List.of(new ConfigReference<VariantConfig>(config.getName())))) {
+        var variantNames = new ArrayList<String>();
+        for (var group : cm.bd(VariantConfig.class)) for (var raw : group.kU()) variantNames.add(raw.getName());
+        for (String variantName : variantNames) {
+            String prefix = "gear.variant." + variantName + ".";
+            for (var variant : VariantConfig.a(cm, List.of(new ConfigReference<VariantConfig>(variantName)))) {
                 if (variant instanceof VariantConfig.DefenseTypeBonus defense)
                     for (int rarity = 0; rarity <= 5; rarity++)
                         put(

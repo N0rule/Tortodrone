@@ -552,6 +552,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  armor_base_s0_62cad7c5ea24:
+    name: Spiral Order Brigandine
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
   armor_of_the_sun:
     name: Armor of the Sun
     category: Costume
@@ -3033,6 +3038,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  crescent_helm_tech_azure:
+    name: Crescent Helm, Tech Azure
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
   crescent_helm_tech_blue:
     name: Crescent Helm, Tech Blue
     category: Costume
@@ -3050,6 +3060,21 @@ items:
     bindsWhenEquipped: true
   crescent_helm_tech_pink:
     name: Crescent Helm, Tech Pink
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  crescent_helm_tech_red:
+    name: Crescent Helm, Tech Red
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  crescent_helm_tech_violet:
+    name: Crescent Helm, Tech Violet
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  crescent_helm_tech_yellow:
+    name: Crescent Helm, Tech Yellow
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -3843,11 +3868,13 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+    legacy: reference-only
   dev_modeltester_s0_29b0984bcd6f:
     name: (Dev) ModelTester
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+    legacy: reference-only
   down_puffer_base:
     name: Down Puffer
     category: Internal
@@ -3938,6 +3965,11 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  down_puffer_tech_azure:
+    name: Down Puffer, Tech Azure
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   down_puffer_tech_blue:
     name: Down Puffer, Tech Blue
     category: Costume
@@ -3955,6 +3987,21 @@ items:
     bindsWhenEquipped: true
   down_puffer_tech_pink:
     name: Down Puffer, Tech Pink
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_tech_red:
+    name: Down Puffer, Tech Red
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_tech_violet:
+    name: Down Puffer, Tech Violet
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_tech_yellow:
+    name: Down Puffer, Tech Yellow
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
@@ -4043,6 +4090,11 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  down_puffer_unzipped_tech_azure:
+    name: Down Puffer Unzipped, Tech Azure
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   down_puffer_unzipped_tech_blue:
     name: Down Puffer Unzipped, Tech Blue
     category: Costume
@@ -4060,6 +4112,21 @@ items:
     bindsWhenEquipped: true
   down_puffer_unzipped_tech_pink:
     name: Down Puffer Unzipped, Tech Pink
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_unzipped_tech_red:
+    name: Down Puffer Unzipped, Tech Red
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_unzipped_tech_violet:
+    name: Down Puffer Unzipped, Tech Violet
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  down_puffer_unzipped_tech_yellow:
+    name: Down Puffer Unzipped, Tech Yellow
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
@@ -4315,6 +4382,76 @@ items:
     bindsWhenEquipped: true
   emerald_bombhead_mask:
     name: Emerald Bombhead Mask
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_base:
+    name: Feral Fang Helm
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  feral_fang_helm_cool:
+    name: Feral Fang Helm, Cool
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_divine:
+    name: Feral Fang Helm, Divine
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_dusky:
+    name: Feral Fang Helm, Dusky
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_fancy:
+    name: Feral Fang Helm, Fancy
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_frosty:
+    name: Feral Fang Helm, Frosty
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_heavy:
+    name: Feral Fang Helm, Heavy
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_military:
+    name: Feral Fang Helm, Military
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_prismatic:
+    name: Feral Fang Helm, Prismatic
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_recolor:
+    name: Feral Fang Helm
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  feral_fang_helm_regal:
+    name: Feral Fang Helm, Regal
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_shadow:
+    name: Feral Fang Helm, Shadow
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_toasty:
+    name: Feral Fang Helm, Toasty
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  feral_fang_helm_volcanic:
+    name: Feral Fang Helm, Volcanic
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -4693,6 +4830,11 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  flak_jacket_tech_azure:
+    name: Flak Jacket, Tech Azure
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   flak_jacket_tech_blue:
     name: Flak Jacket, Tech Blue
     category: Costume
@@ -4710,6 +4852,21 @@ items:
     bindsWhenEquipped: true
   flak_jacket_tech_pink:
     name: Flak Jacket, Tech Pink
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  flak_jacket_tech_red:
+    name: Flak Jacket, Tech Red
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  flak_jacket_tech_violet:
+    name: Flak Jacket, Tech Violet
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  flak_jacket_tech_yellow:
+    name: Flak Jacket, Tech Yellow
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
@@ -5113,6 +5270,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  fur_cap_tech_azure:
+    name: Fur Cap, Tech Azure
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
   fur_cap_tech_blue:
     name: Fur Cap, Tech Blue
     category: Costume
@@ -5130,6 +5292,21 @@ items:
     bindsWhenEquipped: true
   fur_cap_tech_pink:
     name: Fur Cap, Tech Pink
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fur_cap_tech_red:
+    name: Fur Cap, Tech Red
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fur_cap_tech_violet:
+    name: Fur Cap, Tech Violet
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fur_cap_tech_yellow:
+    name: Fur Cap, Tech Yellow
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -5338,6 +5515,11 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  fur_coat_tech_azure:
+    name: Fur Coat, Tech Azure
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   fur_coat_tech_blue:
     name: Fur Coat, Tech Blue
     category: Costume
@@ -5358,6 +5540,21 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  fur_coat_tech_red:
+    name: Fur Coat, Tech Red
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  fur_coat_tech_violet:
+    name: Fur Coat, Tech Violet
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  fur_coat_tech_yellow:
+    name: Fur Coat, Tech Yellow
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   fur_coat_turquoise:
     name: Fur Coat, Turquoise
     category: Costume
@@ -5372,6 +5569,81 @@ items:
     name: Fur Coat, Volcanic
     category: Costume
     subcategory: Armor
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_base:
+    name: Fuzzy Fur Hood
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_cool:
+    name: Fuzzy Fur Hood, Cool
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_divine:
+    name: Fuzzy Fur Hood, Divine
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_dusky:
+    name: Fuzzy Fur Hood, Dusky
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_fancy:
+    name: Fuzzy Fur Hood, Fancy
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_frosty:
+    name: Fuzzy Fur Hood, Frosty
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_heavy:
+    name: Fuzzy Fur Hood, Heavy
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_kringled:
+    name: Fuzzy Fur Hood, Kringled
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_military:
+    name: Fuzzy Fur Hood, Military
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_prismatic:
+    name: Fuzzy Fur Hood, Prismatic
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_recolor:
+    name: Fuzzy Fur Hood
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_regal:
+    name: Fuzzy Fur Hood, Regal
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_shadow:
+    name: Fuzzy Fur Hood, Shadow
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_toasty:
+    name: Fuzzy Fur Hood, Toasty
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  fuzzy_fur_hood_volcanic:
+    name: Fuzzy Fur Hood, Volcanic
+    category: Costume
+    subcategory: Helm
     bindsWhenEquipped: true
   galactic_guardian_helm:
     name: Galactic Guardian Helm
@@ -5959,6 +6231,11 @@ items:
     name: Heavenly Guardian Helm
     category: Costume
     subcategory: Helm
+    bindsWhenEquipped: true
+  helm_base:
+    name: Spiral Order Pith Helm
+    category: Internal
+    subcategory: Base
     bindsWhenEquipped: true
   hex_visor_base:
     name: Hex Visor
@@ -6917,6 +7194,76 @@ items:
     category: Internal
     subcategory: Base
     bindsWhenEquipped: true
+  lizard_lamellar_base:
+    name: Lizard Lamellar
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  lizard_lamellar_cool:
+    name: Lizard Lamellar, Cool
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_divine:
+    name: Lizard Lamellar, Divine
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_dusky:
+    name: Lizard Lamellar, Dusky
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_fancy:
+    name: Lizard Lamellar, Fancy
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_frosty:
+    name: Lizard Lamellar, Frosty
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_heavy:
+    name: Lizard Lamellar, Heavy
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_military:
+    name: Lizard Lamellar, Military
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_prismatic:
+    name: Lizard Lamellar, Prismatic
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_recolor:
+    name: Lizard Lamellar
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  lizard_lamellar_regal:
+    name: Lizard Lamellar, Regal
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_shadow:
+    name: Lizard Lamellar, Shadow
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_toasty:
+    name: Lizard Lamellar, Toasty
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  lizard_lamellar_volcanic:
+    name: Lizard Lamellar, Volcanic
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   love_puppy:
     name: Love Puppy
     category: Costume
@@ -7141,6 +7488,184 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  megalodon_tooth_base:
+    name: Megalodon Tooth
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  megalodon_tooth_cool:
+    name: Megalodon Tooth, Cool
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_divine:
+    name: Megalodon Tooth, Divine
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_dusky:
+    name: Megalodon Tooth, Dusky
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_fancy:
+    name: Megalodon Tooth, Fancy
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_frosty:
+    name: Megalodon Tooth, Frosty
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_heavy:
+    name: Megalodon Tooth, Heavy
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_military:
+    name: Megalodon Tooth, Military
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_prismatic:
+    name: Megalodon Tooth, Prismatic
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_recolor:
+    name: Megalodon Tooth
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  megalodon_tooth_regal:
+    name: Megalodon Tooth, Regal
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_shadow:
+    name: Megalodon Tooth, Shadow
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_toasty:
+    name: Megalodon Tooth, Toasty
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
+  megalodon_tooth_volcanic:
+    name: Megalodon Tooth, Volcanic
+    category: Costume
+    subcategory: Shield
+    bindsWhenEquipped: true
+    modifiers:
+      NONE:
+        defendingSpeed: -0.5
+      SWORD:
+        defendingSpeed: -0.5
+      HANDGUN:
+        defendingSpeed: -0.5
+      BOMB:
+        defendingSpeed: -0.5
   metal_sonic_mask:
     name: Metal Sonic Mask
     category: Costume
@@ -7150,6 +7675,16 @@ items:
     name: Metal Sonic Suit
     category: Costume
     subcategory: Armor
+    bindsWhenEquipped: true
+  modeltester_s0_26c55be74155:
+    name: ModelTester
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  modeltester_s0_ad0869085232:
+    name: ModelTester
+    category: Costume
+    subcategory: Helm
     bindsWhenEquipped: true
   nefarious_hood:
     name: Nefarious Hood
@@ -8108,6 +8643,81 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  pelt_plate_base:
+    name: Pelt Plate
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  pelt_plate_cool:
+    name: Pelt Plate, Cool
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_divine:
+    name: Pelt Plate, Divine
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_dusky:
+    name: Pelt Plate, Dusky
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_fancy:
+    name: Pelt Plate, Fancy
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_frosty:
+    name: Pelt Plate, Frosty
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_heavy:
+    name: Pelt Plate, Heavy
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_kringled:
+    name: Pelt Plate, Kringled
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_military:
+    name: Pelt Plate, Military
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_prismatic:
+    name: Pelt Plate, Prismatic
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_recolor:
+    name: Pelt Plate
+    category: Internal
+    subcategory: Base
+    bindsWhenEquipped: true
+  pelt_plate_regal:
+    name: Pelt Plate, Regal
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_shadow:
+    name: Pelt Plate, Shadow
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_toasty:
+    name: Pelt Plate, Toasty
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  pelt_plate_volcanic:
+    name: Pelt Plate, Volcanic
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   pith_helm_amethyst:
     name: Pith Helm, Amethyst
     category: Costume
@@ -8548,6 +9158,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  plate_helm_tech_azure:
+    name: Plate Helm, Tech Azure
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
   plate_helm_tech_blue:
     name: Plate Helm, Tech Blue
     category: Costume
@@ -8565,6 +9180,21 @@ items:
     bindsWhenEquipped: true
   plate_helm_tech_pink:
     name: Plate Helm, Tech Pink
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  plate_helm_tech_red:
+    name: Plate Helm, Tech Red
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  plate_helm_tech_violet:
+    name: Plate Helm, Tech Violet
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  plate_helm_tech_yellow:
+    name: Plate Helm, Tech Yellow
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -8773,6 +9403,11 @@ items:
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
+  plate_mail_tech_azure:
+    name: Plate Mail, Tech Azure
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
   plate_mail_tech_blue:
     name: Plate Mail, Tech Blue
     category: Costume
@@ -8790,6 +9425,21 @@ items:
     bindsWhenEquipped: true
   plate_mail_tech_pink:
     name: Plate Mail, Tech Pink
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  plate_mail_tech_red:
+    name: Plate Mail, Tech Red
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  plate_mail_tech_violet:
+    name: Plate Mail, Tech Violet
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  plate_mail_tech_yellow:
+    name: Plate Mail, Tech Yellow
     category: Costume
     subcategory: Armor
     bindsWhenEquipped: true
@@ -11272,6 +11922,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  snow_hat_pompom_tech_azure:
+    name: Snow Hat Pompom, Tech Azure
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
   snow_hat_pompom_tech_blue:
     name: Snow Hat Pompom, Tech Blue
     category: Costume
@@ -11289,6 +11944,21 @@ items:
     bindsWhenEquipped: true
   snow_hat_pompom_tech_pink:
     name: Snow Hat Pompom, Tech Pink
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_pompom_tech_red:
+    name: Snow Hat Pompom, Tech Red
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_pompom_tech_violet:
+    name: Snow Hat Pompom, Tech Violet
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_pompom_tech_yellow:
+    name: Snow Hat Pompom, Tech Yellow
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -11342,6 +12012,11 @@ items:
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
+  snow_hat_tech_azure:
+    name: Snow Hat, Tech Azure
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
   snow_hat_tech_blue:
     name: Snow Hat, Tech Blue
     category: Costume
@@ -11359,6 +12034,21 @@ items:
     bindsWhenEquipped: true
   snow_hat_tech_pink:
     name: Snow Hat, Tech Pink
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_tech_red:
+    name: Snow Hat, Tech Red
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_tech_violet:
+    name: Snow Hat, Tech Violet
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  snow_hat_tech_yellow:
+    name: Snow Hat, Tech Yellow
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true
@@ -11499,6 +12189,61 @@ items:
     bindsWhenEquipped: true
   spiral_bombhead_mask:
     name: Spiral Bombhead Mask
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_brigandine:
+    name: Spiral Order Brigandine
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  spiral_order_chapeau:
+    name: Spiral Order Chapeau
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_crescent_helm:
+    name: Spiral Order Crescent Helm
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_crescent_helm_open:
+    name: Spiral Order Open Crescent Helm
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_draped_armor:
+    name: Spiral Order Draped Armor
+    category: Costume
+    subcategory: Armor
+    bindsWhenEquipped: true
+  spiral_order_field_cap:
+    name: Spiral Order Field Cap
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_hood:
+    name: Spiral Order Hood
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_pith_helm:
+    name: Spiral Order Pith Helm
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_plate_helm:
+    name: Spiral Order Plate Helm
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_round_helm:
+    name: Spiral Order Round Helm
+    category: Costume
+    subcategory: Helm
+    bindsWhenEquipped: true
+  spiral_order_tailed_helm:
+    name: Spiral Order Tailed Helm
     category: Costume
     subcategory: Helm
     bindsWhenEquipped: true

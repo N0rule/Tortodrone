@@ -1192,6 +1192,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  barrel_belly_tech_azure:
+    name: Barrel Belly, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
   barrel_belly_tech_blue:
     name: Barrel Belly, Tech Blue
     category: Accessory
@@ -1209,6 +1214,21 @@ items:
     stackable: true
   barrel_belly_tech_pink:
     name: Barrel Belly, Tech Pink
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  barrel_belly_tech_red:
+    name: Barrel Belly, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  barrel_belly_tech_violet:
+    name: Barrel Belly, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  barrel_belly_tech_yellow:
+    name: Barrel Belly, Tech Yellow
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
@@ -1327,6 +1347,66 @@ items:
     stackable: true
   bat_slime_wings_volcanic:
     name: Bat Slime Wings, Volcanic
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_cool:
+    name: Beast Pelt, Cool
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_divine:
+    name: Beast Pelt, Divine
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_dusky:
+    name: Beast Pelt, Dusky
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_fancy:
+    name: Beast Pelt, Fancy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_frosty:
+    name: Beast Pelt, Frosty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_heavy:
+    name: Beast Pelt, Heavy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_military:
+    name: Beast Pelt, Military
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_prismatic:
+    name: Beast Pelt, Prismatic
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_regal:
+    name: Beast Pelt, Regal
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_shadow:
+    name: Beast Pelt, Shadow
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_toasty:
+    name: Beast Pelt, Toasty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  beast_pelt_volcanic:
+    name: Beast Pelt, Volcanic
     category: Accessory
     subcategory: 'Armor: Back'
     stackable: true
@@ -1645,6 +1725,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  binoculars_tech_azure:
+    name: Binoculars, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
   binoculars_tech_blue:
     name: Binoculars, Tech Blue
     category: Accessory
@@ -1662,6 +1747,21 @@ items:
     stackable: true
   binoculars_tech_pink:
     name: Binoculars, Tech Pink
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  binoculars_tech_red:
+    name: Binoculars, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  binoculars_tech_violet:
+    name: Binoculars, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  binoculars_tech_yellow:
+    name: Binoculars, Tech Yellow
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
@@ -2975,6 +3075,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  canteen_tech_azure:
+    name: Canteen, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
   canteen_tech_blue:
     name: Canteen, Tech Blue
     category: Accessory
@@ -2995,6 +3100,21 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  canteen_tech_red:
+    name: Canteen, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  canteen_tech_violet:
+    name: Canteen, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  canteen_tech_yellow:
+    name: Canteen, Tech Yellow
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
   canteen_volcanic:
     name: Canteen, Volcanic
     category: Accessory
@@ -3002,6 +3122,11 @@ items:
     stackable: true
   carabiner:
     name: Carabiner
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  carabiner_tech_azure:
+    name: Carabiner, Tech Azure
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
@@ -3022,6 +3147,21 @@ items:
     stackable: true
   carabiner_tech_pink:
     name: Carabiner, Tech Pink
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  carabiner_tech_red:
+    name: Carabiner, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  carabiner_tech_violet:
+    name: Carabiner, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  carabiner_tech_yellow:
+    name: Carabiner, Tech Yellow
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
@@ -3240,6 +3380,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Back'
     stackable: true
+  cave_painting_aura:
+    name: Cave Painting Aura
+    category: Accessory
+    subcategory: 'Armor: Aura'
+    stackable: true
   chaff_pack_blue:
     name: Chaff Pack, Blue
     category: Accessory
@@ -3390,6 +3535,26 @@ items:
     category: Accessory
     subcategory: 'Armor: Aura'
     stackable: true
+  chilled_aura_tech_azure:
+    name: Chilled Aura, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Aura'
+    stackable: true
+  chilled_aura_tech_red:
+    name: Chilled Aura, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Aura'
+    stackable: true
+  chilled_aura_tech_violet:
+    name: Chilled Aura, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Aura'
+    stackable: true
+  chilled_aura_tech_yellow:
+    name: Chilled Aura, Tech Yellow
+    category: Accessory
+    subcategory: 'Armor: Aura'
+    stackable: true
   citrine_aura:
     name: Citrine Aura
     category: Accessory
@@ -3480,6 +3645,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  coiled_rope_tech_azure:
+    name: Coiled Rope, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
   coiled_rope_tech_blue:
     name: Coiled Rope, Tech Blue
     category: Accessory
@@ -3497,6 +3667,21 @@ items:
     stackable: true
   coiled_rope_tech_pink:
     name: Coiled Rope, Tech Pink
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  coiled_rope_tech_red:
+    name: Coiled Rope, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  coiled_rope_tech_violet:
+    name: Coiled Rope, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  coiled_rope_tech_yellow:
+    name: Coiled Rope, Tech Yellow
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
@@ -3820,6 +4005,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Side'
     stackable: true
+  com_unit_tech_azure:
+    name: Com Unit, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
   com_unit_tech_blue:
     name: Com Unit, Tech Blue
     category: Accessory
@@ -3837,6 +4027,21 @@ items:
     stackable: true
   com_unit_tech_pink:
     name: Com Unit, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  com_unit_tech_red:
+    name: Com Unit, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  com_unit_tech_violet:
+    name: Com Unit, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  com_unit_tech_yellow:
+    name: Com Unit, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Side'
     stackable: true
@@ -4264,6 +4469,126 @@ items:
     name: Crest, Winter
     category: Accessory
     subcategory: 'Armor: Front'
+    stackable: true
+  crocs_cool:
+    name: Crocs, Cool
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_divine:
+    name: Crocs, Divine
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_dusky:
+    name: Crocs, Dusky
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_fancy:
+    name: Crocs, Fancy
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_frosty:
+    name: Crocs, Frosty
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_heavy:
+    name: Crocs, Heavy
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_military:
+    name: Crocs, Military
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_prismatic:
+    name: Crocs, Prismatic
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_regal:
+    name: Crocs, Regal
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_shadow:
+    name: Crocs, Shadow
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_toasty:
+    name: Crocs, Toasty
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crocs_volcanic:
+    name: Crocs, Volcanic
+    category: Accessory
+    subcategory: 'Armor: Front'
+    stackable: true
+  crossed_bones_cool:
+    name: Crossed Bones, Cool
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_divine:
+    name: Crossed Bones, Divine
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_dusky:
+    name: Crossed Bones, Dusky
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_fancy:
+    name: Crossed Bones, Fancy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_frosty:
+    name: Crossed Bones, Frosty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_heavy:
+    name: Crossed Bones, Heavy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_military:
+    name: Crossed Bones, Military
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_prismatic:
+    name: Crossed Bones, Prismatic
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_regal:
+    name: Crossed Bones, Regal
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_shadow:
+    name: Crossed Bones, Shadow
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_toasty:
+    name: Crossed Bones, Toasty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  crossed_bones_volcanic:
+    name: Crossed Bones, Volcanic
+    category: Accessory
+    subcategory: 'Armor: Back'
     stackable: true
   crow_slime_wings_autumn:
     name: Crow Slime Wings, Autumn
@@ -5425,6 +5750,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Side'
     stackable: true
+  ear_muffs_tech_azure:
+    name: Ear Muffs, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
   ear_muffs_tech_blue:
     name: Ear Muffs, Tech Blue
     category: Accessory
@@ -5442,6 +5772,21 @@ items:
     stackable: true
   ear_muffs_tech_pink:
     name: Ear Muffs, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  ear_muffs_tech_red:
+    name: Ear Muffs, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  ear_muffs_tech_violet:
+    name: Ear Muffs, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  ear_muffs_tech_yellow:
+    name: Ear Muffs, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Side'
     stackable: true
@@ -7465,6 +7810,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Top'
     stackable: true
+  headlamp_tech_azure:
+    name: Headlamp, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
   headlamp_tech_blue:
     name: Headlamp, Tech Blue
     category: Accessory
@@ -7482,6 +7832,21 @@ items:
     stackable: true
   headlamp_tech_pink:
     name: Headlamp, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  headlamp_tech_red:
+    name: Headlamp, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  headlamp_tech_violet:
+    name: Headlamp, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  headlamp_tech_yellow:
+    name: Headlamp, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Top'
     stackable: true
@@ -9085,6 +9450,66 @@ items:
     category: Accessory
     subcategory: 'Helm: Top'
     stackable: true
+  marrow_band_com_unit_cool:
+    name: Marrow-Band Com Unit, Cool
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_divine:
+    name: Marrow-Band Com Unit, Divine
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_dusky:
+    name: Marrow-Band Com Unit, Dusky
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_fancy:
+    name: Marrow-Band Com Unit, Fancy
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_frosty:
+    name: Marrow-Band Com Unit, Frosty
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_heavy:
+    name: Marrow-Band Com Unit, Heavy
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_military:
+    name: Marrow-Band Com Unit, Military
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_prismatic:
+    name: Marrow-Band Com Unit, Prismatic
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_regal:
+    name: Marrow-Band Com Unit, Regal
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_shadow:
+    name: Marrow-Band Com Unit, Shadow
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_toasty:
+    name: Marrow-Band Com Unit, Toasty
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
+  marrow_band_com_unit_volcanic:
+    name: Marrow-Band Com Unit, Volcanic
+    category: Accessory
+    subcategory: 'Helm: Side'
+    stackable: true
   mayday_aura:
     name: Mayday Aura
     category: Accessory
@@ -10329,6 +10754,26 @@ items:
     name: Ornament Bandolier, Volcanic
     category: Accessory
     subcategory: 'Armor: Front'
+    stackable: true
+  ornamental_antler_cool:
+    name: Ornamental Antler, Cool
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  ornamental_antler_frosty:
+    name: Ornamental Antler, Frosty
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  ornamental_antler_military:
+    name: Ornamental Antler, Military
+    category: Accessory
+    subcategory: 'Helm: Top'
+    stackable: true
+  ornamental_antler_toasty:
+    name: Ornamental Antler, Toasty
+    category: Accessory
+    subcategory: 'Helm: Top'
     stackable: true
   owlite_pipe_blue:
     name: Owlite Pipe, Blue
@@ -12345,6 +12790,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
+  power_scanner_tech_azure:
+    name: Power Scanner, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
   power_scanner_tech_blue:
     name: Power Scanner, Tech Blue
     category: Accessory
@@ -12362,6 +12812,21 @@ items:
     stackable: true
   power_scanner_tech_pink:
     name: Power Scanner, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  power_scanner_tech_red:
+    name: Power Scanner, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  power_scanner_tech_violet:
+    name: Power Scanner, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  power_scanner_tech_yellow:
+    name: Power Scanner, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
@@ -12705,6 +13170,66 @@ items:
     category: Accessory
     subcategory: 'Armor: Aura'
     stackable: true
+  raptor_claw_cool:
+    name: Raptor Claw, Cool
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_divine:
+    name: Raptor Claw, Divine
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_dusky:
+    name: Raptor Claw, Dusky
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_fancy:
+    name: Raptor Claw, Fancy
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_frosty:
+    name: Raptor Claw, Frosty
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_heavy:
+    name: Raptor Claw, Heavy
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_military:
+    name: Raptor Claw, Military
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_prismatic:
+    name: Raptor Claw, Prismatic
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_regal:
+    name: Raptor Claw, Regal
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_shadow:
+    name: Raptor Claw, Shadow
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_toasty:
+    name: Raptor Claw, Toasty
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
+  raptor_claw_volcanic:
+    name: Raptor Claw, Volcanic
+    category: Accessory
+    subcategory: 'Helm: Back'
+    stackable: true
   razorback_pack:
     name: Razorback Pack
     category: Accessory
@@ -12855,6 +13380,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
+  rebreather_tech_azure:
+    name: Rebreather, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
   rebreather_tech_blue:
     name: Rebreather, Tech Blue
     category: Accessory
@@ -12872,6 +13402,21 @@ items:
     stackable: true
   rebreather_tech_pink:
     name: Rebreather, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  rebreather_tech_red:
+    name: Rebreather, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  rebreather_tech_violet:
+    name: Rebreather, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  rebreather_tech_yellow:
+    name: Rebreather, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
@@ -14995,6 +15540,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Front'
     stackable: true
+  snow_goggles_tech_azure:
+    name: Snow Goggles, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
   snow_goggles_tech_blue:
     name: Snow Goggles, Tech Blue
     category: Accessory
@@ -15012,6 +15562,21 @@ items:
     stackable: true
   snow_goggles_tech_pink:
     name: Snow Goggles, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  snow_goggles_tech_red:
+    name: Snow Goggles, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  snow_goggles_tech_violet:
+    name: Snow Goggles, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  snow_goggles_tech_yellow:
+    name: Snow Goggles, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
@@ -15204,6 +15769,66 @@ items:
     name: Spike, Volcanic
     category: Accessory
     subcategory: 'Helm: Top'
+    stackable: true
+  spiral_shell_cool:
+    name: Spiral Shell, Cool
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_divine:
+    name: Spiral Shell, Divine
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_dusky:
+    name: Spiral Shell, Dusky
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_fancy:
+    name: Spiral Shell, Fancy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_frosty:
+    name: Spiral Shell, Frosty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_heavy:
+    name: Spiral Shell, Heavy
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_military:
+    name: Spiral Shell, Military
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_prismatic:
+    name: Spiral Shell, Prismatic
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_regal:
+    name: Spiral Shell, Regal
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_shadow:
+    name: Spiral Shell, Shadow
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_toasty:
+    name: Spiral Shell, Toasty
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  spiral_shell_volcanic:
+    name: Spiral Shell, Volcanic
+    category: Accessory
+    subcategory: 'Armor: Back'
     stackable: true
   spiralhorns_blue:
     name: Spiralhorns, Blue
@@ -17100,6 +17725,11 @@ items:
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
+  vented_visor_tech_azure:
+    name: Vented Visor, Tech Azure
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
   vented_visor_tech_blue:
     name: Vented Visor, Tech Blue
     category: Accessory
@@ -17117,6 +17747,21 @@ items:
     stackable: true
   vented_visor_tech_pink:
     name: Vented Visor, Tech Pink
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  vented_visor_tech_red:
+    name: Vented Visor, Tech Red
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  vented_visor_tech_violet:
+    name: Vented Visor, Tech Violet
+    category: Accessory
+    subcategory: 'Helm: Front'
+    stackable: true
+  vented_visor_tech_yellow:
+    name: Vented Visor, Tech Yellow
     category: Accessory
     subcategory: 'Helm: Front'
     stackable: true
@@ -17515,6 +18160,11 @@ items:
     category: Accessory
     subcategory: 'Armor: Back'
     stackable: true
+  vitakit_tech_azure:
+    name: Vitakit, Tech Azure
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
   vitakit_tech_blue:
     name: Vitakit, Tech Blue
     category: Accessory
@@ -17532,6 +18182,21 @@ items:
     stackable: true
   vitakit_tech_pink:
     name: Vitakit, Tech Pink
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  vitakit_tech_red:
+    name: Vitakit, Tech Red
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  vitakit_tech_violet:
+    name: Vitakit, Tech Violet
+    category: Accessory
+    subcategory: 'Armor: Back'
+    stackable: true
+  vitakit_tech_yellow:
+    name: Vitakit, Tech Yellow
     category: Accessory
     subcategory: 'Armor: Back'
     stackable: true

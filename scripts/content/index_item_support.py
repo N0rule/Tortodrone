@@ -9,7 +9,10 @@ for file in sorted((a.content/'items').glob('*.yml')):
     for item_id,row in yaml.safe_load(file.read_text())['items'].items():items.append(dict(row,**bindings[item_id]))
 town=json.loads((a.content/'_internal/town-definitions.json').read_text())
 for file in sorted((a.content/'town').glob('*.yml')):town.update(yaml.safe_load(file.read_text()))
-fires=json.loads((a.content/'_internal/fires.json').read_text())['entries']
+import gzip
+fire_path=a.content/'_internal/fires.json'
+if fire_path.exists(): fires=json.loads(fire_path.read_text())['entries']
+else: fires=json.loads(gzip.decompress((a.content/'_internal/fires.json.gz').read_bytes()))['entries']
 metadata={x['config']:x for x in town['items']};recipes={x['config'] for x in town['recipes']};accessories={x['config'] for x in town['accessories']};sprites={x['config'] for x in town['sprites']};weapons=collections.defaultdict(set);reconstructions=collections.defaultdict(set)
 def unsupported(action,reasons,reconstructed):
     if not action:return

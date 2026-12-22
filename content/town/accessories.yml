@@ -29660,6 +29660,1070 @@ accessories:
   destroy: false
   location: ARMOR_AURA
   remove: false
+- blocks:
+  - ARMOR_AURA
+  config: Armor/Aura/Chilled Aura, Tech Azure
+  destroy: false
+  location: ARMOR_AURA
+  model: '{"arguments":{"Color":"wtz"},"name":"item/gear/accessory/armor/aura/chilled/model.dat"}'
+  parameter: armor_aura
+  remove: false
+- blocks:
+  - ARMOR_AURA
+  config: Armor/Aura/Chilled Aura, Tech Red
+  destroy: false
+  location: ARMOR_AURA
+  model: '{"arguments":{"Color":"wtr"},"name":"item/gear/accessory/armor/aura/chilled/model.dat"}'
+  parameter: armor_aura
+  remove: false
+- blocks:
+  - ARMOR_AURA
+  config: Armor/Aura/Chilled Aura, Tech Violet
+  destroy: false
+  location: ARMOR_AURA
+  model: '{"arguments":{"Color":"wtv"},"name":"item/gear/accessory/armor/aura/chilled/model.dat"}'
+  parameter: armor_aura
+  remove: false
+- blocks:
+  - ARMOR_AURA
+  config: Armor/Aura/Chilled Aura, Tech Yellow
+  destroy: false
+  location: ARMOR_AURA
+  model: '{"arguments":{"Color":"wty"},"name":"item/gear/accessory/armor/aura/chilled/model.dat"}'
+  parameter: armor_aura
+  remove: false
+- blocks:
+  - ARMOR_AURA
+  config: Armor/Aura/Foot Step FX/Cave Painting Aura
+  destroy: false
+  location: ARMOR_AURA
+  model: '{"arguments":{},"name":"item/gear/accessory/armor/aura/cavepainting/model_cavepainting.dat"}'
+  parameter: armor_aura
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Cool
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2818,"Secondary":3074},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Divine
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2824,"Secondary":3080},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Dusky
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2822,"Secondary":3078},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Fancy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2819,"Secondary":3075},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Frosty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2827,"Secondary":3083},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Heavy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2823,"Secondary":3079},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Military
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2821,"Secondary":3077},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Prismatic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_pris.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Regal
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2817,"Secondary":3073},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Shadow
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2825,"Secondary":3081},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Toasty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2820,"Secondary":3076},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Beast Pelt, Volcanic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Primary":2826,"Secondary":3082},"name":"item/gear/accessory/armor/back/paleolithic/model_pelt_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Cool
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3330,"Primary":2818},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Divine
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3336,"Primary":2824},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Dusky
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3334,"Primary":2822},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Fancy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3331,"Primary":2819},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Frosty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3339,"Primary":2827},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Heavy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3335,"Primary":2823},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Military
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3333,"Primary":2821},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Prismatic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/armor/back/paleolithic/model_pris.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Regal
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3329,"Primary":2817},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Shadow
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3337,"Primary":2825},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Toasty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3332,"Primary":2820},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Crossed Bones, Volcanic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3338,"Primary":2826},"name":"item/gear/accessory/armor/back/paleolithic/model_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Cool
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3330,"Primary":2818},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Divine
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3336,"Primary":2824},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Dusky
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3334,"Primary":2822},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Fancy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3331,"Primary":2819},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Frosty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3339,"Primary":2827},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Heavy
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3335,"Primary":2823},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Military
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3333,"Primary":2821},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Prismatic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_pris.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Regal
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3329,"Primary":2817},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Shadow
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3337,"Primary":2825},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Toasty
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3332,"Primary":2820},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Paleo/Spiral Shell, Volcanic
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Joint":3338,"Primary":2826},"name":"item/gear/accessory/armor/back/paleolithic/model_shell_recolor.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Vitakit/Vitakit, Tech Azure
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Color":"wtz","Colorization":257},"name":"item/gear/accessory/armor/back/vitakit/model_preset.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Vitakit/Vitakit, Tech Red
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Color":"wtr","Colorization":257},"name":"item/gear/accessory/armor/back/vitakit/model_preset.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Vitakit/Vitakit, Tech Violet
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Color":"wtv","Colorization":257},"name":"item/gear/accessory/armor/back/vitakit/model_preset.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_BACK
+  config: Armor/Back/Vitakit/Vitakit, Tech Yellow
+  destroy: false
+  location: ARMOR_BACK
+  model: '{"arguments":{"Color":"wty","Colorization":257},"name":"item/gear/accessory/armor/back/vitakit/model_preset.dat"}'
+  parameter: armor_back
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Barrel Belly/Barrel Belly, Tech Azure
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtz","Colorization":257},"name":"item/gear/accessory/armor/front/barrel/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Barrel Belly/Barrel Belly, Tech Red
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtr","Colorization":257},"name":"item/gear/accessory/armor/front/barrel/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Barrel Belly/Barrel Belly, Tech Violet
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtv","Colorization":257},"name":"item/gear/accessory/armor/front/barrel/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Barrel Belly/Barrel Belly, Tech Yellow
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wty","Colorization":257},"name":"item/gear/accessory/armor/front/barrel/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Binoculars/Binoculars, Tech Azure
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtz"},"name":"item/gear/accessory/armor/front/binoculars/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Binoculars/Binoculars, Tech Red
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtr"},"name":"item/gear/accessory/armor/front/binoculars/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Binoculars/Binoculars, Tech Violet
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtv"},"name":"item/gear/accessory/armor/front/binoculars/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Binoculars/Binoculars, Tech Yellow
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wty"},"name":"item/gear/accessory/armor/front/binoculars/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Canteen/Canteen, Tech Azure
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtz","Colorization":257},"name":"item/gear/accessory/armor/front/canteen/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Canteen/Canteen, Tech Red
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtr","Colorization":257},"name":"item/gear/accessory/armor/front/canteen/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Canteen/Canteen, Tech Violet
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wtv","Colorization":257},"name":"item/gear/accessory/armor/front/canteen/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Canteen/Canteen, Tech Yellow
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Color":"wty","Colorization":257},"name":"item/gear/accessory/armor/front/canteen/model_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Carabiner/Carabiner, Tech Azure
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Green":3383,"Red":2871},"name":"item/gear/accessory/armor/front/wintertech/model_carabiner_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Carabiner/Carabiner, Tech Red
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Green":3382,"Red":2870},"name":"item/gear/accessory/armor/front/wintertech/model_carabiner_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Carabiner/Carabiner, Tech Violet
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Green":3381,"Red":2869},"name":"item/gear/accessory/armor/front/wintertech/model_carabiner_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Carabiner/Carabiner, Tech Yellow
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Green":3380,"Red":2868},"name":"item/gear/accessory/armor/front/wintertech/model_carabiner_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Coiled Rope/Coiled Rope, Tech Azure
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Blue":3127,"Green":3383,"Red":2871},"name":"item/gear/accessory/armor/front/wintertech/model_rope_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Coiled Rope/Coiled Rope, Tech Red
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Blue":3126,"Green":3382,"Red":2870},"name":"item/gear/accessory/armor/front/wintertech/model_rope_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Coiled Rope/Coiled Rope, Tech Violet
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Blue":3125,"Green":3381,"Red":2869},"name":"item/gear/accessory/armor/front/wintertech/model_rope_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_FRONT
+  config: Armor/Front/Coiled Rope/Coiled Rope, Tech Yellow
+  destroy: false
+  location: ARMOR_FRONT
+  model: '{"arguments":{"Blue":3124,"Green":3380,"Red":2868},"name":"item/gear/accessory/armor/front/wintertech/model_rope_preset.dat"}'
+  parameter: armor_front
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Cool
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3074}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Divine
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3080}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Dusky
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3078}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Fancy
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3075}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Frosty
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3083}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Heavy
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3079}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Military
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3077}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Prismatic
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/armor/back/slippers/model_crocs_pris.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Regal
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3073}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Shadow
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3081}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Toasty
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3076}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - ARMOR_ANKLE
+  config: Armor/Front/Paleo/Crocs, Volcanic
+  destroy: false
+  location: ARMOR_ANKLE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3082}],"type":"object"},"File":"item/gear/accessory/armor/back/slippers/skin_crocs.png"},"name":"item/gear/accessory/armor/back/slippers/model_crocs.dat"}'
+  parameter: armor_ankle
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Cool
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3330,"Primary":2818},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Divine
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3336,"Primary":2824},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Dusky
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3334,"Primary":2822},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Fancy
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3331,"Primary":2819},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Frosty
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3339,"Primary":2827},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Heavy
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3335,"Primary":2823},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Military
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3333,"Primary":2821},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Prismatic
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/helm/paleolithic/bonehook_pris.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Regal
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3329,"Primary":2817},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Shadow
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3337,"Primary":2825},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Toasty
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3332,"Primary":2820},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_BACK
+  config: Helm/Back/Paleo/Raptor Claw, Volcanic
+  destroy: false
+  location: HELM_BACK
+  model: '{"arguments":{"Joint":3338,"Primary":2826},"name":"item/gear/accessory/helm/paleolithic/bonehook_recolor.dat"}'
+  parameter: helm_back
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Power Scanner/Power Scanner, Tech Azure
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3383}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/visors/skin_hvisors.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3127}],"type":"object"},"Model":"front_powerscanner","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2871}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Power Scanner/Power Scanner, Tech Red
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3382}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/visors/skin_hvisors.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3126}],"type":"object"},"Model":"front_powerscanner","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2870}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Power Scanner/Power Scanner, Tech Violet
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3381}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/visors/skin_hvisors.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3125}],"type":"object"},"Model":"front_powerscanner","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2869}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Power Scanner/Power Scanner, Tech Yellow
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3380}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/visors/skin_hvisors.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3124}],"type":"object"},"Model":"front_powerscanner","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2868}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Rebreather/Rebreather, Tech Azure
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtz"},"name":"item/gear/accessory/helm/respirator/model_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Rebreather/Rebreather, Tech Red
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtr"},"name":"item/gear/accessory/helm/respirator/model_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Rebreather/Rebreather, Tech Violet
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtv"},"name":"item/gear/accessory/helm/respirator/model_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Rebreather/Rebreather, Tech Yellow
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wty"},"name":"item/gear/accessory/helm/respirator/model_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Snow Goggles/Snow Goggles, Tech Azure
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Colorization":257,"Green":3383,"Red":2871},"name":"item/gear/accessory/helm/wintertech/model_skimask_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Snow Goggles/Snow Goggles, Tech Red
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Colorization":257,"Green":3382,"Red":2870},"name":"item/gear/accessory/helm/wintertech/model_skimask_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Snow Goggles/Snow Goggles, Tech Violet
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Colorization":257,"Green":3381,"Red":2869},"name":"item/gear/accessory/helm/wintertech/model_skimask_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Snow Goggles/Snow Goggles, Tech Yellow
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Colorization":257,"Green":3380,"Red":2868},"name":"item/gear/accessory/helm/wintertech/model_skimask_preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Vented Visor/Vented Visor, Tech Azure
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtz","Colorization":257},"name":"item/gear/accessory/helm/goggles/model_ventedvisor-preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Vented Visor/Vented Visor, Tech Red
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtr","Colorization":257},"name":"item/gear/accessory/helm/goggles/model_ventedvisor-preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Vented Visor/Vented Visor, Tech Violet
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wtv","Colorization":257},"name":"item/gear/accessory/helm/goggles/model_ventedvisor-preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_FRONT
+  config: Helm/Front/Vented Visor/Vented Visor, Tech Yellow
+  destroy: false
+  location: HELM_FRONT
+  model: '{"arguments":{"Color":"wty","Colorization":257},"name":"item/gear/accessory/helm/goggles/model_ventedvisor-preset.dat"}'
+  parameter: helm_front
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Com Unit/Com Unit, Tech Azure
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3383}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/sides/skin_hsides.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3127}],"type":"object"},"Model":"side_com","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2871}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Com Unit/Com Unit, Tech Red
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3382}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/sides/skin_hsides.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3126}],"type":"object"},"Model":"side_com","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2870}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Com Unit/Com Unit, Tech Violet
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3381}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/sides/skin_hsides.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3125}],"type":"object"},"Model":"side_com","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2869}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Com Unit/Com Unit, Tech Yellow
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3380}],"type":"object"},"Colorization":257,"File":"item/gear/accessory/helm/sides/skin_hsides.png","Green":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3124}],"type":"object"},"Model":"side_com","Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2868}],"type":"object"}},"name":"item/gear/accessory/helm/modelset_pack1-modcolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Ear Muffs/Ear Muffs, Tech Azure
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Green":3383,"Red":2871},"name":"item/gear/accessory/helm/wintertech/model_earmuffs_preset.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Ear Muffs/Ear Muffs, Tech Red
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Green":3382,"Red":2870},"name":"item/gear/accessory/helm/wintertech/model_earmuffs_preset.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Ear Muffs/Ear Muffs, Tech Violet
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Green":3381,"Red":2869},"name":"item/gear/accessory/helm/wintertech/model_earmuffs_preset.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Ear Muffs/Ear Muffs, Tech Yellow
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Green":3380,"Red":2868},"name":"item/gear/accessory/helm/wintertech/model_earmuffs_preset.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Cool
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3330,"Primary":2818},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Divine
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3336,"Primary":2824},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Dusky
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3334,"Primary":2822},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Fancy
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3331,"Primary":2819},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Frosty
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3339,"Primary":2827},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Heavy
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3335,"Primary":2823},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Military
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3333,"Primary":2821},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Prismatic
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Colorization":257},"name":"item/gear/accessory/helm/paleolithic/bonecom_pris.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Regal
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3329,"Primary":2817},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Shadow
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3337,"Primary":2825},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Toasty
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3332,"Primary":2820},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_SIDE
+  config: Helm/Side/Paleo/Marrow-Band Com Unit, Volcanic
+  destroy: false
+  location: HELM_SIDE
+  model: '{"arguments":{"Joint":3338,"Primary":2826},"name":"item/gear/accessory/helm/paleolithic/bonecom_recolor.dat"}'
+  parameter: helm_side
+  remove: false
+- blocks:
+  - HELM_BROW
+  config: Helm/Top/Headlamp/Headlamp, Tech Azure
+  destroy: false
+  location: HELM_BROW
+  model: '{"arguments":{"Color":"wtz","Colorization":257},"name":"item/gear/accessory/helm/headlamp/model_preset.dat"}'
+  parameter: helm_brow
+  remove: false
+- blocks:
+  - HELM_BROW
+  config: Helm/Top/Headlamp/Headlamp, Tech Red
+  destroy: false
+  location: HELM_BROW
+  model: '{"arguments":{"Color":"wtr","Colorization":257},"name":"item/gear/accessory/helm/headlamp/model_preset.dat"}'
+  parameter: helm_brow
+  remove: false
+- blocks:
+  - HELM_BROW
+  config: Helm/Top/Headlamp/Headlamp, Tech Violet
+  destroy: false
+  location: HELM_BROW
+  model: '{"arguments":{"Color":"wtv","Colorization":257},"name":"item/gear/accessory/helm/headlamp/model_preset.dat"}'
+  parameter: helm_brow
+  remove: false
+- blocks:
+  - HELM_BROW
+  config: Helm/Top/Headlamp/Headlamp, Tech Yellow
+  destroy: false
+  location: HELM_BROW
+  model: '{"arguments":{"Color":"wty","Colorization":257},"name":"item/gear/accessory/helm/headlamp/model_preset.dat"}'
+  parameter: helm_brow
+  remove: false
+- blocks:
+  - HELM_TOP
+  config: Helm/Top/Winterfest/Ornamental Antler, Cool
+  destroy: false
+  location: HELM_TOP
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3074}],"type":"object"},"Colorization":257,"Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2818}],"type":"object"}},"name":"item/gear/accessory/helm/holiday/antlerornament.dat"}'
+  parameter: helm_top
+  remove: false
+- blocks:
+  - HELM_TOP
+  config: Helm/Top/Winterfest/Ornamental Antler, Frosty
+  destroy: false
+  location: HELM_TOP
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3083}],"type":"object"},"Colorization":257,"Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2827}],"type":"object"}},"name":"item/gear/accessory/helm/holiday/antlerornament.dat"}'
+  parameter: helm_top
+  remove: false
+- blocks:
+  - HELM_TOP
+  config: Helm/Top/Winterfest/Ornamental Antler, Military
+  destroy: false
+  location: HELM_TOP
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3077}],"type":"object"},"Colorization":257,"Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2821}],"type":"object"}},"name":"item/gear/accessory/helm/holiday/antlerornament.dat"}'
+  parameter: helm_top
+  remove: false
+- blocks:
+  - HELM_TOP
+  config: Helm/Top/Winterfest/Ornamental Antler, Toasty
+  destroy: false
+  location: HELM_TOP
+  model: '{"arguments":{"Blue":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":3076}],"type":"object"},"Colorization":257,"Red":{"class":"com.threerings.opengl.renderer.config.ColorizationConfig$Normal","fields":[{"fieldType":"int","name":"colorization","value":2820}],"type":"object"}},"name":"item/gear/accessory/helm/holiday/antlerornament.dat"}'
+  parameter: helm_top
+  remove: false
 blockers:
 - config: captain_coat_booched_blue
   slots:
@@ -32518,3 +33582,122 @@ blockers:
 - config: wolver_cap
   slots:
   - HELM_FRONT
+- config: feral_fang_helm_cool
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_divine
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_dusky
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_fancy
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_frosty
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_heavy
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_military
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_prismatic
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_regal
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_shadow
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_toasty
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_volcanic
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_cool
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_divine
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_dusky
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_fancy
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_frosty
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_heavy
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_kringled
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_military
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_prismatic
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_regal
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_shadow
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_toasty
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_volcanic
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_base
+  slots:
+  - HELM_BROW
+- config: feral_fang_helm_recolor
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_base
+  slots:
+  - HELM_BROW
+- config: fuzzy_fur_hood_recolor
+  slots:
+  - HELM_BROW
+- config: fur_cap_tech_azure
+  slots:
+  - HELM_FRONT
+- config: fur_cap_tech_red
+  slots:
+  - HELM_FRONT
+- config: fur_cap_tech_violet
+  slots:
+  - HELM_FRONT
+- config: fur_cap_tech_yellow
+  slots:
+  - HELM_FRONT
+- config: plate_helm_tech_azure
+  slots:
+  - HELM_BROW
+  - HELM_FRONT
+  - HELM_TOP
+- config: plate_helm_tech_red
+  slots:
+  - HELM_BROW
+  - HELM_FRONT
+  - HELM_TOP
+- config: plate_helm_tech_violet
+  slots:
+  - HELM_BROW
+  - HELM_FRONT
+  - HELM_TOP
+- config: plate_helm_tech_yellow
+  slots:
+  - HELM_BROW
+  - HELM_FRONT
+  - HELM_TOP

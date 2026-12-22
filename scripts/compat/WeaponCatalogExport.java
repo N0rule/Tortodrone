@@ -23,26 +23,19 @@ public final class WeaponCatalogExport {
         if (ancestor.toRealPath().startsWith(game) || Files.exists(out))
             throw new IOException("Choose a fresh output directory outside the installation");
 
-        var resource =
-                Class.forName("com.threerings.b.f").getConstructor(String.class).newInstance("rsrc/");
-        resource.getClass()
-                .getMethod("gf", String.class)
-                .invoke(resource, game.resolve("rsrc").toString());
-        var manager = (ConfigManager) ConfigManager.class
-                .getConstructor(Class.forName("com.threerings.b.f"), com.threerings.util.R.class, String.class)
-                .newInstance(resource, null, "config/");
-        manager.init();
+        var manager = NativeConfig.load(game);
 
         var weapons = new ArrayList<Weapon>();
         var shields = new ArrayList<Shield>();
-        for (var config : manager.be(ItemConfig.class).kR()) {
-            ItemConfig.Original item = config.w(manager);
-            if (!playerDefinition(config.getConfigId(), item)) continue;
-            if (item instanceof ItemConfig.Weapon weapon) weapons.add(readWeapon(manager, config.getName(), weapon));
-            else if (item instanceof ItemConfig.Shield shield)
-                shields.add(readShield(manager, config.getName(), shield));
+        var names = new ArrayList<String>();
+        for (var group : manager.bd(ItemConfig.class)) for (var raw : group.kU()) names.add(raw.getName());
+        for (String name : names) {
+            ItemConfig item = manager.d(ItemConfig.class, name);
+            if (item == null || !playerDefinition(item)) continue;
+            if (item instanceof ItemConfig.Weapon weapon) weapons.add(readWeapon(manager, name, weapon));
+            else if (item instanceof ItemConfig.Shield shield) shields.add(readShield(manager, name, shield));
         }
-        var pcConfig = manager.d(ActorConfig.class, "Character/PC/Level").al(manager);
+        var pcConfig = manager.d(ActorConfig.class, "Character/PC/Level").ah(manager);
         if (!(pcConfig instanceof DungeonActorConfig.Dungeoneer dungeoneerConfig))
             throw new IOException("Character/PC/Level did not resolve to the stock Dungeoneer config");
 
@@ -73,18 +66,18 @@ public final class WeaponCatalogExport {
         var attacks = new ArrayList<Attack>();
         for (AttackConfig.AttackReference reference : weapon.attacks) {
             AttackConfig.Original attack = resolve(manager, reference == null ? null : reference.ref);
-            if (attack != null) attacks.add(readAttack(weapon.VJ(), attack));
+            if (attack != null) attacks.add(readAttack(weapon.aca(), attack));
         }
-        Attack incomplete = readAttackRef(manager, weapon.VJ(), weapon.incompleteChargedAttack);
-        Attack charged = readAttackRef(manager, weapon.VJ(), weapon.chargedAttack);
-        Attack cooldown = readAttackRef(manager, weapon.VJ(), weapon.cooldownAttack);
+        Attack incomplete = readAttackRef(manager, weapon.aca(), weapon.incompleteChargedAttack);
+        Attack charged = readAttackRef(manager, weapon.aca(), weapon.chargedAttack);
+        Attack cooldown = readAttackRef(manager, weapon.aca(), weapon.cooldownAttack);
         return new Weapon(
                 name,
                 weapon.chargeTime,
                 weapon.maxChain,
                 weapon.chainCooldown,
-                weapon.VI(),
-                weapon.VJ(),
+                weapon.acb(),
+                weapon.aca(),
                 weapon.attackingSpeed,
                 weapon.chargingSpeed,
                 attacks,
@@ -117,16 +110,16 @@ public final class WeaponCatalogExport {
     }
 
     private static AttackConfig.Original resolve(ConfigManager manager, ConfigReference<AttackConfig> reference) {
-        return reference == null ? null : AttackConfig.b(manager, reference);
+        return reference == null ? null : AttackConfig.c(manager, reference);
     }
 
     private static Attack readAttack(boolean blended, AttackConfig.Original attack) {
         if (attack == null) return null;
         var impulse = attack.impulseReceived;
         return new Attack(
-                attack.land,
-                attack.rearm,
-                attack.clear,
+                attack.Vv(),
+                attack.Vu(),
+                attack.Vt(),
                 blended && attack.blended,
                 impulse == null ? -1 : impulse.delay,
                 impulse == null ? -1 : impulse.duration,
@@ -134,19 +127,21 @@ public final class WeaponCatalogExport {
                 impulse == null || impulse.translation == null ? 0f : impulse.translation.y);
     }
 
-    private static boolean playerDefinition(int id, ItemConfig.Original item) {
+    private static boolean playerDefinition(ItemConfig item) {
         boolean eligibleSlot = item instanceof ItemConfig.Weapon weapon
-                        && weapon.h(6, false)
+                        && weapon.i(6, false)
                         && (item instanceof ItemConfig.Sword
                                 || item instanceof ItemConfig.Handgun
                                 || item instanceof ItemConfig.Bomb)
-                || item instanceof ItemConfig.Shield shield && shield.h(2, false);
-        return id != 0
-                && item.name != null
-                && !item.name.isBlank()
-                && item.icon != null
-                && item.expireDays == 0
-                && (item.expireEvent == null || item.expireEvent.isBlank())
+                || item instanceof ItemConfig.Shield shield && shield.i(2, false);
+        String nameKey = item instanceof ItemConfig.Original original ? original.nameKey : item.getNameKey();
+        String expireEvent = item.abJ();
+        return item.getConfigId() != 0
+                && nameKey != null
+                && !nameKey.isBlank()
+                && item.abE() != null
+                && item.abI() == 0
+                && (expireEvent == null || expireEvent.isBlank())
                 && eligibleSlot;
     }
 }

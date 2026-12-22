@@ -27,21 +27,16 @@ public final class EquipmentCatalogExport {
             throw new IOException("Choose a fresh output directory outside the installation");
 
         ItemCatalog grantCatalog = ItemCatalog.load(grants);
-        var resource =
-                Class.forName("com.threerings.b.f").getConstructor(String.class).newInstance("rsrc/");
-        resource.getClass()
-                .getMethod("gf", String.class)
-                .invoke(resource, game.resolve("rsrc").toString());
-        var manager = (ConfigManager) ConfigManager.class
-                .getConstructor(Class.forName("com.threerings.b.f"), com.threerings.util.R.class, String.class)
-                .newInstance(resource, null, "config/");
-        manager.init();
+        var manager = NativeConfig.load(game);
 
-        var definitions = new HashMap<String, ItemConfig.Original>();
+        var definitions = new HashMap<String, ItemConfig>();
         var representatives = new EnumMap<WeaponClass, ItemConfig.Weapon>(WeaponClass.class);
-        for (var config : manager.be(ItemConfig.class).kR()) {
-            ItemConfig.Original original = config.w(manager);
-            definitions.put(config.getName().toLowerCase(Locale.ROOT), original);
+        var names = new ArrayList<String>();
+        for (var group : manager.bd(ItemConfig.class)) for (var raw : group.kU()) names.add(raw.getName());
+        for (String name : names) {
+            ItemConfig original = manager.d(ItemConfig.class, name);
+            if (original == null) continue;
+            definitions.put(name.toLowerCase(Locale.ROOT), original);
             if (original instanceof ItemConfig.Sword sword) representatives.putIfAbsent(WeaponClass.SWORD, sword);
             else if (original instanceof ItemConfig.Handgun handgun)
                 representatives.putIfAbsent(WeaponClass.HANDGUN, handgun);
@@ -54,7 +49,7 @@ public final class EquipmentCatalogExport {
         var rows = new ArrayList<Entry>();
         for (ItemCatalog.Entry grantable : grantCatalog.entries()) {
             if (!grantable.grantable()) continue;
-            ItemConfig.Original original = definitions.get(grantable.config().toLowerCase(Locale.ROOT));
+            ItemConfig original = definitions.get(grantable.config().toLowerCase(Locale.ROOT));
             if (original == null)
                 throw new IOException("Grant catalogue config missing from stock: " + grantable.config());
             var byClass = new EnumMap<WeaponClass, Modifiers>(WeaponClass.class);
@@ -85,8 +80,7 @@ public final class EquipmentCatalogExport {
     }
 
     private static Modifiers readModifiers(
-            ConfigManager manager, String name, ItemConfig.Original original, ItemConfig.Weapon weapon)
-            throws IOException {
+            ConfigManager manager, String name, ItemConfig original, ItemConfig.Weapon weapon) throws IOException {
         var modifiers = new EquipmentModifiers();
         if (original instanceof ItemConfig.Level levelItem) {
             levelItem.a(modifiers);
@@ -95,7 +89,7 @@ public final class EquipmentCatalogExport {
             level.a(modifiers, weapon);
             // The persisted WorldProfile currently carries no variant list, so the stock streamed
             // item state is the unvarianted LevelItem for these grantable references.
-            new LevelItem(0, new ConfigReference<ItemConfig>(name)).a(manager, modifiers);
+            new LevelItem(original.getConfigId(), new ConfigReference<ItemConfig>(name)).a(manager, modifiers);
         }
         try {
             return new Modifiers(

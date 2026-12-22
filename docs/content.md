@@ -58,7 +58,7 @@ Seventeen maps ship in total. The shared non-mission maps are `haven` (1), `baza
 `ironclaw_workshop` (324) are the Ironclaw floors. The mission area supplies the
 Mission Lobby (351) and the three Shadow Wildwoods floors (380, 382, 384); see
 [Missions](#missions) for which routes are playable.
-There are 9,355 indexed original item definitions, 386 weapon controls and 123
+There are 9,687 indexed original item definitions, 394 weapon controls and 146
 shields. Indexed content does not establish gameplay support. The implementation
 still has the limits described in [Architecture](architecture.md) and the
 [stock support index](data/item-support.csv); mission definitions are catalogued below and one
@@ -226,7 +226,7 @@ Shipped defaults contain resolved text and need no installed client. The
 ## Items and weapon controls
 
 Each family file contains an `items` mapping keyed by stable administrator IDs.
-All 9,355 indexed entries have a readable `name` and `category`. The filename is a
+All 9,687 indexed entries have a readable `name` and `category`. The filename is a
 broad editing family; `category` and optional `subcategory` are administrative
 labels, independent of the native Java class and equipment slot. The labels follow
 the unmodified client's Arsenal tabs and use the native type only as their source.
@@ -509,9 +509,13 @@ monster spawns stay resolvable.
 
 ### Client/server item gaps
 
-The readable item catalog can contain definitions imported from an older client
-capture. The installed client build `20261110044614` has no `ItemConfig` for the
-five server-only entries below, so they cannot be rendered or equipped:
+The readable item catalog can contain definitions imported from older client
+captures. The installed client build `20261218170451` resolves every current item
+definition; 56 pinned server records have no `ItemConfig` in that build and cannot
+be rendered or equipped. These are the five original server-only weapon records
+below plus 51 superseded `(Dev)`/`Test` paths whose live definitions moved under
+`Dev/` (and the retired `Ideal Sword`/`_Frost Sword` paths). The canonical list is
+`content/_internal/provenance/legacy-items.txt`.
 
 | Config | Display name | Type |
 |---|---|---|
@@ -521,9 +525,9 @@ five server-only entries below, so they cannot be rendered or equipped:
 | `Weapon/Handgun/Overcharged Mixmaster (OLD)` | Overcharged Mixmaster (OLD) | Handgun |
 | `Weapon/Sword/Amputator (Calibur)` | Amputator | Sword |
 
-They stay in the pinned item, combat, progression and fire catalogs so the
-existing catalog hash and migration history remain stable. Each record carries the
-administrator marker `legacy: reference-only` in `content/items/weapons.yml`; that
+They stay in the pinned item, combat, progression and fire catalogs so existing
+item IDs, the catalogue digest and migration history remain stable. Each record
+carries the administrator marker `legacy: reference-only` in its item YAML; that
 flag is what tooling acts on, so no paragraph has to be remembered:
 
 - the catalogue lists them nowhere — the WebUI item picker, the grant forms, the
@@ -532,14 +536,17 @@ flag is what tooling acts on, so no paragraph has to be remembered:
 - every grant and grant-and-equip path refuses them through `ItemCatalog.require`
   with the fixed message `Reference-only legacy item: it stays in the pinned
   catalogue and cannot be granted, equipped or listed`;
-- the marker is administrator metadata, not part of the published entry, so
-  `catalog-baseline.json` and the migration history keep their digests. The
-  machine-readable record with stock IDs, live keys and fire activities is
+- the marker is administrator metadata, not part of the published entry, while
+  `catalog-baseline.json` and the migration history hold their published digests.
+  The machine-readable record with stock IDs, live keys and fire activities is
   `docs/data/orphaned-items.json`.
 
-The reverse gap also exists: 99 client item definitions, mostly recolored
-accessories and costumes plus a few upgrades, are not in the server catalog yet.
-The same manifest records that list for future import work.
+The current client has no item definitions absent from the server catalog; all
+332 previously unindexed definitions (including The Watch's `Token/Watch
+Commendation`, Paleo and Spiral Order gear, recolored accessories, lockboxes, eyes
+and Dev items) are indexed with their bindings, model arguments, town definitions,
+blockers, gear tables and WebUI presentation/artwork mappings. The Watch itself is
+indexed only as item content and is not a served game mode.
 
 ## Missions
 
@@ -711,7 +718,7 @@ genuine map-specific delta locally. Native `destination.*`
 markers moved to immutable bindings: travel uses the single editable arrival in
 `portals.yml`. The retained markers are scene metadata, not a second travel control.
 `shared/combat.yml` owns global player/scaling/status parameters and gear stats.
-The checked-in stat import covers 1,012 grantable equipment definitions,
+The checked-in stat import covers 1,042 grantable equipment definitions,
 295 shared level tables and 116 defense, resistance and family-damage variants.
 An item's numeric `table` selects `gear.table.<number>.levels.<zero-based-level>`;
 identical tables are shared, and missing table references fail startup. These

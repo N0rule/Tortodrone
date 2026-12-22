@@ -29,7 +29,7 @@ public final class SparseContentTest {
             ItemCatalog.write(root.resolve("items.json"), baseline.items().entries());
             check(
                     ContentFiles.digest(root.resolve("items.json")).equals(catalogGolden.get("items")),
-                    "all 9,355 indexed item metadata/arguments remain identical");
+                    "all 9,687 indexed item metadata/arguments remain identical");
             for (var map : MapYaml.folders(Path.of("content/maps")).entrySet()) {
                 if (!sceneGolden.containsKey(map.getKey().toString()))
                     continue; // Added opening maps have separate pinned-route regressions.
@@ -252,7 +252,7 @@ public final class SparseContentTest {
                             .noneMatch(e -> e.nameKey().startsWith("~m.")),
                     "no unresolved item bundle keys remain");
             System.out.println(
-                    "PASS: seven golden scene/portal snapshots, 9355 exact item definitions, sparse aliases/controls, duplicate/native-identity rejection and discovery names");
+                    "PASS: seven golden scene/portal snapshots, 9687 exact item definitions, sparse aliases/controls, duplicate/native-identity rejection and discovery names");
         } finally {
             ContentFixture.delete(root);
         }

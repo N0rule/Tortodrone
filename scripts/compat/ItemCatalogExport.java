@@ -1,4 +1,5 @@
 import com.threerings.config.*;
+import com.threerings.opengl.gui.config.IconConfig;
 import com.threerings.projectx.dungeon.config.DungeonItemConfig;
 import com.threerings.projectx.item.config.*;
 import java.io.*;
@@ -23,34 +24,41 @@ public final class ItemCatalogExport {
             throw new IOException("Choose a fresh output directory outside the installation");
         var manager = NativeConfig.load(game);
         var entries = new ArrayList<ItemCatalog.Entry>();
-        for (var config : manager.bd(ItemConfig.class).kK()) {
-            var item = config.w(manager);
+        var configs = new ArrayList<String>();
+        for (var group : manager.bd(ItemConfig.class)) for (var raw : group.kU()) configs.add(raw.getName());
+        for (String configName : configs) {
+            ItemConfig item = manager.d(ItemConfig.class, configName);
+            if (item == null) continue;
+            String nameKey = item instanceof ItemConfig.Original original ? original.nameKey : item.getNameKey();
+            IconConfig.ColorizedImage icon = item.abE();
+            int rarity = item.abH();
+            boolean stackable = item.abG();
+            int expireDays = item.abI();
+            String expireEvent = item.abJ();
             WorldProfile.Slot slot = null;
             // A stock ID, display name/icon and a player-facing definition are required.
-            boolean named = item.name != null && !item.name.isBlank()
+            boolean named = nameKey != null && !nameKey.isBlank()
                     || item instanceof ItemConfig.AccessoryTicket ticket
                             && ticket.accessory != null
                             && manager.a(AccessoryConfig.class, ticket.accessory) != null;
-            boolean player = config.getConfigId() != 0
-                    && named
-                    && item.icon != null
-                    && (item.expireEvent == null || item.expireEvent.isBlank());
+            boolean player =
+                    item.getConfigId() != 0 && named && icon != null && (expireEvent == null || expireEvent.isBlank());
             boolean levelOther = item instanceof ItemConfig.MetaMineral || item instanceof DungeonItemConfig.Present;
             if (player && levelOther) slot = WorldProfile.Slot.OTHER;
-            else if (player && item instanceof ItemConfig.Level && !item.stackable) {
-                if (item instanceof ItemConfig.HelmCostume && item.h(3, false)) slot = WorldProfile.Slot.HELM_COSTUME;
-                else if (item instanceof ItemConfig.ArmorCostume && item.h(4, false))
+            else if (player && item instanceof ItemConfig.Level && !stackable) {
+                if (item instanceof ItemConfig.HelmCostume && item.i(3, false)) slot = WorldProfile.Slot.HELM_COSTUME;
+                else if (item instanceof ItemConfig.ArmorCostume && item.i(4, false))
                     slot = WorldProfile.Slot.ARMOR_COSTUME;
-                else if (item instanceof ItemConfig.ShieldCostume && item.h(15, false))
+                else if (item instanceof ItemConfig.ShieldCostume && item.i(15, false))
                     slot = WorldProfile.Slot.SHIELD_COSTUME;
-                else if (item instanceof ItemConfig.Trinket && item.h(10, false) && item.h(11, false))
+                else if (item instanceof ItemConfig.Trinket && item.i(10, false) && item.i(11, false))
                     slot = WorldProfile.Slot.TRINKET;
-                else if (item instanceof ItemConfig.Helm && item.h(0, false)) slot = WorldProfile.Slot.HELM;
-                else if (item instanceof ItemConfig.Armor && item.h(1, false)) slot = WorldProfile.Slot.ARMOR;
-                else if (item instanceof ItemConfig.Shield && item.h(2, false)) slot = WorldProfile.Slot.SHIELD;
-                else if (item instanceof ItemConfig.Sword && item.h(6, false)) slot = WorldProfile.Slot.SWORD;
-                else if (item instanceof ItemConfig.Handgun && item.h(6, false)) slot = WorldProfile.Slot.GUN;
-                else if (item instanceof ItemConfig.Bomb && item.h(6, false)) slot = WorldProfile.Slot.BOMB;
+                else if (item instanceof ItemConfig.Helm && item.i(0, false)) slot = WorldProfile.Slot.HELM;
+                else if (item instanceof ItemConfig.Armor && item.i(1, false)) slot = WorldProfile.Slot.ARMOR;
+                else if (item instanceof ItemConfig.Shield && item.i(2, false)) slot = WorldProfile.Slot.SHIELD;
+                else if (item instanceof ItemConfig.Sword && item.i(6, false)) slot = WorldProfile.Slot.SWORD;
+                else if (item instanceof ItemConfig.Handgun && item.i(6, false)) slot = WorldProfile.Slot.GUN;
+                else if (item instanceof ItemConfig.Bomb && item.i(6, false)) slot = WorldProfile.Slot.BOMB;
             } else if (player && plainPlayerType(item.getClass().getSimpleName())) slot = WorldProfile.Slot.OTHER;
             Map<String, Object> model = Map.of();
             if (slot != null && slot != WorldProfile.Slot.OTHER) {
@@ -62,7 +70,7 @@ public final class ItemCatalogExport {
                     model = convert(a, b);
                     if (item instanceof ItemConfig.Weapon weapon) {
                         var values = new TreeMap<>(model);
-                        values.put("Weapon Idle", weapon.UU());
+                        values.put("Weapon Idle", weapon.abW());
                         model = Map.copyOf(values);
                     }
                 } catch (IOException unsupported) {
@@ -98,12 +106,12 @@ public final class ItemCatalogExport {
                                             : ItemCatalog.Variant.ITEM;
             Long seed = item instanceof ItemConfig.Artifact artifact ? artifact.seed : null;
             entries.add(new ItemCatalog.Entry(
-                    config.getName(),
-                    config.getConfigId(),
+                    configName,
+                    item.getConfigId(),
                     item.getClass().getSimpleName(),
-                    item.name == null ? "" : item.name,
-                    item.rarity,
-                    item.stackable,
+                    nameKey == null ? "" : nameKey,
+                    rarity,
+                    stackable,
                     slot,
                     item instanceof ItemConfig.Level l && l.lockOnEquip,
                     permanent,
@@ -111,7 +119,7 @@ public final class ItemCatalogExport {
                     variant,
                     seed,
                     model,
-                    item.expireDays,
+                    expireDays,
                     item.getGroup().ordinal()));
         }
         Files.createDirectories(out);
@@ -183,7 +191,7 @@ public final class ItemCatalogExport {
         if (a instanceof ConfigReference<?> r
                 && b instanceof ConfigReference<?> s
                 && r.getName().equals(s.getName()))
-            return new StarterCatalog.Model(r.getName(), convert(r.kW(), s.kW()));
+            return new StarterCatalog.Model(r.getName(), convert(r.lh(), s.lh()));
         if (a instanceof com.threerings.opengl.renderer.config.ColorizationConfig.Normal c
                 && b instanceof com.threerings.opengl.renderer.config.ColorizationConfig.Normal d
                 && c.colorization == d.colorization) return new StarterCatalog.Colorization(c.colorization);

@@ -27,7 +27,7 @@ public final class MigrationPackLoaderTest {
                             && registry.scenes().entry().id() == 1,
                     "all stock scenes and the authored entry load");
             check(
-                    registry.items().entries().size() == 9355
+                    registry.items().entries().size() == 9687
                             && registry.weapons().weapons().size() > 300
                             && registry.equipment().entries().size() > 100
                             && registry.fires().entries().size() > 1000,

@@ -10067,6 +10067,102 @@ properties:
         '7': {damage: {BOMB: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, HANDGUN: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, NONE: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, SWORD: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}}, defense: {elemental: 29.0, normal: 0.0, piercing: 29.0, shadow: 0.0}, health-bonus: 40, status-resist: {'2': 30, '4': 30}}
         '8': {damage: {BOMB: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, HANDGUN: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, NONE: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, SWORD: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}}, defense: {elemental: 32.0, normal: 0.0, piercing: 32.0, shadow: 0.0}, health-bonus: 40, status-resist: {'2': 30, '4': 30}}
         '9': {damage: {BOMB: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, HANDGUN: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, NONE: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}, SWORD: {'0': {depth: 0, kind: 3, tagged: {fam_beast: 0.08}, value: 0.08}, count: 1}}, defense: {elemental: 36.0, normal: 0.0, piercing: 36.0, shadow: 0.0}, health-bonus: 40, status-resist: {'2': 30, '4': 30}}
+    aegis_shield_bash_s2622260377_4de3afcf90e6:
+      table: 824516
+      rarity: 5
+    deadzone:
+      table: 318835
+      rarity: 1
+    defender_shield_bash_s2057033317_d72a44d7e4d2:
+      table: 254852
+      rarity: 2
+    easymode:
+      table: 721973
+      rarity: 5
+    frost_sword_s2736060743_fae5f52e30d6:
+      table: 716846
+      rarity: 3
+    great_defender_shield_bash_s1913620530_a037b29725be:
+      table: 824516
+      rarity: 3
+    ideal_sword_0_s3734152381_643d25348fb7:
+      table: 58586
+      rarity: 0
+    ideal_sword_0_shd_s3992384639_8922bbd40563:
+      table: 58586
+      rarity: 0
+    ideal_sword_1_s3734152382_12e83975aac4:
+      table: 58586
+      rarity: 1
+    ideal_sword_2_s3734152383_d49e991a8fa5:
+      table: 716846
+      rarity: 2
+    ideal_sword_3_s3734152384_f62d21edc461:
+      table: 716846
+      rarity: 3
+    ideal_sword_4_s3734152385_0be138eb8881:
+      table: 885964
+      rarity: 4
+    ideal_sword_5_s3734152386_0db450f8ddff:
+      table: 885964
+      rarity: 5
+    mighty_defender_shield_bash_s3574598117_e4de92952ced:
+      table: 824516
+      rarity: 4
+    nuke_pave:
+      table: 318835
+      rarity: 1
+    ooo_crest:
+      table: 397280
+      rarity: 5
+    proto_shield_shield_bash_s2791521223_c0aab3f80c38:
+      table: 640315
+      rarity: 0
+    shield_bracelet:
+      table: 872623
+      rarity: 5
+    tortodrone_shell:
+      table: 576678
+      rarity: 3
+    translocator:
+      table: 625670
+      rarity: 1
+    triceratops_skull_cool:
+      table: 77373
+      rarity: 5
+    triceratops_skull_divine:
+      table: 77373
+      rarity: 5
+    triceratops_skull_dusky:
+      table: 77373
+      rarity: 5
+    triceratops_skull_fancy:
+      table: 77373
+      rarity: 5
+    triceratops_skull_frosty:
+      table: 77373
+      rarity: 5
+    triceratops_skull_heavy:
+      table: 77373
+      rarity: 5
+    triceratops_skull_military:
+      table: 77373
+      rarity: 5
+    triceratops_skull_prismatic:
+      table: 77373
+      rarity: 5
+    triceratops_skull_regal:
+      table: 77373
+      rarity: 5
+    triceratops_skull_shadow:
+      table: 77373
+      rarity: 5
+    triceratops_skull_toasty:
+      table: 77373
+      rarity: 5
+    triceratops_skull_volcanic:
+      table: 77373
+      rarity: 5
   monster:
     # Native DungeonActorConfig.Monster.impulseLevel, read from the installed client.
     # Prepared scene spawn fields omit it, so the server would otherwise treat every
