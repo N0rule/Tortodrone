@@ -73,10 +73,10 @@ public final class AdminServiceTest {
                 check(
                         players.worldProfile(player.name(), 1).items().stream().allMatch(i -> i.starter()),
                         "no admin item reaches an unprivileged account");
-                for (int method : new int[] {8, 17, 44, 45, 46, 47}) {
+                for (int method : new int[] {7, 16, 44, 45, 46, 47}) {
                     Object[] values = switch (method) {
-                        case 8 -> new Object[] {new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())};
-                        case 17 -> new Object[] {123};
+                        case 7 -> new Object[] {new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())};
+                        case 16 -> new Object[] {123};
                         case 44 -> new Object[] {4, 2};
                         case 45 -> new Object[] {99};
                         case 46 -> new Object[] {0, 0, 3};
@@ -113,6 +113,9 @@ public final class AdminServiceTest {
                                 && granted.stream().allMatch(i -> i.count() == 1 && i.equippedSlot() == null),
                         "ItemCreator grants the requested quantity unequipped into the caller's bag");
 
+                // Native /accessory clear is ProjectXAdminMarshaller method 4 [slot, Confirm].
+                world.admin(spriteInvoke(4, (short) 14, 1));
+                response(staffFrames, staffSocket, (short) 14, (byte) 1, null);
                 // Invalid, oversized and unsupported modifier requests are refused, never faked.
                 world.admin(
                         invoke(SessionCodec.INVOCATION_OID, "Gear/Shield/Nothing Like This", 1, false, 0, (short) 7));
@@ -159,7 +162,7 @@ public final class AdminServiceTest {
                         (byte) 0,
                         "Placeholder: this admin tool is not implemented yet");
                 world.admin(spriteInvoke(
-                        49, (short) 13, new org.tortodrone.core.wire.ConfigReference("fixture_wave", Map.of())));
+                        49, (short) 13, new org.tortodrone.core.wire.ConfigReference("fixture_wave", Map.of()), false));
                 response(
                         staffFrames,
                         staffSocket,
@@ -172,7 +175,7 @@ public final class AdminServiceTest {
                                         .count()
                                 == 5,
                         "refused admin operations grant nothing");
-                world.admin(spriteInvoke(17, (short) 60, 123));
+                world.admin(spriteInvoke(16, (short) 60, 123));
                 response(staffFrames, staffSocket, (short) 60, (byte) 1, null);
                 check(staff.worldProfile(knight.name(), 1).crowns() == 123, "native crown grant persists");
                 world.admin(spriteInvoke(44, (short) 61, 4, 2));
@@ -184,7 +187,7 @@ public final class AdminServiceTest {
                 spriteCommands(world, staffFrames, staffSocket, staff, knight, accounts, database, scenes);
                 accounts.setGameMaster("Master", false);
                 world.admin(spriteInvoke(
-                        49, (short) 14, new org.tortodrone.core.wire.ConfigReference("fixture_wave", Map.of())));
+                        49, (short) 14, new org.tortodrone.core.wire.ConfigReference("fixture_wave", Map.of()), false));
                 response(staffFrames, staffSocket, (short) 14, (byte) 0, "Game Master permission required");
                 accounts.setGameMaster("Master", true);
             }
@@ -279,7 +282,7 @@ public final class AdminServiceTest {
                 (short) 30,
                 (byte) 0,
                 "Equip a battle sprite first; /sprite_list shows owned sprite IDs");
-        world.admin(spriteInvoke(8, (short) 31, new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
+        world.admin(spriteInvoke(7, (short) 31, new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
         response(frames, socket, (short) 31, (byte) 1, null);
         var initial = staff.worldProfile(knight.name(), 1);
         int first = initial.town().equippedSprite();
@@ -307,7 +310,7 @@ public final class AdminServiceTest {
             {46, 0, 3, 1},
             {46, 0, 0, 4},
             {47, 0, 3},
-            {8, new org.tortodrone.core.wire.ConfigReference("Not a sprite", Map.of())}
+            {7, new org.tortodrone.core.wire.ConfigReference("Not a sprite", Map.of())}
         }) {
             world.admin(spriteInvoke((Integer) invalid[0], (short) 35, Arrays.copyOfRange(invalid, 1, invalid.length)));
             String reason = switch ((Integer) invalid[0]) {
@@ -321,7 +324,7 @@ public final class AdminServiceTest {
                     staff.worldProfile(knight.name(), 1).equals(baseline),
                     "invalid sprite admin write rolls back without a revision change");
         }
-        world.admin(spriteInvoke(8, (short) 36, new org.tortodrone.core.wire.ConfigReference("Maskeraith", Map.of())));
+        world.admin(spriteInvoke(7, (short) 36, new org.tortodrone.core.wire.ConfigReference("Maskeraith", Map.of())));
         response(frames, socket, (short) 36, (byte) 1, null);
         var two = staff.worldProfile(knight.name(), 1);
         int second = two.town().sprites().get(1).id();
@@ -381,7 +384,7 @@ public final class AdminServiceTest {
             writer.type(out, TestWire.DOB + "InvocationRequestEvent");
             out.writeInt(oid);
             out.writeInt(SessionCodec.ADMIN_SERVICE);
-            out.writeByte(7); // stock createItem
+            out.writeByte(6); // stock createItem
             out.writeBoolean(true);
             out.writeInt(5);
             writer.type(out, "com.threerings.config.ConfigReference");

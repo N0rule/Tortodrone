@@ -26,6 +26,7 @@ public final class TradeCompatibility {
 
     /** Independent stock decoder applies the emulator's actual events to native objects. */
     private static void serverFrames() throws Exception {
+        org.tortodrone.world.SceneRegistry.install(org.tortodrone.world.SceneRegistry.system());
         var knight = new org.tortodrone.core.character.Knight(
                 1,
                 "First-Knight",
@@ -85,15 +86,17 @@ public final class TradeCompatibility {
                         first,
                         new org.tortodrone.core.character.WorldProfile(10, 1, 1, 100, 40, 2, List.of())));
         var input = new v(new ByteArrayInputStream(bytes.toByteArray()));
-        input.qe();
-        input.qe();
+        input.qt();
+        input.qt();
         var player = (com.threerings.projectx.data.PlayerObject)
-                ((com.threerings.presents.net.ObjectResponse) input.qe()).yk();
+                ((com.threerings.presents.net.ObjectResponse) input.qt()).yC();
+        player.notifications = new DSet<>();
+        player.items = new DSet<>();
         apply(input, player);
         for (boolean gm : new boolean[] {true, false})
             for (boolean hidden : new boolean[] {true, false}) {
                 apply(input, player);
-                if (!player.bR(32) || player.bR(256) != gm || player.bR(1024) != hidden)
+                if (!player.bT(32) || player.bT(256) != gm || player.bT(1024) != hidden)
                     throw new AssertionError("Native notification HUD/role/privacy flags mismatch");
             }
         apply(input, player);
@@ -105,7 +108,7 @@ public final class TradeCompatibility {
                 || !dialog.names[1].toString().equals(other.name())
                 || player.sceneDialogCreated != 987654L)
             throw new AssertionError("Native trade dialog identity/names mismatch");
-        var trade = (TradeObject) ((com.threerings.presents.net.ObjectResponse) input.qe()).yk();
+        var trade = (TradeObject) ((com.threerings.presents.net.ObjectResponse) input.qt()).yC();
         apply(input, trade);
         if (trade.firstItems.size() != 1
                 || trade.orderings.size() != 1
@@ -130,15 +133,15 @@ public final class TradeCompatibility {
     }
 
     private static void apply(v input, com.threerings.presents.dobj.DObject object) throws Exception {
-        var event = ((com.threerings.presents.net.EventNotification) input.qe()).yj();
+        var event = ((com.threerings.presents.net.EventNotification) input.qt()).yB();
         if (event instanceof com.threerings.presents.dobj.CompoundEvent compound)
-            for (var child : compound.xE()) child.b(object);
+            for (var child : compound.xW()) child.b(object);
         else event.b(object);
     }
 
     private static void schemas(Class<?>... classes) throws Exception {
         for (Class<?> type : classes) {
-            Streamer streamer = Streamer.bR(type);
+            Streamer streamer = Streamer.bV(type);
             Field fields = streamer.getClass().getDeclaredField("_fields");
             fields.setAccessible(true);
             System.out.println("FIELDS " + type.getName());
@@ -152,7 +155,7 @@ public final class TradeCompatibility {
     private static void marshaller() throws Exception {
         Map<String, Class<?>[]> expected = Map.of(
                 "p", new Class<?>[] {int.class, com.threerings.presents.client.A.a.class},
-                "c", new Class<?>[] {long.class, int.class, com.threerings.presents.client.A.a.class},
+                "e", new Class<?>[] {long.class, int.class, com.threerings.presents.client.A.a.class},
                 "d", new Class<?>[] {long.class, int.class, com.threerings.presents.client.A.a.class},
                 "q", new Class<?>[] {int.class, com.threerings.presents.client.A.a.class},
                 "r", new Class<?>[] {int.class, com.threerings.presents.client.A.a.class});
@@ -171,7 +174,7 @@ public final class TradeCompatibility {
 
     private static void notification() {
         Notification.TradeRequest request = new Notification.TradeRequest(new Name("TradeOracle"));
-        String[] keys = request.YG();
+        String[] keys = request.ahB();
         if (keys.length != 2
                 || !keys[0].equals("m.trade_reject")
                 || !keys[1].equals("m.trade_accept")
@@ -182,7 +185,7 @@ public final class TradeCompatibility {
 
     private static void roundTrips() throws Exception {
         TradeObject trade = new TradeObject();
-        trade.cH(123);
+        trade.cJ(123);
         trade.firstItems = new DSet<>();
         trade.secondItems = new DSet<>();
         trade.orderings = new DSet<>(List.of(new TradeObject.ItemOrder(0x0102030405060708L, 0x11223344)));
@@ -209,7 +212,7 @@ public final class TradeCompatibility {
                 || !Arrays.equals(decodedTrade.accepted, new int[] {12, 13})
                 || !decodedTrade.completed
                 || decodedTrade.orderings.size() != 1
-                || decodedOrder.Mw() != 0x0102030405060708L
+                || decodedOrder.PG() != 0x0102030405060708L
                 || !Arrays.equals(decodedDialog.names, dialog.names)
                 || decodedDialog.tradeOid != 456
                 || decodedDialog.sourceRotation != 12.5f
@@ -220,7 +223,7 @@ public final class TradeCompatibility {
             System.out.println("ROUNDTRIP " + value.getClass().getName() + " bytes=" + bytes.length + " hex="
                     + HexFormat.of().formatHex(bytes));
         }
-        System.out.println("PASS stock reader/writer trade round trips; ItemOrder key=" + decodedOrder.Mw()
+        System.out.println("PASS stock reader/writer trade round trips; ItemOrder key=" + decodedOrder.PG()
                 + " compare order=0x11223344; TradeDialogInfo names="
                 + Arrays.toString(decodedDialog.names) + " tradeOid="
                 + decodedDialog.tradeOid);
@@ -229,12 +232,12 @@ public final class TradeCompatibility {
     private static byte[] write(Object value) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         w out = new w(bytes);
-        out.bf(value);
+        out.bi(value);
         out.flush();
         return bytes.toByteArray();
     }
 
     private static Object read(byte[] bytes) throws IOException {
-        return new v(new ByteArrayInputStream(bytes)).qe();
+        return new v(new ByteArrayInputStream(bytes)).qt();
     }
 }

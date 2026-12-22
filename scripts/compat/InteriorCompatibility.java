@@ -213,17 +213,17 @@ public final class InteriorCompatibility {
             throw new AssertionError("Interior ProjectXSceneObject is missing native place fields");
 
         var added = (SceneDeltaEvent) ((EventNotification) input.qt()).yB();
-        if (added.ane() == null || added.ane().length != 1 || !(added.ane()[0] instanceof Dungeoneer actor))
+        if (added.anf() == null || added.anf().length != 1 || !(added.anf()[0] instanceof Dungeoneer actor))
             throw new AssertionError("Interior actor add did not decode as Dungeoneer");
         checkActor(actor, initial, knight, profile, manager);
 
         var changed = (SceneDeltaEvent) ((EventNotification) input.qt()).yB();
-        if (changed.anf() == null || changed.anf().length != 1)
+        if (changed.ang() == null || changed.ang().length != 1)
             throw new AssertionError("Missing Dungeoneer update delta");
-        Object deltaMask = field(changed.anf()[0], "_mask");
+        Object deltaMask = field(changed.ang()[0], "_mask");
         if (!Arrays.equals(new byte[] {(byte) 0xdc, 1, 0, 0, 0, 0, 0, 0, 0}, (byte[]) field(deltaMask, "agN")))
             throw new AssertionError("Dungeoneer ActorDelta must use the stock nine-byte field mask");
-        Actor applied = (Actor) changed.anf()[0].apply(actor);
+        Actor applied = (Actor) changed.ang()[0].apply(actor);
         if (!(applied instanceof Dungeoneer moved)) throw new AssertionError("Dungeoneer delta changed actor type");
         checkActor(moved, updated, knight, profile, manager);
         if (input.available() != 0) throw new AssertionError("Unexpected trailing stock reader data");

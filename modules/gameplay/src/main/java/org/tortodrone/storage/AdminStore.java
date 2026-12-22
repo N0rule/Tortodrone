@@ -22,7 +22,7 @@ final class AdminStore {
     Object progress(Connection c, WorldProfile p, int account, long auth, int method, List<Object> args)
             throws SQLException, IOException {
         TownStore.requireGameMaster(c, account, auth);
-        if (method == 17) {
+        if (method == 16) {
             int amount = (Integer) args.getFirst();
             if (amount < 0) throw new IOException("Crown grant must be nonnegative");
             TownLedger.credit(c, p.worldId(), amount, 0);

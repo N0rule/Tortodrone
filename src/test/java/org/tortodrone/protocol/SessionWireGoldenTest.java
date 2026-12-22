@@ -84,7 +84,7 @@ public final class SessionWireGoldenTest {
         byte[] bytes = stream.toByteArray();
         String digest =
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        String expected = "dc5f062d4edd233f8d571d6f95dd15331bf7554b1a8f148fa36530b989c90ce8";
+        String expected = "51b0ebe12c20b89efc907a51f5358af5d71e6f5699d0424d621d2d2483d2b9d5";
         if (!expected.equals(digest))
             throw new AssertionError("Cross-feature stream changed; bytes=" + bytes.length + " sha256=" + digest);
         System.out.println("PASS: synthetic cross-feature downstream stream is byte-identical (" + bytes.length

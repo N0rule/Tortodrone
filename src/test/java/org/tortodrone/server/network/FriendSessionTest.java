@@ -41,6 +41,17 @@ public final class FriendSessionTest {
                         alice.world.eventLogInvocation(
                                 new SessionDecoder.Invocation(3, SessionCodec.EVENT_LOG_SERVICE, 2, List.of())),
                         "current event-log handle is accepted");
+                check(
+                        alice.world.eventLogInvocation(new SessionDecoder.Invocation(
+                                3,
+                                SessionCodec.EVENT_LOG_SERVICE,
+                                1,
+                                List.of(
+                                        new org.tortodrone.core.wire.EnumValue(
+                                                "com.threerings.projectx.client.EventLogService$EventHubEntry", 0),
+                                        0,
+                                        "fixture"))),
+                        "current event-log entry is accepted");
                 alice.world.friendInvocation(joinRpc("Bobby"));
                 alice.socket.await("m.internal_error");
                 check(

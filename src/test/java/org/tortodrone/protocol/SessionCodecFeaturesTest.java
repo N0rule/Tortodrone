@@ -84,6 +84,92 @@ public final class SessionCodecFeaturesTest {
         check(in.readLong() == 1_700_000_000_000L, "completion stamp");
         check(wire.type(in).equals(WireTypes.DIFFICULTY) && in.readByte() == 2, "hard difficulty ordinal");
         TestWire.end(in);
+
+        var settlementWire = new TestWire();
+        var settlementCodec = new MissionCodec(new WireContext(), CATALOG);
+        var before = new org.tortodrone.core.character.WorldProfile(
+                1, 1, 1, 0, 0, 1, List.of(), new org.tortodrone.core.character.KnightProgress(1, 1, 0, 1));
+        var after = new org.tortodrone.core.character.WorldProfile(
+                1, 1, 1, 0, 0, 2, List.of(), new org.tortodrone.core.character.KnightProgress(1, 2, 10, 1));
+        var settlement = settlementWire.frame(settlementCodec.missionSettlement(
+                7,
+                before,
+                after,
+                new OpeningCompletion("m.synthetic_mission", 1_700_000_000_000L, "HARD"),
+                List.of(),
+                10,
+                true,
+                1_700_000_000_001L));
+        eventEnvelope(settlementWire, settlement, "CompoundEvent", 7);
+        check(
+                settlementWire.type(settlement).equals(WireTypes.ARRAY_LIST) && settlement.readInt() == 6,
+                "mission settlement compound events");
+        check(
+                settlementWire.type(settlement).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && settlement.readInt() == 7
+                        && settlementWire.string(settlement).equals("rank")
+                        && settlementWire.type(settlement).equals("com.threerings.projectx.mission.data.RankPair")
+                        && settlement.readInt() == 1
+                        && settlement.readInt() == 2,
+                "mission settlement rank event");
+        for (String attribute : List.of("prestige", "progressFlags")) {
+            check(
+                    settlementWire.type(settlement).equals(TestWire.DOB + "AttributeChangedEvent")
+                            && settlement.readInt() == 7
+                            && settlementWire.string(settlement).equals(attribute)
+                            && settlementWire.type(settlement).equals("java.lang.Integer"),
+                    "mission settlement " + attribute + " event");
+            settlement.readInt();
+        }
+        check(
+                settlementWire.type(settlement).equals(TestWire.DOB + "EntryAddedEvent")
+                        && settlement.readInt() == 7
+                        && settlementWire.string(settlement).equals("completedMissions")
+                        && settlementWire
+                                .type(settlement)
+                                .equals("com.threerings.projectx.mission.data.MissionCompletion")
+                        && settlementWire.string(settlement).equals("m.synthetic_mission")
+                        && settlement.readLong() == 1_700_000_000_000L
+                        && settlementWire.type(settlement).equals(WireTypes.DIFFICULTY)
+                        && settlement.readByte() == 2,
+                "mission settlement completion event");
+        check(
+                settlementWire.type(settlement).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && settlement.readInt() == 7
+                        && settlementWire.string(settlement).equals("sceneDialogCreated")
+                        && settlementWire.type(settlement).equals("java.lang.Long")
+                        && settlement.readLong() == 1_700_000_000_001L
+                        && settlementWire.type(settlement).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && settlement.readInt() == 7
+                        && settlementWire.string(settlement).equals("sceneDialog")
+                        && settlementWire
+                                .type(settlement)
+                                .equals("com.threerings.projectx.mission.data.MissionCompleteDialogInfo"),
+                "mission settlement dialog event");
+        settlement.readShort();
+        settlement.readShort();
+        settlement.readFloat();
+        settlement.readShort();
+        settlement.readShort();
+        check(
+                settlementWire.string(settlement).equals("m.synthetic_mission") && settlement.readBoolean(),
+                "settlement dialog identity and reward list presence");
+        check(settlement.readInt() == 0, "settlement reward count");
+        check(settlement.readInt() == 10, "settlement prestige");
+        check(
+                settlementWire
+                                .type(settlement)
+                                .equals("com.threerings.projectx.mission.data.MissionCompleteDialogInfo$Showing")
+                        && settlement.readByte() == 1,
+                "settlement dialog streams the Showing enum ordinal");
+        check(
+                settlementWire.type(settlement).equals("com.threerings.projectx.mission.data.RankPair")
+                        && settlement.readInt() == 1
+                        && settlement.readInt() == 1,
+                "settlement previous rank");
+        check(settlement.readBoolean(), "settlement new-rank flag");
+        check(settlementWire.string(settlement).equals("ui/icon/difficulty/hard.png"), "settlement icon");
+        TestWire.end(settlement);
     }
 
     private static void knight() throws Exception {
@@ -128,6 +214,37 @@ public final class SessionCodecFeaturesTest {
         check(wire.string(in).equals("itemAcquireDelay"), "acquisition delay attribute");
         check(wire.type(in).equals("java.lang.Integer") && in.readInt() == 250, "delay value");
         TestWire.end(in);
+
+        var shopWire = new TestWire();
+        var shop = shopWire.frame(new TownCodec(new WireContext(), CATALOG)
+                .townShop(
+                        7,
+                        List.of(new org.tortodrone.core.town.TownCatalog.Good(
+                                "Item/Test", 1, 100, 0, 0, "Token/Test", 10)),
+                        List.of(4)));
+        eventEnvelope(shopWire, shop, "AttributeChangedEvent", 7);
+        check(
+                shopWire.string(shop).equals("uniqueDialog")
+                        && shopWire.type(shop).equals("com.threerings.projectx.shop.data.UniqueShopInfo")
+                        && shop.readBoolean()
+                        && shop.readInt() == 1
+                        && shopWire.type(shop).equals("com.threerings.projectx.shop.data.UniqueShopInfo$GoodCount")
+                        && shopWire.type(shop).equals("com.threerings.projectx.shop.config.GoodConfig$TokenItem"),
+                "token shop good class and unique dialog");
+        check(
+                shop.readInt() == 100
+                        && shop.readInt() == 0
+                        && shop.readInt() == 0
+                        && !shop.readBoolean()
+                        && shop.readInt() == 1
+                        && shop.readInt() == 0,
+                "token shop good prices/counts");
+        shopWire.object(shop); // item
+        shopWire.object(shop); // token
+        check(shop.readInt() == 10, "token cost");
+        check(TestWire.string(shop) == null, "token section field follows token count");
+        check(shop.readInt() == 4, "available stock count");
+        TestWire.end(shop);
     }
 
     private static void party() throws Exception {

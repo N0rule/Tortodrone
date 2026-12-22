@@ -110,6 +110,15 @@ public final class BootstrapTest {
         check(
                 config.get("dconfigService") == null && config.get("removed").equals(java.util.List.of()),
                 "configuration schema");
+        var missionWire = new TestWire();
+        DataInputStream missionObject = missionWire.frame(new SessionCodec().missionObject((short) 18));
+        check(
+                missionWire.type(missionObject).equals(PREFIX + "ObjectResponse")
+                        && missionObject.readShort() == 18
+                        && missionWire.type(missionObject).equals("com.threerings.projectx.mission.data.MissionObject")
+                        && missionObject.readInt() == SessionCodec.MISSION_OID
+                        && missionObject.available() == 0,
+                "served MissionObject has no fields after its object id");
         player = wire.snapshot(
                 input(outgoing.player((short) 16, 201, 1, "test-player", java.util.Map.of("test-receiver", (short) 0))),
                 (short) 16,

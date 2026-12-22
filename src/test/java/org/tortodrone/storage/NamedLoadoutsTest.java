@@ -74,7 +74,7 @@ public final class NamedLoadoutsTest {
             check(
                     db.worldProfile(a, 1, 1).equals(missing),
                     "missing item refuses the complete switch without clearing equipment");
-            town.adminSprite(a, 1, 1, 8, List.of(new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
+            town.adminSprite(a, 1, 1, 7, List.of(new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
             int sprite = db.worldProfile(a, 1, 1).town().equippedSprite();
             town.loadout(a, 1, 1, "Pet", true);
             town.sprite(a, 1, 1, 4, List.of(0), false);

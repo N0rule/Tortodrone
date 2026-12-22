@@ -77,7 +77,8 @@ public final class MissionCodec extends WireWriter {
                 o.writeInt(total);
                 for (var reward : rewards) for (int i = 0; i < reward.count(); i++) value(o, grantModel(reward));
                 o.writeInt(prestige);
-                o.writeBoolean(immediate);
+                type(o, "com.threerings.projectx.mission.data.MissionCompleteDialogInfo$Showing");
+                o.writeByte(immediate ? 1 : 0);
                 type(o, "com.threerings.projectx.mission.data.RankPair");
                 o.writeInt(before.progress().rank());
                 o.writeInt(before.progress().subrank());

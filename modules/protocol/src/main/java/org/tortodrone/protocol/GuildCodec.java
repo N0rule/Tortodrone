@@ -49,9 +49,9 @@ public final class GuildCodec extends WireWriter {
         out.writeInt(guild.upkeepCost());
         out.writeLong(guild.upkeepTime());
         out.writeBoolean(guild.inDefault());
-        type(out, "java.util.HashSet");
-        out.writeInt(0); // attributes: the guild shop is not served
+        emptyCollection(out); // attributes: the guild shop is not served
         out.writeInt(guild.memberLimit());
+        emptyDSet(out); // guild chat history
     }
 
     private void guildMember(DataOutputStream out, org.tortodrone.core.guild.Member member) throws IOException {
@@ -72,16 +72,16 @@ public final class GuildCodec extends WireWriter {
         var g0 = before.guild();
         var g1 = after.guild();
         if (!g0.name().equals(g1.name())) events.add(o -> attribute(o, oid, "name", v -> name(v, g1.name())));
-        if (!g0.motd().equals(g1.motd())) events.add(o -> attribute(o, oid, "motd", v -> string(v, g1.motd())));
+        if (!g0.motd().equals(g1.motd())) events.add(o -> attribute(o, oid, "motd", v -> value(v, g1.motd())));
         if (g0.hallOpen() != g1.hallOpen())
-            events.add(o -> attribute(o, oid, "hallOpen", v -> v.writeBoolean(g1.hallOpen())));
-        if (g0.energy() != g1.energy()) events.add(o -> attribute(o, oid, "energy", v -> v.writeInt(g1.energy())));
+            events.add(o -> attribute(o, oid, "hallOpen", v -> value(v, g1.hallOpen())));
+        if (g0.energy() != g1.energy()) events.add(o -> attribute(o, oid, "energy", v -> value(v, g1.energy())));
         if (g0.upkeepCost() != g1.upkeepCost())
-            events.add(o -> attribute(o, oid, "upkeepCost", v -> v.writeInt(g1.upkeepCost())));
+            events.add(o -> attribute(o, oid, "upkeepCost", v -> value(v, g1.upkeepCost())));
         if (g0.upkeepTime() != g1.upkeepTime())
-            events.add(o -> attribute(o, oid, "upkeepTime", v -> v.writeLong(g1.upkeepTime())));
+            events.add(o -> attribute(o, oid, "upkeepTime", v -> value(v, g1.upkeepTime())));
         if (g0.inDefault() != g1.inDefault())
-            events.add(o -> attribute(o, oid, "inDefault", v -> v.writeBoolean(g1.inDefault())));
+            events.add(o -> attribute(o, oid, "inDefault", v -> value(v, g1.inDefault())));
         var old = new java.util.HashMap<String, org.tortodrone.core.guild.Member>();
         for (var member : before.members()) old.put(member.name(), member);
         var current = new java.util.HashSet<String>();
@@ -178,7 +178,7 @@ public final class GuildCodec extends WireWriter {
     }
 
     private void hallExpansions(DataOutputStream out, List<Integer> expansions) throws IOException {
-        type(out, "java.util.HashSet");
+        out.writeBoolean(true);
         out.writeInt(expansions.size());
         for (int expansion : expansions) {
             type(out, "com.threerings.projectx.guild.data.HallExpansion");
@@ -196,7 +196,7 @@ public final class GuildCodec extends WireWriter {
             out.writeInt(1);
             type(out, "com.threerings.projectx.guild.data.GuildLogPage");
             out.writeInt(page.entryCount());
-            type(out, "java.util.ArrayList");
+            out.writeBoolean(true); // logEntries: non-null List<GuildLogEntry>
             out.writeInt(page.entries().size());
             for (var entry : page.entries()) {
                 type(out, "com.threerings.projectx.guild.data.GuildLogEntry");

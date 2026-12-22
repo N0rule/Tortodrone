@@ -34,7 +34,7 @@ public final class SpriteServicesTest {
                                 0,
                                 0));
             var town = new TownStore(db, content.items(), content.town());
-            town.adminSprite(gm, 1, 1, 8, List.of(new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
+            town.adminSprite(gm, 1, 1, 7, List.of(new org.tortodrone.core.wire.ConfigReference("Drakon", Map.of())));
             var before = db.worldProfile(gm, 1, 1);
             refused(() -> town.adminSprite(other, 1, 1, 45, List.of(99)));
             var raised = town.adminSprite(gm, 1, 1, 45, List.of(99)).profile();

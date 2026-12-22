@@ -83,7 +83,7 @@ public final class SessionTest {
             out.writeInt(1);
             out.writeShort(-3);
             out.writeUTF("com.threerings.projectx.data.ProjectXCodes$EyeType");
-            out.writeByte(47);
+            out.writeByte(48);
         });
         rejected(out -> {
             newMessage(out, "ForwardEventRequest");
@@ -102,8 +102,45 @@ public final class SessionTest {
         duplicateReceivers();
         configReferences();
         internedReferences();
+        currentEnums();
         System.out.println(
                 "PASS: bounded events/batches/collections/enums, null arguments, foreign object/field mutations, duplicate receivers, config references and connection interning");
+    }
+
+    /** Current client enum counts stay decodable for character, guild, event-log and admin calls. */
+    private static void currentEnums() throws Exception {
+        var writer = new TestWire.Writer();
+        String[] types = {
+            "com.threerings.projectx.data.ProjectXCodes$EyeType",
+            "com.threerings.projectx.guild.data.HallExpansion",
+            "com.threerings.projectx.guild.data.HallGlobalType",
+            "com.threerings.projectx.guild.data.GuildLogEntry$Category",
+            "com.threerings.projectx.guild.data.GuildBagType",
+            "com.threerings.projectx.client.EventLogService$EventHubEntry",
+            "com.threerings.projectx.data.Achievement$Type"
+        };
+        int[] ordinals = {47, 11, 1, 5, 3, 4, 65};
+        byte[] body = writer.body(out -> {
+            writer.message(out, "ForwardEventRequest", 7);
+            writer.type(out, TestWire.DOB + "InvocationRequestEvent");
+            out.writeInt(3);
+            out.writeInt(1);
+            out.writeByte(1);
+            out.writeBoolean(true);
+            out.writeInt(types.length);
+            for (int i = 0; i < types.length; i++) {
+                writer.type(out, types[i]);
+                out.writeByte(ordinals[i]);
+            }
+        });
+        var invocation = (SessionDecoder.Invocation)
+                new HandshakeCodec().sessionRequests(body).getFirst().event();
+        for (int i = 0; i < types.length; i++) {
+            var value =
+                    (org.tortodrone.core.wire.EnumValue) invocation.arguments().get(i);
+            TestWire.check(
+                    value.type().equals(types[i]) && value.ordinal() == ordinals[i], "current client enum " + types[i]);
+        }
     }
 
     /** A live connection reuses its interned config names across frames, like its class codes. */

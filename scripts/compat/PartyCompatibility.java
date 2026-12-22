@@ -53,9 +53,9 @@ public class PartyCompatibility {
             Harness.append(
                     bytes, codec.partyInvitation(1002, new PartyView.Invitation(before.oid(), List.of(), 0, false)));
             var input = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-            input.ql();
-            input.ql();
-            var player = (com.threerings.projectx.data.PlayerObject) ((ObjectResponse<?>) input.ql()).yo();
+            input.qt();
+            input.qt();
+            var player = (com.threerings.projectx.data.PlayerObject) ((ObjectResponse<?>) input.qt()).yC();
             apply(input, player);
             var nativeInvite = (com.threerings.projectx.social.data.Notification.PartyInvite)
                     player.notifications.iterator().next();
@@ -64,7 +64,7 @@ public class PartyCompatibility {
                     || !nativeInvite.getKey().equals("PARTY_INV:" + before.oid())
                     || nativeInvite.members.length != 1
                     || nativeInvite.inviterIndex != 0) throw new AssertionError("Native invite layout/key differs");
-            var party = (LevelPartyObject) ((ObjectResponse<?>) input.ql()).yo();
+            var party = (LevelPartyObject) ((ObjectResponse<?>) input.qt()).yC();
             heat(party, 1001);
             if (party.heat.size() != 1) throw new AssertionError("Native initial heat membership differs");
             if (party.members.iterator().next().portrait == null
@@ -73,9 +73,9 @@ public class PartyCompatibility {
                     // so this proves the reader accepts our value, not that eight is stock.
                     || party.memberLimit != 8
                     || party.restricted
-                    || !party.Pl()
+                    || !party.SH()
                     || party.members.size() != 1
-                    || party.Rv().Rc() != 1001)
+                    || party.Wn().VU() != 1001)
                 throw new AssertionError("Native party subtype/capacity/leader/invite controls differ");
             apply(input, party);
             if (party.members.size() != 2
@@ -85,7 +85,7 @@ public class PartyCompatibility {
             heat(party, 1002);
             party.heat.f(1001).amount = 17;
             apply(input, party);
-            if (party.E(new com.threerings.util.Name(bob.name())).current != 17)
+            if (party.F(new com.threerings.util.Name(bob.name())).current != 17)
                 throw new AssertionError("Native peer health not updated");
             if (party.heat.f(1001).amount != 17) throw new AssertionError("A health update reset existing native heat");
             apply(input, party);
@@ -97,7 +97,7 @@ public class PartyCompatibility {
                     || party.status.size() != 1
                     || party.heat.size() != 1
                     || party.heat.f(1001) != null
-                    || party.Rv().Rc() != 1002) throw new AssertionError("Native leave/leader succession differs");
+                    || party.Wn().VU() != 1002) throw new AssertionError("Native leave/leader succession differs");
             apply(input, player);
             if (!player.notifications.isEmpty() || input.available() != 0)
                 throw new AssertionError("Native notification removal or framing differs");
@@ -128,18 +128,26 @@ public class PartyCompatibility {
     private static void heat(LevelPartyObject party, int player) {
         var heat = party.heat.f(player);
         if (heat == null
-                || heat.Rc() != player
+                || heat.VU() != player
                 || heat.amount != 0
                 || heat.promoAmount != 0
-                || heat.lockboxPrizes != null
+                || heat.safetyAmount != 0
+                || heat.lockboxPrizes == null
+                || !heat.lockboxPrizes.isEmpty()
                 || heat.superPrize
-                || heat.goldWheel) throw new AssertionError("Native empty Heat entry differs for owner " + player);
+                || heat.goldWheel
+                || heat.watchEventPull != 0
+                || heat.watchEventFinishPull != 0
+                || heat.safety == null
+                || heat.safety.objectives.length != 0
+                || heat.safety.threats.length != 0)
+            throw new AssertionError("Native empty Heat entry differs for owner " + player);
     }
 
     private static void apply(com.threerings.io.v input, com.threerings.presents.dobj.DObject object) throws Exception {
-        var event = ((EventNotification) input.ql()).yn();
+        var event = ((EventNotification) input.qt()).yB();
         if (event instanceof com.threerings.presents.dobj.CompoundEvent compound)
-            for (var child : compound.xI()) {
+            for (var child : compound.xW()) {
                 if (object instanceof PartyObject party
                         && child instanceof com.threerings.presents.dobj.EntryAddedEvent<?> added
                         && added.getName().equals("members")) {

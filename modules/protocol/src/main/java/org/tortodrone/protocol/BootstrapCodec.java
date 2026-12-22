@@ -297,7 +297,6 @@ public final class BootstrapCodec extends WireWriter {
     public byte[] missionObject(short messageId) throws IOException {
         return frame(out -> {
             objectHeader(out, messageId, "com.threerings.projectx.mission.data.MissionObject", MISSION_OID);
-            emptyDSet(out);
         });
     }
 

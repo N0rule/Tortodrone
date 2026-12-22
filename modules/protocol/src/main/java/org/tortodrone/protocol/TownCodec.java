@@ -234,6 +234,7 @@ public final class TownCodec extends WireWriter {
                 if (!good.token().isEmpty()) {
                     value(out, new StarterCatalog.Model(good.token(), Map.of()));
                     out.writeInt(good.tokenCount());
+                    string(out, null); // section
                 }
                 out.writeInt(available.get(i));
             }

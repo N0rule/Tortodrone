@@ -15,7 +15,7 @@ import org.tortodrone.protocol.*;
 public final class MissionProtocolCompatibility {
     private static void apply(com.threerings.presents.dobj.DEvent event, PlayerObject player) {
         if (event instanceof com.threerings.presents.dobj.CompoundEvent compound) {
-            for (var child : compound.xI()) apply(child, player);
+            for (var child : compound.xW()) apply(child, player);
         } else event.b(player);
     }
 
@@ -84,19 +84,17 @@ public final class MissionProtocolCompatibility {
             }
         }
         var input = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-        input.ql();
-        input.ql();
-        Object bootstrap = ((BootstrapNotification) input.ql()).yl();
+        input.qt();
+        input.qt();
+        Object bootstrap = ((BootstrapNotification) input.qt()).yz();
         var missionOid = bootstrap.getClass().getField("missionOid");
         if (missionOid.getInt(bootstrap) != SessionCodec.MISSION_OID)
             throw new AssertionError("Bootstrap must name the served mission object");
-        var object = (MissionObject) ((ObjectResponse) input.ql()).yo();
-        if (object.xP() != SessionCodec.MISSION_OID
-                || object.expansionPrices == null
-                || !object.expansionPrices.isEmpty()) throw new AssertionError("Native MissionObject shape differs");
-        var player = (PlayerObject) ((ObjectResponse) input.ql()).yo();
-        apply(((EventNotification) input.ql()).yn(), player);
-        apply(((EventNotification) input.ql()).yn(), player);
+        var object = (MissionObject) ((ObjectResponse) input.qt()).yC();
+        if (object.yd() != SessionCodec.MISSION_OID) throw new AssertionError("Native MissionObject shape differs");
+        var player = (PlayerObject) ((ObjectResponse) input.qt()).yC();
+        apply(((EventNotification) input.qt()).yB(), player);
+        apply(((EventNotification) input.qt()).yB(), player);
         var dialog = (MissionCompleteDialogInfo) player.sceneDialog;
         if (player.rank.rank != 1
                 || player.rank.subrank != 2
@@ -106,24 +104,24 @@ public final class MissionProtocolCompatibility {
                 || dialog.prevRank.rank != 1
                 || dialog.prevRank.subrank != 1
                 || !dialog.newRank
-                || !dialog.immediate
+                || dialog.showing != MissionCompleteDialogInfo.Showing.IMMEDIATE
                 || dialog.prestige != 10
                 || !dialog.icon.equals("ui/icon/difficulty/hard.png")
                 || dialog.rewards.size() != 20) throw new AssertionError("Native mission settlement fields differ");
         var counts = new HashMap<String, Integer>();
         for (var reward : dialog.rewards) {
-            if (!Boolean.TRUE.equals(reward.ld().get("_createLocked")))
+            if (!Boolean.TRUE.equals(reward.lh().get("_createLocked")))
                 throw new AssertionError("Completion reward lost binding argument");
             counts.merge(reward.getName(), 1, Integer::sum);
         }
         if (!counts.equals(Map.of("Rarity/Fire Crystal/Cracked", 15, "Rarity/Spark of Life", 5)))
             throw new AssertionError("Native reward grouping differs");
-        apply(((EventNotification) input.ql()).yn(), player);
+        apply(((EventNotification) input.qt()).yB(), player);
         var generator = player.completedMissions.f("ancient_generator");
         if (generator == null || !generator.difficulty.name().equals("EASY") || player.completedMissions.size() != 2)
             throw new AssertionError("Reconnect receipt/difficulty framing differs");
         for (int i = 0; i < panels.size(); i++) {
-            apply(((EventNotification) input.ql()).yn(), player);
+            apply(((EventNotification) input.qt()).yB(), player);
             var panel = panels.get(i);
             var definition = dialogs.get(i);
             var opened = (ConversationDialogInfo) player.sceneDialog;
@@ -133,11 +131,11 @@ public final class MissionProtocolCompatibility {
                     || !opened.name.equals(definition.name())
                     || !opened.message.equals(panel.message())
                     || !opened.model.getName().equals("character/npc/crew/model_kora.dat")
-                    || !opened.model.ld().get("Variant").equals("comlink")
+                    || !opened.model.lh().get("Variant").equals("comlink")
                     || !opened.userInterface
                             .getName()
                             .equals(panel.userInterface().name())
-                    || !Objects.equals(opened.userInterface.ld().get("image"), image)
+                    || !Objects.equals(opened.userInterface.lh().get("image"), image)
                     || !opened.music.getName().equals("Custom/Mission/Comlink")
                     || opened.responses.length != panel.responses().size())
                 throw new AssertionError("Native comlink panel differs: " + panel.id());

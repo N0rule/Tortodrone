@@ -220,6 +220,12 @@ public final class SessionDecoder {
             case WireTypes.SPRITE_ULTIMATE -> enumeration(in, type, 3);
             case "com.threerings.projectx.auction.data.Duration" -> enumeration(in, type, 10);
             case "com.threerings.projectx.auction.data.Search$Sort" -> enumeration(in, type, 6);
+            case "com.threerings.projectx.guild.data.HallExpansion" -> enumeration(in, type, 12);
+            case "com.threerings.projectx.guild.data.HallGlobalType" -> enumeration(in, type, 2);
+            case "com.threerings.projectx.guild.data.GuildLogEntry$Category" -> enumeration(in, type, 6);
+            case "com.threerings.projectx.guild.data.GuildBagType" -> enumeration(in, type, 4);
+            case "com.threerings.projectx.client.EventLogService$EventHubEntry" -> enumeration(in, type, 5);
+            case "com.threerings.projectx.data.Achievement$Type" -> enumeration(in, type, 66);
             case "com.threerings.projectx.auction.data.Search" -> auctionSearch(in, depth);
             case "com.threerings.projectx.uplink.data.SentMail" -> sentMail(in, depth);
             // The native create-knight call streams the player's Steam friend hints as
@@ -240,7 +246,7 @@ public final class SessionDecoder {
                     "java.util.HashSet",
                     "java.util.LinkedHashSet" -> values(in, depth);
             case WireTypes.KNIGHT_HEIGHT -> enumeration(in, type, 5);
-            case WireTypes.EYE_TYPE -> enumeration(in, type, 47);
+            case WireTypes.EYE_TYPE -> enumeration(in, type, 48);
             case WireTypes.ITEM_LOCATION -> enumeration(in, type, 4);
             case "com.threerings.projectx.data.Pref" -> enumeration(in, type, 3);
             // Stock Knight/Social options requests carry these ordinals even when

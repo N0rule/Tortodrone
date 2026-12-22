@@ -26,16 +26,16 @@ public final class ObjectiveCompatibility {
                         1001, Map.of("findRhendon", new KnightObjective.State(0, "findRhendon", "m.find_rhendon"))));
         Harness.append(bytes, codec.knightObjectives(1001, Map.of()));
         var in = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.ql();
-        in.ql();
-        var player = (PlayerObject) ((ObjectResponse) in.ql()).yo();
+        in.qt();
+        in.qt();
+        var player = (PlayerObject) ((ObjectResponse) in.qt()).yC();
         for (int i = 0; i < 2; i++) {
-            var event = ((EventNotification) in.ql()).yn();
+            var event = ((EventNotification) in.qt()).yB();
             event.b(player);
             if (player.objectives.size() != 1) throw new AssertionError("Native objective was not applied");
             var objective = player.objectives.iterator().next();
             var config = (ObjectiveConfig.Simple) objective.config;
-            if (objective.jG() != 0
+            if (objective.jH() != Integer.valueOf(0)
                     || objective.persistence != Persistence.KNIGHT
                     || !config.text.equals("m.find_rhendon")
                     || config.childX != .5f
@@ -47,7 +47,7 @@ public final class ObjectiveCompatibility {
             name.setAccessible(true);
             if (!name.get(objective).equals("findRhendon")) throw new AssertionError("Objective identity lost");
         }
-        ((EventNotification) in.ql()).yn().b(player);
+        ((EventNotification) in.qt()).yB().b(player);
         if (!player.objectives.isEmpty() || in.available() != 0)
             throw new AssertionError("Objective clear/trailing bytes");
         System.out.println(

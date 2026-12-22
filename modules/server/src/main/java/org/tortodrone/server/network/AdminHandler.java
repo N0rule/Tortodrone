@@ -145,9 +145,9 @@ final class AdminHandler {
 
     /** Cross-session tools deliberately acquire only one session monitor at a time. */
     boolean people(SessionDecoder.Invocation request) throws IOException {
-        // Current build inserted a new tool at 48, moving the old bring-to-me request from 50 to 51.
+        // Current client IDs: 12 who, 21 kick, 24 move, 27 pgo, 28 sgo, 30 zgo, 51 summon.
         int method = request.method();
-        if (!Set.of(13, 21, 24, 27, 28, 30, 51).contains(method)) return false;
+        if (!Set.of(12, 21, 24, 27, 28, 30, 51).contains(method)) return false;
         var args = request.arguments();
         if (request.oid() != SessionCodec.INVOCATION_OID
                 || request.service() != SessionCodec.ADMIN_SERVICE
@@ -210,7 +210,7 @@ final class AdminHandler {
             } else {
                 var target = target(name);
                 var location = target.adminHandler().location();
-                if (method == 13) {
+                if (method == 12) {
                     session.adminFeedback(location.name() + "; knight=" + location.world() + "; scene="
                             + location.scene().map().name() + " ("
                             + location.scene().map().id() + "); instance="
@@ -253,11 +253,11 @@ final class AdminHandler {
             String failure = null;
             int method = request.method();
             if (method != 1
-                    && method != 5
-                    && method != 17
+                    && method != 4
+                    && method != 16
                     && method != 44
+                    && method != 6
                     && method != 7
-                    && method != 8
                     && method != 41
                     && method != 42
                     && method != 23
@@ -280,7 +280,7 @@ final class AdminHandler {
                             .equals(org.tortodrone.core.WireTypes.LISTENER_PREFIX
                                     + (method == 23 ? "ResultMarshaller" : "ConfirmMarshaller")))
                 throw new SessionDecoder.Rejected("Invalid admin listener");
-            if (method == 1 || method == 5) {
+            if (method == 1 || method == 4) {
                 if (args.size() != (method == 1 ? 3 : 2)
                         || !(args.getFirst() instanceof Integer slot)
                         || method == 1 && !(args.get(1) instanceof String))
@@ -305,8 +305,8 @@ final class AdminHandler {
                 }
                 return;
             }
-            if (method == 17 || method == 44) {
-                if (args.size() != (method == 17 ? 2 : 3)
+            if (method == 16 || method == 44) {
+                if (args.size() != (method == 16 ? 2 : 3)
                         || !(args.getFirst() instanceof Integer)
                         || method == 44 && !(args.get(1) instanceof Integer))
                     throw new SessionDecoder.Rejected("Invalid progress admin request");
@@ -350,12 +350,14 @@ final class AdminHandler {
                 return;
             }
             if (method == 49) {
-                // Stock ActorSpawner and /spawn both call ProjectXAdminMarshaller.b(ConfigReference,
-                // callback), id 49 in the installed build. The argument is a config reference only.
-                if (args.size() != 2
-                        || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference))
+                // Stock ActorSpawner and /spawn call ProjectXAdminMarshaller.a(ConfigReference,
+                // boolean ally, callback), id 49 in the installed build.
+                if (args.size() != 3
+                        || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference)
+                        || !(args.get(1) instanceof Boolean))
                     throw new SessionDecoder.Rejected("Invalid monster spawn request");
                 try {
+                    if ((Boolean) args.get(1)) throw new IOException("Ally spawning is not available");
                     requireReady();
                     store.services()
                             .town(session.sceneRegistry().town())
@@ -385,7 +387,7 @@ final class AdminHandler {
                 }
                 return;
             }
-            failure = method == 7 ? createItem(args) : adminSprite(method, args);
+            failure = method == 6 ? createItem(args) : adminSprite(method, args);
             if (failure == null) responder.confirmed(listener.requestId());
             else responder.failure(listener.requestId(), failure);
         }
@@ -410,7 +412,7 @@ final class AdminHandler {
 
     private String adminSprite(int method, List<Object> args) throws IOException {
         boolean valid = switch (method) {
-            case 8 -> args.size() == 2 && args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference;
+            case 7 -> args.size() == 2 && args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference;
             case 45 -> args.size() == 2 && args.getFirst() instanceof Integer;
             case 46 -> args.size() == 4 && args.subList(0, 3).stream().allMatch(v -> v instanceof Integer);
             case 47 -> args.size() == 3 && args.subList(0, 2).stream().allMatch(v -> v instanceof Integer);
@@ -434,7 +436,7 @@ final class AdminHandler {
         }
     }
 
-    /** ProjectXAdminMarshaller.createItem(config, quantity, locked, expireDays), stock method seven. */
+    /** ProjectXAdminMarshaller.createItem(config, quantity, locked, expireDays), stock method six. */
     private String createItem(List<Object> args) throws IOException {
         if (args.size() != 5
                 || !(args.get(0) instanceof org.tortodrone.core.wire.ConfigReference reference)

@@ -25,7 +25,7 @@ public final class StyleCompatibility {
         service.a((Object) ProjectXCodes.EyeType.ALMOND, (com.threerings.presents.client.A.a) null);
         var request = new ByteArrayOutputStream();
         var writer = new com.threerings.io.w(request);
-        writer.bf(new ForwardEventRequest(dispatch.request));
+        writer.bi(new ForwardEventRequest(dispatch.request));
         writer.flush();
         var decoded = (SessionDecoder.Invocation)
                 new HandshakeCodec().sessionRequest(request.toByteArray()).event();
@@ -41,7 +41,7 @@ public final class StyleCompatibility {
         Harness.append(bytes, HandshakeCodec.response((short) 1, "0123456789abcdef0123456789abcdef"));
         Harness.append(bytes, HandshakeCodec.authenticationResponse((short) 2, true, "synthetic", "Alice"));
         var knight = new Knight(1, "Fixture", "", "", null, null, "Blue", 8, 3, 1, 0);
-        var eyes = java.util.stream.IntStream.range(0, 47).boxed().toList();
+        var eyes = java.util.stream.IntStream.range(0, 48).boxed().toList();
         Harness.append(
                 bytes,
                 new SessionCodec()
@@ -50,11 +50,11 @@ public final class StyleCompatibility {
                                 knight,
                                 new org.tortodrone.core.style.Saved(List.of(264, 277), eyes, List.of(0, 2, 3, 4))));
         var in = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.qe();
-        in.qe();
-        var event = (CompoundEvent) ((EventNotification) in.qe()).yj();
+        in.qt();
+        in.qt();
+        var event = (CompoundEvent) ((EventNotification) in.qt()).yB();
         var player = new PlayerObject();
-        for (var child : event.xE()) child.b(player);
+        for (var child : event.xW()) child.b(player);
         Harness.check(
                 player.color == 264
                         && player.eye == ProjectXCodes.EyeType.ALMOND
@@ -64,7 +64,7 @@ public final class StyleCompatibility {
                 Arrays.equals(player.savedColors, new int[] {264, 277})
                         && Arrays.equals(player.savedEyes, ProjectXCodes.EyeType.values())
                         && player.savedHeights.length == 4,
-                "native saved-style arrays including all 47 eye bits");
+                "native saved-style arrays including all 48 eye bits");
         Harness.check(in.available() == 0, "no trailing bytes");
         System.out.println(
                 "PASS: stock applyStyle marshaller, appearance attributes and saved color/eye/height arrays");

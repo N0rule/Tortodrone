@@ -53,7 +53,7 @@ final class SpriteStore {
     Object adminSprite(Connection c, WorldProfile p, int account, long auth, int method, List<Object> args)
             throws SQLException, IOException {
         TownStore.requireGameMaster(c, account, auth);
-        if (method == 8) {
+        if (method == 7) {
             String config = ((org.tortodrone.core.wire.ConfigReference) args.get(0)).name();
             if (config == null || rules.sprite(config) == null) throw new IOException("Unknown sprite configuration");
             return createSprite(c, p, config);

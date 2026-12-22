@@ -84,8 +84,11 @@ public final class GuildWireTest {
         check(in.readInt() == 17_700, "upkeep cost");
         check(in.readLong() == 1_792_519_460_460L, "upkeep time");
         check(!in.readBoolean(), "not in default");
-        check(wire.type(in).equals("java.util.HashSet") && in.readInt() == 0, "no purchased guild attributes");
+        check(in.readBoolean() && in.readInt() == 0, "no purchased guild attributes");
         check(in.readInt() == 100, "member limit");
+        check(
+                wire.type(in).equals("com.threerings.presents.dobj.DSet") && in.readInt() == 0,
+                "empty guild chat history");
         check(in.available() == 0, "the guild object ends where the client's fields do");
 
         var changes = wire.frame(codec.guildChanges(
@@ -100,6 +103,62 @@ public final class GuildWireTest {
         check(wire.type(changes).equals("com.threerings.util.StreamableArrayList"), "guild delta list");
         int count = changes.readInt();
         check(count >= 1, "a removed member emits at least one event");
+
+        var changedGuild = new org.tortodrone.core.guild.Guild(
+                42,
+                "Oracion Prime",
+                1_324_425_600_000L,
+                "New hail",
+                true,
+                300,
+                17_701,
+                1_792_519_460_461L,
+                true,
+                100,
+                null,
+                null,
+                0,
+                0);
+        var attributeWire = new TestWire();
+        var attributes = attributeWire.frame(new SessionCodec()
+                .guildChanges(view, new org.tortodrone.core.guild.View(changedGuild, view.members(), List.of())));
+        check(
+                attributeWire.type(attributes).equals(TestWire.NET + "EventNotification")
+                        && attributes.readShort() == -1
+                        && attributeWire.type(attributes).equals(TestWire.DOB + "CompoundEvent")
+                        && attributes.readInt() == SessionCodec.guildOid(42)
+                        && attributeWire.type(attributes).equals("com.threerings.util.StreamableArrayList"),
+                "guild attribute delta envelope and list");
+        check(attributes.readInt() == 7, "guild attribute delta count");
+        String[] fields = {"name", "motd", "hallOpen", "energy", "upkeepCost", "upkeepTime", "inDefault"};
+        String[] types = {
+            "com.threerings.util.Name",
+            "java.lang.String",
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Long",
+            "java.lang.Boolean"
+        };
+        for (int i = 0; i < fields.length; i++) {
+            check(
+                    attributeWire.type(attributes).equals(TestWire.DOB + "AttributeChangedEvent")
+                            && attributes.readInt() == SessionCodec.guildOid(42)
+                            && TestWire.string(attributes).equals(fields[i]),
+                    "guild changed attribute " + fields[i]);
+            check(attributeWire.type(attributes).equals(types[i]), "guild changed value class " + fields[i]);
+            switch (fields[i]) {
+                case "name" -> check(TestWire.string(attributes).equals("Oracion Prime"), "changed guild name");
+                case "motd" -> check(attributes.readUTF().equals("New hail"), "changed guild motd");
+                case "hallOpen" -> check(attributes.readBoolean(), "changed hall open");
+                case "energy" -> check(attributes.readInt() == 300, "changed guild energy");
+                case "upkeepCost" -> check(attributes.readInt() == 17_701, "changed upkeep cost");
+                case "upkeepTime" -> check(attributes.readLong() == 1_792_519_460_461L, "changed upkeep time");
+                case "inDefault" -> check(attributes.readBoolean(), "changed in-default flag");
+                default -> throw new AssertionError("Unexpected guild attribute");
+            }
+        }
+        check(attributes.available() == 0, "guild attribute delta ends exactly at its last field");
 
         var expansionWire = new TestWire();
         var expansion = expansionWire.frame(
@@ -139,9 +198,7 @@ public final class GuildWireTest {
                 expansionWire.string(expansion) == null && expansionWire.string(expansion) == null,
                 "null portrait name and title");
         check(expansion.readInt() == 42, "expansion window echoes the guild");
-        check(
-                expansionWire.type(expansion).equals("java.util.HashSet") && expansion.readInt() == 2,
-                "installed expansion set");
+        check(expansion.readBoolean() && expansion.readInt() == 2, "installed expansion set");
         check(
                 expansionWire.type(expansion).equals("com.threerings.projectx.guild.data.HallExpansion")
                         && expansion.readByte() == 0,
@@ -190,7 +247,7 @@ public final class GuildWireTest {
         check(record.readInt() == 1, "record page result count");
         check(recordWire.type(record).equals("com.threerings.projectx.guild.data.GuildLogPage"), "record page class");
         check(record.readInt() == 7, "record page reports the filter total, not the page size");
-        check(recordWire.type(record).equals("java.util.ArrayList") && record.readInt() == 1, "record page entry list");
+        check(record.readBoolean() && record.readInt() == 1, "record page entry list");
         check(recordWire.type(record).equals("com.threerings.projectx.guild.data.GuildLogEntry"), "record entry class");
         check(record.readLong() == 9L, "record entry id");
         check(

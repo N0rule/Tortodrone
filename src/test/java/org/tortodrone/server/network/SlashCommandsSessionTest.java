@@ -50,7 +50,7 @@ public final class SlashCommandsSessionTest {
                         "no other handler claims a scene-addressed chat invocation");
                 gm.world.speak(sceneChat);
                 peer.socket.awaitText("scene-marker");
-                gm.world.adminPeople(admin(13, "Player"));
+                gm.world.adminPeople(admin(12, "Player"));
                 gm.socket.awaitText("; knight=");
                 player.world.adminPeople(admin(21, "Other"));
                 player.socket.awaitText("Game Master permission required");
@@ -124,7 +124,8 @@ public final class SlashCommandsSessionTest {
                 gm.world.adminPeople(admin(28, Integer.toString(bazaar.id())));
                 move(gm, bazaar);
                 Thread.sleep(1100); // Shared five-command burst intentionally covers both chat and GM calls.
-                gm.world.adminPeople(admin(50, "Player"));
+                check(gm.world.adminPeople(admin(51, "Player")), "native /summon dispatches");
+                check(player.world.sceneTravelPending(), "summon starts native forced travel on the target");
                 move(player, bazaar);
                 check(
                         player.world.ownsScene(
@@ -253,7 +254,7 @@ public final class SlashCommandsSessionTest {
                     gm.world.adminPeople(new SessionDecoder.Invocation(
                             3,
                             SessionCodec.ADMIN_SERVICE,
-                            13,
+                            12,
                             List.of("Target", new SessionDecoder.Listener("bad", (short) 8))));
                     throw new AssertionError("Malformed admin listener accepted");
                 } catch (SessionDecoder.Rejected expected) {
