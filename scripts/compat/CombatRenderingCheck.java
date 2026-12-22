@@ -36,28 +36,36 @@ public final class CombatRenderingCheck {
             BOMB = "Weapon/Bomb/Blast Bomb";
     private static final String NEEDLE = "Weapon/Handgun/Blitz Needle";
     private static final List<Action> ACTIONS = List.of(
-            new Action("sword", SWORD, 4, 120, KnightCombat.NORMAL, false),
-            new Action("sword-charge", SWORD, 4, 4000, KnightCombat.CHARGED, false),
-            new Action("gun", GUN, 4, 120, KnightCombat.NORMAL, true),
-            new Action("gun-charge", GUN, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("sword", SWORD, InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("sword-charge", SWORD, InputBits.ACTION, 4000, KnightCombat.CHARGED, false),
+            new Action("gun", GUN, InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("gun-charge", GUN, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
             // An early release emits the stock one-millisecond, invisible Dud.
-            new Action("bomb", BOMB, 4, 120, KnightCombat.INCOMPLETE, false),
-            new Action("bomb-charge", BOMB, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("bomb", BOMB, InputBits.ACTION, 120, KnightCombat.INCOMPLETE, false),
+            new Action("bomb-charge", BOMB, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
             new Action("defense", SWORD, InputBits.DEFEND, 700, KnightCombat.DEFENSE, false),
             new Action("bash", SWORD, InputBits.SHIELD_BASH, 120, KnightCombat.BASH, false),
             new Action("dodge", SWORD, InputBits.DODGE, 120, KnightCombat.DODGE, false),
-            new Action("blitz-needle", NEEDLE, 4, 120, KnightCombat.NORMAL, true),
-            new Action("blitz-needle-charge", NEEDLE, 4, 4000, KnightCombat.CHARGED, true),
-            new Action("amputator", "Weapon/Sword/Amputator", 4, 120, KnightCombat.NORMAL, false),
-            new Action("amputator-charge", "Weapon/Sword/Amputator", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("combuster-charge", "Weapon/Sword/Combuster", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, KnightCombat.NORMAL, true),
-            new Action("pulsar-charge", "Weapon/Handgun/Pulsar", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("alchemer-charge", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 4000, KnightCombat.CHARGED, true),
+            new Action("blitz-needle", NEEDLE, InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("blitz-needle-charge", NEEDLE, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action("amputator", "Weapon/Sword/Amputator", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action(
+                    "amputator-charge", "Weapon/Sword/Amputator", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action(
+                    "combuster-charge", "Weapon/Sword/Combuster", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action("pulsar", "Weapon/Handgun/Pulsar", InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("pulsar-charge", "Weapon/Handgun/Pulsar", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action(
+                    "alchemer-charge",
+                    "Weapon/Handgun/Voltech Alchemer Mk II",
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
             new Action(
                     "tortofist-charge",
                     "Weapon/Handgun/Tortafist/Grand Tortofist",
-                    4,
+                    InputBits.ACTION,
                     4000,
                     KnightCombat.CHARGED,
                     true));
@@ -68,30 +76,44 @@ public final class CombatRenderingCheck {
      * projectile, because an early bomb release only emits the stock invisible Dud.
      */
     private static final List<Action> RAPID_ACTIONS = List.of(
-            new Action("sword", SWORD, 4, 120, KnightCombat.NORMAL, false),
-            new Action("sword-charge", SWORD, 4, 4000, KnightCombat.CHARGED, false),
-            new Action("gun", GUN, 4, 120, KnightCombat.NORMAL, true),
-            new Action("gun-charge", GUN, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("sword", SWORD, InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("sword-charge", SWORD, InputBits.ACTION, 4000, KnightCombat.CHARGED, false),
+            new Action("gun", GUN, InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("gun-charge", GUN, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
             // Deliberate early release: keeps the stock one-millisecond Dud path covered.
-            new Action("bomb", BOMB, 4, 120, KnightCombat.INCOMPLETE, false),
-            new Action("bomb-charge", BOMB, 4, 4000, KnightCombat.CHARGED, true),
+            new Action("bomb", BOMB, InputBits.ACTION, 120, KnightCombat.INCOMPLETE, false),
+            new Action("bomb-charge", BOMB, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
             new Action("defense", SWORD, InputBits.DEFEND, 700, KnightCombat.DEFENSE, false),
             new Action("bash", SWORD, InputBits.SHIELD_BASH, 120, KnightCombat.BASH, false),
             new Action("dodge", SWORD, InputBits.DODGE, 120, KnightCombat.DODGE, false),
-            new Action("troika", "Weapon/Sword/Troika", 4, 120, KnightCombat.NORMAL, false),
-            new Action("cutter", "Weapon/Sword/Cutter", 4, 120, KnightCombat.NORMAL, false),
-            new Action("flourish", "Weapon/Sword/Flourish", 4, 120, KnightCombat.NORMAL, false),
-            new Action("rocket-hammer", "Weapon/Sword/Rocket Hammer 3", 4, 120, KnightCombat.NORMAL, false),
-            new Action("combuster", "Weapon/Sword/Combuster", 4, 120, KnightCombat.NORMAL, false),
-            new Action("magnus", "Weapon/Handgun/Magnus", 4, 120, KnightCombat.NORMAL, true),
-            new Action("needle", NEEDLE, 4, 120, KnightCombat.NORMAL, true),
-            new Action("pulsar", "Weapon/Handgun/Pulsar", 4, 120, KnightCombat.NORMAL, true),
-            new Action("alchemer", "Weapon/Handgun/Voltech Alchemer Mk II", 4, 120, KnightCombat.NORMAL, true),
-            new Action("tortofist", "Weapon/Handgun/Tortafist/Grand Tortofist", 4, 120, KnightCombat.NORMAL, false),
-            new Action("crystal-bomb", "Weapon/Bomb/Crystal Bomb", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("vaporizer", "Weapon/Bomb/Fiery Vaporizer", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("electron-bomb", "Weapon/Bomb/Electron Bomb", 4, 4000, KnightCombat.CHARGED, true),
-            new Action("vortex", "Weapon/Bomb/Graviton Vortex", 4, 4000, KnightCombat.CHARGED, true));
+            new Action("troika", "Weapon/Sword/Troika", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("cutter", "Weapon/Sword/Cutter", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("flourish", "Weapon/Sword/Flourish", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action(
+                    "rocket-hammer", "Weapon/Sword/Rocket Hammer 3", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("combuster", "Weapon/Sword/Combuster", InputBits.ACTION, 120, KnightCombat.NORMAL, false),
+            new Action("magnus", "Weapon/Handgun/Magnus", InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("needle", NEEDLE, InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action("pulsar", "Weapon/Handgun/Pulsar", InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new Action(
+                    "alchemer",
+                    "Weapon/Handgun/Voltech Alchemer Mk II",
+                    InputBits.ACTION,
+                    120,
+                    KnightCombat.NORMAL,
+                    true),
+            new Action(
+                    "tortofist",
+                    "Weapon/Handgun/Tortafist/Grand Tortofist",
+                    InputBits.ACTION,
+                    120,
+                    KnightCombat.NORMAL,
+                    false),
+            new Action("crystal-bomb", "Weapon/Bomb/Crystal Bomb", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action("vaporizer", "Weapon/Bomb/Fiery Vaporizer", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action(
+                    "electron-bomb", "Weapon/Bomb/Electron Bomb", InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new Action("vortex", "Weapon/Bomb/Graviton Vortex", InputBits.ACTION, 4000, KnightCombat.CHARGED, true));
 
     private final ProjectXApp app;
     private final Path output;
@@ -115,6 +137,7 @@ public final class CombatRenderingCheck {
     private boolean movementOnly;
     private boolean playabilityOnly;
     private boolean rapidOnly;
+    private boolean layoutVerified;
     private int rapidEquipmentIndex, rapidSpriteIndex;
     private boolean rapidEquipmentRequested, rapidSpriteRequested, rapidSpritePressed;
     private float rapidBumpFromX, rapidBumpFromY;
@@ -752,24 +775,60 @@ public final class CombatRenderingCheck {
                     120,
                     KnightCombat.BASH,
                     false),
-            new EquipmentGroup("sword-three-hit-charge", SWORD, 6, 4, 4000, KnightCombat.CHARGED, false),
-            new EquipmentGroup("sword-heavy-charge", "Weapon/Sword/Troika", 6, 4, 4000, KnightCombat.CHARGED, false),
+            new EquipmentGroup("sword-three-hit-charge", SWORD, 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, false),
+            new EquipmentGroup(
+                    "sword-heavy-charge",
+                    "Weapon/Sword/Troika",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    false),
             // Cutter's ghost damage actors have a one-millisecond fuse, like the
             // native Dud. Their visible charge is an animation, not projectile flight.
-            new EquipmentGroup("sword-five-hit-charge", "Weapon/Sword/Cutter", 6, 4, 4000, KnightCombat.CHARGED, false),
-            new EquipmentGroup("sword-saber-charge", "Weapon/Sword/Flourish", 6, 4, 4000, KnightCombat.CHARGED, false),
             new EquipmentGroup(
-                    "sword-rocket-charge", "Weapon/Sword/Rocket Hammer 3", 6, 4, 4000, KnightCombat.CHARGED, false),
-            new EquipmentGroup("sword-status-charge", "Weapon/Sword/Combuster", 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("gun-simple", GUN, 6, 4, 120, KnightCombat.NORMAL, true),
-            new EquipmentGroup("gun-heavy-charge", "Weapon/Handgun/Magnus", 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("gun-needle-charge", NEEDLE, 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("gun-pulse-charge", "Weapon/Handgun/Pulsar", 6, 4, 4000, KnightCombat.CHARGED, true),
+                    "sword-five-hit-charge",
+                    "Weapon/Sword/Cutter",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    false),
+            new EquipmentGroup(
+                    "sword-saber-charge",
+                    "Weapon/Sword/Flourish",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    false),
+            new EquipmentGroup(
+                    "sword-rocket-charge",
+                    "Weapon/Sword/Rocket Hammer 3",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    false),
+            new EquipmentGroup(
+                    "sword-status-charge",
+                    "Weapon/Sword/Combuster",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
+            new EquipmentGroup("gun-simple", GUN, 6, InputBits.ACTION, 120, KnightCombat.NORMAL, true),
+            new EquipmentGroup(
+                    "gun-heavy-charge", "Weapon/Handgun/Magnus", 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("gun-needle-charge", NEEDLE, 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "gun-pulse-charge", "Weapon/Handgun/Pulsar", 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
             new EquipmentGroup(
                     "gun-alchemer-charge",
                     "Weapon/Handgun/Voltech Alchemer Mk II",
                     6,
-                    4,
+                    InputBits.ACTION,
                     4000,
                     KnightCombat.CHARGED,
                     true),
@@ -777,15 +836,31 @@ public final class CombatRenderingCheck {
                     "gun-tortofist-charge",
                     "Weapon/Handgun/Tortafist/Grand Tortofist",
                     6,
-                    4,
+                    InputBits.ACTION,
                     4000,
                     KnightCombat.CHARGED,
                     true),
-            new EquipmentGroup("bomb-charge-only", BOMB, 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("bomb-shard", "Weapon/Bomb/Crystal Bomb", 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("bomb-chemical", "Weapon/Bomb/Fiery Vaporizer", 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("bomb-relic", "Weapon/Bomb/Electron Bomb", 6, 4, 4000, KnightCombat.CHARGED, true),
-            new EquipmentGroup("bomb-vortex", "Weapon/Bomb/Graviton Vortex", 6, 4, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup("bomb-charge-only", BOMB, 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "bomb-shard", "Weapon/Bomb/Crystal Bomb", 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "bomb-chemical",
+                    "Weapon/Bomb/Fiery Vaporizer",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
+            new EquipmentGroup(
+                    "bomb-relic", "Weapon/Bomb/Electron Bomb", 6, InputBits.ACTION, 4000, KnightCombat.CHARGED, true),
+            new EquipmentGroup(
+                    "bomb-vortex",
+                    "Weapon/Bomb/Graviton Vortex",
+                    6,
+                    InputBits.ACTION,
+                    4000,
+                    KnightCombat.CHARGED,
+                    true),
             new EquipmentGroup(
                     "sprite-drakon", "Drakon", -1, InputBits.SPRITE_SKILL_1, 120, TownMovement.SPRITE_COMMAND, true),
             new EquipmentGroup(
@@ -1009,7 +1084,7 @@ public final class CombatRenderingCheck {
             if (group.slot == -1) {
                 var pet = authoritative.values().stream()
                         .filter(a -> a instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p
-                                && p.amQ() == (group.flags >>> InputBits.SPRITE_SKILL_SHIFT))
+                                && p.amQ() == InputBits.spriteSkill(group.flags))
                         .findFirst()
                         .orElse(null);
                 if (pet == null
@@ -1388,7 +1463,7 @@ public final class CombatRenderingCheck {
             boxArsenal.pack();
             boxArsenal.center();
             arsenal.e(com.threerings.projectx.item.data.ItemCodes.Group.UPGRADE);
-            flags(view, 2);
+            flags(view, InputBits.UI_WINDOW);
             started = now;
             stage = 91;
             return;
@@ -1631,7 +1706,7 @@ public final class CombatRenderingCheck {
                     && String.valueOf(key.getKey()).equals(entry.key())) {
                 moveToward(view, 0, 0, false);
                 capture("explore-" + exploreScene + "-interaction-prompt");
-                flags(view, 4);
+                flags(view, InputBits.ACTION);
                 exploreInteractionPressed = true;
                 exploreInteractionPressedAt = now;
                 System.out.println("CHECK: stock client shows the native interaction prompt for entry " + entry.key());
@@ -1709,7 +1784,7 @@ public final class CombatRenderingCheck {
         float dx = target.tQ().x - own.tQ().x, dy = target.tQ().y - own.tQ().y;
         moveToward(view, dx, dy, false);
         boolean swing = (now - exploreBreakAt) % 1_200_000_000L < 220_000_000L;
-        flags(view, swing ? 4 : 0);
+        flags(view, swing ? InputBits.ACTION : 0);
     }
 
     /**
@@ -1745,7 +1820,7 @@ public final class CombatRenderingCheck {
             if (Math.hypot(dx, dy) > 1.2) moveToward(view, dx, dy, true);
             else {
                 moveToward(view, dx, dy, false);
-                flags(view, (now - exploreShellAt) % 1_000_000_000L < 200_000_000L ? 4 : 0);
+                flags(view, (now - exploreShellAt) % 1_000_000_000L < 200_000_000L ? InputBits.ACTION : 0);
             }
             return;
         }
@@ -2184,7 +2259,11 @@ public final class CombatRenderingCheck {
                     }
                 } else moveToward(view, nearest.tQ().x - own.tQ().x, nearest.tQ().y - own.tQ().y, moving);
                 boolean swing = !firing && (now - tutorialEnemySince) % 1_250_000_000L < 100_000_000L;
-                flags(view, (moving ? 1 : 0) | (swing ? 4 : 0) | (firing ? InputBits.DEFEND : 0));
+                flags(
+                        view,
+                        (moving ? InputBits.MOVING : 0)
+                                | (swing ? InputBits.ACTION : 0)
+                                | (firing ? InputBits.DEFEND : 0));
                 if (!moving) {
                     tutorialProgressAt = now;
                     tutorialBestDistance = Double.POSITIVE_INFINITY;
@@ -2265,7 +2344,11 @@ public final class CombatRenderingCheck {
             boolean guard = tutorialGiantDamage
                     && boss instanceof com.threerings.projectx.dungeon.data.actor.Monster monster
                     && (monster.amQ() == 4 || monster.amQ() == 5 && lastStamp - monster.amR() < 2800);
-            flags(view, guard ? InputBits.DEFEND : (now - tutorialCombatAt) % 1_250_000_000L < 100_000_000L ? 4 : 0);
+            flags(
+                    view,
+                    guard
+                            ? InputBits.DEFEND
+                            : (now - tutorialCombatAt) % 1_250_000_000L < 100_000_000L ? InputBits.ACTION : 0);
             float giantHealth = monsterHealth(boss);
             if (!(giantHealth >= tutorialGiantHealth)) {
                 tutorialGiantHealth = giantHealth;
@@ -2430,7 +2513,9 @@ public final class CombatRenderingCheck {
             tutorialPath = List.of();
         }
         if (now - tutorialProgressAt > 500_000_000L)
-            flags(view, (now - tutorialProgressAt) % 1_250_000_000L < 150_000_000L ? 4 : 1);
+            flags(
+                    view,
+                    (now - tutorialProgressAt) % 1_250_000_000L < 150_000_000L ? InputBits.ACTION : InputBits.MOVING);
         if (!giantAlive() && now - tutorialProgressAt > 15_000_000_000L)
             throw new AssertionError("Normal tutorial input blocked at " + own.tQ() + " toward " + point + " waypoint="
                     + tutorialWaypoint);
@@ -2502,7 +2587,7 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 8 && now - started > 500_000_000L) {
-            flags(view, 4);
+            flags(view, InputBits.ACTION);
             stage = 9;
             started = now;
             return;
@@ -2552,7 +2637,7 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 11 && now - started > 500_000_000L) {
-            flags(view, 4);
+            flags(view, InputBits.ACTION);
             stage = 12;
             started = now;
             return;
@@ -3023,6 +3108,12 @@ public final class CombatRenderingCheck {
                     || (app.Hf().mS() || app.GU())) return;
             var view = new View(app.GQ());
             if (view.PO() == null) return;
+            if (!layoutVerified && view.PO().acU() instanceof Dungeoneer) {
+                // Never validate the server against the probe's own numbers: check the
+                // shared table against the client's live encoders and command bindings.
+                verifyInputLayout(view);
+                layoutVerified = true;
+            }
             if (partyHudOnly) {
                 partyHudTick(view, now);
                 return;
@@ -3302,7 +3393,7 @@ public final class CombatRenderingCheck {
                 Object interaction = field(own, "_actionEntity").get(own);
                 if (interaction instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == konwayActor) {
                     moveToward(view, dx, dy, false);
-                    flags(view, 4);
+                    flags(view, InputBits.ACTION);
                     started = now;
                     stage = 21;
                     return;
@@ -3505,7 +3596,7 @@ public final class CombatRenderingCheck {
                         && knight.amQ() == 269) {
                     capture("training-vial-held");
                     vialLiftActor = field(knight, "_lift").getInt(knight);
-                    flags(view, 4);
+                    flags(view, InputBits.ACTION);
                     started = now;
                     stage = 31;
                     return;
@@ -4022,7 +4113,7 @@ public final class CombatRenderingCheck {
             }
             int elapsed = (int) ((now - started) / 1_000_000L);
             if (elapsed >= 120) flags(view, 0);
-            int activity = group.flags >>> InputBits.SPRITE_SKILL_SHIFT;
+            int activity = InputBits.spriteSkill(group.flags);
             boolean applied = false;
             for (var actor : authoritative.values())
                 if (actor instanceof com.threerings.projectx.dungeon.data.actor.SpriteActor p && p.amQ() == activity) {
@@ -4235,7 +4326,7 @@ public final class CombatRenderingCheck {
                     .orElseThrow();
             vortexTarget = target.vP();
             vortexDistance = (float) Math.hypot(target.tQ().x - own.tQ().x, target.tQ().y - own.tQ().y);
-            flags(view, 4);
+            flags(view, InputBits.ACTION);
             started = now;
             stage = 73;
             return;
@@ -4351,7 +4442,7 @@ public final class CombatRenderingCheck {
             moveEast(view, false);
             if (own.QJ() instanceof com.threerings.tudey.data.EntityKey.Entry entry
                     && Integer.valueOf(1955).equals(entry.getKey())) {
-                flags(view, 4);
+                flags(view, InputBits.ACTION);
                 arsenalPressed = now;
                 stage = 42;
                 return;
@@ -4972,7 +5063,7 @@ public final class CombatRenderingCheck {
                     != 2) throw new AssertionError("Shared Training has duplicate/missing players");
             // Native attack intent; the peer must render the resulting activity.
             GLFW.glfwFocusWindow(app.getWindow());
-            flags(view, 4);
+            flags(view, InputBits.ACTION);
             started = now;
             stage = 6;
         }
@@ -5099,7 +5190,7 @@ public final class CombatRenderingCheck {
             started = now;
         }
         if (stage == 3) {
-            flags(view, (now - started) % 3_000_000_000L < 160_000_000L ? 4 : 0);
+            flags(view, (now - started) % 3_000_000_000L < 160_000_000L ? InputBits.ACTION : 0);
             if (monsterHealth(authoritative.get(sharedEnemy)) < sharedEnemyHealth) {
                 flags(view, 0);
                 sharedEnemyHealth = monsterHealth(authoritative.get(sharedEnemy));
@@ -5116,7 +5207,7 @@ public final class CombatRenderingCheck {
             started = now;
         }
         if (stage == 11) {
-            flags(view, (now - started) % 3_000_000_000L < 160_000_000L ? 4 : 0);
+            flags(view, (now - started) % 3_000_000_000L < 160_000_000L ? InputBits.ACTION : 0);
             if (monsterHealth(authoritative.get(sharedEnemy)) < sharedEnemyHealth) {
                 flags(view, 0);
                 capture("shared-enemy-peer-hit");
@@ -5223,7 +5314,7 @@ public final class CombatRenderingCheck {
             moveToward(view, dx, dy, Math.hypot(dx, dy) > 1.1);
             Object prompt = field(own, "_actionEntity").get(own);
             if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == potId) {
-                flags(view, 4);
+                flags(view, InputBits.ACTION);
                 stage = 71;
                 started = now;
             }
@@ -5233,7 +5324,7 @@ public final class CombatRenderingCheck {
             flags(view, 0);
             if (field(knight, "_lift").getInt(knight) == potId && now - started > 1_000_000_000L) {
                 moveToward(view, 1, 0, false);
-                flags(view, 4);
+                flags(view, InputBits.ACTION);
                 stage = 72;
                 started = now;
             } else if (now - started > 8_000_000_000L) throw new AssertionError("Pot was not lifted");
@@ -5421,7 +5512,7 @@ public final class CombatRenderingCheck {
             Object prompt = field(own, "_actionEntity").get(own);
             if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor key && key.vP() == konwayActor) {
                 moveToward(view, dx, dy, false);
-                flags(view, 4);
+                flags(view, InputBits.ACTION);
                 started = now;
                 stage = 61;
                 return;
@@ -5589,9 +5680,104 @@ public final class CombatRenderingCheck {
         }
     }
 
+    /** Input layout is shared by client and server, so verify it against the client's own
+     *  encoders and live command bindings instead of trusting the server's constants. */
+    private static void verifyInputLayout(View view) throws Exception {
+        for (int slot = 0; slot <= 7; slot++) {
+            int encoded = com.threerings.projectx.dungeon.data.DungeonInputFrame.aJ(0, slot);
+            if (encoded != InputBits.weaponSlot(slot)
+                    || com.threerings.projectx.dungeon.data.DungeonInputFrame.fh(encoded) != slot)
+                throw new AssertionError("Native weapon-slot encoding disagrees with InputBits for slot " + slot);
+        }
+        for (int skill = 0; skill <= 3; skill++) {
+            int encoded = com.threerings.projectx.dungeon.data.DungeonInputFrame.aK(0, skill);
+            if (encoded != (skill << InputBits.SPRITE_SKILL_SHIFT)
+                    || com.threerings.projectx.dungeon.data.DungeonInputFrame.fi(encoded) != skill)
+                throw new AssertionError("Native battle-sprite encoding disagrees with InputBits for skill " + skill);
+        }
+        Object controller = view.acn();
+        Object bindings = field(controller, "chh").get(controller);
+        Method get = bindings.getClass().getMethod("get", int.class);
+        // Dungeon controllers register the four binding bits together in Ju(); town and
+        // ready-room controllers register none, so only assert the set when it exists.
+        if (bindingCount(get, bindings, com.threerings.projectx.client.Command.DEFEND) == 0) {
+            System.out.println("CHECK: native input encoders match InputBits; no dungeon command bindings yet");
+            return;
+        }
+        checkBinding(get, bindings, com.threerings.projectx.client.Command.DEFEND, "DEFEND", InputBits.DEFEND);
+        checkBinding(get, bindings, com.threerings.projectx.client.Command.DODGE, "DODGE", InputBits.DODGE);
+        checkBinding(
+                get,
+                bindings,
+                com.threerings.projectx.client.Command.SHIELD_BASH,
+                "SHIELD_BASH",
+                InputBits.SHIELD_BASH);
+        checkBinding(
+                get,
+                bindings,
+                com.threerings.projectx.client.Command.AUTO_TARGET,
+                "AUTO_TARGET",
+                InputBits.AUTO_TARGET);
+        System.out.println("CHECK: native input encoders and bindings match InputBits (slot "
+                + InputBits.WEAPON_SLOT_MASK + ">>" + InputBits.WEAPON_SLOT_SHIFT + ", sprite "
+                + InputBits.SPRITE_SKILL_MASK + ">>" + InputBits.SPRITE_SKILL_SHIFT + ", defend "
+                + InputBits.DEFEND + ", dodge " + InputBits.DODGE + ", bash " + InputBits.SHIELD_BASH + ")");
+    }
+
+    /** Number of registered flag handlers for {@code command}'s bound keycodes. */
+    private static int bindingCount(Method get, Object bindings, com.threerings.projectx.client.Command command)
+            throws Exception {
+        int seen = 0;
+        for (Integer key : com.threerings.projectx.client.ProjectXPrefs.b(command)) {
+            seen += registeredFlags(get, bindings, key);
+        }
+        return seen;
+    }
+
+    /** Every keycode bound to {@code command} must carry the native flag the table expects. */
+    private static void checkBinding(
+            Method get, Object bindings, com.threerings.projectx.client.Command command, String name, int expected)
+            throws Exception {
+        int seen = 0;
+        for (Integer key : com.threerings.projectx.client.ProjectXPrefs.b(command)) {
+            Object observers = get.invoke(bindings, key.intValue());
+            if (observers == null) continue;
+            for (Object observer : (List<?>) field(observers, "Kv").get(observers)) {
+                Integer bit = bindingBit(observer);
+                if (bit == null) continue;
+                seen++;
+                if (bit != expected)
+                    throw new AssertionError(
+                            name + " is bound to native flag " + bit + " but InputBits says " + expected);
+            }
+        }
+        if (seen == 0) throw new AssertionError("The stock controller registered no " + name + " flag binding");
+    }
+
+    /** Flag handlers registered for one keycode; {@code D} keys by keycode, not command. */
+    private static int registeredFlags(Method get, Object bindings, Integer key) throws Exception {
+        Object observers = get.invoke(bindings, key.intValue());
+        if (observers == null) return 0;
+        int seen = 0;
+        for (Object observer : (List<?>) field(observers, "Kv").get(observers))
+            if (bindingBit(observer) != null) seen++;
+        return seen;
+    }
+
+    /** {@code com.threerings.tudey.a.d} holds the flag bit; {@code c} wraps it per keycode. */
+    private static Integer bindingBit(Object observer) throws Exception {
+        String type = observer.getClass().getName();
+        if (type.equals("com.threerings.tudey.a.d"))
+            return field(observer, "chF").getInt(observer);
+        if (!type.equals("com.threerings.tudey.a.c")) return null;
+        Object wrapped = field(observer, "chC").get(observer);
+        return wrapped == null ? null : bindingBit(wrapped);
+    }
+
     private static void flags(View view, int flags) throws Exception {
         // Stimulate only this application's controller; its unchanged frame builder,
-        // local prediction and network transport remain active. No global input.
+        // local prediction and network transport remain active. No global input. Values are
+        // the retail bits from InputBits, checked against the client's own encoders above.
         field(view.acn(), "_flags").setInt(view.acn(), flags);
     }
 
@@ -5604,7 +5790,7 @@ public final class CombatRenderingCheck {
         axes[0] = 1;
         face(view, axes);
         if (!moving) Arrays.fill(axes, 0);
-        flags(view, moving ? 1 : 0);
+        flags(view, moving ? InputBits.MOVING : 0);
     }
 
     private static void moveEast(View view, boolean moving) throws Exception {
@@ -5613,7 +5799,7 @@ public final class CombatRenderingCheck {
         axes[3] = 1;
         face(view, axes);
         if (!moving) Arrays.fill(axes, 0);
-        flags(view, moving ? 1 : 0);
+        flags(view, moving ? InputBits.MOVING : 0);
     }
 
     private static void moveToward(View view, float dx, float dy, boolean moving) throws Exception {
@@ -5630,7 +5816,7 @@ public final class CombatRenderingCheck {
         }
         if (length > 0) face(view, axes);
         if (!moving) Arrays.fill(axes, 0);
-        flags(view, moving ? 1 : 0);
+        flags(view, moving ? InputBits.MOVING : 0);
     }
 
     private static final com.threerings.math.Vector3f FACE_POINT = new com.threerings.math.Vector3f();

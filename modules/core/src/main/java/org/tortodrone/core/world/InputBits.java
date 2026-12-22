@@ -21,13 +21,22 @@ public final class InputBits {
     public static final int AUTO_WALK = 8;
     /** Transient client interaction latch, cleared right after the frame is published. */
     public static final int INTERACTION = 16;
-    /** Selected weapon slot 0..4 (5 = driving, 6 = the equipment slot 13 mask item):
+    /** Selected weapon slot 0..3 (5 = driving, 6 = the equipment slot 13 mask item):
      * (flags & WEAPON_SLOT_MASK) >>> WEAPON_SLOT_SHIFT. */
     public static final int WEAPON_SLOT_MASK = 224, WEAPON_SLOT_SHIFT = 5;
-    /** Selector bits for weapon slot 0..7 (0..4 weapons, 5 drive, 6 equipment slot 13). */
+    /** Weapon-slot indices the native loadout exposes as WEAPON_1..WEAPON_4. */
+    public static final int WEAPON_SLOTS = 4;
+    /** Selector bits for slot 0..7, including the client's non-weapon selectors (5 drive,
+     *  6 equipment slot 13): (flags & WEAPON_SLOT_MASK) >>> WEAPON_SLOT_SHIFT. */
     public static int weaponSlot(int slot) {
         if (slot < 0 || slot > 7) throw new IllegalArgumentException("Invalid weapon slot selector");
         return slot << WEAPON_SLOT_SHIFT;
+    }
+    /** Decode the selected weapon slot from frame flags; -1 for the non-weapon selectors
+     *  4..7 (including drive and the equipment slot 13 mask item) and undefined values. */
+    public static int weaponIndex(int flags) {
+        int index = (flags & WEAPON_SLOT_MASK) >>> WEAPON_SLOT_SHIFT;
+        return index < WEAPON_SLOTS ? index : -1;
     }
     /** Shield held up (defend). */
     public static final int DEFEND = 256;
@@ -37,6 +46,10 @@ public final class InputBits {
     public static final int SPRITE_SKILL_1 = 1 << SPRITE_SKILL_SHIFT,
             SPRITE_SKILL_2 = 2 << SPRITE_SKILL_SHIFT,
             SPRITE_SKILL_3 = 3 << SPRITE_SKILL_SHIFT;
+    /** Decode the battle-sprite skill index from frame flags (0 = no skill press). */
+    public static int spriteSkill(int flags) {
+        return (flags & SPRITE_SKILL_MASK) >>> SPRITE_SKILL_SHIFT;
+    }
     /** Auto-targeting toggle (client preference; also forced on by a pref). */
     public static final int AUTO_TARGET = 2048;
 

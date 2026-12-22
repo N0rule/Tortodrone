@@ -366,8 +366,9 @@ public final class KnightCombat {
         advance(time, facing);
         if (!baseAllows) {
             if (canOverride()) {
-                int index = (flags & InputBits.WEAPON_SLOT_MASK) >>> InputBits.WEAPON_SLOT_SHIFT;
-                if (index < org.tortodrone.core.character.SlotUpgrades.weapons(profile)) select(6 + index);
+                int index = InputBits.weaponIndex(flags);
+                if (index >= 0 && index < org.tortodrone.core.character.SlotUpgrades.weapons(profile))
+                    select(6 + index);
             }
             return;
         }
@@ -448,9 +449,9 @@ public final class KnightCombat {
             attackSink.accept(new AttackStart(shield, activity, started, attack.land(), attack.clear(), attackSpeed()));
         }
         if (canOverride()) {
-            int index = (flags & InputBits.WEAPON_SLOT_MASK) >>> InputBits.WEAPON_SLOT_SHIFT;
+            int index = InputBits.weaponIndex(flags);
             // The profile owns the unlocked native weapon slots; input only selects an owned slot.
-            if (index < org.tortodrone.core.character.SlotUpgrades.weapons(profile)) select(6 + index);
+            if (index >= 0 && index < org.tortodrone.core.character.SlotUpgrades.weapons(profile)) select(6 + index);
         }
     }
 

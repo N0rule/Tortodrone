@@ -69,7 +69,7 @@ final class PetCompanion {
             skill = 0;
             started = clear;
         } else if (skill != 0 && SceneClock.reached(stamp, rearm)) follow = true;
-        int input = (member.movement.inputFlags() & InputBits.SPRITE_SKILL_MASK) >>> InputBits.SPRITE_SKILL_SHIFT;
+        int input = InputBits.spriteSkill(member.movement.inputFlags());
         if (input == 0) {
             lastInput = 0;
             return;
