@@ -42,9 +42,13 @@ public final class TownServicesSessionTest {
                     0));
             db.setCurrency(
                     "Alice", knight.name(), account, -1, org.tortodrone.core.character.Currency.ENERGY, 1_000_000);
+            db.setCurrency("Alice", knight.name(), account, -1, org.tortodrone.core.character.Currency.CROWNS, 10_000);
             String recipe = "Recipe/Armor/Padded Armor Recipe";
+            String paper = "Upgrade/Wrapping Paper/Checker Wrapping (Blue)";
             db.grantItems("Alice", knight.name(), -1, -1, items.require(recipe), 2, -1, -1);
             db.grantItems("Alice", knight.name(), -1, -1, items.require("Upgrade/Rename Knight"), 1, -1, -1);
+            db.grantItems("Alice", knight.name(), -1, -1, items.require(paper), 1, -1, -1);
+            db.grantItems("Alice", knight.name(), -1, -1, items.require("Weapon/Sword/Calibur"), 1, -1, -1);
             var scenes = new SceneRegistry(SceneCatalog.load(org.tortodrone.support.ContentFixture.path("maps")));
             scenes.town(TownCatalog.load(org.tortodrone.support.ContentFixture.path("town/catalog.json")));
             org.tortodrone.world.SceneRegistry.install(scenes);
@@ -114,7 +118,7 @@ public final class TownServicesSessionTest {
                         .findFirst()
                         .orElseThrow()
                         .id();
-                var use = new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(id, null, confirm));
+                var use = new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(id, null, confirm));
 
                 var simulation = world.currentScene().simulation();
                 var baseline = simulation.snapshot();
@@ -141,6 +145,71 @@ public final class TownServicesSessionTest {
                 check(
                         db.worldProfile(account, knight.id(), 1).equals(learned),
                         "duplicate Use preserves recipes, currency, revision and remaining item");
+                var giftState = db.worldProfile(account, knight.id(), 1);
+                long paperId = giftState.items().stream()
+                        .filter(i -> i.config().equals(paper))
+                        .findFirst()
+                        .orElseThrow()
+                        .id();
+                long giftSwordId = giftState.items().stream()
+                        .filter(i -> i.config().equals("Weapon/Sword/Calibur"))
+                        .findFirst()
+                        .orElseThrow()
+                        .id();
+                var wrapConfirm = new SessionDecoder.Listener(
+                        "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 20);
+                check(
+                        world.townInvocation(new SessionDecoder.Invocation(
+                                3,
+                                9,
+                                16,
+                                List.of(
+                                        paperId,
+                                        new org.tortodrone.core.wire.Multiset(Map.of(giftSwordId, 1)),
+                                        "For a friend",
+                                        wrapConfirm))),
+                        "stock gift wrap method 16 dispatches");
+                var wrapped = db.worldProfile(account, knight.id(), 1);
+                long giftBoxId = wrapped.items().stream()
+                        .filter(i -> i.gift() != null)
+                        .mapToLong(WorldProfile.Item::id)
+                        .findFirst()
+                        .orElseThrow();
+                check(
+                        wrapped.items().stream().noneMatch(i -> i.id() == giftSwordId),
+                        "wrapping moves the item into the native gift box");
+                var unwrapResult = new SessionDecoder.Listener(
+                        "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 21);
+                check(
+                        world.townInvocation(new SessionDecoder.Invocation(3, 9, 14, List.of(giftBoxId, unwrapResult))),
+                        "stock gift unwrap method 14 dispatches");
+                var unwrapped = db.worldProfile(account, knight.id(), 1);
+                check(
+                        unwrapped.items().stream().anyMatch(i -> i.config().equals("Weapon/Sword/Calibur"))
+                                && unwrapped.items().stream().noneMatch(i -> i.id() == giftBoxId),
+                        "unwrapping restores the wrapped item and consumes the box");
+                check(
+                        world.guildInvocation(new SessionDecoder.Invocation(
+                                3, SessionCodec.GUILD_SERVICE, 8, List.of("Gift Guild", confirm))),
+                        "guild formation dispatches on the current service");
+                int guildId = Math.toIntExact(characters
+                        .services()
+                        .guilds()
+                        .guildOf(db.worldProfile(account, knight.id(), 1).worldId())
+                        .id());
+                var hallGlobalConfirm = new SessionDecoder.Listener(
+                        "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 22);
+                check(
+                        world.guildInvocation(new SessionDecoder.Invocation(
+                                3,
+                                SessionCodec.GUILD_SERVICE,
+                                20,
+                                List.of(
+                                        guildId,
+                                        new org.tortodrone.core.wire.EnumValue(
+                                                "com.threerings.projectx.guild.data.HallGlobalType", 0),
+                                        hallGlobalConfirm))),
+                        "guild hall theme dialog method 20 uses the current confirm listener");
                 var energyOffer = characters.services().depot(scenes.town()).catalog().offers().stream()
                         .filter(o -> o.enabled()
                                 && o.good().energy() > 0
@@ -248,7 +317,7 @@ public final class TownServicesSessionTest {
                         "repeated close is idempotently acknowledged");
             }
             System.out.println(
-                    "PASS: native recipe/Energy effects, purchase refusal/rollback, rename dispatch and Depot dialog ownership/close lifecycle");
+                    "PASS: native recipe/Energy effects, gift wrap/unwrap, guild dialog callback, purchase refusal/rollback, rename dispatch and Depot dialog ownership/close lifecycle");
         } finally {
             org.tortodrone.world.SceneRegistry.install(previous);
             try (var paths = Files.walk(home)) {

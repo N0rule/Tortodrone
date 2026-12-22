@@ -64,11 +64,17 @@ final class SessionInvocationRouter {
             return;
         }
         if (world.ownsScene(invocation.oid()) && invocation.service() >= 6 && invocation.service() <= 11) {
-            if (invocation.service() == 6 && invocation.method() == 2) {
-                world.inspect(invocation);
+            if (invocation.service() == 6
+                    && invocation.method() == 2
+                    && invocation.arguments().isEmpty()) {
+                // ProjectXSceneMarshaller 2 is the map's waypoint-change notification; no server state.
                 return;
             }
             if (invocation.service() == 6 && invocation.method() == 3) {
+                world.inspect(invocation);
+                return;
+            }
+            if (invocation.service() == 6 && invocation.method() == 4) {
                 world.emote(invocation);
                 return;
             }

@@ -77,8 +77,8 @@ public final class BoxOpeningSessionTest {
                         .toList();
                 var result = new SessionDecoder.Listener(
                         "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 12);
-                var request = new SessionDecoder.Invocation(3, 9, 12, List.of(ids.getFirst(), -1, result));
-                check(world.townInvocation(request), "native method 12 dispatched");
+                var request = new SessionDecoder.Invocation(3, 9, 13, List.of(ids.getFirst(), -1, result));
+                check(world.townInvocation(request), "native method 13 dispatched");
                 var opened = db.worldProfile(account, 1, 1);
                 drain(output, frames);
                 check(
@@ -104,12 +104,12 @@ public final class BoxOpeningSessionTest {
                                         .activityStarted()
                                 == actor.activityStarted(),
                         "receipt replay never restarts opening animation");
-                world.townInvocation(new SessionDecoder.Invocation(3, 9, 12, List.of(ids.get(1), -1, result)));
+                world.townInvocation(new SessionDecoder.Invocation(3, 9, 13, List.of(ids.get(1), -1, result)));
                 check(
                         db.worldProfile(account, 1, 1).equals(opened),
                         "reused request ID with different box is rejected");
                 world.townInvocation(new SessionDecoder.Invocation(
-                        3, 9, 12, List.of(ids.get(1), -1, new SessionDecoder.Listener(result.type(), (short) 14))));
+                        3, 9, 13, List.of(ids.get(1), -1, new SessionDecoder.Listener(result.type(), (short) 14))));
                 check(
                         db.worldProfile(account, 1, 1).equals(opened),
                         "busy actor cannot consume a second box during its reveal");
@@ -119,14 +119,14 @@ public final class BoxOpeningSessionTest {
                 world.entered();
                 drain(output, frames);
                 world.townInvocation(new SessionDecoder.Invocation(
-                        3, 9, 12, List.of(ids.get(1), -1, new SessionDecoder.Listener(result.type(), (short) 13))));
+                        3, 9, 13, List.of(ids.get(1), -1, new SessionDecoder.Listener(result.type(), (short) 13))));
                 var twice = db.worldProfile(account, 1, 1);
                 check(count(twice, "Weapon/Sword/Calibur") == 4, "fresh listener opens another box legitimately");
                 try {
                     world.townInvocation(new SessionDecoder.Invocation(
                             3,
                             9,
-                            12,
+                            13,
                             List.of(
                                     ids.getFirst(),
                                     -1,
@@ -138,7 +138,7 @@ public final class BoxOpeningSessionTest {
                 }
                 check(db.worldProfile(account, 1, 1).equals(twice), "malformed callback never mutates inventory");
                 world.close();
-                world.townInvocation(new SessionDecoder.Invocation(3, 9, 12, List.of(ids.getFirst(), -1, result)));
+                world.townInvocation(new SessionDecoder.Invocation(3, 9, 13, List.of(ids.getFirst(), -1, result)));
                 check(db.worldProfile(account, 1, 1).equals(twice), "closed session cannot open");
             }
             System.out.println(

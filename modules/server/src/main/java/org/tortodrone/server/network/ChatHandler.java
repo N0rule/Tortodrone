@@ -52,11 +52,11 @@ final class ChatHandler {
         channels.clear();
     }
 
-    /** ProjectXSceneMarshaller.emote(String, Name, ConfirmListener), stock method three. */
+    /** ProjectXSceneMarshaller.emote(String, Name, ConfirmListener), stock method four. */
     void emote(SessionDecoder.Invocation request) throws IOException {
         var args = request.arguments();
         if (request.service() != 6
-                || request.method() != 3
+                || request.method() != 4
                 || args.size() != 3
                 || !(args.get(0) instanceof String)
                 || !(args.get(1) == null || args.get(1) instanceof String)

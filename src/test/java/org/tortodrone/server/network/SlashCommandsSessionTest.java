@@ -68,7 +68,7 @@ public final class SlashCommandsSessionTest {
                 peer.socket.awaitText("Away-marker");
                 player.socket.awaitText("private-marker");
                 player.world.away(new SessionDecoder.Invocation(3, 3, 1, Collections.singletonList(null)));
-                player.world.invocation(new SessionDecoder.Invocation(3, 9, 10, List.of("First", confirm())));
+                player.world.invocation(new SessionDecoder.Invocation(3, 9, 11, List.of("First", confirm())));
                 check(
                         player.chars.worldProfile("Player", 1).town().loadouts().size() == 1,
                         "native save-loadout dispatch persists the named snapshot");

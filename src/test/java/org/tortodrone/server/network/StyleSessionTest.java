@@ -91,7 +91,7 @@ public final class StyleSessionTest {
                             world.townInvocation(new SessionDecoder.Invocation(
                                     SessionCodec.INVOCATION_OID,
                                     9,
-                                    14,
+                                    15,
                                     Arrays.asList(item, null, listener(request++)))),
                             "native Use is dispatched");
                     var after = db.worldProfile(account, 1, 1);

@@ -243,7 +243,7 @@ public final class DungeonConsumablesTest {
                         // Dungeoneer.ITEM_PREVENTERS: the request is still accepted.
                         check(
                                 session.invocation(new SessionDecoder.Invocation(
-                                        3, 9, 14, Arrays.asList(capsuleId, null, listener))),
+                                        3, 9, 15, Arrays.asList(capsuleId, null, listener))),
                                 "full-health capsule reaches the native Use handler");
                         var replies = drain(output, frames);
                         check(

@@ -1152,22 +1152,28 @@ public final class CombatRenderingCheck {
             return;
         }
         if (stage == 71 && now - started > 1_000_000_000L) {
-            for (int n = 0; n < app.getRoot().getWindowCount(); n++)
-                if (app.getRoot().getWindow(n) != null) {
-                    var confirm = app.getRoot().getWindow(n);
-                    capture("box-" + boxIndex + "-confirmation");
-                    if (boxIndex == 0 && !boxCancelled) {
-                        ((com.threerings.opengl.gui.e) field(confirm, "awF").get(confirm)).doClick();
-                        boxCancelled = true;
-                        started = now;
-                        stage = 74;
-                        return;
-                    }
-                    ((com.threerings.opengl.gui.e) field(confirm, "aDm").get(confirm)).doClick();
+            for (int n = 0; n < app.getRoot().getWindowCount(); n++) {
+                var confirm = app.getRoot().getWindow(n);
+                if (confirm == null) continue;
+                java.lang.reflect.Field cancelButton;
+                try {
+                    cancelButton = field(confirm, "awJ");
+                } catch (NoSuchFieldException otherWindow) {
+                    continue;
+                }
+                capture("box-" + boxIndex + "-confirmation");
+                if (boxIndex == 0 && !boxCancelled) {
+                    ((com.threerings.opengl.gui.e) cancelButton.get(confirm)).doClick();
+                    boxCancelled = true;
                     started = now;
-                    stage = 72;
+                    stage = 74;
                     return;
                 }
+                ((com.threerings.opengl.gui.e) field(confirm, "aAN").get(confirm)).doClick();
+                started = now;
+                stage = 72;
+                return;
+            }
             // A native preference may suppress subsequent confirmations in this disposable process.
             for (int n = 0; n < app.getRoot().getWindowCount(); n++)
                 if (app.getRoot().getWindow(n) != null) {
@@ -1203,11 +1209,19 @@ public final class CombatRenderingCheck {
                 capture("box-" + boxIndex + "-opening-actor");
                 boxActorCaptured = true;
             }
-            for (int n = 0; n < app.getRoot().getWindowCount(); n++)
-                boxWindow = app.getRoot().getWindow(n);
+            boxWindow = null;
+            for (int n = 0; n < app.getRoot().getWindowCount(); n++) {
+                var candidate = app.getRoot().getWindow(n);
+                if (candidate == null) continue;
+                try {
+                    field(candidate, "bJX");
+                    boxWindow = candidate;
+                } catch (NoSuchFieldException otherWindow) {
+                }
+            }
             if (boxWindow == null || now - started < 10_000_000_000L) return;
             if (!boxActivitySeen) throw new AssertionError("Native actor opening animation was never published");
-            var prizes = (List<?>) field(boxWindow, "bwh").get(boxWindow);
+            var prizes = (List<?>) field(boxWindow, "bJX").get(boxWindow);
             if (prizes == null || prizes.isEmpty() || boxIndex == 3 && prizes.size() < 2)
                 throw new AssertionError(
                         "Native opening result did not resolve awarded IDs and the guaranteed Surge bundle");

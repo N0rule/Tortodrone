@@ -34,9 +34,9 @@ final class BoxHandler {
         synchronized (session) {
             if (request.oid() != SessionCodec.INVOCATION_OID
                     || request.service() != SessionCodec.ITEM_SERVICE
-                    || !Set.of(6, 11, 12).contains(request.method())) return false;
+                    || !Set.of(6, 12, 13).contains(request.method())) return false;
             var args = request.arguments();
-            boolean normal = request.method() == 12;
+            boolean normal = request.method() == 13;
             if (args.size() != (normal ? 3 : 2)
                     || !(args.get(0) instanceof Long id)
                     || normal && !(args.get(1) instanceof Integer)

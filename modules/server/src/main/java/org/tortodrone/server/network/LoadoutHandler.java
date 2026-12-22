@@ -26,7 +26,7 @@ final class LoadoutHandler {
         synchronized (session) {
             int service = request.service(), method = request.method();
             var args = request.arguments();
-            if (service == SessionCodec.ITEM_SERVICE && (method == 4 || method == 10)) return apply(args, method == 10);
+            if (service == SessionCodec.ITEM_SERVICE && (method == 4 || method == 11)) return apply(args, method == 11);
             if (service == SessionCodec.ITEM_SERVICE && method == 2) return remove(request, args);
             if (service == SessionCodec.KNIGHT_SERVICE && method == 15) return pvp(request, args);
             return false;

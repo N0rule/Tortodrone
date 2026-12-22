@@ -82,7 +82,7 @@ final class TradeHandler {
 
     /** Route across players without holding either WorldSession's monitor. */
     boolean invocation(SessionDecoder.Invocation request) throws IOException {
-        boolean invite = request.service() == 6 && request.method() == 4 && session.ownsScene(request.oid());
+        boolean invite = request.service() == 6 && request.method() == 6 && session.ownsScene(request.oid());
         boolean close = request.service() == 6 && request.method() == 1 && session.ownsScene(request.oid());
         boolean response = request.oid() == SessionCodec.INVOCATION_OID
                 && request.service() == SessionCodec.SOCIAL_SERVICE

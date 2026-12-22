@@ -154,7 +154,7 @@ public final class AnimatedItemSessionTest {
         return new SessionDecoder.Invocation(
                 3,
                 9,
-                14,
+                15,
                 Arrays.asList(
                         id,
                         null,

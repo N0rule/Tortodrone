@@ -27,7 +27,7 @@ final class StyleHandler {
             var args = request.arguments();
             var profile = session.currentProfile();
             boolean use = request.service() == SessionCodec.ITEM_SERVICE
-                    && request.method() == 14
+                    && request.method() == 15
                     && args.size() == 3
                     && args.getFirst() instanceof Long id
                     && profile != null

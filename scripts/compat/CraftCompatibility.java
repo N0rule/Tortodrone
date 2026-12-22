@@ -47,21 +47,21 @@ public final class CraftCompatibility {
         itemService.a(3, 9, dispatch);
         itemService.a(22L, (Object) null, (A.a) null);
         invocation = decode(dispatch.event);
-        Harness.eq("inventory use method", invocation.method(), 14);
+        Harness.eq("inventory use method", invocation.method(), 15);
         Harness.eq("inventory use arguments", invocation.arguments().size(), 3);
         listener(invocation.arguments().get(2), false);
         var gifts = com.google.common.collect.HashMultiset.<Long>create();
         gifts.add(44L, 2);
         itemService.a(22L, gifts, "A gift", (A.a) null);
         invocation = decode(dispatch.event);
-        Harness.eq("wrap method", invocation.method(), 15);
+        Harness.eq("wrap method", invocation.method(), 16);
         Harness.eq("wrap arguments", invocation.arguments().size(), 4);
         Harness.eq(
                 "wrap contents", invocation.arguments().get(1), new org.tortodrone.core.wire.Multiset(Map.of(44L, 2)));
         listener(invocation.arguments().get(3), false);
         itemService.e(55L, (A.c) null);
         invocation = decode(dispatch.event);
-        Harness.eq("unwrap method", invocation.method(), 13);
+        Harness.eq("unwrap method", invocation.method(), 14);
         Harness.eq("unwrap arguments", invocation.arguments().size(), 2);
         listener(invocation.arguments().get(1), true);
         // Plain crafters send the learned recipe identifier instead.
@@ -109,19 +109,19 @@ public final class CraftCompatibility {
         Harness.append(bytes, codec.invocationFailure(10, (short) 10, "Missing recipe ingredients"));
         Harness.append(bytes, codec.invocationConfirmed(10, (short) 11));
         var in = new v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.ql();
-        in.ql(); // handshake and authentication responses prime the stock reader
-        var winner = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.ql()).yn();
+        in.qt();
+        in.qt(); // handshake and authentication responses prime the stock reader
+        var winner = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.qt()).yB();
         Harness.eq("success method", success(winner), true);
-        Harness.eq("success request", winner.yj(), 9);
-        Harness.eq("success payload", winner.yh()[0], Long.valueOf(527L));
-        var loser = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.ql()).yn();
+        Harness.eq("success request", winner.yx(), 9);
+        Harness.eq("success payload", winner.yv()[0], Long.valueOf(527L));
+        var loser = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.qt()).yB();
         Harness.eq("failure method", success(loser), false);
-        Harness.eq("failure request", loser.yj(), 10);
-        Harness.eq("failure reason", loser.yh()[0] instanceof String text && text.length() > 1, true);
-        var confirmed = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.ql()).yn();
+        Harness.eq("failure request", loser.yx(), 10);
+        Harness.eq("failure reason", loser.yv()[0] instanceof String text && text.length() > 1, true);
+        var confirmed = (InvocationResponseEvent) ((com.threerings.presents.net.EventNotification) in.qt()).yB();
         Harness.eq("confirm method", success(confirmed), true);
-        Harness.eq("confirm args", confirmed.yh(), null);
+        Harness.eq("confirm args", confirmed.yv(), null);
         if (in.available() != 0) throw new AssertionError("Trailing craft reply wire bytes");
         // The alchemy machines' catalogs must resolve server-side with matchable native ingredients.
         var rules = org.tortodrone.resources.ContentManager.load(Path.of(".")).town();
@@ -151,7 +151,7 @@ public final class CraftCompatibility {
     private static SessionDecoder.Invocation decode(InvocationRequestEvent event) throws Exception {
         var bytes = new ByteArrayOutputStream();
         var nativeOut = new com.threerings.io.w(bytes);
-        nativeOut.bf(new ForwardEventRequest(event));
+        nativeOut.bi(new ForwardEventRequest(event));
         nativeOut.flush();
         return (SessionDecoder.Invocation)
                 new HandshakeCodec().sessionRequest(bytes.toByteArray()).event();
@@ -167,7 +167,7 @@ public final class CraftCompatibility {
     }
 
     private static boolean success(com.threerings.presents.dobj.InvocationResponseEvent event) {
-        var args = event.yh();
+        var args = event.yv();
         return args == null || args.length == 0 || !(args[0] instanceof String);
     }
 }

@@ -145,7 +145,7 @@ final class GuildHandler {
             if (a.isEmpty() || !(a.getLast() instanceof SessionDecoder.Listener listener))
                 throw new SessionDecoder.Rejected("Invalid guild listener");
             int method = request.method();
-            boolean result = method == 9 || method == 12 || method == 14 || method == 20;
+            boolean result = method == 9 || method == 12 || method == 14;
             if (!listener.type()
                     .equals(org.tortodrone.core.WireTypes.LISTENER_PREFIX
                             + (result ? "ResultMarshaller" : "ConfirmMarshaller")))

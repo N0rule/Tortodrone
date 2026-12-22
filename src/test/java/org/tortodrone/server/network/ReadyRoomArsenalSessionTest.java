@@ -148,7 +148,7 @@ public final class ReadyRoomArsenalSessionTest {
                         "Ready Room arsenal equip restores the shield");
                 // Named loadouts: save, apply and remove the staging kit.
                 alice.world.invocation(new SessionDecoder.Invocation(
-                        SessionCodec.INVOCATION_OID, SessionCodec.ITEM_SERVICE, 10, List.of("Room set", confirm((short)
+                        SessionCodec.INVOCATION_OID, SessionCodec.ITEM_SERVICE, 11, List.of("Room set", confirm((short)
                                 33))));
                 response(alice, (short) 33, (byte) 1, null);
                 check(

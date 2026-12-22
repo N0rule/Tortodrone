@@ -43,6 +43,7 @@ public final class RecipeCompatibility {
             var scenes = new SceneRegistry(SceneCatalog.load(Path.of("content/maps")));
             scenes.town(
                     org.tortodrone.resources.ContentManager.load(Path.of(".")).town());
+            org.tortodrone.world.SceneRegistry.install(scenes);
             var bytes = new ByteArrayOutputStream();
             bytes.write(HandshakeCodec.response((short) 1, "0123456789abcdef0123456789abcdef"));
             bytes.write(HandshakeCodec.authenticationResponse((short) 2, true, "fixture", "Fixture"));
@@ -66,7 +67,7 @@ public final class RecipeCompatibility {
                         .id();
                 var confirm = new SessionDecoder.Listener(
                         "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 7);
-                var use = new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(id, null, confirm));
+                var use = new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(id, null, confirm));
                 world.townInvocation(use);
                 world.townInvocation(use);
             }
@@ -78,13 +79,13 @@ public final class RecipeCompatibility {
             PlayerObject player = null;
             int added = 0;
             while (in.available() > 0) {
-                Object message = in.qe();
+                Object message = in.qt();
                 if (message instanceof DEvent) throw new AssertionError("Raw DEvent lacks EventNotification envelope");
-                if (message instanceof ObjectResponse response && response.yk() instanceof PlayerObject p) player = p;
-                if (message instanceof EventNotification notice && notice.yj().xH() == 1001 && player != null) {
-                    var event = notice.yj();
+                if (message instanceof ObjectResponse response && response.yC() instanceof PlayerObject p) player = p;
+                if (message instanceof EventNotification notice && notice.yB().xZ() == 1001 && player != null) {
+                    var event = notice.yB();
                     if (event instanceof CompoundEvent compound) {
-                        for (var child : compound.xE()) child.b(player);
+                        for (var child : compound.xW()) child.b(player);
                     } else if (event instanceof EntryAddedEvent<?> entry
                             && entry.getName().equals("recipes")) {
                         if (player.recipes.size() != 0 || !entry.b(player))

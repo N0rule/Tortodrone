@@ -73,7 +73,7 @@ public final class UpgradeSessionTest {
                 world.entered();
                 var listener = new SessionDecoder.Listener(
                         "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 12);
-                var use = new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(ids.getFirst(), null, listener));
+                var use = new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(ids.getFirst(), null, listener));
                 check(world.townInvocation(use), "native use dispatched");
                 var active = db.worldProfile(account, 1, 1);
                 check(SlotUpgrades.weapons(active) == 3, "native use unlocks exactly one slot");
@@ -98,7 +98,7 @@ public final class UpgradeSessionTest {
                 for (int i = 0; i < 6; i++) {
                     check(
                             world.townInvocation(new SessionDecoder.Invocation(
-                                    3, 9, 14, Arrays.asList(coin.get(i), null, listener))),
+                                    3, 9, 15, Arrays.asList(coin.get(i), null, listener))),
                             "coin bonus use dispatched");
                     check(
                             SlotUpgrades.pvpTokenBonus(db.worldProfile(account, 1, 1)) == i + 1,
@@ -106,18 +106,18 @@ public final class UpgradeSessionTest {
                 }
                 var atCap = db.worldProfile(account, 1, 1);
                 world.townInvocation(
-                        new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(coin.get(6), null, listener)));
+                        new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(coin.get(6), null, listener)));
                 check(
                         db.worldProfile(account, 1, 1).equals(atCap) && SlotUpgrades.pvpTokenBonus(atCap) == 6,
                         "seventh coin bonus is refused at the stock cap");
                 check(
                         world.townInvocation(new SessionDecoder.Invocation(
-                                3, 9, 14, Arrays.asList(heat.getFirst(), null, listener))),
+                                3, 9, 15, Arrays.asList(heat.getFirst(), null, listener))),
                         "heat bonus use dispatched");
                 var heated = db.worldProfile(account, 1, 1);
                 check(SlotUpgrades.heatBonusActive(heated), "heat bonus is active");
                 world.townInvocation(
-                        new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(heat.get(1), null, listener)));
+                        new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(heat.get(1), null, listener)));
                 check(db.worldProfile(account, 1, 1).equals(heated), "second heat bonus cannot run concurrently");
                 check(
                         world.townInvocation(new SessionDecoder.Invocation(

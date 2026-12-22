@@ -56,7 +56,7 @@ public final class SitSessionTest {
                     world.emote(new SessionDecoder.Invocation(
                             sceneOid,
                             6,
-                            3,
+                            4,
                             Arrays.asList(
                                     "Sit",
                                     null,
@@ -93,7 +93,7 @@ public final class SitSessionTest {
         return new SessionDecoder.Invocation(
                 oid,
                 6,
-                3,
+                4,
                 Arrays.asList(
                         emote,
                         null,

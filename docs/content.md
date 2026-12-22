@@ -1242,7 +1242,7 @@ have supported limitations, even apart from estimated odds.
 | Lucky Prize Box | March 2024 announcement: keyless, unbound; category probabilities | Enabled historical pool, including native furniture rewards |
 | Forge Prize Boxes | Native keyless; community pool/quantity/odds research incomplete | Six tiers enabled with explicit estimated quantities/correlations; official pool remains incomplete |
 | Surprise Boxes | Historical announcements describe another box, Confetti and independent Stately Cap chance | Indexed editions retain archived nested boxes and extra rolls; rewarded boxes stay unopened |
-| Gift Box | Existing player-wrapped contents, separate native method 13 | Existing wrapping/unwrapping preserved |
+| Gift Box | Existing player-wrapped contents, separate native method 14 | Existing wrapping/unwrapping preserved |
 | Shadow Key | Native `SHADOW_KEY`, distinct from `LOCKBOX_KEY` and `SLIME_KEY` | Never accepted as an opening key |
 
 Silver and Slime Keys are ordinary authoritative inventory items, regardless of
@@ -1255,7 +1255,7 @@ option `-1` and do not consume either key even when both are present.
 
 ### Native protocol and evidence
 
-The installed client uses `ItemMarshaller.b(long, int, A.c)`, method **12**, on the
+The installed client uses `ItemMarshaller.b(long, int, A.c)`, method **13**, on the
 existing Item service **9**, invocation object **3**. Arguments are
 `[Long boxInstanceId, Integer keyOption, ResultMarshaller listener]`:
 
@@ -1267,8 +1267,8 @@ existing Item service **9**, invocation object **3**. Arguments are
 the native menu shows a missing-key label instead of the corresponding unlock
 action. Cancel completes locally, without sending an opening invocation. Forged
 options and foreign, stale or absent inventory instances fail server validation.
-Method 14 remains ordinary item Use and recipe/harness dispatch; method 13 remains
-Gift Box unwrap. GM Spawn All uses native method 11 and enumerates reachable
+Method 15 remains ordinary item Use and recipe/harness dispatch; method 14 remains
+Gift Box unwrap. GM Spawn All uses native method 12 and enumerates reachable
 reward alternatives without consuming the source box or keys; stored GM permission,
 revision and capacity are checked in the same write. Method 6 returns the installed
 stock spawn-table reference to the native calculator (246 of 250 box bindings have
@@ -1285,7 +1285,7 @@ has its own ID. Stock `item.client.H` passes that multiset to the animated
 Failure uses native method `0` and a reason string; the stock window exits its
 waiting state. There is no client-supplied reward or random seed.
 
-The Dark Harvest Complete opening establishes the shared presentation: method 12
+The Dark Harvest Complete opening establishes the shared presentation: method 13
 with option `-1`, `itemAcquireDelay=7500` before inventory changes, actor activity
 `265` with a list containing the box config followed by distinct reward configs,
 then `itemAcquireDelay=0` before the successful reward-ID multiset callback.

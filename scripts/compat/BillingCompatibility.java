@@ -40,12 +40,12 @@ public final class BillingCompatibility {
         Harness.append(bytes, codec.invocationFailure(1001, (short) 7, "Billing disabled"));
         Harness.append(bytes, codec.townResult(1001, (short) 8, -1, null));
         var in = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.qe();
-        in.qe();
-        var failure = (InvocationResponseEvent) ((EventNotification) in.qe()).yj();
-        var result = (InvocationResponseEvent) ((EventNotification) in.qe()).yj();
-        if (!Arrays.equals(failure.yd(), new Object[] {"~Billing disabled"})
-                || !Arrays.equals(result.yd(), new Object[] {-1})
+        in.qt();
+        in.qt();
+        var failure = (InvocationResponseEvent) ((EventNotification) in.qt()).yB();
+        var result = (InvocationResponseEvent) ((EventNotification) in.qt()).yB();
+        if (!Arrays.equals(failure.yv(), new Object[] {"~Billing disabled"})
+                || !Arrays.equals(result.yv(), new Object[] {-1})
                 || in.available() != 0) throw new AssertionError("Native refusal layout differs");
         if (com.threerings.projectx.billing.data.BillingResponseCode.ERROR.getCode() != -1)
             throw new AssertionError("Native error code changed");
@@ -72,7 +72,7 @@ public final class BillingCompatibility {
                 throw new AssertionError("Native argument differs: " + method + "/" + i);
         var bytes = new ByteArrayOutputStream();
         var out = new com.threerings.io.w(bytes);
-        out.bf(new ForwardEventRequest(
+        out.bi(new ForwardEventRequest(
                 new InvocationRequestEvent(3, SessionCodec.BILLING_SERVICE, m.method, m.arguments)));
         out.flush();
         var decoded = (SessionDecoder.Invocation)

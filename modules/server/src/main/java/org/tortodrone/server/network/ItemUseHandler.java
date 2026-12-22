@@ -9,7 +9,7 @@ import org.tortodrone.core.character.Confetti;
 import org.tortodrone.protocol.SessionCodec;
 import org.tortodrone.protocol.SessionDecoder;
 
-/** Native scene item use (ItemMarshaller 14) for one connection.
+/** Native scene item use (ItemMarshaller 15) for one connection.
  *
  * <p>Confetti and animated items, persistent owned items and temporary scene pickups each
  * charge through the town store and apply on the scene, then publish. Receipts make a
@@ -33,7 +33,7 @@ final class ItemUseHandler {
         synchronized (session) {
             if (request.oid() != SessionCodec.INVOCATION_OID
                     || request.service() != SessionCodec.ITEM_SERVICE
-                    || request.method() != 14) return false;
+                    || request.method() != 15) return false;
             if (args.size() != 3
                     || !(args.getFirst() instanceof Long id)
                     || !(args.getLast() instanceof SessionDecoder.Listener listener)

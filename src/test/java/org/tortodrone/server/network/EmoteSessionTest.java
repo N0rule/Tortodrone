@@ -192,7 +192,7 @@ public final class EmoteSessionTest {
         return new SessionDecoder.Invocation(
                 oid,
                 6,
-                3,
+                4,
                 Arrays.asList(
                         action,
                         target,

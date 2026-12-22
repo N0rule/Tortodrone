@@ -48,20 +48,20 @@ public final class ExchangeCompatibility {
         Harness.append(bytes, codec.townResult(1002, (short) 5, offer, profile));
         Harness.append(bytes, codec.townResult(1002, (short) 6, null, profile));
         var in = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
-        in.ql();
-        in.ql();
-        var bootstrap = (com.threerings.projectx.data.ProjectXBootstrapData) ((BootstrapNotification) in.ql()).yl();
+        in.qt();
+        in.qt();
+        var bootstrap = (com.threerings.projectx.data.ProjectXBootstrapData) ((BootstrapNotification) in.qt()).yz();
         if (bootstrap.exchangeOid != SessionCodec.EXCHANGE_OID)
             throw new AssertionError("Energy Exchange bootstrap is missing");
-        var exchange = (com.threerings.projectx.exchange.data.ExchangeObject) ((ObjectResponse<?>) in.ql()).yo();
-        if (exchange.exchangeService.xE() != SessionCodec.EXCHANGE_SERVICE
+        var exchange = (com.threerings.projectx.exchange.data.ExchangeObject) ((ObjectResponse<?>) in.qt()).yC();
+        if (exchange.exchangeService.xS() != SessionCodec.EXCHANGE_SERVICE
                 || exchange.lastPrice != 5600
                 || exchange.buyOffers.length != 1
                 || exchange.buyOffers[0].price != 5500
                 || exchange.buyOffers[0].volume != 7
                 || exchange.sellOffers[1].price != 5800) throw new AssertionError("Native order book differs");
-        var changes = (CompoundEvent) ((EventNotification) in.ql()).yn();
-        for (var e : changes.xI()) e.b(exchange);
+        var changes = (CompoundEvent) ((EventNotification) in.qt()).yB();
+        for (var e : changes.xW()) e.b(exchange);
         if (exchange.lastPrice != 5700 || exchange.sellOffers.length != 1 || exchange.sellOffers[0].volume != 2)
             throw new AssertionError("Native order book update differs");
         var own = (List<?>) response(in);
@@ -74,7 +74,7 @@ public final class ExchangeCompatibility {
     }
 
     private static Object response(com.threerings.io.v in) throws Exception {
-        return ((InvocationResponseEvent) ((EventNotification) in.ql()).yn()).yh()[0];
+        return ((InvocationResponseEvent) ((EventNotification) in.qt()).yB()).yv()[0];
     }
 
     private static void verify(com.threerings.coin.data.CoinExOfferInfo offer) {
@@ -85,7 +85,7 @@ public final class ExchangeCompatibility {
     private static void check(int method, List<?> args, String listener) throws Exception {
         var bytes = new ByteArrayOutputStream();
         var out = new com.threerings.io.w(bytes);
-        out.bf(new ForwardEventRequest(captured));
+        out.bi(new ForwardEventRequest(captured));
         out.flush();
         var parsed = (SessionDecoder.Invocation)
                 new HandshakeCodec().sessionRequest(bytes.toByteArray()).event();

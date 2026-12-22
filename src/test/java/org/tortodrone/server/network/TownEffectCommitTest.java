@@ -73,7 +73,7 @@ public final class TownEffectCommitTest {
                                     .findFirst()
                                     .orElseThrow()
                                     .id();
-                            use = new SessionDecoder.Invocation(3, 9, 14, Arrays.asList(id, null, listener));
+                            use = new SessionDecoder.Invocation(3, 9, 15, Arrays.asList(id, null, listener));
                         } else {
                             var result = new SessionDecoder.Listener(
                                     "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 8);

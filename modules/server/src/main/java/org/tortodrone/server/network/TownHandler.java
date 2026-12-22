@@ -195,7 +195,7 @@ final class TownHandler {
             return true;
         }
         // ItemMarshaller 1 is the stock Trash action [itemId, Confirm]; every persistent owned
-        // non-permanent item is deletable, whole. Scene-item Use (method 14) stays separate.
+        // non-permanent item is deletable, whole. Scene-item Use (method 15) stays separate.
         if (global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 1) {
             if (a.size() != 2
                     || !(a.getFirst() instanceof Long id)
@@ -221,16 +221,16 @@ final class TownHandler {
         boolean operation = session.ownsScene(request.oid()) && request.service() >= 100;
         boolean sprite = global && request.service() == SessionCodec.BATTLE_SPRITE_SERVICE;
         boolean hatch = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 7;
-        boolean wrap = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 15;
-        boolean unwrap = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 13;
+        boolean wrap = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 16;
+        boolean unwrap = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 14;
         boolean forge = global && request.service() == SessionCodec.ITEM_SERVICE && request.method() == 8;
-        // The stock inventory's Use action sends method 14 [item, data, confirm].
+        // The stock inventory's Use action sends method 15 [item, data, confirm].
         // Method 1 is deleteItem, and must never learn a recipe as a side effect.
         var profile = session.currentProfile();
         var rules = session.sceneRegistry().town();
         boolean use = global
                 && request.service() == SessionCodec.ITEM_SERVICE
-                && request.method() == 14
+                && request.method() == 15
                 && a.size() == 3
                 && a.get(1) == null;
         boolean learn = use

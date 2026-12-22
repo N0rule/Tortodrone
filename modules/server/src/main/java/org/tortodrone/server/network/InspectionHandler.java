@@ -30,7 +30,7 @@ final class InspectionHandler {
     void inspect(SessionDecoder.Invocation request) throws IOException {
         var args = request.arguments();
         if (request.service() != 6
-                || request.method() != 2
+                || request.method() != 3
                 || args.size() != 2
                 || !(args.get(0) instanceof String target)
                 || !(args.get(1) instanceof SessionDecoder.Listener listener)

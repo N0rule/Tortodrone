@@ -171,7 +171,7 @@ public final class ConfettiSessionTest {
                     world.invocation(new SessionDecoder.Invocation(
                             3,
                             9,
-                            14,
+                            15,
                             Arrays.asList(
                                     id,
                                     null,
@@ -247,7 +247,7 @@ public final class ConfettiSessionTest {
         return new SessionDecoder.Invocation(
                 3,
                 9,
-                14,
+                15,
                 Arrays.asList(
                         id,
                         null,
