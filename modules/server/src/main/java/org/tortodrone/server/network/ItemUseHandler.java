@@ -109,9 +109,18 @@ final class ItemUseHandler {
                 }
                 return true;
             }
+            // Native refuses a scene item use by leaving the knight where they stand and
+            // ANSWERING THE LISTENER SUCCESS: the client disables the Use button before it
+            // sends (item/client/m_0.java) and only the listener re-enables it
+            // (item/client/T.java), so failing would both invent a message and strand the
+            // button. The refusal is logged instead (UseLogic: "Item use refused where the
+            // knight stands."), and only the stated keys are real failures
+            // (e.not_use_busy, e.not_use_location, e.not_use_snow_bucket).
             var spec = session.temporaryItemSpec(id);
-            if (spec != null && session.useTemporaryItem(id, spec)) responder.confirmed(listener.requestId());
-            else responder.failure(listener.requestId(), "That item cannot be used now");
+            if (spec == null || !session.useTemporaryItem(id, spec))
+                session.sessionLog().debug("Scene item use refused where the knight stands; item=" + id);
+            receipts.put(world, receiptId, new Reply(id, null));
+            responder.confirmed(listener.requestId());
             return true;
         }
     }

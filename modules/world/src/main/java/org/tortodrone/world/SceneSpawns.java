@@ -133,6 +133,16 @@ final class SceneSpawns {
             }
             var profile = scene.loot().pickup(award.config());
             if (profile == null) continue;
+            // A native capsule/vial carries a DungeonItemConfig, never an ActorConfig: "Pickup/
+            // Vial/Fire Vial" has no actor of that name (measured against the installed client),
+            // so publishing it as the actor config leaves the client with nothing to resolve.
+            // Retail drops it as Item/Drop with the item, its colorized icon, Party, Scale Large
+            // and Player/Full Inventory (captured wire, session 1cc68d1b), and the same item goes
+            // to the temporary quickbar instead of the owned bag.
+            var item = award.isItem() ? scene.content().items().get(award.item()) : null;
+            var consumable = item != null
+                    && (item.text("kind", "").equals("capsule")
+                            || item.text("kind", "").equals("vial"));
             // A native party pickup (crowns, embers) pays every member, so outside a solo instance
             // each member gets its own claim. One claim still has exactly one claimant.
             boolean party = award.isItem() && "true".equals(profile.getOrDefault("pickup-party", "false"));
@@ -147,6 +157,18 @@ final class SceneSpawns {
                 if (award.isItem()) fields.put("pickup-item", award.item());
                 else if (award.isHeat()) fields.put("pickup-heat", Integer.toString(award.heat()));
                 else if (award.isHeal()) fields.put("pickup-heal", Integer.toString(award.heal()));
+                if (consumable) {
+                    fields.put("config", DROP_ACTOR);
+                    fields.put("config.argument.Item", dropModel(award.item()));
+                    fields.put("config.argument.Party", "boolean|" + party);
+                    fields.put("config.argument.Scale", "string|Large");
+                    fields.put("config.argument.Variant", "string|item");
+                    fields.put("config.argument.Failure Effect", dropModel(DROP_FAILURE_EFFECT));
+                    var texture = dropTexture(item);
+                    if (texture != null) fields.put("config.argument.Texture", "model|" + texture);
+                    fields.put("pickup-transient", "true");
+                    fields.put("failure-effect", DROP_FAILURE_EFFECT);
+                }
                 if (claimant > 0) fields.put("pickup-member", Integer.toString(claimant));
                 var spec = new SceneContent.Spec(fields);
                 scene.spawn(
@@ -161,6 +183,38 @@ final class SceneSpawns {
     }
     /** Native awards sit one pickup radius apart. */
     private static final float LOOT_SPREAD = 0.5f;
+
+    /** Retail's item drop actor and the colorized icon texture it is drawn with. */
+    private static final String DROP_ACTOR = "Item/Drop",
+            DROP_TEXTURE = "2D/File/Colorized (Multiple)/Default",
+            DROP_FAILURE_EFFECT = "Player/Full Inventory",
+            COLORIZATION = "com.threerings.opengl.renderer.config.ColorizationConfig";
+
+    /** {@code Item/Drop}'s Texture argument: the item's own icon file and colorizations. */
+    private static String dropTexture(SceneContent.Spec item) {
+        String file = item.text("icon-file", "");
+        if (file.isEmpty()) return null;
+        var arguments = new TreeMap<String, Object>();
+        arguments.put("File", file);
+        if (item.text("icon-colorizations", "").startsWith("{")) {
+            var icon = item.model("icon-colorizations");
+            if (icon != null && icon.arguments().get("colorizations") instanceof FireCatalog.ListValue list)
+                arguments.put("Colorizations", new FireCatalog.ListValue(COLORIZATION, list.values()));
+        }
+        try {
+            return FireCatalog.modelJson(new StarterCatalog.Model(DROP_TEXTURE, arguments));
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid native item icon", invalid);
+        }
+    }
+    /** One prepared config argument holding a native config reference. */
+    private static String dropModel(String config) {
+        try {
+            return "model|" + FireCatalog.modelJson(new StarterCatalog.Model(config, Map.of()));
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid native item reference", invalid);
+        }
+    }
 
     /** The native actor class every loot pickup is prepared as. */
     static final String PICKUP_NATIVE_TYPE = "com.threerings.projectx.dungeon.data.actor.Pickup";

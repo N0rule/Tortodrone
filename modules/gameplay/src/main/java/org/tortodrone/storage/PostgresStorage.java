@@ -381,7 +381,11 @@ final class PostgresStorage implements StorageEngine {
                 StorageTelemetry.rollback();
                 try {
                     connection.rollback();
-                    if (error instanceof Database.Refused) failed = false;
+                    // Only a driver fault (SQLException) or an unexpected runtime fault is a
+                    // storage failure. A plain IOException from the transaction body is the
+                    // domain refusing the operation (unknown item, policy check): the rollback
+                    // is expected, so counts as a rollback, not a failed database operation.
+                    if (error instanceof IOException) failed = false;
                 } catch (SQLException rollback) {
                     healthy = false;
                     error.addSuppressed(rollback);

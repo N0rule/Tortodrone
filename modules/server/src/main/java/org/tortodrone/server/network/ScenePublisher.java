@@ -117,7 +117,9 @@ final class ScenePublisher {
                 session.publishQuickbar();
                 success = true;
             } catch (IOException failure) {
-                session.sessionLog().debug("Scene pickup refused: " + failure.getMessage());
+                session.sessionLog()
+                        .debug("Scene pickup refused; item=" + pickup.item() + " actor=" + pickup.entityId() + ": "
+                                + failure.getMessage());
             } finally {
                 session.membership().completePickup(pickup.entityId(), success);
             }
