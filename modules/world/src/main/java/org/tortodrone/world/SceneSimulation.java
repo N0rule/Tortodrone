@@ -8,6 +8,7 @@ import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.FloorAdvanceRequest;
 import org.tortodrone.core.world.GearStats;
 import org.tortodrone.core.world.KnightCombat;
+import org.tortodrone.core.world.LootTable;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneCombatEvent;
 import org.tortodrone.core.world.SceneContent;
@@ -200,8 +201,10 @@ public final class SceneSimulation {
                 true,
                 SceneClock.now(),
                 instance.map().monsters());
-        // The floor's shared loot catalogue and depth decide what a kill or a broken box pays.
-        entities.world(instance.map().loot(), instance.map().depth());
+        // The floor's shared loot catalogue and depth decide what a kill or a broken box pays; the
+        // mission's native difficulty scale applies to the crown and heat value ladders.
+        entities.world(
+                instance.map().loot(), instance.map().depth(), LootTable.rewardScale(instance.missionDifficulty()));
         // Tutorial instances refuse every party change, so party rewards have one recipient.
         entities.soloRewards(instance.tutorial() != null);
         weapons = new SceneWeapons(instance.map().collision());

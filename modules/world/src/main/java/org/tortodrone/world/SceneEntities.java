@@ -318,10 +318,12 @@ public final class SceneEntities implements SceneWeapons.Targets {
         callbacks.combatEvent(event);
     }
 
-    /** Resolve shared loot for this floor: the catalogue and the floor's depth. */
-    void world(LootCatalog loot, int depth) {
+    /** Resolve shared loot for this floor: the catalogue, the floor's depth, and the native
+     *  difficulty reward scale this instance's mission applies to {@code modifyForDifficulty} ladders. */
+    void world(LootCatalog loot, int depth, float rewardScale) {
         this.loot = java.util.Objects.requireNonNull(loot);
         this.depth = depth;
+        this.rewardScale = rewardScale;
     }
 
     LootCatalog loot() {
@@ -330,6 +332,10 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     int depth() {
         return depth;
+    }
+
+    float rewardScale() {
+        return rewardScale;
     }
 
     /** Run a shared loot table: one award set, or one per member for a native per-member spawn. */
@@ -408,6 +414,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
     private LootCatalog loot = LootCatalog.empty();
     /** The floor's depth; loot bands and health values resolve at this number. */
     private int depth;
+    /** Native difficulty reward scale for value ladders that opt into {@code modifyForDifficulty}. */
+    private float rewardScale = 1f;
 
     private long generation = 1;
 
@@ -1442,6 +1450,11 @@ public final class SceneEntities implements SceneWeapons.Targets {
     public void sweep(
             StarterCatalog.Model region, float x, float y, float rotation, int stamp, int owner, Set<Integer> hit) {
         damageSystem.damage(region, x, y, rotation, stamp, owner, null, hit);
+    }
+
+    @Override
+    public void damageTarget(StarterCatalog.Model region, int target, int stamp, int owner) {
+        damageSystem.damageTarget(region, target, stamp, owner);
     }
 
     @Override

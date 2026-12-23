@@ -102,6 +102,7 @@ public record LootTable(String name, LootTable.Node root) {
             float mean,
             float dev,
             int offset,
+            boolean difficulty,
             List<ValueStep> steps,
             String detail) {
         public Node {
@@ -156,11 +157,11 @@ public record LootTable(String name, LootTable.Node root) {
 
         public static Node weighted(List<Node> children, List<Float> weights) {
             return new Node(
-                    Shape.WEIGHTED, children, weights, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
+                    Shape.WEIGHTED, children, weights, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, false, null, "");
         }
 
         public static Node of(Shape shape, List<Node> children) {
-            return new Node(shape, children, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
+            return new Node(shape, children, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, false, null, "");
         }
 
         public static Node optional(float chance, Node child) {
@@ -181,37 +182,68 @@ public record LootTable(String name, LootTable.Node root) {
                     0,
                     0,
                     0,
+                    false,
                     null,
                     "");
         }
 
         public static Node depth(List<DepthBand> bands, float bottom, float top) {
-            return new Node(Shape.DEPTH, null, null, 0, bands, null, bottom, top, "", 0, "", "", 0, 0, 0, 0, null, "");
+            return new Node(
+                    Shape.DEPTH, null, null, 0, bands, null, bottom, top, "", 0, "", "", 0, 0, 0, 0, false, null, "");
         }
 
         public static Node table(String name, int count) {
-            return new Node(Shape.TABLE, null, null, 0, null, null, 0, 0, name, count, "", "", 0, 0, 0, 0, null, "");
+            return new Node(
+                    Shape.TABLE, null, null, 0, null, null, 0, 0, name, count, "", "", 0, 0, 0, 0, false, null, "");
         }
 
         public static Node item(String item, String config) {
-            return new Node(Shape.ITEM, null, null, 0, null, null, 0, 0, "", 0, item, config, 0, 0, 0, 0, null, "");
+            return new Node(
+                    Shape.ITEM, null, null, 0, null, null, 0, 0, "", 0, item, config, 0, 0, 0, 0, false, null, "");
         }
 
         public static Node heal(String config, int amount) {
-            return new Node(Shape.HEAL, null, null, 0, null, null, 0, 0, "", 0, "", config, amount, 0, 0, 0, null, "");
+            return new Node(
+                    Shape.HEAL, null, null, 0, null, null, 0, 0, "", 0, "", config, amount, 0, 0, 0, false, null, "");
         }
 
         public static Node value(
-                Shape shape, List<Band> values, float mean, float dev, int offset, List<ValueStep> steps) {
-            return new Node(shape, null, null, 0, null, values, 0, 0, "", 0, "", "", 0, mean, dev, offset, steps, "");
+                Shape shape,
+                List<Band> values,
+                float mean,
+                float dev,
+                int offset,
+                boolean difficulty,
+                List<ValueStep> steps) {
+            return new Node(
+                    shape,
+                    null,
+                    null,
+                    0,
+                    null,
+                    values,
+                    0,
+                    0,
+                    "",
+                    0,
+                    "",
+                    "",
+                    0,
+                    mean,
+                    dev,
+                    offset,
+                    difficulty,
+                    steps,
+                    "");
         }
 
         public static Node empty(Shape shape) {
-            return new Node(shape, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
+            return new Node(shape, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, false, null, "");
         }
 
         public static Node refused(String detail) {
-            return new Node(Shape.REFUSED, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, detail);
+            return new Node(
+                    Shape.REFUSED, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, false, null, detail);
         }
 
         private static void plain(String text, String what) {
@@ -259,13 +291,30 @@ public record LootTable(String name, LootTable.Node root) {
         }
     }
 
-    /** Resolution input: the scene depth and the tables this catalogue can reference. */
-    public record Context(int depth, RandomGenerator random, java.util.function.Function<String, LootTable> tables) {
+    /** Resolution input: the scene depth, the tables this catalogue can reference, and the native
+     *  difficulty reward scale that {@code modifyForDifficulty} value ladders apply. */
+    public record Context(
+            int depth,
+            RandomGenerator random,
+            java.util.function.Function<String, LootTable> tables,
+            float rewardScale) {
         public Context {
             if (depth < 0 || depth > 1000) throw new IllegalArgumentException("Invalid scene depth");
+            if (!Float.isFinite(rewardScale) || rewardScale <= 0)
+                throw new IllegalArgumentException("Invalid loot reward scale");
             Objects.requireNonNull(random);
             Objects.requireNonNull(tables);
         }
+    }
+
+    /** The native {@code DungeonCodes.Difficulty.rewardScale} by wire ordinal: Easy, Medium, Hard.
+     *  The stock client defaults to Easy, so an unselected mission pays 80% of the authored bounds. */
+    public static float rewardScale(int difficulty) {
+        return switch (difficulty) {
+            case 0 -> .8f;
+            case 2 -> 1.25f;
+            default -> 1f;
+        };
     }
 
     private static float total(List<Float> weights) {
@@ -369,8 +418,10 @@ public record LootTable(String name, LootTable.Node root) {
             case REFUSED -> {}
         }
     }
-    /** {@code ValueDepthListEntry.b}: interpolate the band bounds toward the next band, draw a
-     *  gaussian at the authored mean/dev of the spread, clamp, then apply the value offset. */
+    /** {@code ValueDepthListEntry.b}: interpolate the band bounds toward the next band, scale each
+     *  bound by the native difficulty reward scale when the table opts in, draw a gaussian at the
+     *  authored mean/dev of the spread, clamp with the native truncating cast, then apply the value
+     *  offset. */
     private static int value(Node node, Context context) {
         var bands = node.values();
         float min = 0, max = 0;
@@ -385,9 +436,13 @@ public record LootTable(String name, LootTable.Node root) {
             max += portion * (bands.get(i + 1).max() - max);
             break;
         }
+        if (node.difficulty()) {
+            min *= context.rewardScale();
+            max *= context.rewardScale();
+        }
         float spread = max - min;
         int value = Math.round((float) context.random().nextGaussian(spread * node.mean() + min, spread * node.dev()));
-        value = Math.max(Math.round(min), Math.min(Math.round(max), value));
+        value = Math.max((int) min, Math.min((int) max, value));
         return value + node.offset();
     }
 

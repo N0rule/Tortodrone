@@ -58,6 +58,25 @@ final class DamageSystem {
             int owner,
             Object sourceShape,
             Set<Integer> hitOnce) {
+        damage(region, x, y, rotation, stamp, owner, sourceShape, hitOnce, null);
+    }
+
+    /** Native DungeonActionConfig.DamageTarget: one resolved scene entity takes the damage
+     *  config itself, bypassing region geometry and occlusion. */
+    void damageTarget(StarterCatalog.Model region, int target, int stamp, int owner) {
+        damage(region, 0, 0, 0, stamp, owner, null, null, target);
+    }
+
+    void damage(
+            StarterCatalog.Model region,
+            float x,
+            float y,
+            float rotation,
+            int stamp,
+            int owner,
+            Object sourceShape,
+            Set<Integer> hitOnce,
+            Integer only) {
         Object damage = region.arguments().get("damage"),
                 shape = region.arguments().get("region");
         var source = scene.entity(owner);
@@ -109,7 +128,9 @@ final class DamageSystem {
                 && source.config.name().startsWith("Block/Explosive")
                 && shape instanceof FireCatalog.DataValue blast
                 && blast.type().endsWith("$Default")) expansion = Math.max(expansion, 1f);
-        {
+        // An exact DamageTarget names its actor, so there is no region to test against
+        // knights; the target branch below applies the damage config to that actor alone.
+        if (only == null) {
             float c = (float) Math.cos(rotation), s = (float) Math.sin(rotation);
             for (var player : scene.occupants()) {
                 float dx = player.x() - x, dy = player.y() - y;
@@ -151,6 +172,7 @@ final class DamageSystem {
         }
         for (var e : List.copyOf(scene.entityValues())) {
             if (e.destroyed != Integer.MAX_VALUE) continue;
+            if (only != null && e.id != only) continue;
             // Native BlockLogic.wasDamaged returns false without a damageAction. A
             // global music block has no physical body or damage reaction to evaluate.
             if (e.kind.equals("Block")
@@ -159,14 +181,15 @@ final class DamageSystem {
                     && e.spec.text("damage-action", "").isEmpty()) continue;
             float dx = e.x - x, dy = e.y - y, c = (float) Math.cos(rotation), s = (float) Math.sin(rotation);
             boolean hit;
-            if (defined instanceof FireCatalog.DataValue geometry) {
+            if (only != null) hit = true;
+            else if (defined instanceof FireCatalog.DataValue geometry) {
                 float tx = dx * c + dy * s, ty = -dx * s + dy * c, r = e.spec.number("radius", 0);
                 hit = e.shape == null || geometry.type().endsWith("$Segment")
                         ? SceneShape.intersects(geometry, tx, ty, r + Math.max(0, expansion))
                         : SceneCollision.overlaps(
                                 geometry, x, y, rotation, e.shape, e.x, e.y, e.rotation, Math.max(0, expansion));
             } else hit = e.spec.contains(e.x, e.y, e.rotation, x, y, Math.max(0, expansion));
-            if (!hit || !damageClear(region, x, y, e.x, e.y, owner, e.id)) continue;
+            if (!hit || (only == null && !damageClear(region, x, y, e.x, e.y, owner, e.id))) continue;
             if (hitOnce != null && !hitOnce.add(e.id)) continue;
             if (e.config.name().equals("Bomb/Monster/Oil Slick") && scene.lightsOil(damage)) {
                 scene.lightOil(e, stamp);

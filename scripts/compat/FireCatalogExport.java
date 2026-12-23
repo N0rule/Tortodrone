@@ -671,6 +671,33 @@ public final class FireCatalogExport {
                     List.of(),
                     "");
         }
+        if (action instanceof DungeonActionConfig.DamageTarget damage) {
+            // Native status expiries damage their activator through DungeonActionConfig.DamageTarget
+            // (TargetConfig$Activator plus one retained DamageConfig): no region, no occlusion test.
+            // The DamageConfig stays a raw reference (a DepthScale resolves through the content
+            // scales), matching the prepared status catalog's depth-independent damage.
+            var data = new TreeMap<String, Object>();
+            data.put("damage", argumentValue(damage.damage));
+            return new Action(
+                    Kind.DAMAGE_TARGET,
+                    new StarterCatalog.Model("DamageTarget", data),
+                    null,
+                    target(damage.target),
+                    "",
+                    "",
+                    0,
+                    0,
+                    0,
+                    0,
+                    true,
+                    0,
+                    0,
+                    0,
+                    0,
+                    false,
+                    List.of(),
+                    "");
+        }
         if (action instanceof DungeonActionConfig.DamageRegionFromPoint damage) {
             var data = new TreeMap<String, Object>();
             data.put("damage", resolvedDamage(manager, damage.damage));

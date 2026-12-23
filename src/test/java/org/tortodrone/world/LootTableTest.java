@@ -47,6 +47,8 @@ public final class LootTableTest {
         tableRepeatsItsCount();
         crownsSpendTheValueLadder();
         heatDrawsItsBand();
+        difficultyScalesValueBounds();
+        valueBoundsUseTheNativeTruncatingClamp();
         refusedShapesResolveNothing();
         bundledFloorPays();
         System.out.println("PASS: every shared loot shape resolves deterministically; monsters and the green"
@@ -63,7 +65,12 @@ public final class LootTableTest {
 
     private static LootTable.Context context(int depth, double... rolls) {
         var random = new Queue(rolls);
-        return new LootTable.Context(depth, random, name -> null);
+        return new LootTable.Context(depth, random, name -> null, 1f);
+    }
+
+    private static LootTable.Context scaledContext(int depth, float rewardScale, double... rolls) {
+        var random = new Queue(rolls);
+        return new LootTable.Context(depth, random, name -> null, rewardScale);
     }
 
     /** A recorded RandomGenerator so every draw is exact. */
@@ -146,7 +153,7 @@ public final class LootTableTest {
         var tables = new HashMap<String, LootTable>();
         tables.put("leaf", new LootTable("leaf", item("leaf")));
         var table = new LootTable("root", LootTable.Node.table("leaf", 3));
-        var context = new LootTable.Context(0, new Queue(), tables::get);
+        var context = new LootTable.Context(0, new Queue(), tables::get, 1f);
         check(table.resolve(context).size() == 3, "a table node repeats its count");
     }
 
@@ -159,6 +166,7 @@ public final class LootTableTest {
                         0.35f,
                         0.25f,
                         -1,
+                        false,
                         List.of(
                                 new LootTable.ValueStep(1, "copper", "copper"),
                                 new LootTable.ValueStep(5, "silver", "silver"))));
@@ -179,12 +187,51 @@ public final class LootTableTest {
                         0.35f,
                         0.25f,
                         -1,
+                        false,
                         List.of(new LootTable.ValueStep(1, "ember", "ember"))));
         var awards = table.resolve(context(0, -1, 5));
         // The band draws 5, the table's offset takes one, and the ladder spends four Ember 1s.
         check(
                 awards.size() == 4 && awards.stream().allMatch(award -> award.heat() == 1),
                 "heat draws the band, applies its offset and spends the ladder: " + awards);
+    }
+
+    private static void difficultyScalesValueBounds() {
+        check(
+                LootTable.rewardScale(0) == .8f && LootTable.rewardScale(1) == 1f && LootTable.rewardScale(2) == 1.25f,
+                "the native Easy/Medium/Hard reward scales are 0.8/1/1.25");
+        var ladder = List.of(new LootTable.Band(0, 10, 20));
+        var steps = List.of(new LootTable.ValueStep(1, "copper", "copper"));
+        var table =
+                new LootTable("crowns", LootTable.Node.value(LootTable.Shape.CROWNS, ladder, .35f, 0f, 0, true, steps));
+        // A draw past the authored maximum clamps to the truncated, scaled bound.
+        check(
+                table.resolve(scaledContext(0, .8f, -1, 100)).size() == 16,
+                "Easy scales the authored bound to 16 crowns");
+        check(
+                table.resolve(scaledContext(0, 1.25f, -1, 100)).size() == 25,
+                "Hard scales the authored bound to 25 crowns");
+        var unscaled = new LootTable(
+                "hearts", LootTable.Node.value(LootTable.Shape.HEARTS, ladder, .35f, 0f, 0, false, steps));
+        check(
+                unscaled.resolve(scaledContext(0, .8f, -1, 100)).size() == 20,
+                "a ladder without modifyForDifficulty keeps its authored bounds");
+    }
+
+    private static void valueBoundsUseTheNativeTruncatingClamp() {
+        var table = new LootTable(
+                "crowns",
+                LootTable.Node.value(
+                        LootTable.Shape.CROWNS,
+                        List.of(new LootTable.Band(0, 1.66f, 40.22f)),
+                        .35f,
+                        .25f,
+                        0,
+                        false,
+                        List.of(new LootTable.ValueStep(1, "copper", "copper"))));
+        var awards = table.resolve(context(0, -1, 0));
+        // The native clamp casts the bounds, so a fractional minimum floors to one, not two.
+        check(awards.size() == 1, "a fractional band minimum clamps with the native cast: " + awards);
     }
 
     private static void refusedShapesResolveNothing() {
@@ -217,7 +264,7 @@ public final class LootTableTest {
         String shrubConfig = "Dynamic/Breakable Objects/Sky Islands, Day/Shrub 1";
         var shrub = loot.block(shrubConfig);
         check(shrub != null && loot.blockPerMember(shrubConfig), "a shrub resolves its per-member breakable table");
-        var shrubAwards = shrub.resolve(new LootTable.Context(0, new Queue(0.9), loot::table));
+        var shrubAwards = shrub.resolve(new LootTable.Context(0, new Queue(0.9), loot::table, 1f));
         check(
                 shrubAwards.size() == 1
                         && shrubAwards.getFirst().isHeal()
@@ -245,7 +292,7 @@ public final class LootTableTest {
         var map = content.scenes().scene(337);
         var terrain = SceneWeaponsTest.openTerrain();
         var entities = new SceneEntities(map.content(), terrain);
-        entities.world(map.loot(), map.depth());
+        entities.world(map.loot(), map.depth(), 1f);
         var boxFields = new TreeMap<String, String>();
         boxFields.put("config", "Block/Treasure");
         boxFields.put("kind", "Block");
@@ -331,6 +378,6 @@ public final class LootTableTest {
     }
 
     private static LootTable.Context lootContext(org.tortodrone.core.world.LootCatalog loot) {
-        return new LootTable.Context(0, new Queue(-1, -1), loot::table);
+        return new LootTable.Context(0, new Queue(-1, -1), loot::table, 1f);
     }
 }

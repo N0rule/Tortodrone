@@ -46,7 +46,7 @@ public final class FloorDepthTest {
         var map = content.scenes().scene(320);
         var terrain = SceneWeaponsTest.openTerrain();
         var entities = new SceneEntities(map.content(), terrain);
-        entities.world(map.loot(), map.depth());
+        entities.world(map.loot(), map.depth(), 1f);
         check(entities.depth() == 15, "the scene instance carries its floor's depth: " + entities.depth());
 
         // HeartDrops.value(depth) follows the floor: the tutorial band at depth 0 is a single
@@ -72,7 +72,7 @@ public final class FloorDepthTest {
                 new Random(7),
                 true,
                 SceneClock.now() + 1000);
-        entities.world(map.loot(), depth);
+        entities.world(map.loot(), depth, 1f);
         return new HeartDrops(entities).value(depth);
     }
 }

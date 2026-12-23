@@ -104,7 +104,7 @@ public final class MonsterLootSizeTest {
                 true,
                 1000,
                 catalog);
-        world.world(loot, 0);
+        world.world(loot, 0, 1f);
         return world;
     }
 

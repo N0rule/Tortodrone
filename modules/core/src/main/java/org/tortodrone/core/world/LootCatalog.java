@@ -279,7 +279,7 @@ public final class LootCatalog {
             }
             case "crowns", "heat", "hearts" -> {
                 var ladder = Yaml.map(value, where + " " + shape);
-                Yaml.fields(ladder, where + " " + shape, "bands", "mean", "dev", "offset", "steps");
+                Yaml.fields(ladder, where + " " + shape, "bands", "mean", "dev", "offset", "steps", "difficulty");
                 var bands = new ArrayList<LootTable.Band>();
                 for (Object item : Yaml.list(ladder.get("bands"), where + " " + shape + " bands")) {
                     var band = Yaml.map(item, where + " " + shape + " band");
@@ -308,6 +308,7 @@ public final class LootCatalog {
                         Yaml.decimal(ladder.getOrDefault("mean", 0.35), where + " mean"),
                         Yaml.decimal(ladder.getOrDefault("dev", 0.25), where + " dev"),
                         Yaml.integer(ladder.getOrDefault("offset", 0), where + " offset"),
+                        Yaml.flag(ladder.getOrDefault("difficulty", false), where + " difficulty"),
                         steps);
             }
             case "nothing" -> LootTable.Node.empty(LootTable.Shape.NOTHING);

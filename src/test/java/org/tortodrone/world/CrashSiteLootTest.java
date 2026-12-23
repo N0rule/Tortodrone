@@ -58,7 +58,7 @@ public final class CrashSiteLootTest {
                 new SceneContent(
                         List.of(new SceneContent.Entry("giant", 0, 0, 0, new SceneContent.Spec(giant))), Map.of()),
                 terrain);
-        entities.world(map.loot(), map.depth());
+        entities.world(map.loot(), map.depth(), 1f);
         entities.soloRewards(solo);
         var weapons = new SceneWeapons(terrain);
         weapons.targets(entities);

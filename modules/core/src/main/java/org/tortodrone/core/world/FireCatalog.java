@@ -24,6 +24,7 @@ public final class FireCatalog {
         FIRE_EFFECT,
         EMIT_PROJECTILE,
         DAMAGE_REGION,
+        DAMAGE_TARGET,
         SWEEP_DAMAGE,
         IMPULSE_REGION,
         DESTROY_SOURCE,

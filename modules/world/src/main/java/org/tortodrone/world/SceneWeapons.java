@@ -52,6 +52,11 @@ public final class SceneWeapons {
             damage(region, x, y, rotation, stamp, owner);
         }
 
+        /** Native DungeonActionConfig.DamageTarget: the resolved target takes the damage
+         *  config directly, with no region geometry or occlusion test. */
+        default void damageTarget(
+                org.tortodrone.core.character.StarterCatalog.Model region, int target, int stamp, int owner) {}
+
         default void sweep(
                 org.tortodrone.core.character.StarterCatalog.Model region,
                 float x,
@@ -517,6 +522,13 @@ public final class SceneWeapons {
                         source.ownerId,
                         source.shape);
             }
+            return true;
+        }
+        if (action.kind() == FireCatalog.Kind.DAMAGE_TARGET) {
+            // Native DungeonActionConfig.DamageTarget resolves TargetConfig against the
+            // action's activator; a status expiry fires from the entity carrying it.
+            if (targets == null) return false;
+            targets.damageTarget(source.region(action), source.actorId, stamp, source.ownerId);
             return true;
         }
         if (action.kind() == FireCatalog.Kind.SWEEP_DAMAGE) {

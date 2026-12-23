@@ -87,8 +87,8 @@ final class SceneSpawns {
     boolean loot(String table, float x, float y, float rotation, int stamp, boolean perMember) {
         var shared = scene.loot().table(table);
         if (shared == null) return false;
-        var resolved = shared.resolve(
-                new org.tortodrone.core.world.LootTable.Context(scene.depth(), scene.random(), scene.loot()::table));
+        var resolved = shared.resolve(new org.tortodrone.core.world.LootTable.Context(
+                scene.depth(), scene.random(), scene.loot()::table, scene.rewardScale()));
         if (resolved.isEmpty()) return false;
         boolean created = false;
         if (perMember) {
@@ -108,7 +108,7 @@ final class SceneSpawns {
         boolean perMember = scene.loot().blockPerMember(block.config.name());
         for (int member : perMember ? activeMembers() : List.of(0)) {
             var resolved = table.resolve(new org.tortodrone.core.world.LootTable.Context(
-                    scene.depth(), scene.random(), scene.loot()::table));
+                    scene.depth(), scene.random(), scene.loot()::table, scene.rewardScale()));
             awards(resolved, x, y, block.rotation, stamp, member);
         }
     }
