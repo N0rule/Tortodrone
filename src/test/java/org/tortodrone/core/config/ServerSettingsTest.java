@@ -61,11 +61,31 @@ public final class ServerSettingsTest {
             check(
                     ServerSettings.read(yamlWelcome).welcomeMessage().isEmpty(),
                     "empty YAML welcome message disables the notice");
+            Files.writeString(yamlWelcome, "login-focus-icon: ui/minimap/sprite.png\n");
+            check(
+                    ServerSettings.read(yamlWelcome).loginFocusIcon().equals("ui/minimap/sprite.png"),
+                    "the Uplink row icon uses the same YAML settings file");
             Files.writeString(file, "content-packs=vanilla,addon\nlegacy-content=disabled\n");
             check(
                     ServerSettings.load(file).contentPacks().equals("vanilla,addon")
                             && ServerSettings.load(file).legacyContent().equals("disabled"),
                     "content selection uses the same settings file");
+            check(
+                    ServerSettings.load(file).loginFocusIcon().equals(ServerSettings.DEFAULT_LOGIN_FOCUS_ICON),
+                    "bundled settings include the stock Uplink row icon");
+            Files.writeString(file, "login-focus-icon=ui/minimap/treasure.png\n");
+            check(
+                    ServerSettings.load(file).loginFocusIcon().equals("ui/minimap/treasure.png"),
+                    "the Uplink row icon is configurable");
+            Files.writeString(file, "login-focus-icon=\n");
+            check(ServerSettings.load(file).loginFocusIcon().isEmpty(), "an empty icon hides the slot");
+            Files.writeString(file, "login-focus-icon=ui/minimap/quest.png\n");
+            try {
+                ServerSettings.load(file);
+                throw new AssertionError("Unknown Uplink artwork accepted");
+            } catch (IOException expected) {
+                check(expected.getMessage().startsWith("login-focus-icon"), "clear icon error");
+            }
             Files.writeString(file, "legacy-content=invalid\n");
             try {
                 ServerSettings.load(file);

@@ -54,6 +54,7 @@ final class WorldSession implements AutoCloseable {
     private final SceneRegistry scenes;
     private final WeaponCatalog weapons;
     private final String welcomeMessage;
+    private final String loginFocusIcon;
 
     @FunctionalInterface
     interface RoleSource {
@@ -458,6 +459,32 @@ final class WorldSession implements AutoCloseable {
             SceneRegistry scenes,
             RoleSource roles,
             String welcomeMessage) {
+        this(
+                socket,
+                characters,
+                output,
+                codec,
+                oid,
+                revision,
+                log,
+                scenes,
+                roles,
+                welcomeMessage,
+                org.tortodrone.core.config.ServerSettings.DEFAULT_LOGIN_FOCUS_ICON);
+    }
+
+    WorldSession(
+            Socket socket,
+            CharacterStore characters,
+            SessionOutput output,
+            SessionCodec codec,
+            int oid,
+            long revision,
+            SessionLog log,
+            SceneRegistry scenes,
+            RoleSource roles,
+            String welcomeMessage,
+            String loginFocusIcon) {
         this.socket = socket;
         this.characters = characters;
         this.oid = oid;
@@ -466,6 +493,7 @@ final class WorldSession implements AutoCloseable {
         authRevision = revision;
         this.log = log;
         this.welcomeMessage = welcomeMessage == null ? "" : welcomeMessage;
+        this.loginFocusIcon = loginFocusIcon == null ? "" : loginFocusIcon;
         diagnostics = new ClientDiagnostics(log, oid, characters.accountId(), characters.username());
         this.scenes = scenes;
         this.weapons = scenes.weapons();
@@ -728,6 +756,10 @@ final class WorldSession implements AutoCloseable {
 
     String welcomeMessage() {
         return welcomeMessage;
+    }
+
+    String loginFocusIcon() {
+        return loginFocusIcon;
     }
 
     OpeningMission deliveredComlink() {

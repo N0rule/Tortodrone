@@ -132,7 +132,8 @@ public final class AdminHandler implements HttpHandler {
                     "Password contains control characters",
                     "welcome-message must be at most 256 characters",
                     "welcome-message must not contain control characters",
-                    "welcome-message must not contain invalid text" -> message;
+                    "welcome-message must not contain invalid text",
+                    "login-focus-icon must be a stock client icon or empty" -> message;
             case "e.existing_accessory" ->
                 "An accessory already occupies that location. Remove attached accessories before adding a replacement.";
             case "e.cant_use_accessory" -> "This accessory is not compatible with the selected equipment.";

@@ -139,6 +139,7 @@ final class ServerSettingsReader {
                 legacy,
                 startupMap(settings),
                 welcomeMessage(settings),
+                loginFocusIcon(settings),
                 org.tortodrone.core.config.WebSettings.read(settings, newsPort),
                 storage(settings, ingested.configured(), environment),
                 simulation(settings));
@@ -230,6 +231,19 @@ final class ServerSettingsReader {
 
     public static String startupMap(Path file) throws IOException {
         return startupMap(properties(file));
+    }
+
+    private static String loginFocusIcon(Properties settings) throws IOException {
+        return loginFocusIcon(value(settings, "login-focus-icon"));
+    }
+
+    /** Validate a configured Uplink row icon; the empty string hides it. */
+    public static String loginFocusIcon(String icon) throws IOException {
+        icon = icon == null ? "" : icon.strip();
+        if (icon.isEmpty()) return "";
+        if (!ServerSettings.LOGIN_FOCUS_ICONS.contains(icon))
+            throw new IOException("login-focus-icon must be a stock client icon or empty");
+        return icon;
     }
 
     private static String startupMap(Properties settings) throws IOException {

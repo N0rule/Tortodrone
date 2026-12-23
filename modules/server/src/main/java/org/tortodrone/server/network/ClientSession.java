@@ -69,6 +69,33 @@ final class ClientSession {
             AccountStore.Session session,
             String welcomeMessage)
             throws Exception {
+        run(
+                socket,
+                incoming,
+                connectionId,
+                host,
+                port,
+                log,
+                characters,
+                authRevision,
+                session,
+                welcomeMessage,
+                org.tortodrone.core.config.ServerSettings.DEFAULT_LOGIN_FOCUS_ICON);
+    }
+
+    static void run(
+            Socket socket,
+            HandshakeCodec incoming,
+            int connectionId,
+            String host,
+            int port,
+            SessionLog log,
+            CharacterStore characters,
+            long authRevision,
+            AccountStore.Session session,
+            String welcomeMessage,
+            String loginFocusIcon)
+            throws Exception {
         if (!session.current()) throw new IOException("Session replaced during login");
         try (SessionOutput output = new SessionOutput(socket)) {
             run(
@@ -82,7 +109,8 @@ final class ClientSession {
                     output,
                     authRevision,
                     session,
-                    welcomeMessage);
+                    welcomeMessage,
+                    loginFocusIcon);
         }
     }
 
@@ -97,7 +125,8 @@ final class ClientSession {
             SessionOutput output,
             long authRevision,
             AccountStore.Session session,
-            String welcomeMessage)
+            String welcomeMessage,
+            String loginFocusIcon)
             throws Exception {
         SessionCodec outgoing = new SessionCodec(characters.catalog());
         int clientOid = Math.addExact(1000, Math.multiplyExact(2, connectionId));
@@ -117,7 +146,8 @@ final class ClientSession {
                 log,
                 org.tortodrone.world.SceneRegistry.system(),
                 session::gameMaster,
-                welcomeMessage);
+                welcomeMessage,
+                loginFocusIcon);
         SessionInvocationRouter router = new SessionInvocationRouter(world, world.responder(), log);
         session.onInvalidated(world::close);
         try {

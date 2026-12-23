@@ -77,6 +77,31 @@ public final class SecureHandshake {
             AccountStore accounts,
             String welcomeMessage)
             throws Exception {
+        run(
+                socket,
+                key,
+                log,
+                authenticate,
+                connectionId,
+                host,
+                port,
+                accounts,
+                welcomeMessage,
+                org.tortodrone.core.config.ServerSettings.DEFAULT_LOGIN_FOCUS_ICON);
+    }
+
+    public static void run(
+            Socket socket,
+            PrivateKey key,
+            SessionLog log,
+            boolean authenticate,
+            int connectionId,
+            String host,
+            int port,
+            AccountStore accounts,
+            String welcomeMessage,
+            String loginFocusIcon)
+            throws Exception {
         long started = System.nanoTime();
         HandshakeCodec codec = new HandshakeCodec();
         byte[] body = HandshakeCodec.readFrame(socket.getInputStream());
@@ -199,7 +224,8 @@ public final class SecureHandshake {
                         account.characters(),
                         account.authRevision(),
                         session,
-                        welcomeMessage);
+                        welcomeMessage,
+                        loginFocusIcon);
             }
         } finally {
             Arrays.fill(plain, (byte) 0);

@@ -32,6 +32,7 @@ export async function mount(ctx) {
         revision = data.revision,
         welcomeRevision = welcome.revision,
         welcomeMessage = welcome.message,
+        welcomeIconValue = welcome.icon,
         welcomeStale = false,
         stale = false;
     /**
@@ -130,15 +131,32 @@ export async function mount(ctx) {
     advanced.append(el('summary', 'Advanced YAML'), raw, saveYaml);
     const welcomeInput = input('Welcome message', welcomeMessage);
     welcomeInput.maxLength = 256;
+    // The stock client's own guide draws ui/minimap/newconversation.png beside this row; the
+    // server only accepts icons the stock client ships, so a typo cannot blank the Uplink panel.
+    const welcomeIcons = [
+        ['ui/minimap/newconversation.png', 'New conversation (stock)'],
+        ['ui/minimap/objective.png', 'Objective'],
+        ['ui/minimap/questfinish.png', 'Quest finished'],
+        ['ui/minimap/queststart.png', 'Quest started'],
+        ['ui/minimap/treasure.png', 'Treasure'],
+        ['ui/minimap/sprite.png', 'Battle sprite'],
+        ['', 'No icon']
+    ];
+    const welcomeIcon = select('Uplink row icon', welcomeIcons, welcomeIconValue);
     const welcomeStatus = el('small', 'Restart the server process to apply changes.', 'muted');
-    const welcomeSave = button('Save welcome message', () => reviewWelcome());
+    const welcomeSave = button('Save welcome', () => reviewWelcome());
     const welcomePanel = panel(
-        'Welcome message',
+        'Welcome',
         label(
             'Shown once in chat after a knight enters the world. Leave empty to disable.',
             welcomeInput
         ),
         el('small', 'Up to 256 characters. Stored in the active server configuration file.'),
+        label('Icon beside "Make your way to Haven!" in the Uplink "For You Today" list.', welcomeIcon),
+        el(
+            'small',
+            'Stock client icons only; "No icon" leaves the slot empty. Both settings apply after a restart.'
+        ),
         toolbar(welcomeSave, welcomeStatus)
     );
     welcomePanel.classList.add('stack');
@@ -345,7 +363,8 @@ export async function mount(ctx) {
         text(dirtyLabel, 'Unsaved draft');
     }
     const newsDirty = () => dirty || raw.value !== data.yaml;
-    const welcomeDirty = () => welcomeInput.value !== welcomeMessage;
+    const welcomeDirty = () =>
+        welcomeInput.value !== welcomeMessage || welcomeIcon.value !== welcomeIconValue;
     const isDirty = () => newsDirty() || welcomeDirty();
     function updatePacks() {
         removePack.disabled = !draft.packs.length;
@@ -570,21 +589,24 @@ export async function mount(ctx) {
     }
     function reviewWelcome() {
         if (welcomeStale) return;
+        const iconTitle = welcomeIcon.selectedOptions[0]?.textContent ?? '(no icon)';
         const content = el('div');
         content.append(
-            el('p', 'This message appears once in chat after a knight enters the world.'),
+            el('p', 'The message appears once in chat after a knight enters the world.'),
             el('p', welcomeInput.value || '(disabled)', 'mono'),
+            el('p', `Uplink row icon: ${iconTitle}`),
             el('p', 'The server process must restart before players see the change.', 'muted')
         );
         openDialog({
-            title: 'Review welcome message',
+            title: 'Review welcome notice',
             content,
             revision: welcomeRevision,
             target: 'welcome',
-            submit: 'Save message',
+            submit: 'Save welcome',
             onSubmit: async () => {
                 const result = await api.change('welcome-save', {
                     message: welcomeInput.value,
+                    icon: welcomeIcon.value,
                     revision: welcomeRevision
                 });
                 acceptWelcome(result, true);
@@ -595,6 +617,8 @@ export async function mount(ctx) {
         welcomeRevision = latest.revision;
         welcomeMessage = latest.message;
         welcomeInput.value = latest.message;
+        welcomeIconValue = latest.icon;
+        welcomeIcon.value = latest.icon;
         welcomeStale = false;
         welcomeSave.disabled = false;
         text(

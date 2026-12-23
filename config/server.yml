@@ -26,6 +26,10 @@ party-reconnect-grace-seconds: 120
 startup-map: haven
 # Shown once in chat after a knight enters the world. Set to "" to disable.
 welcome-message: Welcome to Tortodrone!
+# Icon beside the Uplink "For You Today" row; set to "" to hide it. One of:
+# ui/minimap/newconversation.png (stock), ui/minimap/objective.png, ui/minimap/questfinish.png,
+# ui/minimap/queststart.png, ui/minimap/treasure.png, ui/minimap/sprite.png
+login-focus-icon: ui/minimap/newconversation.png
 
 # --- Storage ---
 # PostgreSQL holds accounts, knights, inventories, economy and WebUI identity state.

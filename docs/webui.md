@@ -78,7 +78,7 @@ Logs and Console share `assets/components/log-stream.js`, rendering a themed mon
 The profile's **Battle Sprites** tab is the console's own roster editor. Each card shows the client heat bar, deployment state and per-skill ranks, with **Equip**, **Edit** and **Add Battle Sprite** actions for `ADMINISTRATOR`. The editor stages the level, all nine upgrade ranks, each skill's ultimate, the selected trait and the harness in one draft, derives the point budget and ultimate gates from the server's own tables, and updates the draft live; the server re-checks the point budget, ultimate levels, harness damage compatibility and ownership in one transaction before writing. Choosing a trait grants it to that sprite, and the audit event records the level, spent points, trait and harness. **Add Battle Sprite** offers only catalogue sprites the knight does not already own.
 
 ### Uplink News
-Visual banner editor for the single 570×300 promo slot, advanced YAML editor, and server **Image library** grid showing dimensions, size, and which pack uses each image. Banner **Link URL** requires `https://` (or `http://` for internal hosts) and blocks invalid publishes naming the offending pack.
+Visual banner editor for the single 570×300 promo slot, advanced YAML editor, and server **Image library** grid showing dimensions, size, and which pack uses each image. Banner **Link URL** requires `https://` (or `http://` for internal hosts) and blocks invalid publishes naming the offending pack. The same page edits the **Welcome** notice: the one-time chat message and the icon beside the Uplink "For You Today" row (stock `ui/minimap/` artwork or none, defaulting to the client's own `newconversation.png`). Both settings are stored in the active server configuration file and apply after a restart.
 
 ### Audit Trail
 Filters by outcome and **Period** (`All time`, `Last hour`, `Last 24 hours`, `Last 7 days`). Pages backward 500 rows at a time via cursor (`WebIdentityStore.audit(before)`) with **Older events** until exhausted. **Pause** halts only the 10-second automatic poll (`poll()`); manual Refresh, post-write refreshes, and Older events still read.
@@ -153,8 +153,8 @@ Conventions: pages mount once and update nodes in place during `refresh()`; DOM 
 | `items`, `item`, `item-definitions`, `accessories`, `item-preview`, `item-grant`, `item-quantity`, `item-accessory`, `item-modifiers`, `equipment` | Catalogue, item picker, gear & inventory editors |
 | `depot`, `depot-save`, `promotion-*` | Supply Depot |
 | `auctions`, `auction-*`, `deliveries` | Auction House |
-| `mail`, `mail-*`, `welcome`, `welcome-save` | Player Mail |
-| `news`, `news-*`, `content`, `catalogue` | Uplink News, Content Catalogue |
+| `mail`, `mail-*` | Player Mail |
+| `news`, `news-*`, `welcome`, `welcome-save`, `content`, `catalogue` | Uplink News (banner and welcome notice), Content Catalogue |
 | `webui-users`, `webui-user-*`, `audit` | WebUI Access, Audit Trail |
 | `console`, `start`, `stop`, `restart`, `shutdown`, `kick` | Console, Overview lifecycle strip |
 | `setup`, `login`, `logout`, `session` | First-run setup and sign-in shell |

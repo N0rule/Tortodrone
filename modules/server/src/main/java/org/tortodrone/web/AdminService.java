@@ -772,7 +772,7 @@ public final class AdminService implements AutoCloseable {
                 return news.upload(p.text("name"), p.text("data"));
             }
             case "welcome-save" -> {
-                return welcome.save(p.optional("message"), p.text("revision"));
+                return welcome.save(p.optional("message"), p.optional("icon"), p.text("revision"));
             }
             default -> throw new IllegalArgumentException("Unknown action");
         }

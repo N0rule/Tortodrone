@@ -271,6 +271,7 @@ public final class Server {
                         accounts,
                         settings.maxClients(),
                         settings.welcomeMessage(),
+                        settings.loginFocusIcon(),
                         control,
                         console,
                         startup,
@@ -287,6 +288,7 @@ public final class Server {
             AccountStore accounts,
             int maxClients,
             String welcomeMessage,
+            String loginFocusIcon,
             ServerControl control,
             ServerConsole console,
             long startup,
@@ -356,7 +358,8 @@ public final class Server {
                                 log,
                                 accounts,
                                 control.sessions(),
-                                welcomeMessage);
+                                welcomeMessage,
+                                loginFocusIcon);
                     } finally {
                         control.disconnected(id);
                         slots.release();
@@ -399,7 +402,8 @@ public final class Server {
             ServerLog log,
             AccountStore accounts,
             SessionRegistry sessions,
-            String welcomeMessage) {
+            String welcomeMessage,
+            String loginFocusIcon) {
         long connected = System.nanoTime();
         String reason = "remote closed";
         sessions.connected(id, client.getRemoteSocketAddress());
@@ -440,7 +444,8 @@ public final class Server {
                     client.getLocalAddress().getHostAddress(),
                     port,
                     accounts,
-                    welcomeMessage);
+                    welcomeMessage,
+                    loginFocusIcon);
         } catch (SocketTimeoutException e) {
             reason = "idle timeout";
             log.debug("Client idle timeout | session=" + id);

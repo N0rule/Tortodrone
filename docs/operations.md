@@ -43,9 +43,10 @@ log-max-mib: 10
 log-retention: 5
 startup-map: haven
 welcome-message: Welcome to Tortodrone!
+login-focus-icon: ui/minimap/newconversation.png
 ```
 
-Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `scene-tick-millis` `10–1000`, `scene-max-active` `1–4096`, `scene-max-shot-actors` `1–8192`, `scene-max-alive-monsters` `1–1024`, `scene-max-engaged-monsters` `1–scene-max-alive-monsters`, `party-reconnect-grace-seconds` `0–86400`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables), `storage-mode` `local|external`, `storage-connections` `2–64`, `storage-schema` matching `[a-z][a-z0-9_]{0,62}`. Unrecognized settings are refused. `TORTODRONE_STORAGE_URL`, `TORTODRONE_STORAGE_USERNAME`, `TORTODRONE_STORAGE_PASSWORD`, and `TORTODRONE_STORAGE_SCHEMA` override the YAML values for container/service hosting; setting `TORTODRONE_STORAGE_URL` (or `-Dtortodrone.storage.url`) always selects external mode. Logs rotate under `data/logs/latest.log`.
+Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `scene-tick-millis` `10–1000`, `scene-max-active` `1–4096`, `scene-max-shot-actors` `1–8192`, `scene-max-alive-monsters` `1–1024`, `scene-max-engaged-monsters` `1–scene-max-alive-monsters`, `party-reconnect-grace-seconds` `0–86400`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables), `login-focus-icon` one of the stock `ui/minimap/` icons (newconversation, objective, questfinish, queststart, treasure, sprite; `""` hides it), `storage-mode` `local|external`, `storage-connections` `2–64`, `storage-schema` matching `[a-z][a-z0-9_]{0,62}`. Unrecognized settings are refused. `TORTODRONE_STORAGE_URL`, `TORTODRONE_STORAGE_USERNAME`, `TORTODRONE_STORAGE_PASSWORD`, and `TORTODRONE_STORAGE_SCHEMA` override the YAML values for container/service hosting; setting `TORTODRONE_STORAGE_URL` (or `-Dtortodrone.storage.url`) always selects external mode. Logs rotate under `data/logs/latest.log`.
 
 Only one server may run per schema: startup takes a PostgreSQL advisory lock and refuses a second process with "Another server already uses PostgreSQL schema …". During startup the schema is created or verified under an advisory lock inside one transaction.
 

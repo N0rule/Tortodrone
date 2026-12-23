@@ -556,6 +556,7 @@ public final class WebAdminServiceTest {
                 var initialWelcome = (Map<?, ?>) service.read("welcome", new AdminService.Input(Map.of()));
                 check(
                         initialWelcome.get("message").equals(ServerSettings.DEFAULT_WELCOME_MESSAGE)
+                                && initialWelcome.get("icon").equals(ServerSettings.DEFAULT_LOGIN_FOCUS_ICON)
                                 && initialWelcome.get("revision").equals("absent")
                                 && !Files.exists(config),
                         "welcome defaults come from the bundled configuration without creating files");
@@ -564,20 +565,36 @@ public final class WebAdminServiceTest {
                         "welcome-save",
                         "message",
                         "Welcome, hero!",
+                        "icon",
+                        "ui/minimap/objective.png",
                         "revision",
                         initialWelcome.get("revision"));
                 String configured = Files.readString(config);
                 check(
                         savedWelcome.get("message").equals("Welcome, hero!")
+                                && savedWelcome.get("icon").equals("ui/minimap/objective.png")
                                 && configured.contains("welcome-message: 'Welcome, hero!'")
+                                && configured.contains("login-focus-icon: 'ui/minimap/objective.png'")
                                 && configured.contains("# Folder name under content/maps"),
-                        "welcome save preserves comments and marks the setting");
+                        "welcome save preserves comments and marks both settings");
                 refused(() ->
                         write(service, "welcome-save", "message", "Other", "revision", initialWelcome.get("revision")));
                 check(Files.readString(config).equals(configured), "stale welcome update preserved");
                 refused(() -> write(
                         service, "welcome-save", "message", "x".repeat(257), "revision", savedWelcome.get("revision")));
                 check(Files.readString(config).equals(configured), "invalid welcome update rolled back");
+                refused(() -> write(
+                        service,
+                        "welcome-save",
+                        "message",
+                        "Welcome, hero!",
+                        "icon",
+                        "ui/not-a-stock-icon.png",
+                        "revision",
+                        savedWelcome.get("revision")));
+                check(
+                        Files.readString(config).contains("login-focus-icon: 'ui/minimap/objective.png'"),
+                        "unknown artwork rolled back");
                 Files.writeString(config, configured.replace("Welcome, hero!", "Edited by hand"));
                 check(
                         ((Map<?, ?>) service.read("welcome", new AdminService.Input(Map.of())))

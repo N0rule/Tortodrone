@@ -186,6 +186,7 @@ startup-map: haven
 scene-tick-millis: 50
 scene-max-active: 256
 welcome-message: Welcome to Tortodrone!
+login-focus-icon: ui/minimap/newconversation.png
 
 webui-enabled: true
 webui-public-url: 0.0.0.0
@@ -217,6 +218,7 @@ log-retention: 5
 | `party-reconnect-grace-seconds` | `120` | Rejoin window for a disconnected party member (`0–86400`). |
 | `startup-map` | `haven` | Installed town map folder used by the startup flow. |
 | `welcome-message` | `Welcome to Tortodrone!` | Shown once in chat on world entry (`""` disables). |
+| `login-focus-icon` | `ui/minimap/newconversation.png` | Icon beside the Uplink "For You Today" row; a stock client image under `ui/minimap/` (`""` hides it). |
 | `webui-enabled` | `true` | Enables the player portal and secret-path admin WebUI (News stays available). |
 | `webui/content_url-port` | `8080` | Shared HTTP port for portal, WebUI, and public News. |
 | `webui-public-url` | `0.0.0.0` | Automatic LAN address selection, or a concrete public URL. |

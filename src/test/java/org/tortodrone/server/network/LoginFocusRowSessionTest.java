@@ -81,9 +81,10 @@ public final class LoginFocusRowSessionTest {
                                 concat(
                                         new byte[] {1, 0, 15},
                                         ascii("m.login_welcome"),
-                                        // icon absent, iconColors absent
-                                        new byte[] {0, 0, 0})),
-                        "the row carries the stock GO_TO_TOWN text key between its null fields");
+                                        // the stock guide's own icon for this row, then no colorizations
+                                        new byte[] {1, 0, 30},
+                                        ascii("ui/minimap/newconversation.png"))),
+                        "the row carries the stock GO_TO_TOWN text key and its stock icon");
                 int kindAt = indexOf(bytes, ascii("com.threerings.projectx.mission.data.LoginFocusRow$Kind"));
                 int afterKind = kindAt + "com.threerings.projectx.mission.data.LoginFocusRow$Kind".length();
                 check(kindAt > afterRow, "the row's kind follows the text and icon fields");

@@ -95,7 +95,8 @@ final class OpeningHandler {
                 responder.result(
                         listener.requestId(),
                         new FireCatalog.ListValue(
-                                "com.threerings.projectx.mission.data.LoginFocusRow", List.of(loginFocusRow())),
+                                "com.threerings.projectx.mission.data.LoginFocusRow",
+                                List.of(loginFocusRow(session.loginFocusIcon()))),
                         session.currentProfile());
                 return true;
             }
@@ -176,7 +177,7 @@ final class OpeningHandler {
      * involved. Fields are declared in {@code LoginFocusRow}'s own order because the stock
      * {@code SimpleStreamableObject} writes them as declared.
      */
-    private static FireCatalog.DataValue loginFocusRow() {
+    private static FireCatalog.DataValue loginFocusRow(String icon) {
         var none = FireCatalog.NullValue.INSTANCE;
         var kind = "com.threerings.projectx.mission.data.LoginFocusRow$Kind";
         return new FireCatalog.DataValue(
@@ -184,7 +185,8 @@ final class OpeningHandler {
                 List.of(
                         // The stock GO_TO_TOWN row's own key ("Make your way to Haven!").
                         new FireCatalog.FieldValue("text", "java.lang.String", "m.login_welcome"),
-                        new FireCatalog.FieldValue("icon", "java.lang.String", none),
+                        // The stock guide carries ui/minimap/newconversation.png; empty hides the slot.
+                        new FireCatalog.FieldValue("icon", "java.lang.String", icon.isEmpty() ? none : icon),
                         new FireCatalog.FieldValue(
                                 "iconColors", "com.threerings.opengl.renderer.config.ColorizationConfig[]", none),
                         new FireCatalog.FieldValue("kind", kind, new FireCatalog.EnumValue(kind, "GO_TO_TOWN", 2)),
