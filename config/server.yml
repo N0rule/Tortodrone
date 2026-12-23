@@ -10,6 +10,18 @@ max-clients: 16
 # --- Players ---
 # Knights per party: default 4, up to 64; the client lists every member it gets.
 party-max-players: 4
+
+# --- Scene simulation ---
+# One serial lane per active scene publishes at this cadence (10-1000 ms).
+scene-tick-millis: 50
+# Concurrent scene lanes; travel beyond this bound is refused safely.
+scene-max-active: 256
+# Per-scene live projectile actors and server-side monster bounds.
+scene-max-shot-actors: 512
+scene-max-alive-monsters: 64
+scene-max-engaged-monsters: 32
+# Seconds a disconnected knight keeps a party rejoin claim.
+party-reconnect-grace-seconds: 120
 # Folder name under content/maps; the existing startup flow requires a town.
 startup-map: haven
 # Shown once in chat after a knight enters the world. Set to "" to disable.

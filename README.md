@@ -187,6 +187,8 @@ max-clients: 16
 
 party-max-players: 4
 startup-map: haven
+scene-tick-millis: 50
+scene-max-active: 256
 welcome-message: Welcome to Tortodrone!
 
 webui-enabled: true
@@ -210,6 +212,12 @@ log-retention: 5
 | `server-port` | `47624` | Game TCP port. |
 | `max-clients` | `16` | Maximum simultaneous game clients (`1–1024`). |
 | `party-max-players` | `4` | Maximum knights per party (`1–64`; server admission policy). |
+| `scene-tick-millis` | `50` | Scene lane publication cadence (`10–1000`). |
+| `scene-max-active` | `256` | Concurrent scene lanes (`1–4096`). |
+| `scene-max-shot-actors` | `512` | Live projectile actors per scene (`1–8192`). |
+| `scene-max-alive-monsters` | `64` | Live monsters per scene (`1–1024`). |
+| `scene-max-engaged-monsters` | `32` | Simultaneously engaged monsters (`1–scene-max-alive-monsters`). |
+| `party-reconnect-grace-seconds` | `120` | Rejoin window for a disconnected party member (`0–86400`). |
 | `startup-map` | `haven` | Installed town map folder used by the startup flow. |
 | `welcome-message` | `Welcome to Tortodrone!` | Shown once in chat on world entry (`""` disables). |
 | `webui-enabled` | `true` | Enables the player portal and secret-path admin WebUI (News stays available). |

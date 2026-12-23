@@ -79,6 +79,19 @@ public class PartyRegistryTest {
                 check(expiring.view(again).oid() != party, "an expired reconnect starts a fresh party");
             }
         }
+        long[] shortGrace = {0};
+        var brief = new PartyRegistry(() -> shortGrace[0], 5_000_000_000L);
+        try (var a = member(brief, 1);
+                var b = member(brief, 2)) {
+            brief.invite(a, "Knight-B");
+            brief.respond(b, "PARTY_INV:" + brief.view(a).oid(), 1);
+            int party = brief.view(a).oid();
+            b.close();
+            shortGrace[0] = 6_000_000_000L;
+            try (var again = member(brief, 2)) {
+                check(brief.view(again).oid() != party, "a configured reconnect grace expires on its own bound");
+            }
+        }
         var automatic = new PartyRegistry();
         try (var a = member(automatic, 1)) {
             automatic.enterTraining(a);

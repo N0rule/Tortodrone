@@ -236,17 +236,17 @@ final class SceneSpawns {
      */
     int monsters(String reference, float x, float y, float rotation, int count, float radius, int stamp)
             throws java.io.IOException {
-        if (count < 1 || count > SceneEntities.MAX_ALIVE_MONSTERS)
-            throw new java.io.IOException("Count must be between 1 and " + SceneEntities.MAX_ALIVE_MONSTERS);
+        if (count < 1 || count > scene.maxAliveMonsters())
+            throw new java.io.IOException("Count must be between 1 and " + scene.maxAliveMonsters());
         if (!Float.isFinite(radius) || radius < 0 || radius > SceneEntities.MAX_ADMIN_SPAWN_RADIUS)
             throw new java.io.IOException("Radius must be between 0 and " + SceneEntities.MAX_ADMIN_SPAWN_RADIUS);
         if (!Float.isFinite(x) || !Float.isFinite(y) || !Float.isFinite(rotation))
             throw new java.io.IOException("Invalid monster spawn position");
         MonsterType type = scene.monsters.resolveSpawnable(reference);
         int alive = scene.liveMonsters();
-        if (alive + count > SceneEntities.MAX_ALIVE_MONSTERS)
-            throw new java.io.IOException("The scene already has " + alive + " live monsters; the limit is "
-                    + SceneEntities.MAX_ALIVE_MONSTERS);
+        if (alive + count > scene.maxAliveMonsters())
+            throw new java.io.IOException(
+                    "The scene already has " + alive + " live monsters; the limit is " + scene.maxAliveMonsters());
         if ((long) scene.entityCount() + scene.pendingCount() + count >= 4096
                 || (long) scene.nextEntityId() + count > Integer.MAX_VALUE)
             throw new java.io.IOException("The scene has no room for new actors");

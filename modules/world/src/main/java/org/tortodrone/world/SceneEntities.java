@@ -109,10 +109,12 @@ public final class SceneEntities implements SceneWeapons.Targets {
     static final int SIGHT_CACHE_MILLIS = 150;
 
     static final float SIGHT_CACHE_DISTANCE = .5f;
-    /** Server-side wave policy; enforced here, never trusted from a client. */
+    /** Default server-side wave policy; config/server.yml can tune the per-scene bounds. */
     static final int MAX_ALIVE_MONSTERS = 64;
 
     static final int MAX_ENGAGED_MONSTERS = 32;
+
+    private int maxAliveMonsters = MAX_ALIVE_MONSTERS, maxEngagedMonsters = MAX_ENGAGED_MONSTERS;
     static final int MAX_WAVE_SPAWNS_PER_TICK = 4;
     /** Administrative spawns use the same ring policy as a wave, never an unbounded radius. */
     static final float MAX_ADMIN_SPAWN_RADIUS = 128;
@@ -131,6 +133,22 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     public boolean soloRewards() {
         return spawns.soloRewards();
+    }
+
+    /** Deployment scene bounds; applied before the scene admits players. */
+    void limits(int aliveMonsters, int engagedMonsters) {
+        if (aliveMonsters < 1 || engagedMonsters < 1 || engagedMonsters > aliveMonsters)
+            throw new IllegalArgumentException("Invalid monster limits");
+        maxAliveMonsters = aliveMonsters;
+        maxEngagedMonsters = engagedMonsters;
+    }
+
+    int maxAliveMonsters() {
+        return maxAliveMonsters;
+    }
+
+    int maxEngagedMonsters() {
+        return maxEngagedMonsters;
     }
     /** Test seam: the authored signal dispatch now lives in {@link SceneLogic}. */
     void signal(String tag, String name, int stamp, String source) {

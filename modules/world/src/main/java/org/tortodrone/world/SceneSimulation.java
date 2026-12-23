@@ -74,6 +74,12 @@ public final class SceneSimulation {
     public synchronized void town(org.tortodrone.core.town.TownCatalog rules) {
         town = Objects.requireNonNull(rules);
     }
+
+    /** Deployment scene bounds, applied by the registry before the instance admits players. */
+    void limits(org.tortodrone.core.config.SimulationSettings limits) {
+        entities.limits(limits.maxAliveMonsters(), limits.maxEngagedMonsters());
+        weapons.limits(limits.maxShotActors());
+    }
     /** A null definition is the native ClearDialog operation, delivered on the session thread. */
     public record ConversationRequest(SceneConversation definition, ActorState source, int timestamp) {}
 

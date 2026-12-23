@@ -131,7 +131,20 @@ final class ServerSettingsReader {
                         storage(settings, "storage-username", StorageSettings.ENV_USERNAME),
                         storage(settings, "storage-password", StorageSettings.ENV_PASSWORD),
                         storage(settings, "storage-schema", StorageSettings.ENV_SCHEMA),
-                        number(settings, "storage-connections", 2, 64)));
+                        number(settings, "storage-connections", 2, 64)),
+                simulation(settings));
+    }
+
+    private static SimulationSettings simulation(Properties settings) throws IOException {
+        int maxAlive = number(settings, "scene-max-alive-monsters", 1, 1024);
+        int maxEngaged = number(settings, "scene-max-engaged-monsters", 1, maxAlive);
+        return new SimulationSettings(
+                number(settings, "scene-tick-millis", 10, 1000),
+                number(settings, "scene-max-active", 1, 4096),
+                number(settings, "scene-max-shot-actors", 1, 8192),
+                maxAlive,
+                maxEngaged,
+                number(settings, "party-reconnect-grace-seconds", 0, 86_400) * 1000L);
     }
 
     private static String welcomeMessage(Properties settings) throws IOException {

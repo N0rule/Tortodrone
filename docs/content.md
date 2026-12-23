@@ -43,6 +43,12 @@ server-port: 47624
 webui/content_url-port: 8080
 max-clients: 16
 party-max-players: 4
+scene-tick-millis: 50
+scene-max-active: 256
+scene-max-shot-actors: 512
+scene-max-alive-monsters: 64
+scene-max-engaged-monsters: 32
+party-reconnect-grace-seconds: 120
 log-mode: normal
 log-max-mib: 10
 log-retention: 5
@@ -51,6 +57,7 @@ startup-map: haven
 
 - `startup-map` must name an installed town map. New knights start in Crash Site; completed knights enter the native Ready Room ([README](../README.md#step-5-connect-the-game-client)). `--config path.yml` selects an alternate config without moving `data/`.
 - `party-max-players` (`1–64`, default `4`) sets server-supplied `LevelPartyObject.memberLimit` and is enforced by `PartyRegistry` (excess invites fail with `"The party is full"`). The stock client renders every member row it receives (rows past ~13 clip off the bottom of a default window without error). Haven publishes a town party object so the client offers party invite controls.
+- Scene and party limits are deployment policy: `scene-tick-millis`, `scene-max-active`, `scene-max-shot-actors`, `scene-max-alive-monsters`, `scene-max-engaged-monsters`, and `party-reconnect-grace-seconds` tune simulation bounds without code changes.
 - The knight dodge cooldown (`8000` ms in `WeaponCatalog`) is a verified stock value, not a deployment setting.
 
 Validate content offline without starting listeners or opening the database/keys:

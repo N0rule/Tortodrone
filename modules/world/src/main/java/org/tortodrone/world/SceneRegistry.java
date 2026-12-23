@@ -123,6 +123,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     }
 
     private final SceneCatalog catalog;
+    private final org.tortodrone.core.config.SimulationSettings simulation;
     private final TutorialRoute tutorial;
     private final OpeningGate generator;
 
@@ -155,7 +156,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         gates = Objects.requireNonNull(value);
     }
 
-    private final PartyRegistry parties = new PartyRegistry();
+    private final PartyRegistry parties;
 
     public PartyRegistry parties() {
         return parties;
@@ -283,7 +284,13 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
 
     /** Compose a live registry from a validated content snapshot; content never reaches back into world. */
     public static SceneRegistry create(org.tortodrone.resources.ContentRegistry content) {
-        var registry = new SceneRegistry(content.scenes());
+        return create(content, org.tortodrone.core.config.SimulationSettings.DEFAULTS);
+    }
+
+    public static SceneRegistry create(
+            org.tortodrone.resources.ContentRegistry content,
+            org.tortodrone.core.config.SimulationSettings simulation) {
+        var registry = new SceneRegistry(content.scenes(), simulation);
         registry.boxes(content.boxes());
         registry.town(content.town());
         registry.petFires(content.petFires());
@@ -322,7 +329,13 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     }
 
     public SceneRegistry(SceneCatalog catalog) {
+        this(catalog, org.tortodrone.core.config.SimulationSettings.DEFAULTS);
+    }
+
+    public SceneRegistry(SceneCatalog catalog, org.tortodrone.core.config.SimulationSettings simulation) {
         this.catalog = catalog;
+        this.simulation = java.util.Objects.requireNonNull(simulation);
+        parties = new PartyRegistry(System::nanoTime, simulation.reconnectGraceMillis() * 1_000_000L);
         tutorial = TutorialRoute.available(catalog);
         generator = OpeningGate.available(catalog, org.tortodrone.core.character.OpeningMission.ANCIENT_GENERATOR);
         int chatOid = 1_500_000_000;
@@ -350,6 +363,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         var created = new ArrayList<Instance>(map.instances());
         for (int i = 0; i < map.instances(); i++) {
             var instance = monitor(new Instance(allocateOid(), i, map, 0, tutorial));
+            instance.simulation().limits(simulation);
             instance.simulation().fires(fires);
             instance.simulation().petFires(petFires);
             instance.simulation().town(town);
@@ -485,6 +499,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
                     throw new IOException("Interior capacity is full; try again later");
                 }
                 var created = monitor(new Instance(oid, 0, map, owner, tutorial));
+                created.simulation().limits(simulation);
                 created.simulation().fires(fires);
                 created.simulation().petFires(petFires);
                 created.simulation().town(town);
@@ -529,6 +544,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
                 throw new IOException("Mission instance is unavailable");
             // Construct before changing party state or consuming a reusable place OID.
             var created = monitor(new Instance(interiorOids.getFirst(), 0, run.source(), 0, null, run));
+            created.simulation().limits(simulation);
             created.simulation().fires(fires);
             created.simulation().petFires(petFires);
             created.simulation().town(town);
@@ -552,6 +568,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
             if (interiors.containsKey(key) || interiorOids.isEmpty())
                 throw new IOException("Mission instance is unavailable");
             var created = monitor(new Instance(interiorOids.getFirst(), 0, next.source(), 0, null, next));
+            created.simulation().limits(simulation);
             created.simulation().fires(fires);
             created.simulation().petFires(petFires);
             created.simulation().town(town);

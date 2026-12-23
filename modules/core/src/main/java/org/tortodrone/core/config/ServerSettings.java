@@ -19,7 +19,8 @@ public record ServerSettings(
         String startupMap,
         String welcomeMessage,
         org.tortodrone.core.config.WebSettings webui,
-        StorageSettings storage) {
+        StorageSettings storage,
+        SimulationSettings simulation) {
     /** Printed once in the chat log when a knight first enters the world after login; empty disables it. */
     public static final String DEFAULT_WELCOME_MESSAGE = "Welcome to Tortodrone!";
     /** Stock parties are four; the client draws more, so only the default follows the original. */
@@ -80,7 +81,8 @@ public record ServerSettings(
                 startupMap,
                 welcomeMessage,
                 webui,
-                StorageSettings.DEFAULTS);
+                StorageSettings.DEFAULTS,
+                SimulationSettings.DEFAULTS);
     }
 
     /** One port shared by the WebUI and stock-client content_url News images. */

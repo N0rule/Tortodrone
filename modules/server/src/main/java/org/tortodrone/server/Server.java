@@ -219,7 +219,11 @@ public final class Server {
         var content = initialContent == null
                 ? org.tortodrone.resources.ContentManager.load(dataDirectory.getParent(), settings)
                 : initialContent;
-        var scenes = org.tortodrone.world.SceneRegistry.create(content);
+        org.tortodrone.world.SceneScheduler.shared()
+                .configure(
+                        settings.simulation().maxActiveScenes(),
+                        settings.simulation().tickMillis());
+        var scenes = org.tortodrone.world.SceneRegistry.create(content, settings.simulation());
         org.tortodrone.world.SceneRegistry.install(scenes);
         scenes.parties().capacity(settings.partyMaxPlayers());
         var catalog = content.items();

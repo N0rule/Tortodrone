@@ -62,7 +62,7 @@ public final class PartyRegistry {
                 old.revision++;
                 this.party = null;
                 if (old.members.isEmpty()) training.remove(old);
-                if (!old.automatic) detached.put(worldId, new Detached(old, clock.getAsLong() + RECONNECT_GRACE_NANOS));
+                if (!old.automatic) detached.put(worldId, new Detached(old, clock.getAsLong() + reconnectGraceNanos));
                 if (!old.members.isEmpty()) publish(old);
             }
         }
@@ -85,12 +85,15 @@ public final class PartyRegistry {
 
     private record Detached(Party party, long expires) {}
 
+    /** Default rejoin window; config/server.yml overrides it through the registry. */
     private static final long RECONNECT_GRACE_NANOS = 120_000_000_000L;
+
     private final Map<Integer, Member> online = new HashMap<>();
     private final Map<Integer, Detached> detached = new HashMap<>();
     private final LinkedHashSet<Party> training = new LinkedHashSet<>();
     private final Map<Member, Map<Integer, Invite>> invitations = new HashMap<>();
     private final LongSupplier clock;
+    private final long reconnectGraceNanos;
     private int nextOid = 1_600_000_000;
 
     public PartyRegistry() {
@@ -98,7 +101,13 @@ public final class PartyRegistry {
     }
 
     public PartyRegistry(LongSupplier clock) {
+        this(clock, RECONNECT_GRACE_NANOS);
+    }
+
+    public PartyRegistry(LongSupplier clock, long reconnectGraceNanos) {
         this.clock = Objects.requireNonNull(clock);
+        if (reconnectGraceNanos < 0) throw new IllegalArgumentException("Invalid reconnect grace");
+        this.reconnectGraceNanos = reconnectGraceNanos;
     }
 
     public synchronized Member join(int oid, Knight knight, WorldProfile profile, Consumer<Event> endpoint)

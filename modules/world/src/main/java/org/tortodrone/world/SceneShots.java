@@ -23,7 +23,10 @@ final class SceneShots {
         boolean clear(FireCatalog.ActorSpec spec, float fromX, float fromY, float toX, float toY, float rotation);
     }
 
+    /** Default live-projectile bound; config/server.yml can raise or lower it for a deployment. */
     static final int MAX_ACTORS = 512;
+
+    private int maxActors = MAX_ACTORS;
     /** Destroyed shots stay tracked this long so late client frames can still resolve them. */
     private static final int DESTROYED_GRACE_MILLIS = 100;
     /** Orbit integration step: one native render frame (1/60 s). */
@@ -38,6 +41,11 @@ final class SceneShots {
 
     SceneShots(Host host) {
         this.host = host;
+    }
+
+    void limits(int maxActors) {
+        if (maxActors < 1) throw new IllegalArgumentException("Invalid shot actor limit");
+        this.maxActors = maxActors;
     }
 
     void catalog(FireCatalog value) {
@@ -363,7 +371,7 @@ final class SceneShots {
                         shot.spec.collisionShape(),
                         shot.spec.collisionMask());
         if (target != 0 && targets.attachable(target)) {
-            if (shot.spec.attachment() != null && shots.size() < MAX_ACTORS) {
+            if (shot.spec.attachment() != null && shots.size() < maxActors) {
                 var victim = targets.actor(target);
                 var spec = shot.spec.attachment();
                 var attached = new Shot(allocateId(), spec, shot.source, stamp, victim.x(), victim.y(), shot.rotation);

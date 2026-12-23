@@ -161,7 +161,7 @@ final class CombatSystem {
             if (next == SceneMonsterBand.ENGAGED
                     && e.band != SceneMonsterBand.ENGAGED
                     && !forced
-                    && engagedAtTickStart >= SceneEntities.MAX_ENGAGED_MONSTERS) next = SceneMonsterBand.ALERT;
+                    && engagedAtTickStart >= scene.maxEngagedMonsters()) next = SceneMonsterBand.ALERT;
             if (next == SceneMonsterBand.DORMANT && e.band != SceneMonsterBand.DORMANT) {
                 e.target = 0;
                 e.targetMode = null;
@@ -182,12 +182,10 @@ final class CombatSystem {
         // Alert only reacquires on its think cadence; an owned attack or an engaged
         // target keeps the unchanged every-tick integration.
         if (e.band == SceneMonsterBand.ALERT && !think) return;
-        if (e.band == SceneMonsterBand.ALERT && engagedAtTickStart >= SceneEntities.MAX_ENGAGED_MONSTERS) return;
+        if (e.band == SceneMonsterBand.ALERT && engagedAtTickStart >= scene.maxEngagedMonsters()) return;
         move(e, stamp, elapsed, occupants);
         if (e.target != 0) {
-            if (e.band != SceneMonsterBand.ENGAGED
-                    && !forced
-                    && engagedAtTickStart >= SceneEntities.MAX_ENGAGED_MONSTERS) {
+            if (e.band != SceneMonsterBand.ENGAGED && !forced && engagedAtTickStart >= scene.maxEngagedMonsters()) {
                 e.target = 0;
                 e.targetMode = null;
                 e.flags &= ~36;

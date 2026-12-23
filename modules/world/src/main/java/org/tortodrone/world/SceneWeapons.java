@@ -124,6 +124,11 @@ public final class SceneWeapons {
         shots.targets(value);
     }
 
+    /** Deployment live-projectile bound for this scene. */
+    void limits(int maxShotActors) {
+        shots.limits(maxShotActors);
+    }
+
     private static final int MAX_ACTORS = 512, MAX_EFFECTS = 1024, MAX_RUNS = 256;
 
     private static final class Run {

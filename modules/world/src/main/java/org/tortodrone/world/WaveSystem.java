@@ -91,7 +91,7 @@ final class WaveSystem {
                     && alive < wave.group.maxAlive()
                     && due(wave, stamp)
                     && spawnedThisTick < SceneEntities.MAX_WAVE_SPAWNS_PER_TICK
-                    && liveMonsters() < SceneEntities.MAX_ALIVE_MONSTERS) {
+                    && liveMonsters() < scene.maxAliveMonsters()) {
                 spawnWaveMonster(wave, stamp);
                 wave.spawned++;
                 alive++;

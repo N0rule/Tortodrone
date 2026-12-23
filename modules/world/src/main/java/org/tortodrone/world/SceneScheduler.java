@@ -15,9 +15,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * lateness sampling run outside it.
  */
 public final class SceneScheduler implements AutoCloseable {
-    /** Native-ish scene publication cadence used by the existing simulation. */
+    /** Default scene publication cadence; an operator can tune it in config/server.yml. */
     public static final long CADENCE_MILLIS = 50;
-    /** Hard bound on concurrently scheduled scene lanes; one per scene with an entered player. */
+    /** Default bound on concurrently scheduled scene lanes; one per scene with an entered player. */
     public static final int DEFAULT_MAX_ACTIVE_SCENES = 256;
 
     private static final int MEASUREMENT_WINDOW = 256;
@@ -36,7 +36,8 @@ public final class SceneScheduler implements AutoCloseable {
     private record Lane(int oid, ScheduledFuture<?> future, Runnable tick) {}
 
     private final ScheduledThreadPoolExecutor timer;
-    private final int maxActiveScenes;
+    private int maxActiveScenes;
+    private long cadenceMillis = CADENCE_MILLIS;
     private final ConcurrentHashMap<Integer, Lane> lanes = new ConcurrentHashMap<>();
     private final AtomicLong overruns = new AtomicLong();
     private final AtomicLong lateTicks = new AtomicLong();
@@ -49,7 +50,12 @@ public final class SceneScheduler implements AutoCloseable {
     }
 
     public SceneScheduler(int carriers, int maxActiveScenes) {
+        this(carriers, maxActiveScenes, CADENCE_MILLIS);
+    }
+
+    public SceneScheduler(int carriers, int maxActiveScenes, long cadenceMillis) {
         this.maxActiveScenes = maxActiveScenes;
+        this.cadenceMillis = cadenceMillis;
         this.timer = new ScheduledThreadPoolExecutor(Math.max(1, carriers), runnable -> {
             Thread thread = new Thread(runnable, "SceneScheduler");
             thread.setDaemon(true);
@@ -69,8 +75,9 @@ public final class SceneScheduler implements AutoCloseable {
         if (lanes.containsKey(oid)) return;
         if (lanes.size() >= maxActiveScenes)
             throw new IllegalStateException("Active scene cap reached (" + maxActiveScenes + ")");
-        ScheduledFuture<?> future = timer.scheduleWithFixedDelay(
-                () -> run(oid, tick), CADENCE_MILLIS, CADENCE_MILLIS, TimeUnit.MILLISECONDS);
+        long cadence = cadenceMillis;
+        ScheduledFuture<?> future =
+                timer.scheduleWithFixedDelay(() -> run(oid, tick), cadence, cadence, TimeUnit.MILLISECONDS);
         lanes.put(oid, new Lane(oid, future, tick));
     }
 
@@ -89,6 +96,15 @@ public final class SceneScheduler implements AutoCloseable {
 
     public int maxActiveScenes() {
         return maxActiveScenes;
+    }
+
+    /** Apply deployment simulation limits before any scene lane starts. */
+    public synchronized void configure(int maxActiveScenes, long cadenceMillis) {
+        if (closed) throw new IllegalStateException("Scene scheduler is closed");
+        if (!lanes.isEmpty()) throw new IllegalStateException("Scene scheduler is already running scenes");
+        if (maxActiveScenes < 1 || cadenceMillis < 1) throw new IllegalArgumentException("Invalid scene limits");
+        this.maxActiveScenes = maxActiveScenes;
+        this.cadenceMillis = cadenceMillis;
     }
 
     public long overruns() {
@@ -126,7 +142,7 @@ public final class SceneScheduler implements AutoCloseable {
             throw failure;
         } finally {
             long elapsed = System.nanoTime() - started;
-            long late = elapsed - CADENCE_MILLIS * 1_000_000L;
+            long late = elapsed - cadenceMillis * 1_000_000L;
             if (late < 0) late = 0;
             if (late > 0) overruns.incrementAndGet();
             recordLateness(late);

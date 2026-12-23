@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.Comparator;
 import org.tortodrone.core.config.ServerSettings;
+import org.tortodrone.core.config.SimulationSettings;
 
 public final class ServerSettingsTest {
     public static void main(String[] args) throws Exception {
@@ -87,6 +88,33 @@ public final class ServerSettingsTest {
                 } catch (IOException expected) {
                     check(expected.getMessage().startsWith("max-clients"), "clear limit error");
                 }
+            }
+            Files.writeString(file, "server-port=0\n");
+            check(
+                    ServerSettings.load(file).simulation().equals(SimulationSettings.DEFAULTS),
+                    "bundled settings keep the stock scene and party limits");
+            Files.writeString(
+                    file,
+                    "scene-tick-millis=30\nscene-max-active=64\nscene-max-shot-actors=256\n"
+                            + "scene-max-alive-monsters=48\nscene-max-engaged-monsters=12\n"
+                            + "party-reconnect-grace-seconds=5\n");
+            var tuned = ServerSettings.load(file).simulation();
+            check(
+                    tuned.tickMillis() == 30
+                            && tuned.maxActiveScenes() == 64
+                            && tuned.maxShotActors() == 256
+                            && tuned.maxAliveMonsters() == 48
+                            && tuned.maxEngagedMonsters() == 12
+                            && tuned.reconnectGraceMillis() == 5000,
+                    "scene and party limits are operator settings");
+            Files.writeString(file, "scene-max-alive-monsters=8\nscene-max-engaged-monsters=9\n");
+            try {
+                ServerSettings.load(file);
+                throw new AssertionError("Engaged monsters above the alive bound accepted");
+            } catch (IOException expected) {
+                check(
+                        expected.getMessage().startsWith("scene-max-engaged-monsters"),
+                        "clear engaged monster limit error");
             }
             Path yaml = home.resolve("server.yml");
             Files.writeString(yaml, "server-port: 0\n");
