@@ -3198,6 +3198,11 @@ public final class CombatRenderingCheck {
                 GLFW.glfwFocusWindow(app.getWindow());
                 started = now;
                 if (playabilityOnly) {
+                    // A Haven instance announces its party of one, so the stock /training command
+                    // asks before abandoning that seat. Answer as the dialog's own "don't ask
+                    // again" checkbox would, exactly as the /haven return below does.
+                    com.threerings.projectx.client.ProjectXPrefs.a(
+                            com.threerings.projectx.client.ProjectXPrefs.ConfirmPrompt.ABANDON_PARTY, false);
                     app.Hc().a(null, "/training", false);
                     System.out.println("CHECK: native /training command from Haven");
                     stage = 2;
