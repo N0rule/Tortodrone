@@ -6,6 +6,7 @@
 #
 # Sources, all from the installed client's config:
 #   Character/NPC/Monster/Loot Drop       primary = loot, crowns, health, heat, boost, event drop
+#   Treasure/Health/Monster Health, <size> OptionalEntry(0.25 / 0.3 / 1) over the hearts ladder
 #   Treasure/Monster/Monster Loot, <size> weighted 0.18 pickups / 0.02 vitapods / 0.80 materials
 #   Treasure/Crowns/Monster Crowns, <size> the crown value ladder per size
 #   Treasure/Heat/Monster Heat, <size>   the heat value ladder per size (crownHeatModifier)
@@ -282,7 +283,8 @@ tables:
       sequence:
         - {table: {name: monster_loot_small}}
         - {table: {name: monster_crowns_small}}
-        - {refused: 'Treasure/Health/Monster Health, small: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        # Treasure/Health/Monster Health, small: OptionalEntry(0.25) over the
+        # Treasure/Health/Value/Hearts ladder, rolled at the corpse by HeartDrops.
         - {table: {name: monster_heat_small}}
         - {refused: 'Treasure/Boost Orbs/Monster Boost, small: optional 0.1 effect pickup is not modelled'}
         - {refused: 'Event/Monster Drop: a map-scoped event table'}
@@ -291,7 +293,8 @@ tables:
       sequence:
         - {table: {name: monster_loot_medium}}
         - {table: {name: monster_crowns_medium}}
-        - {refused: 'Treasure/Health/Monster Health, medium: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        # Treasure/Health/Monster Health, medium: OptionalEntry(0.3) over the
+        # Treasure/Health/Value/Hearts ladder, rolled at the corpse by HeartDrops.
         - {table: {name: monster_heat_medium}}
         - {refused: 'Treasure/Boost Orbs/Monster Boost, medium: optional 0.1 effect pickup is not modelled'}
         - {refused: 'Event/Monster Drop: a map-scoped event table'}
@@ -300,7 +303,8 @@ tables:
       sequence:
         - {table: {name: monster_loot_large}}
         - {table: {name: monster_crowns_large}}
-        - {refused: 'Treasure/Health/Monster Health, large: optional 0.25 hearts ladder resolves through the health-box ladder'}
+        # Treasure/Health/Monster Health, large: OptionalEntry(1) over the
+        # Treasure/Health/Value/Hearts ladder, rolled at the corpse by HeartDrops.
         - {table: {name: monster_heat_large}}
         - {refused: 'Treasure/Boost Orbs/Monster Boost, large: optional 0.1 effect pickup is not modelled'}
         - {refused: 'Event/Monster Drop: a map-scoped event table'}

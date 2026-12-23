@@ -16,17 +16,24 @@ import org.tortodrone.core.Yaml;
  * that Phase 1 defines but only the refused rarity pools consume.
  */
 public final class LootCatalog {
-    private static final LootCatalog EMPTY = new LootCatalog(Map.of(), Map.of(), Map.of());
+    private static final LootCatalog EMPTY = new LootCatalog(Map.of(), Map.of(), Set.of(), Map.of());
 
     private final Map<String, LootTable> tables;
     /** Native actor config name to the shared table a destroyed block runs. */
     private final Map<String, String> blocks;
+    /** Native block configs whose destruction action is a per-member table spawn. */
+    private final Set<String> perMemberBlocks;
     /** Native pickup actor config to its prepared pickup fields. */
     private final Map<String, Map<String, String>> pickups;
 
-    LootCatalog(Map<String, LootTable> tables, Map<String, String> blocks, Map<String, Map<String, String>> pickups) {
+    LootCatalog(
+            Map<String, LootTable> tables,
+            Map<String, String> blocks,
+            Set<String> perMemberBlocks,
+            Map<String, Map<String, String>> pickups) {
         this.tables = Map.copyOf(tables);
         this.blocks = Map.copyOf(blocks);
+        this.perMemberBlocks = Set.copyOf(perMemberBlocks);
         this.pickups = Map.copyOf(pickups);
     }
 
@@ -41,6 +48,11 @@ public final class LootCatalog {
     /** The native config name to shared block table mapping; the map carries only placements. */
     public Map<String, String> blocks() {
         return blocks;
+    }
+
+    /** Whether a destroyed block runs a {@code TableSpawnPerMember} instead of a shared spawn. */
+    public boolean blockPerMember(String config) {
+        return config != null && perMemberBlocks.contains(config);
     }
 
     public LootTable table(String name) {
@@ -76,6 +88,7 @@ public final class LootCatalog {
         org.tortodrone.core.ContentFiles.safe(folder);
         var tables = new TreeMap<String, LootTable>();
         var blocks = new TreeMap<String, String>();
+        var perMemberBlocks = new TreeSet<String>();
         var pickups = new TreeMap<String, Map<String, String>>();
         var weights = new TreeMap<String, List<LootTable.Band>>();
         var files = new ArrayList<Path>();
@@ -121,21 +134,23 @@ public final class LootCatalog {
                 if (!id.matches("[a-z][a-z0-9_]{0,63}"))
                     throw new IOException(file + ": invalid loot table name " + id);
                 var body = Yaml.map(entry.getValue(), file + " " + id);
-                Yaml.fields(body, file + " " + id, "blocks", "root");
+                Yaml.fields(body, file + " " + id, "blocks", "per-member", "root");
                 if (tables.putIfAbsent(id, new LootTable(id, node(file, id, body.get("root")))) != null)
                     throw new IOException(file + ": duplicate loot table " + id);
+                boolean perMember = "true".equals(String.valueOf(body.getOrDefault("per-member", false)));
                 if (body.containsKey("blocks"))
                     for (Object raw : Yaml.list(body.get("blocks"), file + " " + id + " blocks")) {
                         String config = Yaml.text(raw, file + " " + id + " block config");
                         if (blocks.putIfAbsent(config, id) != null)
                             throw new IOException(file + ": duplicate block loot config " + config);
+                        if (perMember) perMemberBlocks.add(config);
                     }
             }
         }
         // Every table reference must resolve once the whole catalogue is known.
         for (var table : tables.values()) requireReferences(table, tables);
         for (var table : tables.values()) requirePickups(table.name(), table.root(), pickups);
-        return new LootCatalog(tables, blocks, pickups);
+        return new LootCatalog(tables, blocks, perMemberBlocks, pickups);
     }
 
     private static void requireReferences(LootTable table, Map<String, LootTable> tables) throws IOException {
@@ -165,6 +180,7 @@ public final class LootCatalog {
     private static void collectConfigs(LootTable.Node node, List<String> configs) {
         switch (node.shape()) {
             case ITEM -> configs.add(node.config());
+            case HEAL -> configs.add(node.config());
             case HEAT -> configs.add(node.config());
             case HEARTS -> node.steps().forEach(step -> configs.add(step.config()));
             case CROWNS -> node.steps().forEach(step -> configs.add(step.config()));
@@ -253,6 +269,13 @@ public final class LootCatalog {
                 yield LootTable.Node.item(
                         Yaml.text(item.get("item"), where + " item"),
                         Yaml.text(item.get("config"), where + " item config"));
+            }
+            case "heal" -> {
+                var heal = Yaml.map(value, where + " heal");
+                Yaml.fields(heal, where + " heal", "config", "amount");
+                yield LootTable.Node.heal(
+                        Yaml.text(heal.get("config"), where + " heal config"),
+                        Yaml.integer(heal.get("amount"), where + " heal amount"));
             }
             case "crowns", "heat", "hearts" -> {
                 var ladder = Yaml.map(value, where + " " + shape);

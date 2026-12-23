@@ -344,6 +344,11 @@ public final class SceneEntities implements SceneWeapons.Targets {
         hearts.drop(entity, stamp);
     }
 
+    /** A sized monster's native Treasure/Health/Monster Health entry. */
+    void dropMonsterHearts(SceneEntity entity, int stamp, String size) {
+        hearts.monster(entity, stamp, size);
+    }
+
     void linkLater(SceneEntity target, int stamp, boolean ghost) {
         links.addLast(new Link(target, stamp, ghost));
     }

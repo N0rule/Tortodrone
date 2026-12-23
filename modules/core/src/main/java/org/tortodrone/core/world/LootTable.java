@@ -38,6 +38,8 @@ public record LootTable(String name, LootTable.Node root) {
         TABLE,
         /** {@code ItemEntry}: one item pickup. */
         ITEM,
+        /** {@code ActorEntry} for a healing pickup: one heal for the actor's native amount. */
+        HEAL,
         /** The crowns value ladder: crown item pickups drawn from the depth bands. */
         CROWNS,
         /** {@code ValueDepthListEntry} over heat: a heat pickup drawn from the depth bands. */
@@ -96,6 +98,7 @@ public record LootTable(String name, LootTable.Node root) {
             int count,
             String item,
             String config,
+            int heal,
             float mean,
             float dev,
             int offset,
@@ -121,6 +124,7 @@ public record LootTable(String name, LootTable.Node root) {
             if (!Float.isFinite(chance) || chance < 0 || chance > 1)
                 throw new IllegalArgumentException("Invalid loot chance");
             if (count < 0 || count > 64) throw new IllegalArgumentException("Invalid loot repeat count");
+            if (heal < 0 || heal > 1_000_000) throw new IllegalArgumentException("Invalid loot heal amount");
             switch (shape) {
                 case WEIGHTED -> require(weights.size() > 0 && total(weights) > 0, "weighted loot needs weights");
                 case EQUAL, SEQUENCE, FIRST -> require(!children.isEmpty(), "compound loot needs children");
@@ -131,6 +135,7 @@ public record LootTable(String name, LootTable.Node root) {
                     require(children.isEmpty(), "table loot has children");
                 }
                 case ITEM -> require(!item.isBlank() && !config.isBlank(), "item loot needs an item and a config");
+                case HEAL -> require(!config.isBlank() && heal > 0, "heal loot needs a config and an amount");
                 case CROWNS, HEAT, HEARTS ->
                     require(!steps.isEmpty() && !values.isEmpty(), "value loot needs a ladder and bands");
                 case NOTHING, REFUSED -> require(children.isEmpty(), "empty loot has children");
@@ -150,41 +155,63 @@ public record LootTable(String name, LootTable.Node root) {
         }
 
         public static Node weighted(List<Node> children, List<Float> weights) {
-            return new Node(Shape.WEIGHTED, children, weights, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, null, "");
+            return new Node(
+                    Shape.WEIGHTED, children, weights, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
         }
 
         public static Node of(Shape shape, List<Node> children) {
-            return new Node(shape, children, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, null, "");
+            return new Node(shape, children, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
         }
 
         public static Node optional(float chance, Node child) {
             return new Node(
-                    Shape.OPTIONAL, List.of(child), null, chance, null, null, 0, 0, "", 0, "", "", 0, 0, 0, null, "");
+                    Shape.OPTIONAL,
+                    List.of(child),
+                    null,
+                    chance,
+                    null,
+                    null,
+                    0,
+                    0,
+                    "",
+                    0,
+                    "",
+                    "",
+                    0,
+                    0,
+                    0,
+                    0,
+                    null,
+                    "");
         }
 
         public static Node depth(List<DepthBand> bands, float bottom, float top) {
-            return new Node(Shape.DEPTH, null, null, 0, bands, null, bottom, top, "", 0, "", "", 0, 0, 0, null, "");
+            return new Node(Shape.DEPTH, null, null, 0, bands, null, bottom, top, "", 0, "", "", 0, 0, 0, 0, null, "");
         }
 
         public static Node table(String name, int count) {
-            return new Node(Shape.TABLE, null, null, 0, null, null, 0, 0, name, count, "", "", 0, 0, 0, null, "");
+            return new Node(Shape.TABLE, null, null, 0, null, null, 0, 0, name, count, "", "", 0, 0, 0, 0, null, "");
         }
 
         public static Node item(String item, String config) {
-            return new Node(Shape.ITEM, null, null, 0, null, null, 0, 0, "", 0, item, config, 0, 0, 0, null, "");
+            return new Node(Shape.ITEM, null, null, 0, null, null, 0, 0, "", 0, item, config, 0, 0, 0, 0, null, "");
+        }
+
+        public static Node heal(String config, int amount) {
+            return new Node(Shape.HEAL, null, null, 0, null, null, 0, 0, "", 0, "", config, amount, 0, 0, 0, null, "");
         }
 
         public static Node value(
                 Shape shape, List<Band> values, float mean, float dev, int offset, List<ValueStep> steps) {
-            return new Node(shape, null, null, 0, null, values, 0, 0, "", 0, "", "", mean, dev, offset, steps, "");
+            return new Node(shape, null, null, 0, null, values, 0, 0, "", 0, "", "", 0, mean, dev, offset, steps, "");
         }
 
         public static Node empty(Shape shape) {
-            return new Node(shape, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, null, "");
+            return new Node(shape, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, "");
         }
 
         public static Node refused(String detail) {
-            return new Node(Shape.REFUSED, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, null, detail);
+            return new Node(Shape.REFUSED, null, null, 0, null, null, 0, 0, "", 0, "", "", 0, 0, 0, 0, null, detail);
         }
 
         private static void plain(String text, String what) {
@@ -304,6 +331,7 @@ public record LootTable(String name, LootTable.Node root) {
                 for (int i = 0; i < node.count(); i++) resolve(table.root(), context, awards, depth + 1);
             }
             case ITEM -> awards.add(Award.item(node.config(), node.item()));
+            case HEAL -> awards.add(Award.heal(node.config(), node.heal()));
             case CROWNS -> {
                 int remaining = Math.max(0, value(node, context));
                 for (int i = node.steps().size() - 1; i >= 0 && remaining > 0; i--)

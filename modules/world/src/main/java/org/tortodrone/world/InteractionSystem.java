@@ -239,21 +239,25 @@ final class InteractionSystem {
                 e.refusedPickups.remove(player.id());
                 continue;
             }
+            float speed = e.spec.number("vacuum-speed", 0);
+            // A heart is a native Pickup too: the vacuum claim runs its Heal action, and a
+            // full-health knight leaves it in place. actionMustSucceed also fires the actor's
+            // failure effect, once per range entry; the heart itself stays claimable, so a hurt
+            // knight picks it up on the next tick without stepping out of the vacuum radius.
+            if (heal) {
+                if (distance > reach && speed <= 0) return;
+                if (scene.healPlayer(player.id(), e.spec.integer("pickup-heal", 0))) {
+                    e.refusedPickups.remove(player.id());
+                    activate(e, player, speed, distance);
+                    return;
+                }
+                if (e.refusedPickups.add(player.id())) failure(e, player);
+                return;
+            }
+            // A refused item claim stays refused until the member leaves the pickup's range.
             if (e.refusedPickups.contains(player.id())) continue;
             if (e.spec.integer("pickup-heat", 0) > 0) {
                 e.claim = player.id();
-                return;
-            }
-            float speed = e.spec.number("vacuum-speed", 0);
-            // A heart is a native Pickup too: it heals when the vacuum claims it, and a
-            // full-health knight leaves it in place. Without a vacuum it needs contact.
-            if (heal) {
-                if (distance > reach && speed <= 0) return;
-                if (!scene.healPlayer(player.id(), e.spec.integer("pickup-heal", 0))) {
-                    e.refusedPickups.add(player.id());
-                    return;
-                }
-                activate(e, player, speed, distance);
                 return;
             }
             if (distance <= reach) {
@@ -269,5 +273,12 @@ final class InteractionSystem {
             e.suction = true;
             return;
         }
+    }
+
+    /** A native Pickup failure effect (the heart's max-health text above the activator). */
+    private void failure(SceneEntity e, ActorState player) {
+        String config = e.spec.text("failure-effect", "");
+        if (!config.isEmpty())
+            scene.fireEffectSink(new StarterCatalog.Model(config, Map.of()), player, scene.lastStamp());
     }
 }

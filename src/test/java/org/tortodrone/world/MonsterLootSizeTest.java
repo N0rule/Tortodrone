@@ -60,8 +60,23 @@ public final class MonsterLootSizeTest {
         bare.advance(stamp + 20, member);
         check(pickups(bare) == 0, "a monster with no authored size pays nothing: " + pickups(bare));
 
+        // Treasure/Health/Monster Health, large is a guaranteed OptionalEntry over the hearts
+        // ladder, so a large corpse always leaves its native heart (at depth 0 one tier-1 Heart).
+        var large = scene(catalog, loot, "Character/NPC/Monster/Undead/Deadnought", 1);
+        large.advance(stamp + 5, member);
+        slash(large, stamp + 10);
+        large.advance(stamp + 20, member);
+        check(hearts(large) == 1, "a large monster always pays its native heart: " + hearts(large));
+
         System.out.println(
-                "PASS: a monster's exported loot size reaches the kill, pays the shared monster table on bare terrain, and a type the client authors no size for pays nothing");
+                "PASS: a monster's exported loot size reaches the kill, pays the shared monster table on bare terrain, a large corpse pays the hearts ladder, and a type the client authors no size for pays nothing");
+    }
+
+    /** Heal pickups a killed monster paid: the hearts ladder is resolved on the death path. */
+    private static long hearts(SceneEntities world) {
+        long hearts = 0;
+        for (var entity : world.entityValues()) if (entity.spec.integer("pickup-heal", 0) > 0) hearts++;
+        return hearts;
     }
 
     /** A placement-shaped scene: the catalogue spec plus the health a placement resolves. */

@@ -1,4 +1,4 @@
-# Treasure blocks and mineral nodes, shared by every floor.
+# Treasure blocks, breakable props and mineral nodes, shared by every floor.
 #
 # Keyed by the native actor config name, so a map carries only the placement: a new floor that
 # places the same green box or node needs no import change at all. The graph below is what the
@@ -25,3 +25,26 @@ tables:
         - {weight: 3, then: {refused: 'Treasure/Item Loot/AutoItem Materials (Treasure): the item pool is selected by rarity and depth weight'}}
         - {weight: 1, then: {refused: 'Treasure/Item Loot/AutoItem Tokens: the item pool is selected by rarity and depth weight'}}
         - {weight: 0.00333, then: {refused: 'Treasure/Item Loot/AutoItem Gear: the item pool is selected by rarity and depth weight'}}
+
+  treasure_breakable:
+    # Native breakable props (shrubs, buckets, braziers, valves) run their destruction action in
+    # the actor's Shutdown/Damage handlers, never in the scene. A Sky Islands shrub's Shutdown is
+    # a TableSpawnPerMember of Treasure/Breakable Object/Breakable Object Loot as authored:
+    #   1000 nothing   1000 Copper Crown   250 Heart   50 Silver Crown   1 Gold Crown
+    # The heart entry is a plain Heart actor, so the award carries that actor's native heal (40).
+    # The Clockworks props run their own tables and are not part of this graph.
+    per-member: true
+    blocks:
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 1
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 1, day variant
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 1, yellow-green
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 2
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 2, day variant
+      - Dynamic/Breakable Objects/Sky Islands, Day/Shrub 2, yellow-green
+    root:
+      weighted:
+        - {weight: 1000, then: {nothing: true}}
+        - {weight: 1000, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 250, then: {heal: {config: Item/Consumable/Hearts/Heart, amount: 40}}}
+        - {weight: 50, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+        - {weight: 1, then: {item: {item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}}}

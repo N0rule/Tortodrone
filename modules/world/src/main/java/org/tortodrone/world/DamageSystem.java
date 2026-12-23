@@ -459,7 +459,11 @@ final class DamageSystem {
             e.flags = 0;
             // A sized monster pays its shared table for every member; no map carries the table.
             String size = scene.monsters.loot(e.monsterType, e.config.name());
-            if (!size.isEmpty()) scene.dropLoot("monster_primary_" + size, e.x, e.y, e.rotation, stamp, true);
+            if (!size.isEmpty()) {
+                scene.dropLoot("monster_primary_" + size, e.x, e.y, e.rotation, stamp, true);
+                // The table's health entry is the hearts ladder, which lives in HeartDrops.
+                scene.dropMonsterHearts(e, stamp, size);
+            }
             String death = e.spec.text("death-action", "");
             if (!death.isBlank()) scene.fireDeathAction(e, death);
         } else if (shouldReact(e, react, major, stamp)) {

@@ -42,12 +42,31 @@ final class HeartDrops {
 
     private static final int VITAPOD_WEIGHT = 4;
 
+    /** Native Treasure/Health/Monster Health, small|medium|large: an OptionalEntry over the
+     *  same Treasure/Health/Value/Hearts ladder, rolled at the corpse for every member (the
+     *  primary drop is a per-member sequence, so each member draws their own heart). */
+    void monster(SceneEntity e, int stamp, String size) {
+        double chance = switch (size) {
+            case "small" -> 0.25;
+            case "medium" -> 0.30;
+            default -> 1.0;
+        };
+        for (var player : scene.occupants()) {
+            if (!scene.activePlayer(player.id()) || scene.random().nextDouble() >= chance) continue;
+            hearts(e, stamp, scene.depth(), player.id());
+        }
+    }
+
     private void hearts(SceneEntity e, int stamp, int depth) {
+        hearts(e, stamp, depth, 0);
+    }
+
+    private void hearts(SceneEntity e, int stamp, int depth, int member) {
         int value = value(depth);
         for (int tier = HEART_TIERS; tier >= 1; tier--)
             while (value >= tier) {
                 value -= tier;
-                for (String config : heartTierActors(tier, depth)) spawnHeart(e, stamp, config);
+                for (String config : heartTierActors(tier, depth)) spawnHeart(e, stamp, config, member);
             }
     }
 
@@ -106,13 +125,20 @@ final class HeartDrops {
                                 : new String[] {"Item/Consumable/Hearts/Heart 3"};
         };
     }
-    /** The native heart pickups: Item/Consumable/Hearts/Heart tiers heal 40/80/120 on contact. */
-    private void spawnHeart(SceneEntity e, int stamp, String config) {
+    /** The native heart pickups: Item/Consumable/Hearts/Heart tiers heal 40/80/120 on the vacuum
+     *  claim and report the max-health failure effect when the activator is already full. */
+    private void spawnHeart(SceneEntity e, int stamp, String config, int member) {
         int heal = config.endsWith("Heart 2") ? 80 : config.endsWith("Heart 3") ? 120 : 40;
         var fields = pickup(e, config);
         fields.put("pickup-heal", Integer.toString(heal));
+        fields.put("failure-effect", FAILURE_EFFECT);
+        if (member > 0) fields.put("pickup-member", Integer.toString(member));
         spawn(e, stamp, fields);
     }
+
+    /** DungeonActorConfig$Pickup.failureEffect on every heart tier: EffectConfig Player/Max Health,
+     *  the one-second transient text the client attaches above the activator. */
+    private static final String FAILURE_EFFECT = "Player/Max Health";
 
     /** A capsule pickup grants its item on claim; the claim settles like any other loot. */
     private void spawnItem(SceneEntity e, int stamp, String config) {

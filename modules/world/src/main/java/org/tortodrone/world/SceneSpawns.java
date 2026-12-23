@@ -98,19 +98,19 @@ final class SceneSpawns {
         return created;
     }
 
-    /** A destroyed block's shared loot, resolved by the block's native config name. */
+    /** A destroyed block's shared loot, resolved by the block's native config name. A native
+     *  {@code TableSpawnPerMember} (the Sky Islands shrubs) resolves the table once per member. */
     void blockLoot(SceneEntity block, int stamp) {
         var table = scene.loot().block(block.config.name());
         if (table == null) return;
-        var resolved = table.resolve(
-                new org.tortodrone.core.world.LootTable.Context(scene.depth(), scene.random(), scene.loot()::table));
-        awards(
-                resolved,
-                block.x + (float) Math.cos(block.rotation) * LOOT_OFFSET,
-                block.y + (float) Math.sin(block.rotation) * LOOT_OFFSET,
-                block.rotation,
-                stamp,
-                0);
+        float x = block.x + (float) Math.cos(block.rotation) * LOOT_OFFSET;
+        float y = block.y + (float) Math.sin(block.rotation) * LOOT_OFFSET;
+        boolean perMember = scene.loot().blockPerMember(block.config.name());
+        for (int member : perMember ? activeMembers() : List.of(0)) {
+            var resolved = table.resolve(new org.tortodrone.core.world.LootTable.Context(
+                    scene.depth(), scene.random(), scene.loot()::table));
+            awards(resolved, x, y, block.rotation, stamp, member);
+        }
     }
     /** Native loot lands just in front of the actor that paid it. */
     private static final float LOOT_OFFSET = 0.4f;
@@ -146,10 +146,7 @@ final class SceneSpawns {
                 fields.put("tags", "");
                 if (award.isItem()) fields.put("pickup-item", award.item());
                 else if (award.isHeat()) fields.put("pickup-heat", Integer.toString(award.heat()));
-                else if (award.isHeal()) {
-                    fields.put("pickup-heal", Integer.toString(award.heal()));
-                    fields.put("pickup-item", award.config());
-                }
+                else if (award.isHeal()) fields.put("pickup-heal", Integer.toString(award.heal()));
                 if (claimant > 0) fields.put("pickup-member", Integer.toString(claimant));
                 var spec = new SceneContent.Spec(fields);
                 scene.spawn(

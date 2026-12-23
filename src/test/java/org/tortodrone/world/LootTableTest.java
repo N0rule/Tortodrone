@@ -211,6 +211,22 @@ public final class LootTableTest {
         var block = loot.block("Block/Treasure");
         check(block != null, "the green treasure box resolves its shared table by native config name");
         check(!block.resolve(lootContext(loot)).isEmpty(), "the green treasure box pays");
+        // A Sky Islands shrub's Shutdown is a TableSpawnPerMember of Treasure/Breakable Object/
+        // Breakable Object Loot; at a 0.9 share of its 2301-point roll it pays the plain Heart
+        // actor, and its pickup profile carries the max-health failure effect.
+        String shrubConfig = "Dynamic/Breakable Objects/Sky Islands, Day/Shrub 1";
+        var shrub = loot.block(shrubConfig);
+        check(shrub != null && loot.blockPerMember(shrubConfig), "a shrub resolves its per-member breakable table");
+        var shrubAwards = shrub.resolve(new LootTable.Context(0, new Queue(0.9), loot::table));
+        check(
+                shrubAwards.size() == 1
+                        && shrubAwards.getFirst().isHeal()
+                        && shrubAwards.getFirst().heal() == 40,
+                "a shrub pays its authored Heart: " + shrubAwards);
+        check(
+                "Player/Max Health"
+                        .equals(loot.pickup("Item/Consumable/Hearts/Heart").get("failure-effect")),
+                "a heart pickup carries its native failure effect");
         // The mineral node stays refused: its payout is a rarity pool whose weights are
         // interpolated per depth, and the awarded item is a MetaMineral the client carries in its
         // own slot. Neither an item-rarity pool nor a mineral carry slot exists, so no mineral

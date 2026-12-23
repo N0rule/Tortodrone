@@ -81,6 +81,8 @@ public final class ScenePickupVacuumTest {
                 ".2",
                 "pickup-heal",
                 "40",
+                "failure-effect",
+                "Player/Max Health",
                 "vacuum-expansion",
                 ".6",
                 "vacuum-speed",
@@ -116,18 +118,57 @@ public final class ScenePickupVacuumTest {
                 hearts.actors().stream().noneMatch(a -> a.id() == heart),
                 "a healed heart is removed once its flight finishes");
 
-        // A full-health knight leaves the heart where it is; it is not consumed or moved.
+        // A full-health knight leaves the heart where it is; it is not consumed or moved. The
+        // native failure effect (the max-health text above the knight) fires once per range
+        // entry, and the heart stays claimable for the retry that follows a heal.
         var full = new SceneEntities(
                 new SceneContent(
                         List.of(new SceneContent.Entry("heart", 1, 0, 0, new SceneContent.Spec(heartFields))),
                         Map.of()),
                 SceneWeaponsTest.openTerrain());
+        var fired = new ArrayList<String>();
+        var targets = new ArrayList<Integer>();
+        var hurt = new boolean[] {false};
+        full.playerHeal((id, amount) -> hurt[0]);
+        full.effects((config, source, stamp) -> {
+            fired.add(config.name());
+            targets.add(source.id());
+        });
         int fullBorn = full.actors().getFirst().created();
         int fullHeart = full.actors().getFirst().id();
-        full.advance(fullBorn + 1000, List.of(healer));
+        int fullAt = fullBorn + 1000;
+        full.advance(fullAt, List.of(healer));
         check(
                 full.actor(fullHeart) != null && full.actor(fullHeart).x() == 1,
                 "a heart stays in place while the knight is at full health");
+        check(
+                fired.equals(List.of("Player/Max Health")) && targets.equals(List.of(healer.id())),
+                "a full-health claim fires the native failure effect at the activator: " + fired + " " + targets);
+        full.advance(fullAt + 100, List.of(healer));
+        full.advance(fullAt + 200, List.of(healer));
+        check(fired.size() == 1, "the failure effect is not repeated inside one range entry: " + fired);
+
+        var away = new ActorState(
+                220, 1002, "Bob", 0, fullBorn, 50, 0, 0, 0, 0, new StarterCatalog.Model("Player", Map.of()));
+        full.advance(fullAt + 300, List.of(away));
+        check(
+                full.actor(fullHeart) != null,
+                "leaving the vacuum radius does not consume a heart the knight could not take");
+        full.advance(fullAt + 400, List.of(healer));
+        check(fired.size() == 2, "re-entering the range reports the failure again: " + fired);
+
+        // The knight is hurt now: the retry claims the heart on the next tick without moving.
+        hurt[0] = true;
+        full.advance(fullAt + 500, List.of(healer));
+        var retried = full.actors().stream()
+                .filter(a -> a.id() == fullHeart)
+                .findFirst()
+                .orElseThrow();
+        check(
+                retried.entity().pickup().equals(new ScenePickupState(1002, fullAt + 500)),
+                "a hurt knight claims the heart it was standing on: "
+                        + retried.entity().pickup());
+        check(fired.size() == 2, "a successful retry fires no failure effect: " + fired);
         System.out.println(
                 "PASS: native vacuum claim in place, client activation after commit and removal at the authored flight end, hearts included");
     }
