@@ -80,10 +80,13 @@ jobs:
           TORTODRONE_STORAGE_PASSWORD: tortodrone
         run: |
           chmod +x ./gradlew
+          # The release archive runs on any supported host, so bundle every platform's
+          # PostgreSQL server rather than only this runner's.
+          platforms=linux-amd64,linux-arm64v8,windows-amd64,darwin-amd64,darwin-arm64v8
           # A 429 from Maven Central would otherwise fail a release run before the gates
           # start. Retry only dependency transport failures; a gate that fails stays failed.
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon testIntegration 2>&1 | tee "$RUNNER_TEMP/release-gates.log"; then
+            if ./gradlew --no-daemon "-PpostgresPlatforms=$platforms" testIntegration 2>&1 | tee "$RUNNER_TEMP/release-gates.log"; then
               exit 0
             fi
             if ! grep -qE 'status code 429|Could not GET|Could not HEAD|Read timed out|Connection reset' \

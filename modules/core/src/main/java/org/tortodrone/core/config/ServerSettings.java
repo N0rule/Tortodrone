@@ -3,6 +3,7 @@ package org.tortodrone.core.config;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.function.Function;
 
 /** Listener, logging, chat notice and initial map settings; legacy selection is migration-only. */
 public record ServerSettings(
@@ -127,6 +128,11 @@ public record ServerSettings(
 
     public static ServerSettings read(Path file) throws IOException {
         return ServerSettingsReader.read(file);
+    }
+
+    /** Read with an explicit environment lookup so isolated checks can exclude host settings. */
+    static ServerSettings read(Path file, Function<String, String> environment) throws IOException {
+        return ServerSettingsReader.read(file, environment);
     }
     /** Validate a configured welcome notice; the empty string disables it. */
     public static String welcomeMessage(String message) throws IOException {

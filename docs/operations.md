@@ -4,11 +4,9 @@ Operator reference for the **current implementation**. See [README](../README.md
 
 ## Deployment and lifecycle
 
-Install **JDK 25** and a reachable **PostgreSQL** server, then run `java -jar tortodrone.jar` beside `config/`, `content/`, `plugins/`, and `webui/`. All durable game, account, and WebUI state lives in PostgreSQL; **`data/` beside the JAR** holds only server keys, logs, the server lease, and the proxy key, regardless of the working directory. `./gradlew build` assembles `dist/tortodrone.jar` and `dist/{config,content,plugins,webui}/` (override with `-PdeploymentOutput` or `TORTODRONE_DEPLOYMENT`).
+Install **JDK 25**, then run `java -jar tortodrone.jar` beside `config/`, `content/`, `plugins/`, and `webui/`. All durable game, account, and WebUI state lives in PostgreSQL; by default the server runs and manages that PostgreSQL itself under `data/postgres/`, so no database installation is required. **`data/` beside the JAR** also holds server keys, logs, the server lease, and the proxy key, regardless of the working directory. `./gradlew build` assembles `dist/tortodrone.jar` and `dist/{config,content,plugins,webui}/` (override with `-PdeploymentOutput` or `TORTODRONE_DEPLOYMENT`).
 
-Tortodrone creates and owns its PostgreSQL schema on first start; it never imports or migrates pre-PostgreSQL SQLite files. Point it at a dedicated database role and schema:
-
-Startup prints the ASCII banner and `Starting Tortodrone server version <server> | Tested client version <client>`.
+Tortodrone creates and owns its PostgreSQL schema on first start; it never imports or migrates pre-PostgreSQL SQLite files. Startup prints the ASCII banner and `Starting Tortodrone server version <server> | Tested client version <client>`.
 
 - **Headless only:** `--nogui` is accepted; `--gui` is rejected. There is no separate admin JAR.
 - **GC tuning:** the parsed content catalogue stays resident. If idle hosts see brief rubber-banding, check pauses with `-Xlog:gc` and consider `-XX:+UseZGC` or `-XX:MaxGCPauseMillis=50` (G1 mixed pauses can reach 80–300 ms).
@@ -19,6 +17,8 @@ Startup prints the ASCII banner and `Starting Tortodrone server version <server>
 Edit `config/server.yml` while stopped:
 
 ```yaml
+storage-mode: local
+# Only read when storage-mode is external:
 storage-url: jdbc:postgresql://127.0.0.1:5432/tortodrone
 storage-username: tortodrone
 storage-password: change-me
@@ -45,9 +45,18 @@ startup-map: haven
 welcome-message: Welcome to Tortodrone!
 ```
 
-Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `scene-tick-millis` `10–1000`, `scene-max-active` `1–4096`, `scene-max-shot-actors` `1–8192`, `scene-max-alive-monsters` `1–1024`, `scene-max-engaged-monsters` `1–scene-max-alive-monsters`, `party-reconnect-grace-seconds` `0–86400`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables), `storage-connections` `2–64`, `storage-schema` matching `[a-z][a-z0-9_]{0,62}`. Unrecognized settings are refused. `TORTODRONE_STORAGE_URL`, `TORTODRONE_STORAGE_USERNAME`, `TORTODRONE_STORAGE_PASSWORD`, and `TORTODRONE_STORAGE_SCHEMA` override the YAML values for container/service hosting. Logs rotate under `data/logs/latest.log`.
+Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `scene-tick-millis` `10–1000`, `scene-max-active` `1–4096`, `scene-max-shot-actors` `1–8192`, `scene-max-alive-monsters` `1–1024`, `scene-max-engaged-monsters` `1–scene-max-alive-monsters`, `party-reconnect-grace-seconds` `0–86400`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables), `storage-mode` `local|external`, `storage-connections` `2–64`, `storage-schema` matching `[a-z][a-z0-9_]{0,62}`. Unrecognized settings are refused. `TORTODRONE_STORAGE_URL`, `TORTODRONE_STORAGE_USERNAME`, `TORTODRONE_STORAGE_PASSWORD`, and `TORTODRONE_STORAGE_SCHEMA` override the YAML values for container/service hosting; setting `TORTODRONE_STORAGE_URL` (or `-Dtortodrone.storage.url`) always selects external mode. Logs rotate under `data/logs/latest.log`.
 
 Only one server may run per schema: startup takes a PostgreSQL advisory lock and refuses a second process with "Another server already uses PostgreSQL schema …". During startup the schema is created or verified under an advisory lock inside one transaction.
+
+## Storage
+
+`storage-mode` selects where durable state lives:
+
+- **`local` (default):** the server extracts the PostgreSQL 17 binaries bundled in the JAR into `data/postgres/binaries/`, initializes the cluster at `data/postgres/cluster/` on first start, starts it on a free loopback port, and provisions its own role, database, and schema. Nothing is downloaded at runtime. A run killed without a clean stop is repaired on the next start (the orphaned postmaster is stopped and a stale lock is cleared); the server log is `data/logs/postgres.log`. Treat `data/postgres/` as durable state: it holds the database.
+- **`external`:** the server connects to `storage-url` with `storage-username`/`storage-password` and owns only `storage-schema`. The role must be able to create that schema on first start. Use this for a shared PostgreSQL, managed service, or container deployment; `TORTODRONE_STORAGE_*` environment variables keep credentials out of the file.
+
+Local mode needs no `storage-url` or passwords; any `storage-*` target in the file is ignored while `storage-mode: local`. A config file written for older releases that contains only `storage-url` and no `storage-mode` keeps using that external server.
 
 ## First-start WebUI images
 
@@ -168,7 +177,7 @@ A saved GM account can use the stock client's F3 **ItemCreator** and **Actor Spa
 
 ## Data safety, updates, and release builds
 
-- **Backups:** run console `backup` for a live `pg_dump --format=custom` snapshot of the deployment schema under `data/backups/` (or `backup path/to/file.dump`). The server keeps running; install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`. Also keep scheduled full `pg_dump` backups of the database outside the game server. For a complete copy, back up PostgreSQL plus `config/`, `content/`, and `data/keys/`.
+- **Backups:** local mode keeps the whole database in `data/postgres/`. Stop the server and copy that directory (plus `config/`, `content/`, and `data/keys/`) for a complete, consistent backup; do not copy a running cluster. External mode: run console `backup` for a live `pg_dump --format=custom` snapshot of the deployment schema under `data/backups/` (or `backup path/to/file.dump`). The server keeps running; install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`. Also keep scheduled full `pg_dump` backups of the database outside the game server.
 - **Schema changes:** the PostgreSQL baseline starts at schema 1 with a project marker; ordered `SchemaMigrations` entries run inside one transaction. Missing-marker, unknown, or newer schemas are refused untouched — never hand-edit saved data or regenerate keys to repair login issues. Pre-PostgreSQL SQLite data is not supported.
 - **Content updates:** offline build preparation replaces recognized unmodified defaults and stops if a customized content file conflicts, printing the conflicting paths (no `content-updates/` or `.proposed` folders are generated). Validate a separate candidate with `java -cp tortodrone.jar org.tortodrone.resources.ContentManager /path/to/candidate` before swapping it in while stopped. Updating the game client does not automatically import new content.
 - **Release packaging:** `./gradlew portableZip` builds the cross-platform prerelease ZIP from clean source defaults (never runtime state, keys, or extracted artwork); `./gradlew integrationPackaging` validates it. Releases bundle nineteen maps (including Crash Site 398, Rescue Camp 217/218, and the Shadow Wildwoods floors) and publish only on matching `v<VERSION>` tags via `.github/workflows/release.yml`.

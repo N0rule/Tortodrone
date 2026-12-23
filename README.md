@@ -24,7 +24,7 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 ## Highlights
 
 - **Unmodified client** — connect with your official installation through [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom); no client patches required.
-- **Portable single JAR** — `tortodrone.jar` beside `config/`, `content/`, `webui/`, and `plugins/`; durable state lives in your own PostgreSQL database.
+- **Portable single JAR** — `tortodrone.jar` beside `config/`, `content/`, `webui/`, and `plugins/`; durable state lives in PostgreSQL, which the server runs and manages for you by default.
 - **Built-in portal & WebUI** — players register accounts and inspect their knights at `/`; administrators manage accounts, knights, inventory, economy, guilds, News, and logs from the local console or the secret-path WebUI ([WebUI guide](docs/webui.md)).
 - **Opening content bundled** — nineteen maps ship ready to run; new knights start in Crash Site and travel directly to Haven on completion.
 - **Source-available** — build, inspect, and modify the server under the project license.
@@ -34,13 +34,13 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 | Requirement | Details |
 | --- | --- |
 | **Java** | **JDK 25** (full JDK, not a JRE — first-start WebUI artwork export uses `javac`). Any OpenJDK 25 build works. |
-| **PostgreSQL** | **PostgreSQL 17** (or compatible) server and a database/role Tortodrone can use. |
+| **Database** | None to install. The server runs its own PostgreSQL 17 under `data/postgres/`; point `storage-mode` at an existing server only if you prefer one. |
 | **Spiral Knights** | Your own official installation (client and launcher are not included). |
 | **Launcher** | [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom) (recommended) or any launcher that overrides server address, port, and public key. |
 | **Network** | TCP `47624` (game) and HTTP `8080` (player portal, WebUI, public News). |
-| **Source builds** | Git and JDK 25 only (no system Gradle, Node.js, or Python required); PostgreSQL is still needed to run. |
+| **Source builds** | Git and JDK 25 only (no system Gradle, Node.js, Python, or PostgreSQL required). |
 
-Defaults: game TCP `47624`, HTTP `8080`, settings in `config/server.yml`, PostgreSQL `jdbc:postgresql://127.0.0.1:5432/tortodrone` in schema `tortodrone`, and local keys/logs in `data/` beside the JAR.
+Defaults: game TCP `47624`, HTTP `8080`, settings in `config/server.yml`, an automatically provisioned PostgreSQL in `data/postgres/` with schema `tortodrone`, and local keys/logs in `data/` beside the JAR.
 
 ## Quick start
 
@@ -78,25 +78,19 @@ tortodrone.jar  config/  content/  webui/  plugins/  docs/  VERSION  README.md
 
 License, attribution, and dependency notices live under `docs/` in release archives.
 
-### Step 3: Start PostgreSQL and the server
+### Step 3: Start the server
 
-Tortodrone keeps all durable state (accounts, knights, inventory, economy, WebUI identities) in PostgreSQL. Start a local server and create its database once, for example with Docker:
+Tortodrone keeps all durable state (accounts, knights, inventory, economy, WebUI identities) in PostgreSQL, and it provisions that database itself. There is nothing to install or create first: the server starts a private PostgreSQL 17 under `data/postgres/` on a loopback port and creates its schema on first start. It does not import or migrate pre-PostgreSQL SQLite files (old data is unsupported).
 
-```sh
-docker run -d --name tortodrone-postgres -p 5432:5432 \
-  -e POSTGRES_USER=tortodrone -e POSTGRES_PASSWORD=tortodrone -e POSTGRES_DB=tortodrone \
-  postgres:17
-```
-
-Adjust `storage-url`, `storage-username`, `storage-password`, and `storage-schema` in `config/server.yml` for your server. Tortodrone creates and owns its schema on first start; it does not import or migrate pre-PostgreSQL SQLite files (old data is unsupported).
-
-Then start the server:
+Start the server:
 
 ```sh
 java -jar tortodrone.jar
 ```
 
-The first start creates `data/` and prepares the database schema. With the WebUI enabled (default), the server also prepares WebUI artwork from your installed Spiral Knights client (searching standard Steam paths automatically):
+If you already run a PostgreSQL server and prefer it, set `storage-mode: external` and fill in `storage-url`, `storage-username`, `storage-password`, and `storage-schema` in `config/server.yml`. See [Operations](docs/operations.md#storage) for both modes.
+
+The first start creates `data/`, extracts the bundled PostgreSQL binaries, initializes `data/postgres/`, and prepares the database schema. With the WebUI enabled (default), the server also prepares WebUI artwork from your installed Spiral Knights client (searching standard Steam paths automatically):
 
 - Pass `--client "/path/to/Spiral Knights"` to pick a nonstandard installation folder (containing `code/projectx-pcode.jar` and `rsrc/`).
 - Pass `--skip-client-assets` on headless hosts without the game installed; the WebUI falls back to built-in icons.
@@ -175,6 +169,8 @@ Administration lives at `/admin/<secret>/` (any wrong path returns a plain 404).
 Edit `config/server.yml` (or `dist/config/server.yml` in a source build) while the server is stopped, then restart:
 
 ```yaml
+storage-mode: local
+# Only read when storage-mode is external:
 storage-url: jdbc:postgresql://127.0.0.1:5432/tortodrone
 storage-username: tortodrone
 storage-password: tortodrone
@@ -203,9 +199,10 @@ log-retention: 5
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `storage-url` | `jdbc:postgresql://127.0.0.1:5432/tortodrone` | PostgreSQL JDBC URL; `TORTODRONE_STORAGE_URL` overrides. |
-| `storage-username` | `tortodrone` | PostgreSQL user; `TORTODRONE_STORAGE_USERNAME` overrides. |
-| `storage-password` | `tortodrone` | PostgreSQL password; `TORTODRONE_STORAGE_PASSWORD` overrides. |
+| `storage-mode` | `local` | `local` runs the bundled PostgreSQL under `data/postgres/`; `external` uses the `storage-*` settings below. `TORTODRONE_STORAGE_URL` (or `-Dtortodrone.storage.url`) always selects `external`. |
+| `storage-url` | `jdbc:postgresql://127.0.0.1:5432/tortodrone` | External PostgreSQL JDBC URL; `TORTODRONE_STORAGE_URL` overrides. |
+| `storage-username` | `tortodrone` | External PostgreSQL user; `TORTODRONE_STORAGE_USERNAME` overrides. |
+| `storage-password` | `tortodrone` | External PostgreSQL password; `TORTODRONE_STORAGE_PASSWORD` overrides. |
 | `storage-schema` | `tortodrone` | Schema owned by this deployment (`[a-z][a-z0-9_]{0,62}`); `TORTODRONE_STORAGE_SCHEMA` overrides. |
 | `storage-connections` | `8` | Maximum pooled JDBC connections (`2–64`). |
 | `server-ip` | `0.0.0.0` | Listener bind address (`0.0.0.0` accepts local and LAN connections). |
@@ -237,12 +234,13 @@ Durable state lives in **PostgreSQL**; **`data/` beside the JAR** keeps local ru
 | Path | Contents |
 | --- | --- |
 | PostgreSQL schema | Accounts, knights, inventory, currencies, progression, economy records, WebUI identities/audit, and the secret admin path. |
+| `data/postgres/` | The bundled server's cluster and extracted binaries (local mode). Back this up with the database. |
 | `data/keys/` | Persistent server RSA key pair (preserve across updates; never share). |
-| `data/logs/` | Rotated server logs (`latest.log`). |
+| `data/logs/` | Rotated server logs (`latest.log`, `postgres.log`). |
 | `data/backups/` | `pg_dump` snapshots written by the console `backup` command. |
 | `webui/assets/game/` | Regenerable client artwork (preserved across frontend rebuilds). |
 
-To back up: use console `backup` for a live custom-format `pg_dump` snapshot under `data/backups/` (install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`), and keep scheduled database backups. For a full copy also keep `config/`, `content/`, and `data/keys/`.
+To back up a **local** deployment, stop the server and copy `data/postgres/`, `config/`, `content/`, and `data/keys/`; the cluster must not be copied while running. For an **external** deployment, use console `backup` for a live custom-format `pg_dump` snapshot under `data/backups/` (install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`), and keep scheduled database backups.
 
 To update: stop the server, back up the database, `config/`, and `content/`, replace the program files while keeping your existing `data/`, `config/`, customized `content/`, and `webui/assets/game/`, then restart and verify login/WebUI. Resolve any reported customized-content conflicts in a separate validated candidate.
 
@@ -294,7 +292,8 @@ Imported definitions do not imply full gameplay or visual parity. See [Content](
 | `java` / `javac` missing or wrong version | Install a full **JDK 25**, open a new terminal, and check `java -version` and `javac -version` (or pass `--skip-client-assets` if only `javac` is unavailable). |
 | Port already in use | Stop the conflicting process or change the port in `config/server.yml`. |
 | Startup asks for a client folder | Enter the folder containing `code/projectx-pcode.jar` and `rsrc/`, leave blank to skip, or pass `--skip-client-assets`. |
-| Startup rejects settings or schema | Check `storage-*` settings and that PostgreSQL is reachable; restore a working config or backup. Never hand-edit saved data to force startup. |
+| Startup rejects settings or schema | Check `storage-*` settings (external mode) and that PostgreSQL is reachable; restore a working config or backup. Never hand-edit saved data to force startup. |
+| Bundled PostgreSQL does not start | Check `data/logs/postgres.log`; the port is chosen automatically. A killed server is recovered on the next start. |
 | Startup refuses "Another server already uses PostgreSQL schema" | Stop the other Tortodrone process using that schema, or pick a different `storage-schema`. |
 | WebUI does not load or setup code missing | Verify `webui-enabled: true`; open `http://localhost:8080/` for the portal, or run `webui` in the console for the secret admin URL. Setup codes print on startup while setup is pending (restarting generates a new code). |
 | Content edits not appearing | Validate content and restart; resolve customized conflicts in a separate candidate ([Content](docs/content.md)). |

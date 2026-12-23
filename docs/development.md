@@ -19,6 +19,8 @@ Stop only test processes you started, run `git diff --check`, and report only ve
 
 ```sh
 ./gradlew build                  # DEFAULT: server JAR, WebUI, prepared content, Spotless, module graph (no tests)
+./gradlew build -PpostgresPlatforms=linux-amd64,linux-arm64v8,windows-amd64,darwin-amd64,darwin-arm64v8
+                                 # package every bundled PostgreSQL platform (release archive)
 ./gradlew checkModuleGraph       # verify seven-project dependency edges
 ./gradlew buildServer            # package server JAR, WebUI, and unified content
 ./gradlew testUnit -PunitTests=SceneSimulationTest,MovementCollisionTest  # focused unit programs
@@ -39,7 +41,7 @@ Stop only test processes you started, run `git diff --check`, and report only ve
 
 Unit tests are standalone `main` programs, **not JUnit** (`--tests` is unsupported). Use `-PunitTests=SimpleName,OtherTest` (or FQCNs); unknown, empty, or ambiguous names fail. Programs run sequentially in one JVM and report durations slowest-first.
 
-Storage tests need PostgreSQL. `PostgresFixture` starts (or reuses) container `tortodrone-test-postgres` (`postgres:17`, `127.0.0.1:55432`, user/password/db `tortodrone`) on first use; set `TORTODRONE_STORAGE_URL`/`_USERNAME`/`_PASSWORD` to use an existing server instead. Each test data directory maps to its own `td_<hash>` schema under that server, so programs never share rows. `scripts/postgres-fixture.sh` provides the same container for graphical and integration runs. Never point tests at owner data or a production schema; the backup assertion is skipped when `pg_dump` is not installed (`TORTODRONE_PG_DUMP` overrides the binary).
+Storage tests need PostgreSQL. `PostgresFixture` starts (or reuses) container `tortodrone-test-postgres` (`postgres:17`, `127.0.0.1:55432`, user/password/db `tortodrone`) on first use; set `TORTODRONE_STORAGE_URL`/`_USERNAME`/`_PASSWORD` to use an existing server instead. `LocalPostgresTest` instead exercises the bundled server end to end and needs no container. Each test data directory maps to its own `td_<hash>` schema under that server, so programs never share rows. `scripts/postgres-fixture.sh` provides the same container for graphical and integration runs. Never point tests at owner data or a production schema; the backup assertion is skipped when `pg_dump` is not installed (`TORTODRONE_PG_DUMP` overrides the binary).
 
 For sharded CI or full runs, `-PunitShard=<k>/<n>` slices tests deterministically by measured duration using `scripts/tests/unit-timings.properties` (overridden locally by `build/unit-timings.properties` after a whole-suite run).
 

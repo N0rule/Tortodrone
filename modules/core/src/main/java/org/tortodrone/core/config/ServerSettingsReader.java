@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Properties;
+import java.util.function.Function;
 
 /**
  * File ingestion for {@link ServerSettings}.
@@ -42,6 +43,13 @@ final class ServerSettingsReader {
     }
     /** Read defaults and optional settings without creating configuration or persistent state. */
     public static Properties properties(Path file) throws IOException {
+        return ingest(file).values();
+    }
+
+    /** Merged values plus the keys the operator (or environment) actually configured. */
+    private record Ingested(Properties values, java.util.Set<String> configured) {}
+
+    private static Ingested ingest(Path file) throws IOException {
         Properties defaults = new Properties();
         try (InputStream source = ServerSettings.class.getResourceAsStream("/server.properties")) {
             if (source == null) throw new IOException("Missing bundled server.properties");
@@ -79,11 +87,17 @@ final class ServerSettingsReader {
             overrides.setProperty(ServerSettings.HTTP_PORT_SETTING, Integer.toString(legacy));
         }
         settings.putAll(overrides);
-        return settings;
+        return new Ingested(settings, overrides.stringPropertyNames());
     }
 
     public static ServerSettings read(Path file) throws IOException {
-        Properties settings = properties(file);
+        return read(file, System::getenv);
+    }
+
+    /** Read with an explicit environment lookup so isolated checks can exclude host settings. */
+    static ServerSettings read(Path file, Function<String, String> environment) throws IOException {
+        Ingested ingested = ingest(file);
+        Properties settings = ingested.values();
         String bind = value(settings, "server-ip");
         if (bind.isEmpty()) bind = "0.0.0.0";
         int port;
@@ -126,13 +140,59 @@ final class ServerSettingsReader {
                 startupMap(settings),
                 welcomeMessage(settings),
                 org.tortodrone.core.config.WebSettings.read(settings, newsPort),
-                new StorageSettings(
-                        storage(settings, "storage-url", StorageSettings.ENV_URL),
-                        storage(settings, "storage-username", StorageSettings.ENV_USERNAME),
-                        storage(settings, "storage-password", StorageSettings.ENV_PASSWORD),
-                        storage(settings, "storage-schema", StorageSettings.ENV_SCHEMA),
-                        number(settings, "storage-connections", 2, 64)),
+                storage(settings, ingested.configured(), environment),
                 simulation(settings));
+    }
+
+    /**
+     * Resolve the durable-state target. An environment URL always selects an external server, so
+     * disposable runs can override a deployment without editing it. Otherwise the file's
+     * {@code storage-mode} decides, a legacy file with only {@code storage-url} stays external, and
+     * a fresh deployment uses the bundled database.
+     */
+    private static StorageSettings storage(
+            Properties settings, java.util.Set<String> configured, Function<String, String> environment)
+            throws IOException {
+        StorageSettings.Mode mode;
+        if (storageOverride(StorageSettings.ENV_URL, "tortodrone.storage.url", environment) != null) {
+            mode = StorageSettings.Mode.EXTERNAL;
+        } else if (configured.contains("storage-mode")) {
+            mode = switch (value(settings, "storage-mode")) {
+                case "local" -> StorageSettings.Mode.LOCAL;
+                case "external" -> StorageSettings.Mode.EXTERNAL;
+                default -> throw new IOException("storage-mode must be local or external");
+            };
+        } else if (configured.contains("storage-url")) {
+            mode = StorageSettings.Mode.EXTERNAL;
+        } else {
+            mode = StorageSettings.Mode.LOCAL;
+        }
+        try {
+            return new StorageSettings(
+                    mode,
+                    storage(settings, "storage-url", StorageSettings.ENV_URL, "tortodrone.storage.url", environment),
+                    storage(
+                            settings,
+                            "storage-username",
+                            StorageSettings.ENV_USERNAME,
+                            "tortodrone.storage.username",
+                            environment),
+                    storage(
+                            settings,
+                            "storage-password",
+                            StorageSettings.ENV_PASSWORD,
+                            "tortodrone.storage.password",
+                            environment),
+                    storage(
+                            settings,
+                            "storage-schema",
+                            StorageSettings.ENV_SCHEMA,
+                            "tortodrone.storage.schema",
+                            environment),
+                    number(settings, "storage-connections", 2, 64));
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException(invalid.getMessage(), invalid);
+        }
     }
 
     private static SimulationSettings simulation(Properties settings) throws IOException {
@@ -188,9 +248,17 @@ final class ServerSettingsReader {
     }
 
     /** A deployment environment variable overrides the file so disposable runs stay unedited. */
-    private static String storage(Properties settings, String name, String environment) {
-        String override = System.getenv(environment);
-        return override == null || override.isBlank() ? value(settings, name) : override.trim();
+    private static String storage(
+            Properties settings, String name, String environment, String property, Function<String, String> lookup) {
+        String override = storageOverride(environment, property, lookup);
+        return override == null ? value(settings, name) : override;
+    }
+
+    /** Environment first, then the matching JVM property; null when neither is set. */
+    private static String storageOverride(String environment, String property, Function<String, String> lookup) {
+        String override = lookup.apply(environment);
+        if (override == null || override.isBlank()) override = System.getProperty(property);
+        return override == null || override.isBlank() ? null : override.trim();
     }
 
     private static String value(Properties settings, String name) {

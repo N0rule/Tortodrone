@@ -59,6 +59,8 @@ public final class PackagingIntegrationTest {
                     "docs/THIRD-PARTY.md",
                     "docs/licenses/apache-2.0.txt",
                     "docs/licenses/jline.txt",
+                    "docs/licenses/postgresql-server.txt",
+                    "docs/licenses/slf4j.txt",
                     "webui/index.html",
                     "webui/assets/game/manifest.json",
                     "config/server.yml",

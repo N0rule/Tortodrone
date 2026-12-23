@@ -1,12 +1,10 @@
-package org.tortodrone.config;
+package org.tortodrone.core.config;
 
 import static org.tortodrone.support.TestWire.check;
 
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.Comparator;
-import org.tortodrone.core.config.ServerSettings;
-import org.tortodrone.core.config.SimulationSettings;
 
 public final class ServerSettingsTest {
     public static void main(String[] args) throws Exception {
@@ -273,6 +271,63 @@ public final class ServerSettingsTest {
             }
             Path fresh = home.resolve("fresh-defaults.yml");
             check(ServerSettings.read(fresh).partyMaxPlayers() == 4, "the shipped party cap is four knights");
+            // The suite points StorageConfig at its disposable server through a JVM property;
+            // a deployment file without a target still defaults to the bundled database.
+            String externalTarget = System.getProperty("tortodrone.storage.url");
+            System.clearProperty("tortodrone.storage.url");
+            try {
+                check(
+                        ServerSettings.read(fresh, name -> null).storage().local()
+                                && ServerSettings.read(Path.of("config/server.yml"), name -> null)
+                                        .storage()
+                                        .local(),
+                        "a deployment without a database setting runs the bundled PostgreSQL");
+                check(
+                        !ServerSettings.read(
+                                        fresh,
+                                        name -> name.equals(StorageSettings.ENV_URL)
+                                                ? "jdbc:postgresql://env.example:5432/tortodrone"
+                                                : null)
+                                .storage()
+                                .local(),
+                        "an environment storage target selects the external server");
+                Path legacyStorage = home.resolve("legacy-storage.yml");
+                Files.writeString(legacyStorage, "storage-url: jdbc:postgresql://db.example:5432/tortodrone\n");
+                check(
+                        !ServerSettings.read(legacyStorage, name -> null)
+                                .storage()
+                                .local(),
+                        "a legacy config with only storage-url keeps using the external server");
+                Files.writeString(
+                        legacyStorage,
+                        "storage-mode: local\nstorage-url: jdbc:postgresql://db.example:5432/tortodrone\n");
+                check(
+                        ServerSettings.read(legacyStorage, name -> null)
+                                .storage()
+                                .local(),
+                        "an explicit local mode ignores an inherited storage-url");
+                Files.writeString(
+                        legacyStorage,
+                        "storage-mode: external\nstorage-url: jdbc:postgresql://db.example:5432/knights\n");
+                check(
+                        !ServerSettings.read(legacyStorage, name -> null)
+                                        .storage()
+                                        .local()
+                                && ServerSettings.read(legacyStorage, name -> null)
+                                        .storage()
+                                        .url()
+                                        .contains("db.example"),
+                        "external mode uses the configured server");
+                Files.writeString(legacyStorage, "storage-mode: managed\n");
+                try {
+                    ServerSettings.read(legacyStorage, name -> null);
+                    throw new AssertionError("Unknown storage mode accepted");
+                } catch (IOException expected) {
+                    check(expected.getMessage().startsWith("storage-mode"), "clear storage mode error");
+                }
+            } finally {
+                if (externalTarget != null) System.setProperty("tortodrone.storage.url", externalTarget);
+            }
             check(
                     ServerSettings.read(Path.of("config/server.yml")).partyMaxPlayers() == 4,
                     "the shipped config file keeps the original four-knight party");
@@ -292,7 +347,7 @@ public final class ServerSettingsTest {
                 check(expected.getMessage().startsWith("party-max-players"), "bounded party size");
             }
             System.out.println(
-                    "PASS: bounded settings, one shared HTTP port, legacy compatibility, automatic host origins, proxy defaults and the party cap");
+                    "PASS: bounded settings, one shared HTTP port, legacy compatibility, automatic host origins, proxy defaults, the party cap and storage modes");
         } finally {
             try (var paths = Files.walk(home)) {
                 for (var path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);

@@ -19,7 +19,6 @@ import org.tortodrone.core.config.ServerSettings;
 import org.tortodrone.server.network.SecureHandshake;
 import org.tortodrone.server.network.SessionLog;
 import org.tortodrone.server.security.HandshakeKeys;
-import org.tortodrone.storage.StorageConfig;
 
 /** Standalone server entry point, independent of the game installation and launcher. */
 public final class Server {
@@ -76,18 +75,9 @@ public final class Server {
                             directory, options.client(), options.skipClientAssets(), log::info, log::warn);
                 ServerControl control = new ServerControl(version(), dataDirectory);
                 var content = org.tortodrone.resources.ContentManager.load(directory, settings);
-                var storage = settings.storage();
-                try (var adminAccounts = new AccountStore(
-                        dataDirectory,
-                        true,
-                        content.items(),
-                        content.town(),
-                        new StorageConfig(
-                                storage.url(),
-                                storage.username(),
-                                storage.password(),
-                                storage.schema(),
-                                storage.connections()))) {
+                try (var storage = ServerStorage.open(dataDirectory, settings.storage(), log::info);
+                        var adminAccounts = new AccountStore(
+                                dataDirectory, true, content.items(), content.town(), storage.config())) {
                     WebFrontend frontend = null;
                     try (var console = new ServerConsole(
                             adminAccounts,

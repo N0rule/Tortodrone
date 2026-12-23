@@ -29,9 +29,10 @@ welcome-message: Welcome to Tortodrone!
 
 # --- Storage ---
 # PostgreSQL holds accounts, knights, inventories, economy and WebUI identity state.
-# Create the database first (the role must be able to create its private schema):
-#   createdb -O tortodrone tortodrone
-# Change this password for any deployment reachable beyond the local machine.
+# local: the server runs a private PostgreSQL under data/postgres automatically.
+# external: connect to your own server using the storage-* settings below.
+storage-mode: local
+# Used only when storage-mode is external. Never point two deployments at one schema.
 storage-url: jdbc:postgresql://127.0.0.1:5432/tortodrone
 storage-username: tortodrone
 storage-password: tortodrone
