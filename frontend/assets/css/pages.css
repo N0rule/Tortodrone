@@ -1990,11 +1990,6 @@ td:has(> .time-stamp) {
     gap: 8px 10px;
     min-width: 0;
 }
-.sprite-appetite-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-}
 .sprite-appetite-track {
     display: flex;
     align-items: center;
