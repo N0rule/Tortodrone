@@ -90,6 +90,17 @@ final class AccountAchievements {
         return profile.withAchievements(profile.achievements().withUnlocked(additions));
     }
 
+    /** Unlock one native achievement receipt; false when it was already unlocked. */
+    static boolean unlock(Connection c, int accountId, int type, long now) throws SQLException, IOException {
+        if (type < 0 || type >= NativeAchievements.count() || now < 1)
+            throw new IOException("Invalid achievement unlock");
+        try (var s = c.prepareStatement("INSERT INTO metadata(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING")) {
+            s.setString(1, ACHIEVEMENT + accountId + "." + type);
+            s.setLong(2, now);
+            return s.executeUpdate() == 1;
+        }
+    }
+
     /** Remove every account-scoped row when the account itself is deleted. */
     static void delete(Connection c, int accountId) throws SQLException {
         try (var s = c.prepareStatement("DELETE FROM metadata WHERE key LIKE ? OR key LIKE ?")) {

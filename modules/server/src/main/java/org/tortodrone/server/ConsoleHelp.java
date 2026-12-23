@@ -166,6 +166,12 @@ final class ConsoleHelp {
                     "Search and inspect names, aliases, stock IDs, references and availability.",
                     "items Proto Sword"),
             new Entry(
+                    "monsters",
+                    "",
+                    "monsters [filter] [--page N]",
+                    "List deployed monster type ids, their native configs and whether spawning is implemented.",
+                    "monsters slime"),
+            new Entry(
                     "giveitem",
                     "",
                     "giveitem <knight-name> <1-20> <catalogue ID or exact item config>",
@@ -225,6 +231,7 @@ final class ConsoleHelp {
         lines.add("  grant | set             Change balances by unique knight name.");
         lines.add("  currency                Give or withdraw crowns/energy.");
         lines.add("  items | giveitem        Find items or grant them to a knight.");
+        lines.add("  monsters                Find spawnable monster type ids and refusal reasons.");
         lines.add("  rank | prestige         Set a knight's saved rank or prestige.");
         lines.add("Try: help account create. You can also type account, account help, or account create --help.");
         lines.add("<...> is required; [...] is optional. Passwords are entered only at prompts.");

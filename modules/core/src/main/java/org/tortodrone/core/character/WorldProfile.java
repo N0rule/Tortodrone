@@ -13,7 +13,13 @@ public record WorldProfile(
         List<Item> items,
         KnightProgress progress,
         org.tortodrone.core.town.TownState town,
-        AchievementState achievements) {
+        AchievementState achievements,
+        /**
+         * Stored {@code /toggle} bits for this knight, or {@code -1} when no explicit choice is
+         * saved and the role default ({@link ClientFlags#GAME_MASTER_BADGE} for a Game Master,
+         * zero otherwise) applies. Tutorial and inspection flags are computed, never stored.
+         */
+        int flags) {
     public WorldProfile(
             int worldId,
             int accountId,
@@ -24,7 +30,21 @@ public record WorldProfile(
             List<Item> items,
             KnightProgress progress,
             org.tortodrone.core.town.TownState town) {
-        this(worldId, accountId, knightId, crowns, energy, revision, items, progress, town, AchievementState.EMPTY);
+        this(worldId, accountId, knightId, crowns, energy, revision, items, progress, town, AchievementState.EMPTY, -1);
+    }
+
+    public WorldProfile(
+            int worldId,
+            int accountId,
+            int knightId,
+            int crowns,
+            int energy,
+            long revision,
+            List<Item> items,
+            KnightProgress progress,
+            org.tortodrone.core.town.TownState town,
+            AchievementState achievements) {
+        this(worldId, accountId, knightId, crowns, energy, revision, items, progress, town, achievements, -1);
     }
 
     public WorldProfile(
@@ -61,7 +81,13 @@ public record WorldProfile(
     }
 
     public WorldProfile withAchievements(AchievementState value) {
-        return new WorldProfile(worldId, accountId, knightId, crowns, energy, revision, items, progress, town, value);
+        return new WorldProfile(
+                worldId, accountId, knightId, crowns, energy, revision, items, progress, town, value, flags);
+    }
+
+    public WorldProfile withFlags(int value) {
+        return new WorldProfile(
+                worldId, accountId, knightId, crowns, energy, revision, items, progress, town, achievements, value);
     }
 
     public enum Slot {

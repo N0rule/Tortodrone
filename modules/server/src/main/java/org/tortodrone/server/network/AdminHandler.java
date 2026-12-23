@@ -149,6 +149,7 @@ final class AdminHandler {
         int method = request.method();
         if (!Set.of(12, 21, 24, 27, 28, 30, 51).contains(method)) return false;
         var args = request.arguments();
+        session.sessionLog().debug("Admin player tool invoked; method=" + method + "; args=" + summarize(args));
         if (request.oid() != SessionCodec.INVOCATION_OID
                 || request.service() != SessionCodec.ADMIN_SERVICE
                 || args.size() != (method == 24 ? 3 : 2)
@@ -238,7 +239,7 @@ final class AdminHandler {
             }
             responder.confirmed(listener.requestId());
         } catch (IOException refused) {
-            responder.failure(listener.requestId(), refused.getMessage());
+            adminFailure(listener, method, args, refused.getMessage());
         }
         return true;
     }
@@ -264,15 +265,21 @@ final class AdminHandler {
                     && method != 45
                     && method != 46
                     && method != 47
-                    && method != 49) {
+                    && method != 49
+                    && method != 8
+                    && method != 40
+                    && method != 55) {
                 // Unknown tools must not leave the stock dashboard waiting for a callback.
                 String reason = session.gameMasterRole()
                         ? "Placeholder: this admin tool is not implemented yet"
                         : "Game Master permission required";
-                if (listener != null) {
-                    short id = listener.requestId();
-                    responder.failure(id, reason);
-                } else session.unavailable(reason);
+                if (listener != null) adminFailure(listener, method, args, reason);
+                else {
+                    session.sessionLog()
+                            .info("Admin tool unavailable; method=" + method + "; reason=" + reason + "; args="
+                                    + summarize(args));
+                    session.unavailable(reason);
+                }
                 return;
             }
             if (listener == null
@@ -280,6 +287,7 @@ final class AdminHandler {
                             .equals(org.tortodrone.core.WireTypes.LISTENER_PREFIX
                                     + (method == 23 ? "ResultMarshaller" : "ConfirmMarshaller")))
                 throw new SessionDecoder.Rejected("Invalid admin listener");
+            session.sessionLog().debug("Admin tool invoked; method=" + method + "; args=" + summarize(args));
             if (method == 1 || method == 4) {
                 if (args.size() != (method == 1 ? 3 : 2)
                         || !(args.getFirst() instanceof Integer slot)
@@ -301,7 +309,7 @@ final class AdminHandler {
                     session.townChanged(result);
                     responder.confirmed(listener.requestId());
                 } catch (IOException refused) {
-                    responder.failure(listener.requestId(), refused.getMessage());
+                    adminFailure(listener, method, args, refused.getMessage());
                 }
                 return;
             }
@@ -324,7 +332,84 @@ final class AdminHandler {
                                 () -> responder.codec().knightProgress(responder.oid(), session.currentProfile()));
                     responder.confirmed(listener.requestId());
                 } catch (IOException refused) {
-                    responder.failure(listener.requestId(), refused.getMessage());
+                    adminFailure(listener, method, args, refused.getMessage());
+                }
+                return;
+            }
+            if (method == 8) {
+                // Stock EffectFirer: ProjectXAdminMarshaller.b(ConfigReference, callback).
+                if (args.size() != 2
+                        || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference))
+                    throw new SessionDecoder.Rejected("Invalid effect fire request");
+                try {
+                    requireReady();
+                    if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
+                    if (reference.name() == null
+                            || reference.name().isBlank()
+                            || reference.name().length() > 512) throw new IOException("Invalid effect fire request");
+                    session.membership()
+                            .effect(new org.tortodrone.core.character.StarterCatalog.Model(
+                                    reference.name(), reference.arguments()));
+                    session.sessionLog()
+                            .info("Fired effect; knightId="
+                                    + session.currentProfile().worldId() + "; effect=" + reference.name());
+                    responder.confirmed(listener.requestId());
+                } catch (IOException refused) {
+                    adminFailure(listener, method, args, refused.getMessage());
+                }
+                return;
+            }
+            if (method == 40) {
+                // Stock /toggle: ProjectXAdminMarshaller.a(int flag, boolean set, callback).
+                if (args.size() != 3 || !(args.get(0) instanceof Integer flag) || !(args.get(1) instanceof Boolean set))
+                    throw new SessionDecoder.Rejected("Invalid player flag request");
+                try {
+                    if (!session.selected()) throw new IOException("Select a knight first");
+                    if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
+                    if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
+                    var knight = session.selectedKnight();
+                    var result = store.services()
+                            .town(session.sceneRegistry().town())
+                            .adminFlags(store.accountId(), knight.id(), session.authRevision(), flag, set);
+                    session.townChanged(result);
+                    session.publishClientFlags();
+                    session.sessionLog()
+                            .info("Toggled player flag; knightId="
+                                    + session.currentProfile().worldId() + "; flag="
+                                    + org.tortodrone.core.character.ClientFlags.name(flag) + "; set=" + set
+                                    + "; flags=" + result.result());
+                    responder.confirmed(listener.requestId());
+                } catch (IOException refused) {
+                    adminFailure(listener, method, args, refused.getMessage());
+                }
+                return;
+            }
+            if (method == 55) {
+                // Stock /achievement: ProjectXAdminMarshaller.a(String knight, Achievement.Type, callback).
+                if (args.size() != 3
+                        || !(args.getFirst() instanceof String name)
+                        || !(args.get(1) instanceof org.tortodrone.core.wire.EnumValue type)
+                        || !type.type().equals("com.threerings.projectx.data.Achievement$Type"))
+                    throw new SessionDecoder.Rejected("Invalid achievement unlock request");
+                try {
+                    if (!session.selected()) throw new IOException("Select a knight first");
+                    if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
+                    var knight = session.selectedKnight();
+                    if (!name.equalsIgnoreCase(knight.name()))
+                        throw new IOException("Select " + name + " first; unlocking another knight's achievement "
+                                + "is not implemented");
+                    var result = store.services()
+                            .town(session.sceneRegistry().town())
+                            .adminAchievement(store.accountId(), knight.id(), session.authRevision(), type.ordinal());
+                    session.townChanged(result);
+                    session.sessionLog()
+                            .info("Unlocked achievement; knightId="
+                                    + session.currentProfile().worldId() + "; type="
+                                    + org.tortodrone.core.character.NativeAchievements.name(type.ordinal())
+                                    + "; alreadyUnlocked=" + Boolean.FALSE.equals(result.result()));
+                    responder.confirmed(listener.requestId());
+                } catch (IOException refused) {
+                    adminFailure(listener, method, args, refused.getMessage());
                 }
                 return;
             }
@@ -345,7 +430,7 @@ final class AdminHandler {
                     if (method == 23) responder.result(listener.requestId(), result.result(), session.currentProfile());
                     else responder.confirmed(listener.requestId());
                 } catch (IOException refused) {
-                    responder.failure(listener.requestId(), refused.getMessage());
+                    adminFailure(listener, method, args, refused.getMessage());
                 }
                 return;
             }
@@ -357,7 +442,9 @@ final class AdminHandler {
                         || !(args.get(1) instanceof Boolean))
                     throw new SessionDecoder.Rejected("Invalid monster spawn request");
                 try {
-                    if ((Boolean) args.get(1)) throw new IOException("Ally spawning is not available");
+                    if ((Boolean) args.get(1))
+                        throw new IOException(
+                                "Ally spawning is not implemented; clear the ally option to spawn a hostile monster");
                     requireReady();
                     store.services()
                             .town(session.sceneRegistry().town())
@@ -383,14 +470,44 @@ final class AdminHandler {
                                     + count);
                     responder.confirmed(listener.requestId());
                 } catch (IOException refused) {
-                    responder.failure(listener.requestId(), refused.getMessage());
+                    adminFailure(listener, method, args, refused.getMessage());
                 }
                 return;
             }
             failure = method == 6 ? createItem(args) : adminSprite(method, args);
             if (failure == null) responder.confirmed(listener.requestId());
-            else responder.failure(listener.requestId(), failure);
+            else adminFailure(listener, method, args, failure);
         }
+    }
+
+    /** A failed tool is operator-visible at INFO so a broken panel can be diagnosed later. */
+    private void adminFailure(SessionDecoder.Listener listener, int method, List<Object> args, String reason)
+            throws IOException {
+        session.sessionLog()
+                .info("Admin tool failed; method=" + method + "; reason=" + reason + "; args=" + summarize(args));
+        responder.failure(listener.requestId(), reason);
+    }
+
+    /** Bounded argument text: names, numbers and request ids only; never dump large payloads. */
+    private static String summarize(List<Object> args) {
+        var text = new StringBuilder("[");
+        for (int i = 0; i < args.size(); i++) {
+            if (i > 0) text.append(", ");
+            Object value = args.get(i);
+            if (value instanceof SessionDecoder.Listener listener)
+                text.append("listener#").append(listener.requestId());
+            else if (value instanceof org.tortodrone.core.wire.ConfigReference reference)
+                text.append("ref(").append(trim(reference.name())).append(')');
+            else if (value instanceof String string)
+                text.append('"').append(trim(string)).append('"');
+            else text.append(value);
+        }
+        return text.append(']').toString();
+    }
+
+    private static String trim(String value) {
+        if (value == null) return "null";
+        return value.length() <= 64 ? value : value.substring(0, 64) + "…";
     }
 
     private static int adminInteger(Object value, String name) throws IOException {

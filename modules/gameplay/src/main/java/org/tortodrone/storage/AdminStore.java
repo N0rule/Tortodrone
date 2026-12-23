@@ -103,4 +103,45 @@ final class AdminStore {
         GearStore.setGearProgress(c, p.worldId(), item.id(), item.level() + 1, 0);
         return item.level() + 1;
     }
+
+    /** Stock /toggle: persist one role-appropriate player flag for this knight. */
+    Object flags(Connection c, WorldProfile p, int account, long auth, int flag, boolean set)
+            throws SQLException, IOException {
+        TownStore.requireGameMaster(c, account, auth);
+        if (!org.tortodrone.core.character.ClientFlags.toggleable(flag))
+            throw new IOException("Unknown toggle: " + org.tortodrone.core.character.ClientFlags.name(flag));
+        int current = p.flags() >= 0 ? p.flags() : org.tortodrone.core.character.ClientFlags.GAME_MASTER_BADGE;
+        int next = set ? current | flag : current & ~flag;
+        if (!org.tortodrone.core.character.ClientFlags.storable(next))
+            throw new IOException("That toggle cannot be saved");
+        try (var s = c.prepareStatement(
+                "INSERT INTO metadata(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")) {
+            s.setString(1, WorldProfiles.flagsKey(p.worldId()));
+            s.setInt(2, next);
+            s.executeUpdate();
+        }
+        bumpRevision(c, p.worldId());
+        return next;
+    }
+
+    /** Stock /achievement: unlock one native achievement receipt for this account. */
+    Object achievement(Connection c, WorldProfile p, int account, long auth, int type)
+            throws SQLException, IOException {
+        TownStore.requireGameMaster(c, account, auth);
+        if (type < 0 || type >= org.tortodrone.core.character.NativeAchievements.count())
+            throw new IOException("Unknown achievement type");
+        boolean added = AccountAchievements.unlock(c, p.accountId(), type, System.currentTimeMillis());
+        // Account-scoped values are not part of the inventory revision, so a metadata-only
+        // unlock still invalidates cached profiles before the caller publishes it.
+        if (added) bumpRevision(c, p.worldId());
+        return added;
+    }
+
+    private static void bumpRevision(Connection c, int worldId) throws SQLException {
+        try (var s =
+                c.prepareStatement("UPDATE world_characters SET state_revision=state_revision+1 WHERE world_id=?")) {
+            s.setInt(1, worldId);
+            s.executeUpdate();
+        }
+    }
 }

@@ -218,9 +218,17 @@ IDs come from `/sprite_list`; invalid or locked indices are refused.
 | `/sound` | `/sound` | Toggle client sound volume. |
 | `/dump (actors sprites influences)` | `/dump actors` | Dump client scene diagnostics to the client log (developer permissions apply). |
 
+### GM effects, flags, and achievements
+
+| Command (aliases) | Example | What it does |
+| --- | --- | --- |
+| `/fire name attr value attr value...` | `/fire Player/Max Health` | Play one deployed effect at your knight; the F3 Effect Firer uses the same call. |
+| `/toggle flag` | `/toggle game_master` | Toggle one native player flag for your knight (`invincible`, `invisible`, `stealth`, `uncollidable`, `fast`, `unlimited`, `debug`, `game_master`, `monster_number`, `mission_test`, `bypass_restrictions`). Stored per knight; unknown or computed bits are refused. Flags currently change what the client draws; scene-side enforcement is not implemented yet. |
+| `/unlock_achievement knight-name achievement` | `/unlock_achievement Jane REACHED_HAVEN` | Unlock a native achievement for the selected knight only; select another knight first. |
+
 ### GM monster spawning
 
-`/spawn` and the F3 **Actor Spawner** invoke the same admin method, resolving a native actor config name or catalogue type ID through `content/monsters/catalog.json` (arbitrary config fields are never accepted). Spawns are all-or-nothing, recheck GM permission from storage, and refuse towns, unknown/unsupported types, invalid positions/counts/radii, or scenes at the 64-monster cap.
+`/spawn` and the F3 **Actor Spawner** invoke the same admin method, resolving a native actor config name or catalogue type ID through `content/monsters/catalog.json` (arbitrary config fields are never accepted). Spawns are all-or-nothing, recheck GM permission from storage, and refuse towns, unknown/unsupported types, invalid positions/counts/radii, or scenes at the 64-monster cap. The local console `monsters [filter]` lists the exact type IDs and why a catalogue entry is refused.
 
 ### GM tools not available yet
 
@@ -234,7 +242,6 @@ Explicit placeholders that refuse rather than reporting fake success (`<...>` ma
 | `/debug (command line)` | `/debug <debug-command>` | Native server debug dispatcher. |
 | `/depth [depth]` | `/depth 3` | Dungeon depth state. |
 | `/drain [player name]` | `/drain Jane` | Legacy mist-energy administration. |
-| `/fire name attr value attr value...` | `/fire <effect-config>` | Administrative effect lifecycle. |
 | `/force_bug_report <knight name> [description]` | `/force_bug_report Jane Stuck` | Remote report collection. |
 | `/get_values` | `/get_values` | Native runtime-value inspection. |
 | `/grant_gift <account name> name attr value...` | `/grant_gift Alice <gift-config>` | Administrative gift delivery. |
@@ -248,9 +255,7 @@ Explicit placeholders that refuse rather than reporting fake success (`<...>` ma
 | `/reboot minutes message` | `/reboot 5 Scheduled maintenance` | Cluster/node lifecycle (use local console `shutdown`). |
 | `/rename_guild <old name> : <new name>` | `/rename_guild <old> : <new>` | Guild rename command. |
 | `/revoke_gift <account name> name attr value...` | `/revoke_gift Alice <gift-config>` | Gift revocation. |
-| `/toggle <flag>` | `/toggle invincible` | Native status flags (`fast`, `invisible`, `stealth`, `invincible`). |
 | `/toggle_progress <flag>` | `/toggle_progress tier_2_access` | Native progression flags. |
-| `/unlock_achievement <account name> <achievement>` | `/unlock_achievement Alice <name>` | Achievement administration. |
 
 ### GM administration
 
@@ -288,6 +293,7 @@ Entered in the running server terminal with an optional leading `/` (`ac` aliase
 | `currency give <username> <knight-name> <crowns\|energy> <amount>` | Add currency to a knight. | `currency give Alice Jane crowns 100` |
 | `currency withdraw <username> <knight-name> <crowns\|energy> <amount>` | Withdraw currency (cannot go negative). | `currency withdraw Alice Jane energy 5` |
 | `items [search \| category <type> \| info <reference>] [--page N]` | Search and inspect names, aliases, stock IDs, references, and availability. | `items Proto Sword` |
+| `monsters [filter] [--page N]` | List deployed monster type IDs, native configs, and whether spawning is implemented. | `monsters slime` |
 | `giveitem <knight-name> <1-20> <catalogue ID or exact item config>` | Grant unequipped items by knight name (account-qualified form also works). | `giveitem Jane 2 Weapon/Sword/Proto Sword` |
 | `start` | Start the stopped game listener. | `start` |
 | `stop` | Stop the game listener (ends the process when WebUI is disabled). | `stop` |

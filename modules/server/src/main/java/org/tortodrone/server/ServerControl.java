@@ -127,6 +127,16 @@ public final class ServerControl {
         return java.util.Map.copyOf(counters);
     }
 
+    /** The deployed monster catalogue for the read-only console listing. */
+    public synchronized org.tortodrone.core.world.MonsterCatalog monsters() {
+        if (scenes == null) return org.tortodrone.core.world.MonsterCatalog.empty();
+        try {
+            return scenes.entry().map().monsters();
+        } catch (IllegalStateException empty) {
+            return org.tortodrone.core.world.MonsterCatalog.empty();
+        }
+    }
+
     public synchronized Snapshot snapshot() {
         org.tortodrone.core.LockOrder.enter(org.tortodrone.core.LockOrder.CONTROL);
         try {

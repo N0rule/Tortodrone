@@ -185,6 +185,7 @@ public final class AdminServiceTest {
                 response(staffFrames, staffSocket, (short) 62, (byte) 0, "Rank must be 1–10 and subrank 1–4");
                 gearCommands(world, staffFrames, staffSocket, staff, knight, database);
                 spriteCommands(world, staffFrames, staffSocket, staff, knight, accounts, database, scenes);
+                flagAndAchievementCommands(world, staffFrames, staffSocket, staff, knight, accounts);
                 accounts.setGameMaster("Master", false);
                 world.admin(spriteInvoke(
                         49, (short) 14, new org.tortodrone.core.wire.ConfigReference("fixture_wave", Map.of()), false));
@@ -367,6 +368,95 @@ public final class AdminServiceTest {
         check(
                 database.worldProfile(2, knight.id(), 1).equals(baseline),
                 "stale authentication leaves all sprite state unchanged");
+    }
+
+    /** Stock /toggle and /achievement: explicit storage, authorization and idempotence. */
+    private static void flagAndAchievementCommands(
+            WorldSession world,
+            Frames frames,
+            Socket socket,
+            CharacterStore staff,
+            Knight knight,
+            AccountStore accounts)
+            throws Exception {
+        int badge = org.tortodrone.core.character.ClientFlags.GAME_MASTER_BADGE;
+        check(
+                staff.worldProfile(knight.name(), 1).flags() == -1,
+                "a Game Master with no explicit toggle stores no flag row and defaults to the badge");
+        world.admin(spriteInvoke(40, (short) 70, badge, false));
+        response(frames, socket, (short) 70, (byte) 1, null);
+        check(
+                staff.worldProfile(knight.name(), 1).flags() == 0,
+                "turning the badge off is an explicit persisted choice");
+        world.admin(spriteInvoke(40, (short) 71, badge, true));
+        response(frames, socket, (short) 71, (byte) 1, null);
+        world.admin(spriteInvoke(40, (short) 72, 2, true));
+        response(frames, socket, (short) 72, (byte) 1, null);
+        check(
+                staff.worldProfile(knight.name(), 1).flags() == (badge | 2),
+                "toggles combine and persist one known bit at a time");
+        world.admin(spriteInvoke(40, (short) 73, 2, false));
+        response(frames, socket, (short) 73, (byte) 1, null);
+        check(staff.worldProfile(knight.name(), 1).flags() == badge, "clearing a toggle removes only that bit");
+        world.admin(spriteInvoke(40, (short) 74, 32, true));
+        response(frames, socket, (short) 74, (byte) 0, "Unknown toggle: 0x20");
+        world.admin(spriteInvoke(40, (short) 75, 1024, true));
+        response(frames, socket, (short) 75, (byte) 0, "Unknown toggle: 0x400");
+        check(
+                staff.worldProfile(knight.name(), 1).flags() == badge,
+                "unknown and server-computed bits never reach storage");
+        accounts.setGameMaster("Master", false);
+        world.admin(spriteInvoke(40, (short) 76, 1, true));
+        response(frames, socket, (short) 76, (byte) 0, "Game Master permission required");
+        accounts.setGameMaster("Master", true);
+        check(
+                staff.worldProfile(knight.name(), 1).flags() == badge,
+                "a revoked Game Master cannot change stored player flags");
+
+        var beforeEffect = world.currentScene().simulation().snapshot();
+        world.admin(spriteInvoke(
+                8, (short) 77, new org.tortodrone.core.wire.ConfigReference("Player/Max Health", Map.of())));
+        response(frames, socket, (short) 77, (byte) 1, null);
+        check(
+                world.currentScene().simulation().snapshot().effectsSince(beforeEffect).stream()
+                        .anyMatch(effect -> effect.config().name().equals("Player/Max Health")),
+                "the effect firer plays the referenced effect at the caller");
+        world.admin(spriteInvoke(8, (short) 78, new org.tortodrone.core.wire.ConfigReference("", Map.of())));
+        response(frames, socket, (short) 78, (byte) 0, "Invalid effect fire request");
+
+        int achievement = org.tortodrone.core.character.NativeAchievements.ordinal("REACHED_HAVEN");
+        world.admin(spriteInvoke(
+                55,
+                (short) 79,
+                "Staff-Knight",
+                new org.tortodrone.core.wire.EnumValue("com.threerings.projectx.data.Achievement$Type", achievement)));
+        response(frames, socket, (short) 79, (byte) 1, null);
+        check(
+                staff.worldProfile(knight.name(), 1).achievements().unlocked().containsKey(achievement),
+                "the achievement unlock commits to the account receipt");
+        world.admin(spriteInvoke(
+                55,
+                (short) 80,
+                "Staff-Knight",
+                new org.tortodrone.core.wire.EnumValue("com.threerings.projectx.data.Achievement$Type", achievement)));
+        response(frames, socket, (short) 80, (byte) 1, null);
+        check(
+                staff.worldProfile(knight.name(), 1).achievements().unlocked().keySet().stream()
+                                .filter(type -> type == achievement)
+                                .count()
+                        == 1,
+                "unlocking an already unlocked achievement is idempotent");
+        world.admin(spriteInvoke(
+                55,
+                (short) 81,
+                "Player-Knight",
+                new org.tortodrone.core.wire.EnumValue("com.threerings.projectx.data.Achievement$Type", achievement)));
+        response(
+                frames,
+                socket,
+                (short) 81,
+                (byte) 0,
+                "Select Player-Knight first; unlocking another knight's achievement is not implemented");
     }
 
     private static SessionDecoder.Invocation spriteInvoke(int method, short id, Object... values) {

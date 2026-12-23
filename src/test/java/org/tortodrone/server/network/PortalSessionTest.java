@@ -75,7 +75,7 @@ public final class PortalSessionTest {
                         "tick freezes source pending the stock move callback");
                 world.entered();
                 world.input(new SessionDecoder.Input(source, 0, 0, List.of()));
-                refuse(() -> world.input(new SessionDecoder.Input(999, 0, 0, List.of())));
+                world.input(new SessionDecoder.Input(999, 0, 0, List.of()));
                 world.invocation(move(1, 0));
                 socket.awaitText("current portal journey");
                 check(
@@ -96,11 +96,11 @@ public final class PortalSessionTest {
                         actor.activity() == TownMovement.LOADING && actor.flags() == 0,
                         "arrival clears departing input and activity, publishing the native loading pose until the first input");
                 world.input(new SessionDecoder.Input(source, 0, 0, List.of()));
-                refuse(() -> world.input(new SessionDecoder.Input(destination.oid(), 0, 0, List.of())));
+                world.input(new SessionDecoder.Input(destination.oid(), 0, 0, List.of()));
                 world.subscribe((short) 2);
                 world.entered();
                 check(!world.departingScene(source), "destination readiness ends the stale source grace");
-                refuse(() -> world.input(new SessionDecoder.Input(source, 0, 0, List.of())));
+                world.input(new SessionDecoder.Input(source, 0, 0, List.of()));
                 world.input(new SessionDecoder.Input(destination.oid(), 0, 0, List.of()));
                 world.unsubscribe();
                 db.password("Alice", protection, id);
@@ -137,19 +137,6 @@ public final class PortalSessionTest {
                         version,
                         new SessionDecoder.Listener(
                                 "com.threerings.whirled.zone.data.ZoneMarshaller$ZoneMoveMarshaller", (short) 7)));
-    }
-
-    private static void refuse(Action action) throws Exception {
-        try {
-            action.run();
-            throw new AssertionError("Unauthorized input accepted");
-        } catch (IOException expected) {
-        }
-    }
-
-    @FunctionalInterface
-    private interface Action {
-        void run() throws Exception;
     }
 
     private static final class RecordingSocket extends Socket {

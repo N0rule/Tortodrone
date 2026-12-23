@@ -117,7 +117,7 @@ public final class MonsterCatalog {
      */
     public MonsterType resolveSpawnable(String reference) throws IOException {
         if (reference == null || reference.isBlank() || reference.length() > 512)
-            throw new IOException("Enter a monster type ID");
+            throw new IOException("Enter a monster type ID; the server console lists deployed ids: monsters [filter]");
         MonsterType exact = types.get(reference);
         if (exact != null) {
             exact.requireSpawnable();
@@ -128,10 +128,13 @@ public final class MonsterCatalog {
             if (type.config().equals(reference)
                     || reference.equals(type.actor())
                     || type.configs().contains(reference)) matches.add(type);
-        if (matches.isEmpty()) throw new IOException("Unknown monster type: " + reference);
+        if (matches.isEmpty())
+            throw new IOException("Unknown monster type: " + reference
+                    + "; the server console lists deployed ids: monsters " + reference);
         if (matches.size() > 1)
             throw new IOException("Ambiguous monster type reference " + reference + ": "
-                    + String.join(", ", matches.stream().map(MonsterType::id).toList()));
+                    + String.join(", ", matches.stream().map(MonsterType::id).toList())
+                    + "; use the catalogue type id");
         MonsterType resolved = matches.getFirst();
         resolved.requireSpawnable();
         return resolved;

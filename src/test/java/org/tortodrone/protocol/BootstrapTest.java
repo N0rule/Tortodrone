@@ -152,9 +152,9 @@ public final class BootstrapTest {
                         wire.type(flags).equals(TestWire.DOB + "AttributeChangedEvent")
                                 && flags.readInt() == 201
                                 && wire.string(flags).equals("tokens")
-                                && wire.object(flags).equals(gm ? 8 : 0)
+                                && wire.object(flags).equals(gm ? 9 : 0)
                                 && flags.available() == 0,
-                        "support token stays independent of notification HUD");
+                        "staff tokens stay independent of the notification HUD");
             }
         expectFailure(() -> new SessionCodec().bootstrap(0, 1, "127.0.0.1", 47624));
         System.out.println(

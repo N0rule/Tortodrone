@@ -277,6 +277,14 @@ final class ServerConsole implements AutoCloseable {
                     : accounts.setCurrency(null, words[1], Currency.parse(words[2]), amount, -1, -1);
             log.info("Currency " + command + " | knight=" + words[1] + " (#" + result.worldId() + ") | accountId="
                     + result.accountId() + " | Crowns: " + result.crowns() + " | Energy: " + result.energy());
+        } else if (command.equals("monsters")) {
+            if (control == null) throw new IOException("Monster catalogue unavailable");
+            try {
+                log.info(MonsterCommands.execute(String.join(" ", words), control.monsters()));
+            } catch (IOException failure) {
+                if (failure.getMessage().startsWith("Usage:")) throw new IOException(ConsoleHelp.usage(words));
+                throw failure;
+            }
         } else if (command.equals("players") && words.length == 1) {
             if (control == null) throw new IOException("Session monitoring unavailable");
             log.info("Session | Account | Knight | Scene | Duration | State");

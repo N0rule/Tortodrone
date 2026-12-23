@@ -131,7 +131,7 @@ public final class BootstrapCodec extends WireWriter {
             string(out, null);
             string(out, "us-east");
             type(out, "com.threerings.projectx.data.ProjectXTokenRing");
-            out.writeInt(gameMaster ? 8 : 0);
+            out.writeInt(gameMaster ? 9 : 0);
             out.writeInt(0);
             out.writeLong(0);
             out.writeInt(1); // site, creation time, session count

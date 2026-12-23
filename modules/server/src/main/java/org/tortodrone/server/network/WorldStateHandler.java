@@ -35,9 +35,7 @@ final class WorldStateHandler {
             if (state.gameMaster() != session.gameMasterFlag()) {
                 session.setGameMaster(state.gameMaster());
                 session.applyActorAppearance();
-                boolean gameMaster = session.gameMasterFlag(), hidden = session.inspectionHiddenValue();
-                boolean tutorial = session.currentProfile().progress().tutorialComplete();
-                responder.send(() -> responder.codec().playerFlags(responder.oid(), gameMaster, hidden, tutorial));
+                session.publishClientFlags();
             }
             // An equip may commit while the read is in flight: never roll back its publication.
             if (fresh.revision() > session.currentProfile().revision()) {

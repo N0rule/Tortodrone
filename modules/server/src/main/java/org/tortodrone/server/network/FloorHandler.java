@@ -110,11 +110,8 @@ final class FloorHandler {
         session.closeTownDialog();
         session.beginForcedTravel(next, route.entrance());
         short receiver = session.forcedReceiverValue();
-        boolean gameMaster = session.gameMasterFlag(), hidden = session.inspectionHiddenValue();
-        responder.send(() -> responder
-                .codec()
-                .playerFlags(
-                        responder.oid(), gameMaster, hidden, settled.progress().tutorialComplete()));
+        responder.send(() ->
+                responder.codec().playerFlags(responder.oid(), session.publishedClientFlags(), session.clientTokens()));
         responder.send(() -> responder.codec().forceScene(responder.oid(), receiver, next));
         return true;
     }

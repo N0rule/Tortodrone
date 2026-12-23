@@ -291,6 +291,16 @@ public final class TownStore {
     public Result adminGear(int account, int knight, long auth, int method, List<Object> args) throws IOException {
         return change(account, knight, auth, (c, p) -> admins.gear(c, p, account, auth, method, args));
     }
+
+    /** Stock /toggle: role and stored-bit validation happen inside the write transaction. */
+    public Result adminFlags(int account, int knight, long auth, int flag, boolean set) throws IOException {
+        return change(account, knight, auth, (c, p) -> admins.flags(c, p, account, auth, flag, set));
+    }
+
+    /** Stock /achievement: unlock one native achievement for the account in the same write. */
+    public Result adminAchievement(int account, int knight, long auth, int type) throws IOException {
+        return change(account, knight, auth, (c, p) -> admins.achievement(c, p, account, auth, type));
+    }
     /** Native extendUpgrade(active item, unused item), ItemMarshaller method five. */
     public Result extendUpgrade(int account, int knight, long auth, long active, long unused) throws IOException {
         return change(account, knight, auth, (c, p) -> upgrades.extend(c, p, active, unused));

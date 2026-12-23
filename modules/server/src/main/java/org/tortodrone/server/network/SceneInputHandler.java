@@ -11,7 +11,10 @@ import org.tortodrone.protocol.SessionDecoder;
  * already departing are dropped until the destination is ready.
  */
 final class SceneInputHandler {
+    private static final long DROP_LOG_INTERVAL_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+
     private final WorldSession session;
+    private long lastDropLogged;
 
     SceneInputHandler(WorldSession session) {
         this.session = session;
@@ -19,18 +22,16 @@ final class SceneInputHandler {
 
     void input(SessionDecoder.Input input) throws IOException {
         synchronized (session) {
-            // Old frames can already be in flight when the server forces a portal move.
-            // Ignore only the known departing scene until the destination becomes ready.
-            if (!session.isClosed()
-                    && !!session.responder().open()
-                    && session.departedSceneOid() != 0
-                    && input.oid() == session.departedSceneOid()) return;
-            if (session.isClosed()
-                    || !session.responder().open()
-                    || !session.sceneSubscribed()
-                    || !session.sceneEntered()
-                    || input.oid() != session.currentScene().oid())
-                throw new SessionDecoder.Rejected("Unauthorized movement input");
+            // Input is advisory: a frame for a scene this connection no longer owns
+            // (a portal move in flight, or a different instance) is dropped, never fatal.
+            boolean ready = !session.isClosed()
+                    && session.responder().open()
+                    && session.sceneSubscribed()
+                    && session.sceneEntered();
+            if (!ready || input.oid() != session.currentScene().oid()) {
+                logDrop(ready ? "unsubscribed scene" : "session not ready", input.oid());
+                return;
+            }
             // TCP delivers every queued snapshot in order, even while scene loading delays input.
             // Client acknowledgements are for unreliable transport; they do not choose our baseline.
             long now = WorldSession.monotonicTime();
@@ -50,5 +51,13 @@ final class SceneInputHandler {
                                 sceneTime,
                                 now)) session.acknowledge(frame.timestamp());
         }
+    }
+
+    /** One line per interval keeps a stale or hostile client from flooding the session log. */
+    private void logDrop(String reason, int oid) {
+        long now = System.nanoTime();
+        if (now - lastDropLogged < DROP_LOG_INTERVAL_NANOS) return;
+        lastDropLogged = now;
+        session.sessionLog().debug("Dropped movement input for scene " + oid + " (" + reason + ")");
     }
 }

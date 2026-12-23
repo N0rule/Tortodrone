@@ -1,0 +1,203 @@
+# Admin dashboard & GM tooling plan
+
+Plan and status for answering the **unmodified** client's admin wire methods: the retail F3
+`AdminDashboard` window and the stock GM dot-chat commands. Baseline `0.44.27` (`c2ac71ac`).
+Wire ids below were re-read from the installed jars (`20261218170451`) with `javap`; the command
+names come from the installed `ProjectXChatDirector` decompile.
+
+## Verified contract
+
+- Admin service: `com.threerings.projectx.admin.data.ProjectXAdminMarshaller`, bootstrap index
+  **13** ([SessionCodec.java](../modules/protocol/src/main/java/org/tortodrone/protocol/SessionCodec.java)).
+- 55 marshaller methods. Most calls carry a `ConfirmMarshaller` listener; gear level-up and a few
+  others carry a `ResultMarshaller`. The argument list is the last element.
+- The dashboard sends only a handful of those methods; everything else is sent by dot-chat
+  commands. Both paths must be answered the same way.
+
+| Id | Client caller | Arguments | Tortodrone |
+| --- | --- | --- | --- |
+| 1 | `/accessorize` add | `int slot, String config` | done |
+| 4 | `/accessorize` clear | `int slot` | done |
+| 6 | `/item`, F3 Item Creator | `ConfigReference, int, boolean, int` | done |
+| 7 | F3 Sprite Creator | `ConfigReference` | done |
+| 8 | `/fire`, F3 Effect Firer | `ConfigReference` | done |
+| 11 | `/guildinfo` | `Name` | **missing** |
+| 12 | `/who` | `Name` | done |
+| 14 | `/get_values` | — | **missing** |
+| 15 | `/item_pack` | `String, Name` | missing |
+| 16 | `/grant` | `int` | done |
+| 21 | `/kick` | `Name` | done |
+| 22 | `/lbroadcast` | `String, String` | **missing** |
+| 23 | `/level_up` | `int, int` (Result) | done |
+| 24 | `/move`, Place Browser | `int, int` | done (scene-local) |
+| 27 | `/pgo` | `Name` | done |
+| 28 | `/sgo` | `String` | done |
+| 30 | `/zgo` | `String` | done |
+| 31 | `/pbroadcast` | `String` | **missing** |
+| 32 | `/rename_guild` | `String, String` | **missing** |
+| 37 | `/reboot` | `int, String` | **missing** |
+| 39 | `/depth` | `int` | missing |
+| 40 | `/toggle` | `int flag, boolean set` | done |
+| 41 | `/heat` | `int, float` | done |
+| 42 | `/level` | `int, int` | done |
+| 43 | `/toggle_progress` | `int, boolean` | missing |
+| 44 | `/set_rank` | `int, int` | done |
+| 45 | `/sprite_level` | `int` | done |
+| 46 | `/sprite_power` | `int, int, int` | done |
+| 47 | `/sprite_ultimate` | `int, int` | done |
+| 48 | `/skiptohaven` | `Name` | missing |
+| 49 | `/spawn`, `/spawnally`, F3 Actor Spawner | `ConfigReference, boolean` | done (no allies) |
+| 51 | `/summon` | `Name` | done |
+| 55 | `/unlock_achievement` | `String, Achievement$Type` | done (selected knight only) |
+
+The remaining ids belong to grants, gifts, rewards, missions, expansions, node/peer operations and
+other tools (`2, 3, 5, 9, 10, 13, 17–20, 25, 26, 29, 33–36, 38, 50, 52–54`). `Achievement$Type`
+is already decoded as an ordinal with 66 values
+([SessionDecoder.java](../modules/protocol/src/main/java/org/tortodrone/protocol/SessionDecoder.java)).
+
+## Tokens and badges
+
+`ProjectXTokenRing` in the installed build: `ADMIN = 1`, `INSIDER = 2`, `HAS_BOUGHT_COINS = 4`,
+`SUPPORT = 8`, `TESTER = 16`. The client derives:
+
+- `supportPlus` = `1 | 8` → Sprite Creator, Actor Spawner, Peer Administrator, Server
+  Configurator, Node Commander, Runtime Adjuster, Bulk Mailer, and every support-gated command.
+- `isAdmin` = `1` → F3 Effect Firer, F3 Load Tester, Edit-menu config/resource editors.
+- `isUnlimited` = player flag `64` **or** token `16`. This is why `TESTER` is never granted: it
+  cannot be turned off from chat.
+
+`PlayerObject.Qr()` (icon): flag `256` → Game Master icon; else `ADMIN` and flag `4` clear → OOO
+shield; else the normal badge. Flag `256` is display-only: it also makes the published name a
+`GameMasterName` (which is what the archive build's guild-invite refusal keys on).
+
+Decision implemented: GM accounts publish **`9`** (`ADMIN | SUPPORT`), players publish `0`, and
+the badge is the per-knight flag `256`. The stored value lives in the existing `metadata` table
+under `knight.flags.<worldId>`; an absent row means the role default (`256` for a Game Master,
+`0` otherwise), so clearing the badge is an explicit stored `0` rather than a role change. The
+published value is the stored bits | tutorial `32` | inspection `1024`. Toggles that are not
+stored (tutorial and inspection) are refused by id 40, and the world revision is bumped so cached
+profiles invalidate.
+
+## Current coverage
+
+Twenty-three of 55 methods are answered ([AdminHandler.java](../modules/server/src/main/java/org/tortodrone/server/network/AdminHandler.java)):
+accessories, item creation, sprite creation and setters, crowns, rank, gear heat/level/level-up,
+spawn, the people commands, effect firing, player flags and achievement unlocks. Documented in
+[commands.md](commands.md). Everything else returns
+`Placeholder: this admin tool is not implemented yet`, and every failure now logs the method,
+arguments and reason at `INFO` (successes at `DEBUG`).
+
+## Reported failures (2026-12-23)
+
+### Sprite Creator → Drakon → disconnected
+
+Evidence from `dist/data/logs/latest.log` (read-only, owner run):
+
+- `06:29:28` the knight entered `haven_town_square`; `06:29:29` subscribed to scene oid `7`.
+- `06:30:08` subscribed to party object `1600000003` (a place change had started; the client
+  unsubscribes from the old place first).
+- `06:30:12` `Protocol/I/O rejected: Unauthorized movement input` — the connection was closed by
+  [SceneInputHandler.java](../modules/server/src/main/java/org/tortodrone/server/network/SceneInputHandler.java).
+- `town_sprites` and `town_equipped` in `dist/data/tortodrone.db` are **empty**: no sprite was
+  ever created.
+
+So the sprite create was not the cause and did not commit. The defect was the disconnect itself:
+between "left the old place" and "entered the new place" the client legitimately still has
+movement frames in flight. Fixed in Slice 0: unattributable input is dropped with a rate-limited
+`DEBUG` line (the session stays open), while the decoder still rejects malformed frames.
+
+### Actor Spawner → "not implemented"
+
+`content/monsters/catalog.json` holds **253** types: **222 spawnable**, 31 refused with a reason
+(`no-actor-config`, native actions we do not execute, and a few unverified fire-action shapes).
+The F3 list is the client's own `ActorConfig` registry — every prop, NPC, PC and unsupported
+monster in the build — so most entries are not monsters, and 31 of the monsters are refused by
+design. The server's messages are `Unknown monster type: X`, `Monster type <id> is not implemented:
+<reasons>`, `Monsters can only be spawned in a level scene`, `Ally spawning is not implemented`,
+and (for a malformed request) a decoder rejection that closes the connection. Unknown/ambiguous
+references now point at the console `monsters [filter]` listing, which prints catalogue ids,
+native configs and refusal reasons.
+
+`Placeholder: this admin tool is not implemented yet` can only come from a method id outside the
+allowlist (49, 8, 40 and 55 are handled), and every admin call now records its method and argument
+summary, so a retry distinguishes unsupported panels from catalogue refusals.
+
+## Slices
+
+### Slice 0 — make the reported tools usable and diagnosable (done)
+
+1. **Ignore unattributable input instead of disconnecting.** `SceneInputHandler` accepts a frame
+   only when the session is subscribed, entered, and the frame's oid is the current scene oid;
+   everything else is dropped with a rate-limited debug line. Frames for `departedSceneOid` keep
+   being dropped until the new place is entered. Real malformed frames still fail in the decoder.
+2. **Log admin invocations**: service, method id, reference name/clamped argument summary, and the
+   failure text, at `INFO` (failures) and `DEBUG` (successes). Never log chat text or secrets.
+3. **Actionable spawner failures**: name the accepted set and point at a listing command. Add a
+   console `monsters [filter]` command (same shape as `items`) that prints supported type ids.
+
+Acceptance: a unit test proves pre-enter/foreign-oid movement frames leave the session open and
+change no position, while a malformed frame is still rejected; `AdminServiceTest` covers the
+unknown/unsupported spawn reasons; `./gradlew testUnit -PunitTests=...`.
+
+### Slice 1 — GM role and `/toggle` (done; storage in metadata)
+
+1. Publish tokens `9` for GM accounts, `0` otherwise, never `16`.
+2. Store per-knight client flags in the existing `metadata` table (`knight.flags.<worldId>`),
+   avoiding a schema migration while keeping the same transaction and revision bump. Published
+   flags = stored bits | tutorial `32` | inspection `1024`. An absent row is the role default
+   (`256` for a GM, `0` otherwise), so a GM can clear the badge without losing the role.
+3. Implement `SET_FLAG` (id 40) with a per-bit allowlist: `1, 2, 4, 8, 16, 64, 128, 256, 512,
+   2048, 8192`. `256`, `2048` and `8192` stay staff-only; unknown bits are refused. The GM role is
+   re-checked in the same storage transaction, and the change is audited.
+
+Acceptance: add/clear round-trips, persistence across reconnect, refusal for non-GM and unknown
+bits, published `flags`; one graphical run confirming the F3 tool list and that the badge, the
+OOO shield (256 cleared, stealth clear) and stealth (flag 4) look right.
+
+### Slice 2 — in-scene flag effects (deferred)
+
+Player flags are not actor flags; the scene needs its own translation and enforcement:
+
+| Player flag | Actor flag | Effect |
+| --- | --- | --- |
+| `1` invincible | `Dungeoneer.INVULNERABLE` (512) | damage refused |
+| `2` invisible | `Knight.INVISIBLE` (8) | not drawn / not targeted |
+| `8` uncollidable | `Knight.UNCOLLIDABLE` (16) | collision ignored |
+| `16` fast | `Knight.FAST` (32) | speed ×3 |
+| `64` unlimited | — | server skips energy charges for that knight |
+
+`TownMovement.flags()` already ORs warp and `KnightCombat` flags, so the publication point exists;
+simulation checks live in the damage, collision and energy paths. Staff-only, audited, and one
+focused scene test per effect plus the graphical check.
+
+### Slice 3 — small GM tools (8/40/55 done; guild/reboot/broadcast deferred)
+
+- `FIRE_EFFECT` (8) **done**: a bounded config name is published as one `SceneEffect` at the
+  caster; malformed names return a callback failure instead of closing the connection.
+- `UNLOCK_ACHIEVEMENT` (55) **done for the selected knight**: ordinal-keyed, reusing
+  `AccountAchievements` and the existing `achievementChanges` publication; unknown ordinals are
+  refused, and cross-account publication is deferred.
+- `GET_GUILD_INFO` (11), `RENAME_GUILD` (32, staff policy bypass with audit), `SCHEDULE_REBOOT`
+  (37: countdown broadcast, then the existing console restart path).
+- `GET_VALUES` (14) read-only; `LANGUAGE_BROADCAST` (22) through the existing broadcast path;
+  `PEER_BROADCAST` (31) answered with "no peers on this deployment" rather than silence.
+
+### Deliberately not built
+
+Node and peer administration, prefab/scene testers and saver, the generic server-configurator
+editor, the load tester, and the Place Browser: they assume a multi-node retail deployment or
+client-side content authoring we replaced with YAML, or need whole admin objects for less than the
+WebUI already shows. Bulk mail stays in the WebUI player-mail campaigns. Gifts, rewards, missions,
+item packs, progress flags, depth and expansions stay refused until each has verified content
+support.
+
+## Risks
+
+- Token `9` only changes what the client draws and offers; the server re-checks the GM role on
+  every call, so it adds no authority.
+- Flags are published but not enforced in simulation yet (Slice 2): `/toggle fast`, `invisible`
+  and `invincible` currently change what the client draws, not server-side behaviour.
+- Flag rows live in `metadata` and are validated by `ClientFlags.storable`; unknown or
+  server-computed bits must stay out of storage, or a reconnect would fail the profile load.
+- `/unlock_achievement` names another knight only to be refused: unlocking across accounts needs
+  a target publication path, not a silent write to the caller's account.

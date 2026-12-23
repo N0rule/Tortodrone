@@ -40,7 +40,8 @@ final class SessionCarriedItems {
                 combined,
                 profile.progress(),
                 profile.town(),
-                profile.achievements());
+                profile.achievements(),
+                profile.flags());
     }
 
     long nextId() {

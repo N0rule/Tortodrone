@@ -573,6 +573,34 @@ final class WorldSession implements AutoCloseable {
         return flags.gameMaster();
     }
 
+    /** The stock {@code PlayerObject.tokens}: staff get ADMIN|SUPPORT, everyone else none. */
+    int clientTokens() {
+        return flags.gameMaster() ? 9 : 0;
+    }
+
+    /** Stored per-knight flags, or the role default when the knight never chose explicitly. */
+    int clientFlags() {
+        int stored = currentProfile().flags();
+        int bits = stored < 0
+                ? (flags.gameMaster() ? org.tortodrone.core.character.ClientFlags.GAME_MASTER_BADGE : 0)
+                : stored;
+        // Staff-only bits never survive a role removal, even when an old stored choice remains.
+        return flags.gameMaster() ? bits : bits & ~org.tortodrone.core.character.ClientFlags.STAFF_ONLY;
+    }
+
+    /** Exactly what {@code PlayerObject.flags} publishes: stored bits plus computed state. */
+    int publishedClientFlags() {
+        return clientFlags()
+                | (currentProfile().progress().tutorialComplete()
+                        ? org.tortodrone.core.character.ClientFlags.TUTORIAL_COMPLETE
+                        : 0)
+                | (flags.inspectionHidden() ? org.tortodrone.core.character.ClientFlags.INSPECTION_HIDDEN : 0);
+    }
+
+    void publishClientFlags() throws IOException {
+        responder.send(() -> responder.codec().playerFlags(responder.oid(), publishedClientFlags(), clientTokens()));
+    }
+
     boolean firstOpeningCompletion() {
         return story.completedEmpty();
     }
@@ -743,13 +771,7 @@ final class WorldSession implements AutoCloseable {
         flags.inspectionHidden(hidden);
         flags.gameMaster(roles.gameMaster());
         if (runtime.membership() != null) runtime.membership().appearance(appearance.actor());
-        responder.send(() -> responder
-                .codec()
-                .playerFlags(
-                        responder.oid(),
-                        flags.gameMaster(),
-                        flags.inspectionHidden(),
-                        profile.progress().tutorialComplete()));
+        publishClientFlags();
     }
 
     int pendingPortalMap() {

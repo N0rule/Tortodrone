@@ -235,6 +235,22 @@ final class WorldProfiles {
                 }
             }
         }
+        int storedFlags = -1;
+        boolean explicitFlags = false;
+        try (var s = c.prepareStatement("SELECT value,typeof(value) FROM metadata WHERE key=?")) {
+            s.setString(1, flagsKey(worldId));
+            try (var r = s.executeQuery()) {
+                if (r.next()) {
+                    long value = r.getLong(1);
+                    if (!r.getString(2).equals("integer")
+                            || value < 0
+                            || !org.tortodrone.core.character.ClientFlags.storable((int) value))
+                        throw new IOException("Invalid saved knight flags");
+                    storedFlags = (int) value;
+                    explicitFlags = true;
+                }
+            }
+        }
         try {
             var achievements = AccountAchievements.load(c, accountId);
             var profile = new WorldProfile(
@@ -247,7 +263,8 @@ final class WorldProfiles {
                     items,
                     new org.tortodrone.core.character.KnightProgress(rank / 10, rank % 10, prestige, opening),
                     TownStore.load(c, worldId),
-                    achievements);
+                    achievements,
+                    explicitFlags ? storedFlags : -1);
             var visible = items.stream()
                     .map(item -> item.equippedSlot() != null
                                     && !org.tortodrone.core.character.SlotUpgrades.unlocked(
@@ -265,7 +282,8 @@ final class WorldProfiles {
                     visible,
                     profile.progress(),
                     profile.town(),
-                    profile.achievements());
+                    profile.achievements(),
+                    profile.flags());
         } catch (IllegalArgumentException invalid) {
             throw new IOException("Invalid saved knight progress", invalid);
         }
@@ -273,6 +291,11 @@ final class WorldProfiles {
 
     static String progressKey(int world, String field) {
         return "knight.progress." + world + "." + field;
+    }
+
+    /** Per-knight {@code /toggle} bits; absence means the account role default. */
+    static String flagsKey(int world) {
+        return "knight.flags." + world;
     }
 
     static void cleanProgress(Connection c) throws SQLException {

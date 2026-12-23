@@ -387,10 +387,7 @@ final class SessionRuntime {
                     .send(() -> session.responder()
                             .codec()
                             .playerFlags(
-                                    session.connectionOid(),
-                                    session.gameMasterFlag(),
-                                    session.inspectionHiddenValue(),
-                                    session.currentProfile().progress().tutorialComplete()));
+                                    session.connectionOid(), session.publishedClientFlags(), session.clientTokens()));
             if (characters.hasWorldStorage())
                 session.refreshFriends(
                         null,

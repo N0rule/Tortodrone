@@ -141,17 +141,27 @@ public final class SocialCodec extends WireWriter {
 
     public byte[] playerFlags(int clientOid, boolean enabled, boolean inspectionHidden, boolean tutorialComplete)
             throws IOException {
+        return playerFlags(
+                clientOid,
+                (enabled ? org.tortodrone.core.character.ClientFlags.GAME_MASTER_BADGE : 0)
+                        | (tutorialComplete ? org.tortodrone.core.character.ClientFlags.TUTORIAL_COMPLETE : 0)
+                        | (inspectionHidden ? org.tortodrone.core.character.ClientFlags.INSPECTION_HIDDEN : 0),
+                enabled ? 9 : 0);
+    }
+
+    /** Publish the exact {@code PlayerObject.flags} and {@code tokens} values. */
+    public byte[] playerFlags(int clientOid, int flags, int tokens) throws IOException {
         return frame(out -> {
             eventHeader(out, "CompoundEvent", clientOid);
             type(out, WireTypes.ARRAY_LIST);
             out.writeInt(2);
             attribute(out, clientOid, "flags", o -> {
                 type(o, "java.lang.Integer");
-                o.writeInt((tutorialComplete ? 32 : 0) | (enabled ? 256 : 0) | (inspectionHidden ? 1024 : 0));
+                o.writeInt(flags);
             });
             attribute(out, clientOid, "tokens", o -> {
                 type(o, "com.threerings.projectx.data.ProjectXTokenRing");
-                o.writeInt(enabled ? 8 : 0);
+                o.writeInt(tokens);
             });
         });
     }

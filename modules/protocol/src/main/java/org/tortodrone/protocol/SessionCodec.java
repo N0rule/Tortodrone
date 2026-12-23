@@ -376,6 +376,10 @@ public final class SessionCodec extends WireWriter {
         return socialCodec.playerFlags(clientOid, enabled, inspectionHidden, tutorialComplete);
     }
 
+    public byte[] playerFlags(int clientOid, int flags, int tokens) throws IOException {
+        return socialCodec.playerFlags(clientOid, flags, tokens);
+    }
+
     public byte[] lookingForGroup(int oid, boolean lookingForGroup) throws IOException {
         return socialCodec.lookingForGroup(oid, lookingForGroup);
     }
