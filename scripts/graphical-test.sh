@@ -26,8 +26,8 @@
 #   rapid           fastest single-client combat burst: login-scene jump, seeded
 #                   GM knight, every weapon family, shield/bash/dodge, sprites,
 #                   armor/shield equips and a real shield bump
-#   admin-tools     GM client opens the stock F3 dashboard, runs Sprite Creator
-#                   (Drakon) and Actor Spawner on a supported catalogue monster
+#   admin-tools     GM client opens the stock F3 dashboard, creates the derived
+#                   Drakon, Divine sprite and spawns a supported catalogue monster
 #   party-hud       the owner's client forms a party with seven headless
 #                   in-process players in Haven, follows them into Training and
 #                   keeps the populated party HUD on screen to watch

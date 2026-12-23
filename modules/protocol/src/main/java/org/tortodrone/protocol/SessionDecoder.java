@@ -262,6 +262,13 @@ public final class SessionDecoder {
                     "com.threerings.whirled.data.SceneMarshaller$SceneMoveMarshaller",
                     "com.threerings.whirled.zone.data.ZoneMarshaller$ZoneMoveMarshaller" ->
                 new Listener(type, in.readShort());
+            case "[I" -> {
+                int size = in.readInt();
+                check(size >= 0 && size <= 1024, "Invalid int array length");
+                int[] values = new int[size];
+                for (int i = 0; i < size; i++) values[i] = in.readInt();
+                yield values;
+            }
             default -> throw new Rejected("Unsupported event value");
         };
     }

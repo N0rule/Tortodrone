@@ -106,6 +106,16 @@ between "left the old place" and "entered the new place" the client legitimately
 movement frames in flight. Fixed in Slice 0: unattributable input is dropped with a rate-limited
 `DEBUG` line (the session stays open), while the decoder still rejects malformed frames.
 
+### Sprite Creator → Drakon, Divine → disconnected
+
+Selecting a **derived** sprite config sends more than a name: the stock editor exports the
+derived config's resolved values as the `ConfigReference` argument map, and `Drakon, Divine`
+includes an `int[]`. The bounded decoder had no `[I` case, so the invocation was rejected as
+`Unsupported event value` before dispatch and the session closed (`reason=server closed or session
+invalidated`), with no `Admin tool invoked` line. Fixed by decoding `int[]` with a 1024-element
+bound (`SpriteReferenceDecodeTest`). The graphical `admin-tools` scenario now selects the tree node
+instead of injecting a reference, so it covers the real argument map the panel streams.
+
 ### Actor Spawner → "not implemented"
 
 `content/monsters/catalog.json` holds **253** types: **222 spawnable**, 31 refused with a reason
@@ -156,8 +166,9 @@ OOO shield (256 cleared, stealth clear) and stealth (flag 4) look right.
 
 `scripts/graphical-test.sh admin-tools` seeds a GM knight, opens the real F3 dashboard
 (`GlobalControls` action `DL` behind the same stock permission gate as the key release), creates
-the `Drakon` battle sprite through the stock **Sprite Creator**, and spawns the catalogued
-`jelly_cube` type through the stock **Actor Spawner**. It asserts the client's live state
+the derived `Drakon, Divine` battle sprite through the stock **Sprite Creator**, and spawns the
+catalogued `chromalisk_whelp` type through the stock **Actor Spawner**. It asserts the client's
+live state
 (`PlayerObject.sprites`, a `Monster` with the resolved native actor config) and captures both
 dashboard panels plus the spawned monster in the scene. This proves the panels themselves, not
 only the wire methods the console commands use.
@@ -212,6 +223,9 @@ support.
   every call, so it adds no authority.
 - `unlimited` (64) is publish-only: no server path charges energy, so the flag cannot be
   enforced until one exists. `stealth`, `debug` and `monster_number` remain client-display flags.
+- F3 config editors stream a derived config's resolved values as reference arguments; the server
+  decodes them but applies the config name only, so editing fields in those panels does not change
+  what is created.
 - Flag rows live in `metadata` and are validated by `ClientFlags.storable`; unknown or
   server-computed bits must stay out of storage, or a reconnect would fail the profile load.
 - `/unlock_achievement` names another knight only to be refused: unlocking across accounts needs

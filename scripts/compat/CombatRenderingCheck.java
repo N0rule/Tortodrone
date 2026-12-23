@@ -4024,7 +4024,7 @@ public final class CombatRenderingCheck {
                 if (now - started > 20_000_000_000L) throw new AssertionError("Stock admin dashboard did not open");
                 return true;
             }
-            configureAdminTool(frame, "SpriteCreator", "sprite", ADMIN_SPRITE, "_create");
+            configureAdminTool(frame, "SpriteCreator", ADMIN_SPRITE, "_create");
             captureWindow("admin-sprite-creator");
             clickAdminTool(frame, "SpriteCreator", "_create");
             System.out.println("CHECK: stock F3 Sprite Creator pressed for " + ADMIN_SPRITE);
@@ -4041,7 +4041,7 @@ public final class CombatRenderingCheck {
             captureWindow("admin-sprite-created");
             System.out.println("CHECK: Sprite Creator created " + ADMIN_SPRITE + " without disconnecting");
             var frame = adminDashboard();
-            configureAdminTool(frame, "ActorSpawner", "actor", ADMIN_MONSTER, "_spawn");
+            configureAdminTool(frame, "ActorSpawner", ADMIN_MONSTER, "_spawn");
             captureWindow("admin-actor-spawner");
             adminMonstersBefore = adminMonsters();
             clickAdminTool(frame, "ActorSpawner", "_spawn");
@@ -4073,12 +4073,12 @@ public final class CombatRenderingCheck {
     }
 
     /**
-     * The stock ActorSpawner sends the scene actor config, and the client's native monster for the
-     * catalogued {@code jelly_cube} type is published as its first actor config.
+     * The stock ActorSpawner offers the scene actor config, and the client's native monster for the
+     * catalogued {@code chromalisk_whelp} type is published as its first actor config.
      */
-    private static final String ADMIN_SPRITE = "Drakon",
-            ADMIN_MONSTER = "Character/NPC/Monster/Slime/Jelly Cube (Intro)",
-            ADMIN_MONSTER_ACTOR = "Character/NPC/Monster/Slime/Jelly/Jelly Cube/Jelly Cube 1";
+    private static final String ADMIN_SPRITE = "Drakon, Divine",
+            ADMIN_MONSTER = "Character/NPC/Monster/Beast/Chromalisk/Chromalisk Whelp (Intro)",
+            ADMIN_MONSTER_ACTOR = "Character/NPC/Monster/Beast/Chromalisk/Chromalisk Whelp (TG)";
 
     /**
      * Invoke the stock dashboard action ({@code am.DL}) that the F3 release calls, after the
@@ -4115,32 +4115,43 @@ public final class CombatRenderingCheck {
         return null;
     }
 
-    /** Select the stock tool and feed it a reference exactly as its config tree does. */
-    private void configureAdminTool(
-            Window frame, String toolName, String referenceField, String reference, String buttonField)
+    /** Select the stock tool, then the config tree node, exactly as an operator would. */
+    private void configureAdminTool(Window frame, String toolName, String reference, String buttonField)
             throws Exception {
         onEdt(() -> {
             try {
                 Object tool = adminTool(frame, toolName);
                 ((JComboBox<?>) field(frame, "_tools").get(frame)).setSelectedItem(tool);
-                Object editable = field(tool, "_eref").get(tool);
-                var configReference = new com.threerings.config.ConfigReference<>(reference);
-                field(editable, referenceField).set(editable, configReference);
-                Method select = null;
-                for (Class<?> type = tool.getClass(); type != null && select == null; type = type.getSuperclass())
-                    try {
-                        select = type.getDeclaredMethod("d", com.threerings.config.ConfigReference.class);
-                    } catch (NoSuchMethodException ignored) {
-                    }
-                if (select == null) throw new AssertionError("Stock admin tool select hook is missing");
-                select.setAccessible(true);
-                select.invoke(tool, configReference);
+                var tree = (javax.swing.JTree) field(tool, "_tree").get(tool);
+                if (!selectTreeNode(tree, reference))
+                    throw new AssertionError("Stock admin tool tree is missing " + reference);
                 if (!((JButton) field(tool, buttonField).get(tool)).isEnabled())
                     throw new AssertionError("Stock admin tool refused " + reference);
             } catch (Exception failure) {
                 throw new RuntimeException(failure);
             }
         });
+    }
+
+    /** Expand the whole config tree and select the node whose hierarchical name matches. */
+    private static boolean selectTreeNode(javax.swing.JTree tree, String reference) throws Exception {
+        // ConfigTree loads child groups on expansion, so expand until no new rows appear.
+        for (int pass = 0, rows; pass < 10; pass++) {
+            rows = tree.getRowCount();
+            for (int row = 0; row < rows; row++) tree.expandRow(row);
+            if (tree.getRowCount() == rows) break;
+        }
+        for (int row = 0; row < tree.getRowCount(); row++) {
+            var path = tree.getPathForRow(row);
+            Object node = path.getLastPathComponent();
+            String name = (String) node.getClass().getMethod("getName").invoke(node);
+            if (reference.equals(name)) {
+                tree.setSelectionPath(path);
+                tree.scrollPathToVisible(path);
+                return true;
+            }
+        }
+        return false;
     }
 
     private void clickAdminTool(Window frame, String toolName, String buttonField) throws Exception {
