@@ -159,7 +159,7 @@ public final class TutorialCompletionTest {
                         && letters.getFirst()
                                 .equals(List.of(
                                         "%uplink:s.skipped_rescue_camp",
-                                        "%uplink:m.skipped_rescue_camp|~Fresh-Knight", "-6", "3")),
+                                        "%uplink:m.watch_welcome_mail|~Fresh-Knight", "-6", "3")),
                 "one SYSTEM letter from ORIENTATION with the stock skipped-camp keys: " + letters);
         check(
                 db.read(c -> {

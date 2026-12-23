@@ -160,7 +160,7 @@ final class WorldRepository {
                         worldId,
                         Database.ORIENTATION_SENDER,
                         "s.skipped_rescue_camp",
-                        TownMail.composeMessage("m.skipped_rescue_camp", "~" + knight),
+                        TownMail.composeMessage("m.watch_welcome_mail", "~" + knight),
                         List.of(bomb));
             }
             try (var s = c.prepareStatement(
