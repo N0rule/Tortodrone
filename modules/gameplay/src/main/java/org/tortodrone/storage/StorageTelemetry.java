@@ -21,7 +21,7 @@ final class StorageTelemetry {
 
     private StorageTelemetry() {}
 
-    static void measured(String kind, long start, boolean failed, Database.Observer observer) {
+    static void measured(String kind, long start, boolean failed, StorageEngine.Observer observer) {
         long nanos = System.nanoTime() - start;
         long elapsed = nanos / 1000000;
         operations.incrementAndGet();
