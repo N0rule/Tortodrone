@@ -3,6 +3,7 @@ package org.tortodrone.storage;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
+import org.tortodrone.core.character.StarterKit;
 import org.tortodrone.core.character.WorldProfile;
 
 /** Knight world profiles, tutorials and story rows, split from the transaction owner.
@@ -141,7 +142,7 @@ final class WorldRepository {
                 var bomb = new WorldProfile.Item(
                         0,
                         WorldProfile.Slot.BOMB,
-                        Database.SKIPPED_CAMP_ATTACHMENT,
+                        StarterKit.BOMB,
                         null,
                         0,
                         null,

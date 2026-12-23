@@ -34,9 +34,8 @@ final class WorldProfiles {
         }
         add(c, worldId, Slot.HELM, knight.helm(), knight.helmAccessory());
         add(c, worldId, Slot.ARMOR, knight.armor(), knight.armorAccessory());
-        add(c, worldId, Slot.SWORD, "Weapon/Sword/Proto Sword", null);
-        add(c, worldId, Slot.GUN, "Weapon/Handgun/Proto Gun", null);
-        add(c, worldId, Slot.SHIELD, "Gear/Shield/Proto Shield", null);
+        for (var item : org.tortodrone.core.character.StarterKit.ITEMS)
+            add(c, worldId, item.slot(), item.config(), null);
     }
 
     /** Creator edits replace chosen cosmetics, preserving IDs, heat and the rest of the kit. */

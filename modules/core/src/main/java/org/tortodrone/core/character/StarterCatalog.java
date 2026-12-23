@@ -173,9 +173,7 @@ public final class StarterCatalog {
                             Map.of("Colorization", ItemCatalog.PlayerColor.VALUE, "variant", "proto(green)")));
             if (!shield) args.put("Weapon Idle", sword ? "ready_sword" : "ready_pistol");
             result.add(new ItemCatalog.Entry(
-                    shield
-                            ? "Gear/Shield/Proto Shield"
-                            : sword ? "Weapon/Sword/Proto Sword" : "Weapon/Handgun/Proto Gun",
+                    shield ? StarterKit.SHIELD : sword ? StarterKit.SWORD : StarterKit.GUN,
                     0,
                     slot.name(),
                     "",

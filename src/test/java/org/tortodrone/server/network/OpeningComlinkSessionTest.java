@@ -184,7 +184,7 @@ public final class OpeningComlinkSessionTest {
                                             == checkpoint.progress().prestige() + mission.prestige()
                                     && node(world) == null,
                             "proper final answer commits once and replaces the comlink with completion presentation");
-                    for (var reward : mission.rewards())
+                    for (var reward : registry.missions().grants(mission.id()))
                         check(
                                 count(settled, reward.config()) - count(checkpoint, reward.config()) == reward.count(),
                                 "exact sourced reward quantity");

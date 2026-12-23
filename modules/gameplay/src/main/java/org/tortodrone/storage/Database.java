@@ -197,7 +197,6 @@ public final class Database implements AutoCloseable {
     /** The 2026-11-05 new-player route: knights skip Rescue Camp and arrive in Haven at 2-1. */
     public static final int ARRIVAL_RANK = 2, ARRIVAL_SUBRANK = 1;
 
-    public static final String SKIPPED_CAMP_ATTACHMENT = "Weapon/Bomb/Proto Bomb";
     /** Server-owned Crash Site settlement. Collected heat, receipt, safe return, the 2-1 arrival
      * rank and the stock "skipped rescue camp" orientation letter commit together, once. */
     public WorldProfile completeTutorial(int accountId, int knightId, long authRevision, int worldId, long revision)

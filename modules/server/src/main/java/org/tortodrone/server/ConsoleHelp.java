@@ -2,6 +2,7 @@ package org.tortodrone.server;
 
 import java.util.List;
 import java.util.Locale;
+import org.tortodrone.core.character.StarterKit;
 
 /** Local terminal syntax, descriptions and examples; help never performs an action. */
 final class ConsoleHelp {
@@ -176,7 +177,7 @@ final class ConsoleHelp {
                     "",
                     "giveitem <knight-name> <1-20> <catalogue ID or exact item config>",
                     "Grant unequipped items by unique knight name. The account-qualified form also works.",
-                    "giveitem Jane 2 Weapon/Sword/Proto Sword"),
+                    "giveitem Jane 2 " + StarterKit.SWORD),
             new Entry(
                     "guild",
                     "",

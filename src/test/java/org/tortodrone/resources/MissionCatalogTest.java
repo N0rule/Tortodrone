@@ -72,6 +72,10 @@ public final class MissionCatalogTest {
                         && chasm.rescueCamp()
                         && chasm.test().equals("old_experience"),
                 "rank pair and rescue test fields match the stock card");
+        for (var opening : org.tortodrone.core.character.OpeningMission.values())
+            check(
+                    !missions.grants(opening.id()).isEmpty(),
+                    "opening mission rewards come from concrete content grants: " + opening.id());
         check(
                 chasm.gate()
                         && chasm.rewards().size() == 1
