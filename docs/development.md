@@ -129,6 +129,8 @@ scripts/graphical-test.sh admin-tools               # GM F3 Sprite Creator + Act
 
 Every run logs `WINDOW: windowed=... window=... pos=... framebuffer=...`; trust those measured numbers (Wayland compositors may ignore requested origins).
 
+**AWT windows on Wayland:** every client the runner starts gets `_JAVA_AWT_WM_NONREPARENTING=1`, because X11 clients under a Wayland compositor (niri, sway) are never reparented and AWT/Swing windows such as the F3 admin dashboard would otherwise stay blank white. The game window itself is GLFW and unaffected. A hand-launched client needs the same variable for the dashboard to paint; see `docs/admin-tools.md`.
+
 **Opt-in knobs (off by default):**
 - `TORTODRONE_GFX_TRACE=1` — prints `explore` rendered-vs-authoritative drift every 250 ms.
 - `TORTODRONE_GFX_LAG=<stallMs>:<intervalMs>[:<startDelayMs>]` — injects a loopback stall proxy for lag investigations (models delayed delivery only, not packet loss).

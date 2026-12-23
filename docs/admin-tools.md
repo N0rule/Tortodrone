@@ -116,6 +116,33 @@ invalidated`), with no `Admin tool invoked` line. Fixed by decoding `int[]` with
 bound (`SpriteReferenceDecodeTest`). The graphical `admin-tools` scenario now selects the tree node
 instead of injecting a reference, so it covers the real argument map the panel streams.
 
+### F3 dashboard → empty white window on a Wayland session
+
+On the owner's Wayland desktop (niri) the dashboard opens as a blank white window while the game
+itself renders normally. Neither the panel nor the server is at fault: the game window is GLFW,
+which draws its own surface, while the dashboard is AWT/Swing, and under a Wayland session X11
+clients run through XWayland, which never reparents them. `sun.awt.X11.XWM.isNonReparentingWM()`
+returns true only when `_JAVA_AWT_WM_NONREPARENTING` is set or the window manager is
+Compiz/LG3D/CWM — niri is not recognised, so AWT waits for a reparent that never happens and never
+paints the window.
+
+Confirmed with a plain Swing window (no Tortodrone code): a `JFrame` with a coloured content pane
+is white with the variable unset and paints correctly with it set; a later `repaint()` or
+`printAll()` does not rescue an already-mapped window, so this cannot be worked around from the
+dashboard code.
+
+Fix (host side, before AWT initialises — `XWM` reads the environment, there is no `-D` equivalent).
+With the existing Steam launch option this becomes:
+
+```
+_JAVA_AWT_WM_NONREPARENTING=1 sk-nopad %command%
+```
+
+or export it wherever the launcher that starts the client JVM is started. Every automated
+graphical client already sets it (`ClientCheckHarness`), and the checked-in dashboard captures come
+from `printAll`, which renders offscreen regardless — so automated runs never showed the defect and
+cannot detect it either; the on-screen window is what differs.
+
 ### Actor Spawner → "not implemented"
 
 `content/monsters/catalog.json` holds **253** types: **222 spawnable**, 31 refused with a reason

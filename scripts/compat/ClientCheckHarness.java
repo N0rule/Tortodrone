@@ -22,7 +22,9 @@ final class ClientCheckHarness {
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(log.toFile());
-        // The stock graphical client expects its WM hint even when launched headless here.
+        // Swing windows (the F3 dashboard) stay white under a non-reparenting compositor such as
+        // niri or sway unless AWT is told; the hint also keeps the WM contract stable headless.
+        // See docs/admin-tools.md, "F3 dashboard -> empty white window on a Wayland session".
         builder.environment().put("_JAVA_AWT_WM_NONREPARENTING", "1");
         Process process = builder.start();
         synchronized (CHILDREN) {
