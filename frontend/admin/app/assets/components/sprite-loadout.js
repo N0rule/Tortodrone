@@ -67,28 +67,27 @@ function appetitePips(points) {
     return pips;
 }
 
-/** The Battle Sprite tab's appetite bar: the client's own glyph and five appetite pills. */
+/** The Battle Sprite tab's appetite scale: the label, the client glyph, five pills, verdict. */
 function appetiteBar(sprite) {
     const points = Math.max(0, Math.min(5, Number(sprite.appetitePoints) || 0)),
         box = el('div', null, 'sprite-appetite'),
-        head = el('div', null, 'sprite-appetite-head'),
         track = el('div', null, 'sprite-appetite-track');
-    head.append(
-        el('span', 'Appetite', 'sprite-appetite-label'),
-        el(
-            'small',
-            sprite.hungry ? 'Ready to eat' : `Next point in ${minutesUntil(sprite.appetiteReturnsAt)} min`,
-            'muted'
-        )
-    );
+    box.append(el('span', 'Appetite', 'sprite-appetite-label'));
     const face = uiArt('appetite');
     if (face) {
         face.className = 'sprite-appetite-face';
         track.append(face);
     }
     track.append(appetitePips(points));
+    box.append(
+        track,
+        el(
+            'small',
+            sprite.hungry ? 'Ready to eat' : `Next point in ${minutesUntil(sprite.appetiteReturnsAt)} min`,
+            'muted sprite-appetite-note'
+        )
+    );
     box.title = APPETITE_TITLE;
-    box.append(head, track);
     return box;
 }
 

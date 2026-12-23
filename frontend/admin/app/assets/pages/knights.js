@@ -1,7 +1,7 @@
 import { symbol } from '../../../../assets/components/symbols.js';
 import { api } from '../api.js';
 import { itemPicker } from '../components/item-picker.js';
-import { el, button, routeLink, toolbar, panel, badge, gameMasterBadge, status, facts, details, input, select, tabs, text, number, copy, date } from '../ui.js';
+import { el, button, routeLink, toolbar, panel, badge, gameMasterBadge, status, facts, details, input, select, tabs, text, number, copy, date, changed } from '../ui.js';
 import { DataTable } from '../components/table.js';
 import { edit, confirm, field, conflict, openDialog, localError } from '../components/dialog.js';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../components/items.js';
 import { inspectItem, grantItem } from '../components/gear-editor.js';
 import { spriteCard } from '../components/sprite-card.js';
+import { editSprite, addSprite } from '../components/sprite-editor.js';
 import { spriteLoadout } from '../components/sprite-loadout.js';
 import { emptyState } from '../components/states.js';
 
@@ -691,13 +692,45 @@ export async function mount(ctx) {
                 icon: 'sprites',
                 title: 'This Knight owns no Battle Sprites',
                 message:
-                    'Sprites are earned in game, so there is nothing to grant from here. A Knight that has finished the Battle Sprite story shows its roster on this tab.'
-            });
+                    'A Battle Sprite added here starts at level 1 with an empty rank sheet, and can be levelled and equipped from this tab.'
+            }),
+            canWrite = !!ctx.admin,
+            // The editor stages every field the client reads; the stock per-field commands
+            // could leave a sprite over its point budget or with a closed ultimate.
+            actions = {
+                canWrite,
+                equip: async (s) => {
+                    if (!s || s.selected) return;
+                    await api.change('sprite-equip', { ...fixed(), spriteId: s.state.id });
+                    changed(`${s.state.name || s.state.config} is now the equipped Battle Sprite.`);
+                },
+                edit: (s) =>
+                    s &&
+                    editSprite(s, fixed(), {
+                        pointLevels: view.spritePointLevels,
+                        ultimateLevels: view.spriteUltimateLevels
+                    })
+            },
+            add = button(
+                'Add Battle Sprite',
+                () => {
+                    if (!addSprite(view, fixed()))
+                        ctx.toast(
+                            'Every Battle Sprite in the catalogue is already on this Knight.',
+                            { type: 'error' }
+                        );
+                },
+                'secondary',
+                () => canWrite,
+                { unavailable: 'Adding a Battle Sprite needs an administrator role.' }
+            ),
+            host = el('div', null, 'stack');
+        host.append(toolbar(add), node);
         function update() {
             const desired = view.sprites.map((s) => {
                 let card = cards.get(s.state.id);
                 if (!card) {
-                    card = spriteCard();
+                    card = spriteCard(actions);
                     cards.set(s.state.id, card);
                 }
                 card.update(s);
@@ -713,7 +746,7 @@ export async function mount(ctx) {
             for (const id of cards.keys()) if (!ids.has(id)) cards.delete(id);
         }
         update();
-        return { node, update };
+        return { node: host, update };
     }
 
     /** Learned recipes as named rows, each one a route into the item it makes. */

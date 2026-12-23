@@ -802,6 +802,52 @@ public final class Database {
         return administration.administrativeEquipment(
                 username, knight, account, world, revision, itemId, slot, grant, catalog, rules);
     }
+
+    public WorldProfile sprite(
+            String username,
+            String knight,
+            int account,
+            int world,
+            long revision,
+            int spriteId,
+            int level,
+            java.util.List<Integer> powers,
+            java.util.List<Integer> ultimates,
+            Integer perk,
+            String harness,
+            org.tortodrone.core.character.ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return administration.sprite(
+                username, knight, account, world, revision, spriteId, level, powers, ultimates, perk, harness, catalog,
+                rules);
+    }
+
+    public WorldProfile equippedSprite(
+            String username,
+            String knight,
+            int account,
+            int world,
+            long revision,
+            int spriteId,
+            org.tortodrone.core.character.ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return administration.equippedSprite(username, knight, account, world, revision, spriteId, catalog, rules);
+    }
+
+    public WorldProfile createSprite(
+            String username,
+            String knight,
+            int account,
+            int world,
+            long revision,
+            String config,
+            org.tortodrone.core.character.ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return administration.createSprite(username, knight, account, world, revision, config, catalog, rules);
+    }
     /** Permission and target identity are checked under the same write lock as allocation. */
     public WorldProfile grantItems(
             String username,

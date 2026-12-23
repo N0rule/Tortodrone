@@ -782,20 +782,21 @@ td .toolbar .button .ui-icon,
 .heat:not([aria-valuenow='0']) .heat-fill::after {
     opacity: 1;
 }
-/* The client's "heatbar" label style is right aligned, so the word stays readable where
-   the fill runs beneath it. The outline is reduced to a soft shadow to sit on the site's
-   surfaces rather than on the game's tooltip backing. */
+/* The client's "heatbar" caption, centred on the track and set on a small chip in the
+   track's own ink, so the fill never runs through the word at high heat. */
 .heat-caption {
     position: relative;
     z-index: 1;
-    margin-left: auto;
-    padding-left: 8px;
-    padding-right: 2px;
-    font-size: 9.5px;
+    margin-inline: auto;
+    padding: 0 7px;
+    font-size: 9px;
+    line-height: 1.45;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     color: var(--gold);
-    text-shadow: 0 1px 2px #00000099;
+    background: color-mix(in srgb, var(--inset) 88%, #000);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 1px #00000040;
 }
 .currency {
     display: inline-flex;

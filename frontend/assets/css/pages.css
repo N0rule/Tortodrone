@@ -1810,6 +1810,148 @@ td:has(> .time-stamp) {
     }
 }
 
+.sprite-card-actions {
+    margin-top: 2px;
+}
+/* The console's Battle Sprite editor: the level and its live point budget on one row,
+   the trait and harness beneath, then one card per skill with its three ranks and the
+   ultimate the level has opened. Every control is the console's own, so nothing here
+   reproduces a game panel. */
+.sprite-editor {
+    gap: 16px;
+}
+.sprite-editor-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(168px, auto);
+    align-items: end;
+    gap: 16px;
+}
+.sprite-editor-group {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+.sprite-editor-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.sprite-editor-group-head input[type='number'] {
+    width: 84px;
+}
+.sprite-editor-group input[type='range'] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--gold);
+}
+.sprite-editor-group output {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+.sprite-editor-budget {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    gap: 2px 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--inset);
+}
+.sprite-editor-budget-label {
+    grid-column: 1 / -1;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.sprite-editor-budget strong {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+.sprite-editor-budget small {
+    font-size: 11.5px;
+}
+.sprite-editor-budget.over {
+    border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+}
+.sprite-editor-budget.over strong {
+    color: var(--bad);
+}
+.sprite-editor-gear {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+}
+.sprite-editor-skills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.sprite-editor-skill {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--inset);
+}
+.sprite-editor-skill-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.sprite-editor-skill-head .item-icon {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+.sprite-editor-skill-head strong {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+.sprite-editor-skill-head .badge {
+    margin-left: auto;
+}
+.sprite-editor-ranks {
+    display: grid;
+    gap: 6px;
+}
+.sprite-editor-rank {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 58px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.sprite-editor-rank span {
+    overflow-wrap: anywhere;
+}
+.sprite-editor-rank select,
+.sprite-editor-ultimate select {
+    width: 100%;
+}
+.sprite-editor-ultimate {
+    display: grid;
+    gap: 6px;
+}
+@media (max-width: 760px) {
+    .sprite-editor-top,
+    .sprite-editor-gear,
+    .sprite-editor-skills {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /* The equipped Battle Sprite under the gear grid: the console and the player portal
    show the same card, so its rules live here rather than in either surface. */
 .sprite-loadout .panel-heading {
@@ -1838,25 +1980,15 @@ td:has(> .time-stamp) {
     color: var(--text);
     overflow-wrap: anywhere;
 }
-/* The client Battle Sprite tab's appetite panel: its label, the drumstick glyph and five
-   pills. The pips keep the client's fixed cyan so they read the same in both themes. */
+/* The client Battle Sprite tab's appetite scale, sitting beside the sprite's identity
+   rather than in a card of its own: the label, the drumstick glyph, five pills and the
+   short verdict on one line. The pips keep the client's fixed cyan in both themes. */
 .sprite-appetite {
-    display: grid;
-    /* A compact block beside the sprite's identity: stretched to the row's end, the
-       five client pips read as one battery bar rather than appetite. */
-    flex: 0 1 350px;
-    gap: 7px;
-    min-width: 0;
-    padding: 9px 12px 10px;
-    background: var(--inset);
-    border: 1px solid var(--line-data);
-    border-radius: var(--radius-control);
-}
-.sprite-appetite-head {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
 }
 .sprite-appetite-label {
     font-size: 11.5px;
@@ -1870,19 +2002,19 @@ td:has(> .time-stamp) {
     min-width: 0;
 }
 .sprite-appetite-face {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 26px;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
 }
 .sprite-appetite-pips {
     display: flex;
-    flex: 1;
+    flex: 0 1 140px;
     gap: 4px;
-    min-width: 0;
+    min-width: 90px;
 }
 .sprite-appetite-pip {
     flex: 1;
-    height: 12px;
+    height: 11px;
     min-width: 0;
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--effect-bonus) 16%, var(--inset));
@@ -1892,11 +2024,8 @@ td:has(> .time-stamp) {
     background: var(--effect-bonus);
     box-shadow: 0 0 5px color-mix(in srgb, var(--effect-bonus) 45%, transparent);
 }
-@media (max-width: 640px) {
-    /* Wrapped onto a line of its own, the panel takes the whole row. */
-    .sprite-appetite {
-        flex: 1 1 100%;
-    }
+.sprite-appetite-note {
+    white-space: nowrap;
 }
 /* Harness and perk as pet gear: compact versions of the gear-grid cell, not badges. */
 .sprite-gear {

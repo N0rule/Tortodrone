@@ -1,8 +1,13 @@
-import { el, panel, toolbar, badge, details, text, heat } from '../ui.js';
+import { el, panel, toolbar, badge, details, text, heat, button } from '../ui.js';
 import { spriteIcon } from './items.js';
 
-/** Owned progression and scene deployment update independently, without replacing the card. */
-export function spriteCard() {
+/**
+ * Owned progression and scene deployment update independently, without replacing the card.
+ * The optional actions carry the console's writes: equip another owned sprite, or open the
+ * editor for this one. They read the latest `update()` value, not the first one.
+ */
+export function spriteCard(actions = {}) {
+    let current = null;
     const node = panel(''),
         image = el('div'),
         name = el('h2'),
@@ -17,8 +22,39 @@ export function spriteCard() {
         skills = el('div', null, 'sprite-skills');
     node.classList.add('sprite-card', 'stack');
     const overview = el('div', null, 'sprite-overview'),
-        identity = el('div', null, 'stack');
+        identity = el('div', null, 'stack'),
+        actionRow = actions.equip || actions.edit ? toolbar() : null;
+    if (actionRow) {
+        actionRow.classList.add('sprite-card-actions');
+        if (actions.equip)
+            actionRow.append(
+                button(
+                    'Equip',
+                    () => actions.equip(current),
+                    'secondary',
+                    () => {
+                        if (!actions.canWrite)
+                            return 'Equipping a Battle Sprite needs an administrator role.';
+                        if (current?.selected) return 'This Battle Sprite is already equipped.';
+                        return !!current;
+                    },
+                    { unavailable: 'Equipping a Battle Sprite needs an administrator role.' }
+                )
+            );
+        if (actions.edit)
+            actionRow.append(
+                button(
+                    'Edit',
+                    () => actions.edit(current),
+                    'secondary',
+                    () =>
+                        actions.canWrite ||
+                        'Changing a Battle Sprite needs an administrator role.'
+                )
+            );
+    }
     identity.append(name, toolbar(ownership, deployment), bar, values);
+    if (actionRow) identity.append(actionRow);
     overview.append(image, identity);
     perks.append(el('summary', 'All owned perks'), perkList);
     node.append(overview, skills, perks, live, advanced);
@@ -38,6 +74,9 @@ export function spriteCard() {
     return {
         node,
         update(s) {
+            current = s;
+            if (actionRow)
+                for (const control of actionRow.children) control.refreshAvailability?.();
             const p = s.state;
             text(name, p.name || p.config.split('/').at(-1));
             text(ownership, s.selected ? 'Selected' : 'Owned');

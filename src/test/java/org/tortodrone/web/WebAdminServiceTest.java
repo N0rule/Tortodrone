@@ -618,6 +618,287 @@ public final class WebAdminServiceTest {
                         view.sprites().getFirst().state().harness() == 0
                                 && view.sprites().getFirst().harness().config().equals("Iron Harness"),
                         "implicit base harness matches native serialization and simulation");
+                check(
+                        view.spriteDefinitions().contains("Drakon")
+                                && view.spritePointLevels().contains(85)
+                                && view.spriteUltimateLevels().equals(List.of(89, 94, 99))
+                                && view.sprites().getFirst().perkUnlocked().size()
+                                        == content.town().perks().size()
+                                && view.sprites().getFirst().harnesses().stream()
+                                        .anyMatch(h -> h.config().equals("Crystal Harness")
+                                                && h.damageType().equals("ELEMENTAL")
+                                                && h.compatible())
+                                && view.sprites().getFirst().harnesses().stream()
+                                        .anyMatch(h -> h.config().equals("Golden Harness") && !h.compatible()),
+                        "the editor receives the catalogue's point table, ultimate gates and harness compatibility");
+
+                // The stock GM setters accept a state the client cannot show: an ultimate
+                // before its level, an over-budget rank sheet, a harness the sprite's damage
+                // type forbids, or a sprite id owned by someone else. The console route
+                // checks each rule and rolls the transaction back with the old sprite intact.
+                var spriteProfile = accounts.worldProfile("Alice", "Alice-Knight");
+                var drakon = spriteProfile.town().sprites().getFirst();
+                int drakonId = drakon.id(), spriteWorld = spriteProfile.worldId();
+                int spriteAccount = spriteProfile.accountId();
+                long spriteRevision = spriteProfile.revision();
+                refused(() -> write(
+                        service,
+                        "sprite",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        drakonId,
+                        "level",
+                        98,
+                        "powers",
+                        "3,3,3,3,3,3,3,3,3",
+                        "ultimates",
+                        "1,2,1",
+                        "perk",
+                        "",
+                        "harness",
+                        "",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        spriteRevision));
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight")
+                                        .town()
+                                        .sprites()
+                                        .getFirst()
+                                        .level()
+                                == drakon.level(),
+                        "an ultimate before its level is refused and the sprite keeps its old level");
+                refused(() -> write(
+                        service,
+                        "sprite",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        drakonId,
+                        "level",
+                        10,
+                        "powers",
+                        "3,3,3,3,3,3,3,3,3",
+                        "ultimates",
+                        "0,0,0",
+                        "perk",
+                        "",
+                        "harness",
+                        "",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight")
+                                .town()
+                                .sprites()
+                                .getFirst()
+                                .powers()
+                                .equals(drakon.powers()),
+                        "an over-budget rank sheet is refused and the old ranks survive");
+                refused(() -> write(
+                        service,
+                        "sprite",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        drakonId,
+                        "level",
+                        99,
+                        "powers",
+                        "0,0,0,0,0,0,0,0,0",
+                        "ultimates",
+                        "0,0,0",
+                        "perk",
+                        "",
+                        "harness",
+                        "Golden Harness",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight")
+                                        .town()
+                                        .sprites()
+                                        .getFirst()
+                                        .harness()
+                                == 0,
+                        "a harness whose damage type the sprite restricts is refused");
+                refused(() -> write(
+                        service,
+                        "sprite",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        999_999,
+                        "level",
+                        1,
+                        "powers",
+                        "0,0,0,0,0,0,0,0,0",
+                        "ultimates",
+                        "0,0,0",
+                        "perk",
+                        "",
+                        "harness",
+                        "",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight")
+                                        .town()
+                                        .sprites()
+                                        .size()
+                                == 1,
+                        "editing an unowned sprite id is refused");
+
+                write(
+                        service,
+                        "sprite",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        drakonId,
+                        "level",
+                        99,
+                        "powers",
+                        "3,3,3,3,3,3,3,3,3",
+                        "ultimates",
+                        "1,2,1",
+                        "perk",
+                        0,
+                        "harness",
+                        "Crystal Harness",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision());
+                var editedSprite =
+                        accounts.worldProfile("Alice", "Alice-Knight").town();
+                check(
+                        editedSprite.sprites().getFirst().level() == 99
+                                && editedSprite.sprites().getFirst().powers().equals(List.of(3, 3, 3, 3, 3, 3, 3, 3, 3))
+                                && editedSprite.sprites().getFirst().ultimates().equals(List.of(1, 2, 1))
+                                && editedSprite.sprites().getFirst().perk() == 0
+                                && editedSprite.sprites().getFirst().perks().contains(0)
+                                && editedSprite.harnesses().stream()
+                                        .anyMatch(h -> h.config().equals("Crystal Harness")),
+                        "a legal edit stores level, ranks, ultimates, the granted trait and the harness row");
+
+                refused(() -> write(
+                        service,
+                        "sprite-create",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "config",
+                        "Drakon",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                refused(() -> write(
+                        service,
+                        "sprite-create",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "config",
+                        "No Such Sprite",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                write(
+                        service,
+                        "sprite-create",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "config",
+                        "Maskeraith",
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision());
+                var roster = accounts.worldProfile("Alice", "Alice-Knight");
+                var maskeraith = roster.town().sprites().stream()
+                        .filter(s -> s.config().equals("Maskeraith"))
+                        .findFirst()
+                        .orElseThrow();
+                check(
+                        roster.town().sprites().size() == 2 && roster.town().equippedSprite() == drakonId,
+                        "adding a sprite keeps the current sprite equipped");
+                write(
+                        service,
+                        "sprite-equip",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        maskeraith.id(),
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        roster.revision());
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight").town().equippedSprite() == maskeraith.id(),
+                        "the console equips an owned sprite");
+                refused(() -> write(
+                        service,
+                        "sprite-equip",
+                        "username",
+                        "Alice",
+                        "knight",
+                        "Alice-Knight",
+                        "spriteId",
+                        999_999,
+                        "accountId",
+                        spriteAccount,
+                        "worldId",
+                        spriteWorld,
+                        "revision",
+                        accounts.worldProfile("Alice", "Alice-Knight").revision()));
+                check(
+                        accounts.worldProfile("Alice", "Alice-Knight").town().equippedSprite() == maskeraith.id(),
+                        "equipping an unowned sprite is refused and the old sprite stays");
             }
             System.out.println(
                     "PASS: WebUI domain actions, ownership, revision guards, inventory/accessory rollback, Depot, auctions and atomic News validation");

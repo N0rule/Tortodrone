@@ -631,6 +631,36 @@ public final class AdminService implements AutoCloseable {
                         p.positive("worldId"),
                         p.number("revision"));
             }
+            case "sprite" -> {
+                return accounts.sprite(
+                        p.text("username"),
+                        p.text("knight"),
+                        p.positive("spriteId"),
+                        p.integer("level"),
+                        ranks(p, "powers", 9),
+                        ranks(p, "ultimates", 3),
+                        p.optional("perk").isEmpty() ? null : p.integer("perk"),
+                        p.optional("harness"),
+                        p.positive("accountId"),
+                        p.positive("worldId"),
+                        p.number("revision"));
+            }
+            case "sprite-equip" ->
+                accounts.equippedSprite(
+                        p.text("username"),
+                        p.text("knight"),
+                        p.positive("spriteId"),
+                        p.positive("accountId"),
+                        p.positive("worldId"),
+                        p.number("revision"));
+            case "sprite-create" ->
+                accounts.createSprite(
+                        p.text("username"),
+                        p.text("knight"),
+                        p.text("config"),
+                        p.positive("accountId"),
+                        p.positive("worldId"),
+                        p.number("revision"));
             case "depot-save" -> {
                 return accounts.depot()
                         .save(
@@ -782,6 +812,22 @@ public final class AdminService implements AutoCloseable {
     @FunctionalInterface
     private interface PasswordAction {
         void run(char[] password) throws IOException;
+    }
+
+    /** The editor sends the nine ranks and three ultimates as one comma-separated row each. */
+    private static List<Integer> ranks(Input p, String key, int size) {
+        String value = p.text(key);
+        String[] parts = value.split(",", -1);
+        if (parts.length != size) throw new IllegalArgumentException("Invalid " + key);
+        var ranks = new ArrayList<Integer>(size);
+        for (String part : parts) {
+            try {
+                ranks.add(Integer.parseInt(part.strip()));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Invalid " + key);
+            }
+        }
+        return ranks;
     }
 
     private static void password(Input p, PasswordAction action) throws IOException {

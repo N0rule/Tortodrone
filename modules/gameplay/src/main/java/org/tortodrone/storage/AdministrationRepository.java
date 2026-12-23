@@ -415,6 +415,90 @@ final class AdministrationRepository {
         });
     }
 
+    /**
+     * Console administration of one owned Battle Sprite. Identity, revision, validation, the
+     * row update and the audit event share one transaction; the returned profile is the
+     * revision the page polls for.
+     */
+    WorldProfile sprite(
+            String username,
+            String knight,
+            int expectedAccount,
+            int expectedWorld,
+            long expectedRevision,
+            int spriteId,
+            int level,
+            List<Integer> powers,
+            List<Integer> ultimates,
+            Integer perk,
+            String harness,
+            ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return database.write(c -> {
+            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
+            new SpriteStore(catalog, rules).webEdit(c, profile, spriteId, level, powers, ultimates, perk, harness);
+            TownLedger.touch(c, profile.worldId());
+            int spent = powers.stream().mapToInt(Integer::intValue).sum();
+            AccountRepository.event(
+                    c,
+                    profile.accountId(),
+                    "battle sprite; world=" + profile.worldId() + "; sprite=" + spriteId + "; level=" + level
+                            + "; points=" + spent + (perk == null ? "" : "; perk=" + perk)
+                            + (harness.isEmpty() ? "" : "; harness=" + harness));
+            return WorldProfiles.load(c, profile.accountId(), profile.knightId(), -1);
+        });
+    }
+
+    /** Console administration: which owned sprite the knight has equipped. */
+    WorldProfile equippedSprite(
+            String username,
+            String knight,
+            int expectedAccount,
+            int expectedWorld,
+            long expectedRevision,
+            int spriteId,
+            ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return database.write(c -> {
+            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
+            new SpriteStore(catalog, rules).webEquip(c, profile, spriteId);
+            TownLedger.touch(c, profile.worldId());
+            AccountRepository.event(
+                    c,
+                    profile.accountId(),
+                    "equipped battle sprite; world=" + profile.worldId() + "; sprite=" + spriteId);
+            return WorldProfiles.load(c, profile.accountId(), profile.knightId(), -1);
+        });
+    }
+
+    /** Console administration: adds a catalog sprite to the roster, under the same revision gate. */
+    WorldProfile createSprite(
+            String username,
+            String knight,
+            int expectedAccount,
+            int expectedWorld,
+            long expectedRevision,
+            String config,
+            ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog rules)
+            throws IOException {
+        return database.write(c -> {
+            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
+            long id = new SpriteStore(catalog, rules).webCreate(c, profile, config);
+            TownLedger.touch(c, profile.worldId());
+            AccountRepository.event(
+                    c,
+                    profile.accountId(),
+                    "granted battle sprite; world=" + profile.worldId() + "; sprite=" + id + "; config=" + config);
+            return WorldProfiles.load(c, profile.accountId(), profile.knightId(), -1);
+        });
+    }
+
     /** Permission and target identity are checked under the same write lock as allocation. */
     WorldProfile grantItems(
             String username,

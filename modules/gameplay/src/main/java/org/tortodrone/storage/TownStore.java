@@ -382,15 +382,6 @@ public final class TownStore {
     }
 
     static Set<Integer> unlocked(TownCatalog rules, int level, Set<Integer> perks) {
-        var result = new HashSet<Integer>();
-        for (int i = 0; i < rules.perks().size(); i++)
-            if (rules.perks().get(i).tier() < level || perks.contains(i)) result.add(i);
-        var remove = new HashSet<Integer>();
-        for (int i : result) {
-            String replaced = rules.perks().get(i).previous();
-            for (int j : result) if (rules.perks().get(j).name().equals(replaced)) remove.add(j);
-        }
-        result.removeAll(remove);
-        return result;
+        return SpriteRules.perkChoices(rules, level, perks);
     }
 }

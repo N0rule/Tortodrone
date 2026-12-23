@@ -551,6 +551,18 @@ public final class TownCatalog {
         return sprites.get(name);
     }
 
+    /** Every sprite the catalogue defines, ordered by config, for the console's roster picker. */
+    public List<Sprite> allSprites() {
+        var all = new ArrayList<>(sprites.values());
+        all.sort(java.util.Comparator.comparing(Sprite::config));
+        return all;
+    }
+
+    /** Every harness the catalogue defines, as config to the damage type it boosts. */
+    public Map<String, String> harnessCatalog() {
+        return Map.copyOf(harnesses);
+    }
+
     public List<Perk> perks() {
         return perks;
     }

@@ -17,6 +17,16 @@ public final class SpriteRules {
         return points;
     }
 
+    /** The zero-based levels that grant one skill point, for the console's live budget. */
+    public static java.util.List<Integer> pointLevels() {
+        return java.util.Arrays.stream(POINTS).boxed().toList();
+    }
+
+    /** The zero-based levels at which each skill's ultimate opens. */
+    public static java.util.List<Integer> ultimateLevels() {
+        return java.util.Arrays.stream(ULTIMATES).boxed().toList();
+    }
+
     public static int tier(int level) {
         for (int i = TIERS.length - 1; i >= 0; i--) if (level >= TIERS[i]) return i;
         return 0;
@@ -103,5 +113,23 @@ public final class SpriteRules {
                         && levelBefore + 1 != 89
                         && levelBefore + 1 != 94
                         && levelBefore + 1 != 99;
+    }
+
+    /**
+     * The perks a sprite may select: every tier it has reached, plus any it drew, minus the
+     * ones an upgrade replaced. The client and both admin surfaces ask the same question, so
+     * the rule lives here rather than in either storage caller.
+     */
+    public static java.util.Set<Integer> perkChoices(TownCatalog rules, int perkLevel, java.util.Set<Integer> owned) {
+        var choices = new java.util.HashSet<Integer>();
+        for (int i = 0; i < rules.perks().size(); i++)
+            if (rules.perks().get(i).tier() < perkLevel || owned.contains(i)) choices.add(i);
+        var replaced = new java.util.HashSet<Integer>();
+        for (int i : choices) {
+            String previous = rules.perks().get(i).previous();
+            for (int j : choices) if (rules.perks().get(j).name().equals(previous)) replaced.add(j);
+        }
+        choices.removeAll(replaced);
+        return choices;
     }
 }

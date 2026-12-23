@@ -63,7 +63,12 @@ final class AdminViews {
             Map<String, String> perkNames,
             String perkIcon,
             int spentPoints,
-            int availablePoints) {}
+            int availablePoints,
+            List<Boolean> perkUnlocked,
+            List<HarnessOption> harnesses) {}
+
+    /** One harness the catalogue offers the editor, judged against this sprite's damage type. */
+    public record HarnessOption(String config, String damageType, boolean owned, boolean compatible) {}
 
     public record LiveSprite(boolean following, int shieldHealth, int shieldMaximum, List<Double> cooldownSeconds) {}
 
@@ -76,7 +81,10 @@ final class AdminViews {
             WorldProfile profile,
             List<Item> definitions,
             List<SpriteView> sprites,
-            List<Integer> unlockedSlots) {}
+            List<Integer> unlockedSlots,
+            List<String> spriteDefinitions,
+            List<Integer> spritePointLevels,
+            List<Integer> spriteUltimateLevels) {}
 
     public record Accessory(String config, String name, String location, Set<String> blocks, String iconConfig) {}
 
@@ -305,6 +313,17 @@ final class AdminViews {
                                     pet.nextSkill().stream()
                                             .map(t -> Math.max(0d, (t - companion.observedAt()) / 1000d))
                                             .toList());
+                    var definition = rules.sprite(s.config());
+                    var perkChoices = SpriteRules.perkChoices(rules, s.perkLevel(), s.perks());
+                    var harnessOptions = rules.harnessCatalog().entrySet().stream()
+                            .sorted(java.util.Map.Entry.comparingByKey())
+                            .map(e -> new HarnessOption(
+                                    e.getKey(),
+                                    e.getValue(),
+                                    p.town().harnesses().stream()
+                                            .anyMatch(h -> h.config().equals(e.getKey())),
+                                    definition == null || !e.getValue().equals(definition.restrictedDamage())))
+                            .toList();
                     return new SpriteView(
                             s,
                             selected,
@@ -342,7 +361,11 @@ final class AdminViews {
                                     SpriteRules.points(s.level())
                                             - s.powers().stream()
                                                     .mapToInt(Integer::intValue)
-                                                    .sum()));
+                                                    .sum()),
+                            java.util.stream.IntStream.range(0, rules.perks().size())
+                                    .mapToObj(perkChoices::contains)
+                                    .toList(),
+                            harnessOptions);
                 })
                 .toList();
         return new KnightView(
@@ -357,7 +380,10 @@ final class AdminViews {
                 java.util.stream.IntStream.range(0, 16)
                         .filter(i -> SlotUpgrades.unlocked(p, i))
                         .boxed()
-                        .toList());
+                        .toList(),
+                rules.allSprites().stream().map(TownCatalog.Sprite::config).toList(),
+                SpriteRules.pointLevels(),
+                SpriteRules.ultimateLevels());
     }
 
     List<Accessory> accessories(String config) throws IOException {

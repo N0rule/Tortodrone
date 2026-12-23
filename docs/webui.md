@@ -74,6 +74,9 @@ Logs and Console share `assets/components/log-stream.js`, rendering a themed mon
 
 ## Pages and workflows
 
+### Knights
+The profile's **Battle Sprites** tab is the console's own roster editor. Each card shows the client heat bar, deployment state and per-skill ranks, with **Equip**, **Edit** and **Add Battle Sprite** actions for `ADMINISTRATOR`. The editor stages the level, all nine upgrade ranks, each skill's ultimate, the selected trait and the harness in one draft, derives the point budget and ultimate gates from the server's own tables, and updates the draft live; the server re-checks the point budget, ultimate levels, harness damage compatibility and ownership in one transaction before writing. Choosing a trait grants it to that sprite, and the audit event records the level, spent points, trait and harness. **Add Battle Sprite** offers only catalogue sprites the knight does not already own.
+
 ### Uplink News
 Visual three-slot banner editor (570×300 main, two 280×190 slots), advanced YAML editor, and server **Image library** grid showing dimensions, size, and slot usage. Banner **Link URL** requires `https://` (or `http://` for internal hosts) and blocks invalid publishes naming the offending slots.
 
@@ -146,7 +149,7 @@ Conventions: pages mount once and update nodes in place during `refresh()`; DOM 
 | --- | --- |
 | `status`, `logs`, `metrics`, `identity` | Overview, Logs, Players, connection strip |
 | `accounts`, `account-*`, `knights`, `knights-all` | Accounts, Knights |
-| `knight`, `knight-state`, `knight-view`, `knight-delete`, `knight-progress`, `knight-currency` | Knight profile, progression, currency |
+| `knight`, `knight-state`, `knight-view`, `knight-delete`, `knight-progress`, `knight-currency`, `sprite`, `sprite-equip`, `sprite-create` | Knight profile, progression, currency, Battle Sprite roster |
 | `items`, `item`, `item-definitions`, `accessories`, `item-preview`, `item-grant`, `item-quantity`, `item-accessory`, `item-modifiers`, `equipment` | Catalogue, item picker, gear & inventory editors |
 | `depot`, `depot-save`, `promotion-*` | Supply Depot |
 | `auctions`, `auction-*`, `deliveries` | Auction House |

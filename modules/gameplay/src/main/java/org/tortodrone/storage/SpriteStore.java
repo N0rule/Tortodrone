@@ -139,6 +139,115 @@ final class SpriteStore {
         return null;
     }
 
+    /**
+     * Console administration: one transaction rewrites an owned sprite's level, rank pips,
+     * ultimates, chosen perk and harness. The stock GM marshaller edits one field per call and
+     * accepts states the client cannot show; here the same archive rules the client reads are
+     * checked (point budget, ultimate levels, perk choices, harness damage type), so a card an
+     * operator edited is still a sprite the game can load.
+     */
+    void webEdit(
+            Connection c,
+            WorldProfile p,
+            int id,
+            int level,
+            List<Integer> powers,
+            List<Integer> ultimates,
+            Integer perk,
+            String harness)
+            throws SQLException, IOException {
+        var sprite = p.town().sprites().stream()
+                .filter(s -> s.id() == id)
+                .findFirst()
+                .orElseThrow(() -> new IOException("Sprite is not owned by this knight"));
+        var definition = rules.sprite(sprite.config());
+        if (definition == null) throw new IOException("Unknown sprite configuration");
+        if (level < 0 || level > 99) throw new IOException("Sprite level must be 1-100");
+        if (powers == null || powers.size() != 9) throw new IOException("A sprite has nine upgrade ranks");
+        int spent = 0;
+        for (int rank : powers) {
+            if (rank < 0 || rank > 3) throw new IOException("Upgrade ranks are 0-3");
+            spent += rank;
+        }
+        int budget = SpriteRules.points(level);
+        if (spent > budget) throw new IOException("This level grants " + budget + " points; the draft spends " + spent);
+        if (ultimates == null || ultimates.size() != 3) throw new IOException("A sprite has three ultimate slots");
+        for (int skill = 0; skill < ultimates.size(); skill++) {
+            int choice = ultimates.get(skill);
+            if (choice < 0 || choice > 2) throw new IOException("An ultimate is none, A or B");
+            if (choice != 0 && !SpriteRules.ultimate(level, skill))
+                throw new IOException("Skill " + (skill + 1) + " has no ultimate at level " + (level + 1));
+        }
+        var owned = new HashSet<>(sprite.perks());
+        if (perk != null && (perk < 0 || perk >= rules.perks().size())) throw new IOException("Unknown perk");
+        // Choosing a perk grants it: an operator setting a trait on a sprite that has not
+        // drawn that tier yet is the point of the tool, and the audit row records it.
+        if (perk != null) owned.add(perk);
+        long harnessId = harnessId(c, p, definition, harness);
+        try (var s = c.prepareStatement(
+                "UPDATE town_sprites SET level=?,powers=?,ultimates=?,perk=?,perks=?,harness=? WHERE id=? AND world_id=?")) {
+            s.setInt(1, level);
+            s.setString(2, Json.stringify(powers));
+            s.setString(3, Json.stringify(ultimates));
+            if (perk == null) s.setNull(4, Types.INTEGER);
+            else s.setInt(4, perk);
+            s.setString(5, Json.stringify(owned.stream().sorted().toList()));
+            s.setLong(6, harnessId);
+            s.setInt(7, id);
+            s.setInt(8, p.worldId());
+            if (s.executeUpdate() != 1) throw new IOException("Sprite changed; retry");
+        }
+    }
+
+    /**
+     * A harness the sprite may wear, as an owned row. The console may pick a harness the
+     * knight has not installed, the way it may grant any other item; the row is created in
+     * the same transaction so the sprite never points at a harness the profile cannot load.
+     */
+    private long harnessId(Connection c, WorldProfile p, TownCatalog.Sprite definition, String harness)
+            throws SQLException, IOException {
+        if (harness == null || harness.isEmpty()) return 0;
+        String damage = rules.harnessDamage(harness);
+        if (damage == null) throw new IOException("Unknown harness " + harness);
+        if (damage.equals(definition.restrictedDamage()))
+            throw new IOException("This sprite cannot wear a " + damage + " harness");
+        var prior = p.town().harnesses().stream()
+                .filter(h -> h.config().equals(harness))
+                .findFirst()
+                .orElse(null);
+        if (prior != null) return prior.id();
+        try (var s = c.prepareStatement(
+                "INSERT INTO town_harnesses(world_id,config) VALUES(?,?)", Statement.RETURN_GENERATED_KEYS)) {
+            s.setInt(1, p.worldId());
+            s.setString(2, harness);
+            s.executeUpdate();
+            try (var keys = s.getGeneratedKeys()) {
+                if (!keys.next()) throw new SQLException("Missing harness ID");
+                return keys.getLong(1);
+            }
+        }
+    }
+
+    /** Console administration: the equipped sprite is one owned id, never another knight's. */
+    void webEquip(Connection c, WorldProfile p, int id) throws SQLException, IOException {
+        if (p.town().sprites().stream().noneMatch(s -> s.id() == id))
+            throw new IOException("Sprite is not owned by this knight");
+        try (var s = c.prepareStatement(
+                "INSERT INTO town_equipped(world_id,sprite) VALUES(?,?) ON CONFLICT(world_id) DO UPDATE SET sprite=excluded.sprite")) {
+            s.setInt(1, p.worldId());
+            s.setInt(2, id);
+            s.executeUpdate();
+        }
+    }
+
+    /** Console administration: a catalog sprite the knight does not own yet becomes owned. */
+    int webCreate(Connection c, WorldProfile p, String config) throws SQLException, IOException {
+        if (rules.sprite(config) == null) throw new IOException("Unknown sprite configuration");
+        if (p.town().sprites().stream().anyMatch(s -> s.config().equals(config)))
+            throw new IOException("This knight already owns " + config);
+        return createSprite(c, p, config);
+    }
+
     Object hatch(Connection c, WorldProfile p, long egg) throws SQLException, IOException {
         var item = TownLedger.owned(p, egg);
         String config = rules.item(item.config()).get("sprite");
@@ -417,15 +526,6 @@ final class SpriteStore {
     }
 
     private static Set<Integer> unlocked(TownCatalog rules, int level, Set<Integer> perks) {
-        var result = new HashSet<Integer>();
-        for (int i = 0; i < rules.perks().size(); i++)
-            if (rules.perks().get(i).tier() < level || perks.contains(i)) result.add(i);
-        var remove = new HashSet<Integer>();
-        for (int i : result) {
-            String replaced = rules.perks().get(i).previous();
-            for (int j : result) if (rules.perks().get(j).name().equals(replaced)) remove.add(j);
-        }
-        result.removeAll(remove);
-        return result;
+        return SpriteRules.perkChoices(rules, level, perks);
     }
 }

@@ -334,6 +334,63 @@ public final class AccountStore implements AutoCloseable {
                 username, knight, expectedAccount, expectedWorld, expectedRevision, itemId, modifiers, catalog, town);
     }
 
+    /** Console administration of an owned Battle Sprite: level, ranks, ultimate, perk, harness. */
+    public WorldProfile sprite(
+            String username,
+            String knight,
+            int spriteId,
+            int level,
+            java.util.List<Integer> powers,
+            java.util.List<Integer> ultimates,
+            Integer perk,
+            String harness,
+            int expectedAccount,
+            int expectedWorld,
+            long expectedRevision)
+            throws IOException {
+        validateUsername(username);
+        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        return database.sprite(
+                username,
+                knight,
+                expectedAccount,
+                expectedWorld,
+                expectedRevision,
+                spriteId,
+                level,
+                powers,
+                ultimates,
+                perk,
+                harness,
+                catalog,
+                town);
+    }
+
+    /** Console administration: the sprite this knight equips and shows on both surfaces. */
+    public WorldProfile equippedSprite(
+            String username, String knight, int spriteId, int expectedAccount, int expectedWorld, long expectedRevision)
+            throws IOException {
+        validateUsername(username);
+        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        return database.equippedSprite(
+                username, knight, expectedAccount, expectedWorld, expectedRevision, spriteId, catalog, town);
+    }
+
+    /** Console administration: add a catalog Battle Sprite the knight does not own yet. */
+    public WorldProfile createSprite(
+            String username,
+            String knight,
+            String config,
+            int expectedAccount,
+            int expectedWorld,
+            long expectedRevision)
+            throws IOException {
+        validateUsername(username);
+        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        return database.createSprite(
+                username, knight, expectedAccount, expectedWorld, expectedRevision, config, catalog, town);
+    }
+
     public void observeDatabase(Database.Observer observer) {
         if (database != null) database.observe(observer);
     }
