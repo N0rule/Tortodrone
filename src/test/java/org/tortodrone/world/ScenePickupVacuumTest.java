@@ -169,6 +169,33 @@ public final class ScenePickupVacuumTest {
                 "a hurt knight claims the heart it was standing on: "
                         + retried.entity().pickup());
         check(fired.size() == 2, "a successful retry fires no failure effect: " + fired);
+        // A knight standing on a drop is still inside the vacuum: native PickupLogic activates
+        // it and the claiming client draws the flight, so close range must not skip the travel.
+        var near = new SceneEntities(
+                new SceneContent(
+                        List.of(new SceneContent.Entry("coin", .5f, 0, 0, new SceneContent.Spec(fields))), Map.of()),
+                SceneWeaponsTest.openTerrain());
+        int nearBorn = near.actors().getFirst().created();
+        int nearCoin = near.actors().getFirst().id();
+        var close = new ActorState(
+                219, 1001, "Alice", 0, nearBorn, .2f, 0, 0, 0, 0, new StarterCatalog.Model("Player", Map.of()));
+        int nearAt = nearBorn + 1000;
+        near.advance(nearAt, List.of(close));
+        check(near.takePickups(close.id()).size() == 1, "a native pickup under the knight's feet is still claimed");
+        check(near.actor(nearCoin).x() == .5f, "a close-range claim leaves the shared actor in place");
+        near.completePickup(close.id(), nearCoin, true);
+        var flown = near.actors().stream()
+                .filter(a -> a.id() == nearCoin)
+                .findFirst()
+                .orElseThrow();
+        check(
+                flown.entity().pickup() != null && flown.entity().pickup().playerOid() == close.clientOid(),
+                "a close-range claim publishes the native activation for the client flight: "
+                        + flown.entity().pickup());
+        check(
+                flown.entity().destroyed() == nearAt + 37,
+                "a close-range flight keeps the actor published for its authored duration: "
+                        + flown.entity().destroyed());
         System.out.println(
                 "PASS: native vacuum claim in place, client activation after commit and removal at the authored flight end, hearts included");
     }

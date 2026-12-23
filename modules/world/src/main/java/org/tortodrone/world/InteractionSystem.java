@@ -260,15 +260,14 @@ final class InteractionSystem {
                 e.claim = player.id();
                 return;
             }
-            if (distance <= reach) {
-                e.claim = player.id();
-                e.suction = false;
+            // A pickup with no native vacuum speed is collected on contact, and the client
+            // simply clears it. Vacuum-enabled loot is different: native PickupLogic activates
+            // it anywhere inside the expansion and the claiming client draws the whole flight,
+            // so even a knight standing on the drop sees it travel instead of vanish.
+            if (speed <= 0) {
+                if (distance <= reach) e.claim = player.id();
                 return;
             }
-            // Native PickupLogic activates a shared pickup anywhere inside its vacuum
-            // expansion. The claiming client animates the flight from the activation, so
-            // the server claims it in place instead of stepping its position.
-            if (speed <= 0) return;
             e.claim = player.id();
             e.suction = true;
             return;
