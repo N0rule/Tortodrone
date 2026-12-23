@@ -161,7 +161,7 @@ public final class Server {
                                     content = null;
                                 } catch (Exception failed) {
                                     control.failed(failed);
-                                    log.error("Server startup failed: " + failed.getMessage());
+                                    log.error(startupFailure(failed));
                                     webReady.run();
                                     setupNotice.run();
                                     if (!settings.webui().enabled()) throw failed;
@@ -176,7 +176,7 @@ public final class Server {
                 }
             }
         } catch (Exception e) {
-            String message = "Server startup failed: " + e.getMessage();
+            String message = startupFailure(e);
             if (log == null) ServerLog.startupError(message);
             else log.error(message);
             exitCode = 1;
@@ -184,6 +184,17 @@ public final class Server {
             if (log != null) log.close();
         }
         if (exitCode != 0) System.exit(exitCode);
+    }
+
+    /** Operator-facing startup error: the wrapper message plus the driver/root cause it hides. */
+    static String startupFailure(Throwable failure) {
+        String message = failure.getMessage() == null ? failure.toString() : failure.getMessage();
+        Throwable root = failure;
+        while (root.getCause() != null && root.getCause() != root) root = root.getCause();
+        String cause = root.getMessage();
+        if (root != failure && cause != null && !cause.isBlank() && !message.contains(cause))
+            message += " (" + cause + ")";
+        return "Server startup failed: " + message;
     }
 
     private static String version() throws IOException {
