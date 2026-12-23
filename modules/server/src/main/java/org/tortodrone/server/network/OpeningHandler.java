@@ -6,6 +6,7 @@ import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.mission.MissionRun;
 import org.tortodrone.core.mission.OpeningGate;
 import org.tortodrone.core.wire.EnumValue;
+import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.protocol.SessionCodec;
 import org.tortodrone.protocol.SessionDecoder;
@@ -93,8 +94,8 @@ final class OpeningHandler {
             if (method == 7) {
                 responder.result(
                         listener.requestId(),
-                        new org.tortodrone.core.world.FireCatalog.ListValue(
-                                "com.threerings.projectx.mission.data.LoginFocusRow", java.util.List.of()),
+                        new FireCatalog.ListValue(
+                                "com.threerings.projectx.mission.data.LoginFocusRow", List.of(loginFocusRow())),
                         session.currentProfile());
                 return true;
             }
@@ -166,6 +167,29 @@ final class OpeningHandler {
             responder.failure(listener.requestId(), "m.internal_error");
             return true;
         }
+    }
+
+    /**
+     * One "For You Today:" row for the Uplink panel. The client localizes {@code text} from its
+     * projectx bundle and dispatches {@code kind} itself: GO_TO_TOWN calls the Knight service's
+     * method 11, the same return-to-town the /haven command sends, so no mission state is
+     * involved. Fields are declared in {@code LoginFocusRow}'s own order because the stock
+     * {@code SimpleStreamableObject} writes them as declared.
+     */
+    private static FireCatalog.DataValue loginFocusRow() {
+        var none = FireCatalog.NullValue.INSTANCE;
+        var kind = "com.threerings.projectx.mission.data.LoginFocusRow$Kind";
+        return new FireCatalog.DataValue(
+                "com.threerings.projectx.mission.data.LoginFocusRow",
+                List.of(
+                        // The stock GO_TO_TOWN row's own key ("Make your way to Haven!").
+                        new FireCatalog.FieldValue("text", "java.lang.String", "m.login_welcome"),
+                        new FireCatalog.FieldValue("icon", "java.lang.String", none),
+                        new FireCatalog.FieldValue(
+                                "iconColors", "com.threerings.opengl.renderer.config.ColorizationConfig[]", none),
+                        new FireCatalog.FieldValue("kind", kind, new FireCatalog.EnumValue(kind, "GO_TO_TOWN", 2)),
+                        new FireCatalog.FieldValue("argument", "java.lang.String", none),
+                        new FireCatalog.FieldValue("join", "com.threerings.util.Name", none)));
     }
 
     /**
