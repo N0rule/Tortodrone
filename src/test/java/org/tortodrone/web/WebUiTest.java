@@ -12,6 +12,7 @@ import org.tortodrone.account.AccountStore;
 import org.tortodrone.account.Passwords;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.Json;
+import org.tortodrone.core.character.Currency;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.config.WebSettings;
 import org.tortodrone.server.*;
@@ -906,7 +907,7 @@ public final class WebUiTest {
                 .id();
         var db = new org.tortodrone.storage.Database(data, false);
         var p1Chars = new CharacterStore(db, gameAuth.account().id(), "PlayerOne", ItemCatalog.starter());
-        p1Chars.create(new org.tortodrone.core.character.Knight(
+        var knightOne = p1Chars.create(new org.tortodrone.core.character.Knight(
                 0,
                 "KnightOne",
                 "Gear/Helm/Spiral Sallet (Blue)",
@@ -943,6 +944,11 @@ public final class WebUiTest {
                         2,
                         0,
                         0));
+        // Guild membership and item caps are part of the detail header and gear cells,
+        // so KnightOne joins a real guild before the read-only view is requested.
+        db.setCurrency("PlayerOne", knightOne.name(), gameAuth.account().id(), -1, Currency.CROWNS, 5_000);
+        db.setCurrency("PlayerOne", knightOne.name(), gameAuth.account().id(), -1, Currency.ENERGY, 500);
+        accounts.guilds().form(gameAuth.account().id(), knightOne.id(), 1, "Oracion");
         var list = request("GET", "/api/characters", null, playerHeaders);
         var listJson = (Map<?, ?>) Json.parse(list.body);
         var chars = (List<?>) listJson.get("characters");
@@ -958,6 +964,10 @@ public final class WebUiTest {
                         && detail.body.contains("\"equipment\"")
                         && detail.body.contains("\"loadouts\"")
                         && detail.body.contains("\"inventory\"")
+                        && detail.body.contains("\"guild\":\"Oracion\"")
+                        && detail.body.contains("\"sprites\"")
+                        && detail.body.contains("\"levels\"")
+                        && detail.body.contains("\"progression\"")
                         && !detail.body.contains("accountId"),
                 "read-only character view returns player-appropriate equipment, loadouts and inventory");
         check(

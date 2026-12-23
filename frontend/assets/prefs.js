@@ -107,4 +107,17 @@ export function snapshot() {
     return Object.fromEntries(Object.keys(schema).map((key) => [key, read(key)]));
 }
 
+/* One origin serves the portal and the secret console, and both read the same
+   `tortodrone-*` keys. A theme or clock chosen in one tab is applied to the other
+   without a reload; `storage` fires only in the tabs that did not write the value. */
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (event) => {
+        if (!event.key || !event.key.startsWith('tortodrone-')) return;
+        const key = event.key.slice('tortodrone-'.length);
+        if (!(key in schema)) return;
+        apply();
+        for (const listener of listeners) listener(key, read(key));
+    });
+}
+
 apply();

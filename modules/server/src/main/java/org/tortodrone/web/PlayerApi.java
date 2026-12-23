@@ -23,7 +23,7 @@ import org.tortodrone.server.ServerControl;
  * verified session, never from request parameters, and never returns admin view objects.
  */
 final class PlayerApi {
-    private static final List<Integer> EQUIPMENT_ORDER = List.of(0, 1, 2, 3, 4, 15, 6, 7, 8, 9, 10, 11);
+    private static final List<Integer> EQUIPMENT_ORDER = List.of(6, 7, 8, 9, 0, 1, 2, 3, 4, 15, 10, 11);
     private static final Map<Integer, String> SLOT_NAMES = Map.ofEntries(
             Map.entry(0, "Helmet"),
             Map.entry(1, "Armor"),
@@ -359,12 +359,27 @@ final class PlayerApi {
             if (sp != null) {
                 row.put("sprite", sp.name() == null || sp.name().isBlank() ? sp.config() : sp.name());
                 row.put("spriteConfig", sp.config());
-                row.put("spriteIconTier", sp.level() < 14 ? 1 : sp.level() < 49 ? 2 : 3);
+                row.put("spriteIconTier", spriteTier(sp.level()));
             }
             var harness = harnessesById.get(loadout.harness());
             if (harness != null) row.put("harness", harness.config());
             row.put("items", List.copyOf(resolved));
             loadouts.add(row);
+        }
+        var equippedSprite = profile.town().equippedSprite();
+        var sprites = new ArrayList<Map<String, Object>>();
+        for (var sprite : profile.town().sprites()) {
+            var row = new LinkedHashMap<String, Object>();
+            row.put("id", sprite.id());
+            row.put("config", sprite.config());
+            row.put(
+                    "name",
+                    sprite.name() == null || sprite.name().isBlank() ? fallbackName(sprite.config()) : sprite.name());
+            row.put("level", sprite.level() + 1);
+            row.put("heat", sprite.heat());
+            row.put("iconTier", spriteTier(sprite.level()));
+            row.put("equipped", sprite.id() == equippedSprite);
+            sprites.add(row);
         }
         var inventory = profile.items().stream().map(this::itemDetail).toList();
         var detail = new LinkedHashMap<String, Object>();
@@ -374,13 +389,26 @@ final class PlayerApi {
         detail.put("prestige", profile.progress().prestige());
         detail.put("crowns", profile.crowns());
         detail.put("energy", profile.energy());
+        detail.put("guild", guildName(profile.worldId()));
         detail.put("online", isOnline);
         detail.put("createdAt", target.createdAt());
         detail.put("unlockedSlots", unlocked);
         detail.put("equipment", List.copyOf(equipment));
+        detail.put("sprites", List.copyOf(sprites));
         detail.put("loadouts", List.copyOf(loadouts));
         detail.put("inventory", inventory);
         return detail;
+    }
+
+    /** The guild a knight currently belongs to, or an empty label when it belongs to none. */
+    private String guildName(int worldId) throws IOException {
+        var guild = accounts.guilds().guildOf(worldId);
+        return guild == null || guild.name() == null ? "" : guild.name();
+    }
+
+    /** Native BattleSprite.ad selects icon1 below 14, icon2 below 49, then icon3. */
+    private static int spriteTier(int level) {
+        return level < 14 ? 1 : level < 49 ? 2 : 3;
     }
 
     private Map<String, Object> equippedSummary(int slot, WorldProfile.Item item) {
@@ -400,6 +428,7 @@ final class PlayerApi {
 
     private Map<String, Object> itemDetail(WorldProfile.Item item) {
         ItemCatalog.Entry def = accounts.catalog().find(item.config());
+        var gear = accounts.townRules().gear().gear(item.config());
         var variants = new ArrayList<String>();
         for (var v : item.variants()) {
             var info = presentation.variant(v.name());
@@ -422,6 +451,8 @@ final class PlayerApi {
         map.put("count", item.count());
         map.put("level", item.level() + 1);
         map.put("heatProgress", item.heatProgress());
+        map.put("levels", gear == null ? 1 : Math.max(1, gear.levels()));
+        map.put("progression", gear != null);
         map.put("bound", item.bound());
         if (item.equippedSlot() != null) {
             map.put("equippedSlot", item.equippedSlot());

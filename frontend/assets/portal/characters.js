@@ -1,4 +1,5 @@
 import { icon, rarityLine, currency, spriteIcon } from '../components/artwork.js';
+import { symbol } from '../components/symbols.js';
 
 function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -22,6 +23,61 @@ function formatDate(epochMillis) {
     } catch {
         return '—';
     }
+}
+
+/** The same heat bar the console draws under a levelling item. */
+function heat(value) {
+    const bar = el('progress', null, 'heat');
+    const fraction = Number(value) || 0;
+    bar.max = 1;
+    bar.value = fraction;
+    bar.title = `${(fraction * 100).toFixed(1)}% Heat`;
+    bar.setAttribute('aria-label', bar.title);
+    return bar;
+}
+
+/**
+ * `Level N · 42.0% Heat`, or `Level N · Maximum` at the item's native cap.
+ * The portal receives one-based levels, so this mirrors the console's
+ * `gearProgress` without its zero-based offset.
+ */
+function gearProgress(item) {
+    const node = el('div', null, 'gear-progress');
+    const max = Number(item.levels) > 0 && Number(item.level) >= Number(item.levels);
+    node.append(
+        el(
+            'small',
+            max
+                ? `Level ${item.level} · Maximum`
+                : `Level ${item.level} · ${(Number(item.heatProgress) * 100).toFixed(1)}% Heat`,
+            max ? 'max-level' : ''
+        )
+    );
+    if (!max) {
+        const bar = heat(item.heatProgress);
+        bar.setAttribute('aria-label', 'Heat to next level');
+        node.append(bar);
+    }
+    return node;
+}
+
+/** The client's own outline for a slot with nothing equipped. */
+function slotIcon(slot) {
+    const name =
+        slot >= 6 && slot <= 9
+            ? 'weapon'
+            : slot === 0
+              ? 'helmet'
+              : slot === 1
+                ? 'armor'
+                : slot === 2
+                  ? 'shield'
+                  : slot === 10 || slot === 11
+                    ? 'trinket'
+                    : 'costume';
+    const node = symbol('slot-' + name);
+    if (node) node.classList.add('slot-icon');
+    return node;
 }
 
 /**
@@ -107,6 +163,139 @@ export function renderCharacterRow(data, { onSelect, onDelete }) {
     return row;
 }
 
+/** The knight's identity line and wallet, laid out exactly like the console's header. */
+function knightHeader(detail) {
+    const header = el('section', null, 'knight-header');
+    const identity = el('div', null, 'knight-identity');
+    identity.append(el('h2', detail.name, 'knight-name'));
+
+    const badges = el('div', null, 'badges');
+    badges.append(
+        el('span', `Rank ${detail.rank}-${detail.subrank}`, 'badge gold'),
+        el(
+            'span',
+            detail.online ? 'Online' : 'Offline',
+            detail.online ? 'status online' : 'status'
+        ),
+        el('span', detail.guild || 'No guild', 'badge')
+    );
+    identity.append(badges);
+
+    const sprites = Array.isArray(detail.sprites) ? detail.sprites : [];
+    if (sprites.length > 0) {
+        const strip = el('div', null, 'portal-sprites');
+        strip.setAttribute('aria-label', 'Battle sprites');
+        strip.append(el('span', 'Battle Sprites', 'portal-sprites-label'));
+        for (const sprite of sprites) {
+            const chip = el('span', null, 'portal-sprite' + (sprite.equipped ? ' equipped' : ''));
+            chip.title = `${sprite.name} · Level ${sprite.level}${sprite.equipped ? ' · Equipped' : ''}`;
+            chip.append(
+                spriteIcon(sprite.config, sprite.iconTier || 1),
+                el('span', sprite.name)
+            );
+            strip.append(chip);
+        }
+        identity.append(strip);
+    }
+
+    const created = el('div', null, 'knight-account');
+    created.append(el('span', 'Created'), el('span', formatDate(detail.createdAt)));
+    identity.append(created);
+
+    const wallet = el('div', null, 'knight-wallet');
+    for (const [kind, label, value] of [
+        ['crowns', 'Crowns', detail.crowns],
+        ['energy', 'Energy', detail.energy],
+        ['prestige', 'Prestige', detail.prestige]
+    ]) {
+        const figure = el('div', null, 'portal-wallet-figure');
+        figure.append(currency(kind, value), el('small', label));
+        wallet.append(figure);
+    }
+
+    header.append(identity, wallet);
+    return header;
+}
+
+/** One equipment cell, with the console's empty and locked states. */
+function equipmentSlot(slot) {
+    const card = el('div', null, 'equipment-slot');
+    card.classList.toggle('empty-slot', !slot.item);
+    card.classList.toggle('locked-slot', !slot.unlocked);
+    const info = el('div', null, 'slot-info');
+    info.append(
+        el('span', slot.slotName + (!slot.unlocked ? ' · Locked' : ''), 'slot-label')
+    );
+
+    if (slot.item) {
+        const item = slot.item;
+        info.append(el('span', item.name));
+        if (item.progression) info.append(gearProgress(item));
+        if (item.variants?.length) {
+            const variants = el('div', null, 'badges');
+            for (const variant of item.variants) variants.append(el('span', variant, 'uv'));
+            info.append(variants);
+        }
+        if (item.bound) info.append(el('small', 'Bound'));
+        card.append(icon(item.config), info);
+    } else {
+        info.append(el('span', slot.unlocked ? 'Available slot' : 'Slot upgrade required'));
+        card.append(slotIcon(slot.slot) || el('span'), info);
+    }
+    return card;
+}
+
+/** The equipped battle sprite, presented as one more cell of the gear grid. */
+function spriteSlot(sprites) {
+    const card = el('div', null, 'equipment-slot sprite-slot');
+    const info = el('div', null, 'slot-info');
+    info.append(el('span', 'Battle Sprite', 'slot-label'));
+    const equipped = (sprites || []).find((sprite) => sprite.equipped);
+    if (equipped) {
+        info.append(el('span', equipped.name));
+        const progress = el('div', null, 'gear-progress');
+        progress.append(
+            el(
+                'small',
+                `Level ${equipped.level} · ${(Number(equipped.heat) * 100).toFixed(1)}% Heat`
+            )
+        );
+        const bar = heat(equipped.heat);
+        bar.setAttribute('aria-label', 'Sprite heat to next level');
+        progress.append(bar);
+        info.append(progress, el('small', 'Equipped'));
+        card.append(spriteIcon(equipped.config, equipped.iconTier || 1), info);
+    } else {
+        card.classList.add('empty-slot');
+        info.append(el('span', 'No battle sprite equipped'));
+        const node = symbol('sprites');
+        if (node) node.classList.add('slot-icon');
+        card.append(node || el('span'), info);
+    }
+    return card;
+}
+
+/** One inventory cell in the console's item-tile language. */
+function inventoryTile(item) {
+    const tile = el('div', null, 'item-tile');
+    tile.append(
+        icon(item.config),
+        el('span', item.name, 'item-name'),
+        el(
+            'small',
+            `×${formatNumber(item.count)}${item.equippedSlotName ? ' · Equipped' : ''}`
+        )
+    );
+    const rarity = rarityLine(item.rarity);
+    if (rarity) tile.append(rarity);
+    if (item.progression) tile.append(gearProgress(item));
+    if (item.bound) tile.append(el('small', 'Bound'));
+    if (item.variants?.length) tile.append(el('small', `UV: ${item.variants.join(', ')}`));
+    if (item.accessories?.length)
+        tile.append(el('small', `Accessories: ${item.accessories.join(', ')}`));
+    return tile;
+}
+
 /**
  * Render the read-only character inspection view:
  * header + wallet, current equipment, saved loadouts, and searchable inventory.
@@ -114,77 +303,19 @@ export function renderCharacterRow(data, { onSelect, onDelete }) {
 export function renderCharacterDetail(detail) {
     const root = el('div', null, 'stack');
 
-    // Knight header with read-only rank and wallet
-    const header = el('section', null, 'knight-header');
-    const summary = el('div', null, 'character-identity');
-    summary.append(el('h2', detail.name, 'character-name'));
-    const badges = el('div', null, 'badges');
-    badges.append(el('span', `Rank ${detail.rank}-${detail.subrank}`, 'badge gold'));
-    if (Number(detail.prestige) > 0) {
-        badges.append(el('span', `${formatNumber(detail.prestige)} prestige`, 'badge'));
-    }
-    badges.append(el('span', detail.online ? 'Online' : 'Offline', detail.online ? 'status online' : 'status'));
-    badges.append(el('span', `Created ${formatDate(detail.createdAt)}`, 'badge'));
-    summary.append(badges);
+    root.append(knightHeader(detail));
 
-    const wallet = el('div', null, 'portal-wallet');
-    const crownsItem = el('div', null, 'portal-wallet-item');
-    crownsItem.append(currency('crowns', detail.crowns), el('small', 'Crowns'));
-    const energyItem = el('div', null, 'portal-wallet-item');
-    energyItem.append(currency('energy', detail.energy), el('small', 'Energy'));
-    wallet.append(crownsItem, energyItem);
-
-    header.append(summary, wallet);
-    root.append(header);
-
-    // Current equipment panel
+    // Equipped gear, including the deployed battle sprite, in the console's grid.
     const eqPanel = el('section', null, 'panel');
     const eqHead = el('div', null, 'panel-heading');
-    eqHead.append(el('h2', 'Current equipment'));
-    const equippedCount = (detail.equipment || []).filter((s) => s.item).length;
+    eqHead.append(el('h2', 'Equipped gear'));
+    const equippedCount = (detail.equipment || []).filter((slot) => slot.item).length;
     eqHead.append(el('span', `${equippedCount} equipped`, 'muted'));
     eqPanel.append(eqHead);
 
-    const eqGrid = el('div', null, 'portal-equipment-grid');
-    for (const slot of detail.equipment || []) {
-        const card = el(
-            'div',
-            null,
-            'portal-equipment-slot' + (slot.item ? '' : ' empty-slot')
-        );
-        if (slot.item) {
-            card.append(icon(slot.item.config));
-            const info = el('div', null, 'slot-info');
-            info.append(
-                el('span', slot.slotName, 'slot-label'),
-                el('span', slot.item.name, 'slot-item-name')
-            );
-            const rarity = rarityLine(slot.item.rarity);
-            if (rarity) info.append(rarity);
-            const details = [`Level ${slot.item.level}`];
-            if (slot.item.bound) details.push('Bound');
-            info.append(el('small', details.join(' · '), 'muted'));
-            if (slot.item.variants?.length) {
-                const uvList = el('div', null, 'badges');
-                for (const v of slot.item.variants) uvList.append(el('span', v, 'uv'));
-                info.append(uvList);
-            }
-            if (slot.item.accessories?.length) {
-                info.append(
-                    el('small', `Accessories: ${slot.item.accessories.join(', ')}`, 'muted')
-                );
-            }
-            card.append(info);
-        } else {
-            const info = el('div', null, 'slot-info');
-            info.append(
-                el('span', slot.slotName, 'slot-label'),
-                el('span', slot.unlocked ? 'Empty slot' : 'Slot locked', 'muted')
-            );
-            card.append(info);
-        }
-        eqGrid.append(card);
-    }
+    const eqGrid = el('div', null, 'equipment-grid');
+    for (const slot of detail.equipment || []) eqGrid.append(equipmentSlot(slot));
+    eqGrid.append(spriteSlot(detail.sprites));
     eqPanel.append(eqGrid);
     root.append(eqPanel);
 
@@ -236,7 +367,7 @@ export function renderCharacterDetail(detail) {
     }
     root.append(loadoutsPanel);
 
-    // Read-only inventory panel with search & category filter
+    // Read-only inventory panel with search & category filter, one page of tiles.
     const invPanel = el('section', null, 'panel');
     const items = Array.isArray(detail.inventory) ? detail.inventory : [];
     const invHead = el('div', null, 'panel-heading');
@@ -268,7 +399,7 @@ export function renderCharacterDetail(detail) {
     controls.append(categorySelect);
     invPanel.append(controls);
 
-    const invGrid = el('div', null, 'inventory-grid');
+    const invGrid = el('div', null, 'item-grid portal-inventory');
     invPanel.append(invGrid);
 
     function renderInventory() {
@@ -300,36 +431,7 @@ export function renderCharacterDetail(detail) {
             );
             return;
         }
-        for (const item of filtered) {
-            const card = el('div', null, 'inventory-card');
-            card.append(icon(item.config));
-            const body = el('div', null, 'inventory-card-body');
-            body.append(el('span', item.name, 'inventory-card-name'));
-            const rarity = rarityLine(item.rarity);
-            if (rarity) body.append(rarity);
-            const metaParts = [];
-            if (item.category) metaParts.push(item.category);
-            if (Number(item.count) > 1) metaParts.push(`×${formatNumber(item.count)}`);
-            if (Number(item.level) > 1) metaParts.push(`Level ${item.level}`);
-            if (metaParts.length) body.append(el('span', metaParts.join(' · '), 'inventory-card-meta'));
-
-            const tags = el('div', null, 'inventory-card-tags');
-            if (item.equippedSlotName) {
-                tags.append(el('span', `Equipped (${item.equippedSlotName})`, 'badge good'));
-            }
-            if (item.bound) tags.append(el('span', 'Bound', 'badge'));
-            if (item.variants?.length) {
-                for (const v of item.variants) tags.append(el('span', v, 'uv'));
-            }
-            if (tags.childNodes.length) body.append(tags);
-            if (item.accessories?.length) {
-                body.append(
-                    el('small', `Accessories: ${item.accessories.join(', ')}`, 'inventory-card-meta')
-                );
-            }
-            card.append(body);
-            invGrid.append(card);
-        }
+        for (const item of filtered) invGrid.append(inventoryTile(item));
     }
 
     search.oninput = renderInventory;

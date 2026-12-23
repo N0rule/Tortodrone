@@ -14,8 +14,9 @@ The shared HTTP listener (`webui/content_url-port`, default `8080`) serves two f
 
 - **Accounts:** uses the game's username/password validation, password transform, and 1,000-account limit (no email field; never grants GM). Changing a password from any source revokes existing portal sessions. Login and registration use separate per-address rate-limit windows.
 - **My characters:** displays one row of three cards (`CharacterStore.MAX_KNIGHTS`, stacking to one column on narrow screens) showing name, rank, online state, and equipped item icons (artwork pack or built-in fallbacks; no 3D mesh render).
-- **Detail & actions:** clicking a filled card opens a read-only view of equipment, saved loadouts, and inventory (player-scoped fields only). **Delete knight** requires typing the exact knight name, disconnects any active game session, deletes the knight, reissues the caller's session, and revokes other portal sessions. **Change password** requires the current password and reissues the session.
+- **Detail & actions:** clicking a filled card opens a read-only view that reuses the console presentation: rank, guild, prestige, and Crowns/Energy; owned Battle Sprites with the equipped one in the equipment grid; the 12-slot gear grid with client slot icons for empty and locked slots, level/heat bars, and Bound; saved loadouts; and one searchable inventory page of item tiles (no tabs). **Delete knight** requires typing the exact knight name, disconnects any active game session, deletes the knight, reissues the caller's session, and revokes other portal sessions. **Change password** requires the current password and reissues the session.
 - **GM shortcut:** authenticated Game Master portal sessions see an **Admin panel** link carrying the secret URL; the admin panel still requires signing in with a separate WebUI identity.
+- **Theme:** the top-bar switch and the console's preference are the same browser-local value, so a choice made in either surface applies to the other (the sign-in card itself has no theme switch).
 
 ## Admin layout, palette, and shortcuts
 
@@ -88,7 +89,7 @@ Three compose modes — windowed **Campaign**, **Direct** mail, and **Welcome** 
 - **Delivery tracking:** *Inspect recipients* reads `mail-deliveries` and diffs by unique knight name (`global_knight_names`) against the knight roster to show **Show not yet delivered (N)** with export.
 
 ### Preferences and Session
-- **Preferences (browser-local, never sent to server):** Theme (`Tortodrone` default or `Catppuccin`, applied before first paint), Motion (`Reduce`), Header clock format, default Rows per page (`15/30/60/120` for new tables), and Refresh frequency multiplier. Destructive confirmations cannot be disabled. **Copy diagnostics** copies version, role, session expiry, preferences, UA, and viewport.
+- **Preferences (browser-local, never sent to server):** Theme (`Tortodrone` default or `Catppuccin`, applied before first paint and shared with the player portal on the same origin), Motion (`Reduce`), Header clock format, default Rows per page (`15/30/60/120` for new tables), and Refresh frequency multiplier. Destructive confirmations cannot be disabled. **Copy diagnostics** copies version, role, session expiry, preferences, UA, and viewport.
 - **WebUI Access (Operations):** displays read-only session facts (identity, role, expiry countdown, cookie flags, request checks, rate limits, audit guarantee) plus WebUI account management.
 
 ## Tables, deep links, and exports

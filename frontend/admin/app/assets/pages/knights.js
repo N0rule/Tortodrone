@@ -1,7 +1,7 @@
 import { symbol } from '../../../../assets/components/symbols.js';
 import { api } from '../api.js';
 import { itemPicker } from '../components/item-picker.js';
-import { el, button, routeLink, toolbar, panel, badge, gameMasterBadge, status, facts, details, input, select, tabs, text, number, copy, date } from '../ui.js';
+import { el, button, routeLink, toolbar, panel, badge, gameMasterBadge, status, facts, details, input, select, tabs, text, number, copy, date, heat } from '../ui.js';
 import { DataTable } from '../components/table.js';
 import { edit, confirm, field, conflict, openDialog, localError } from '../components/dialog.js';
 import {
@@ -12,7 +12,8 @@ import {
     icon,
     variantEffects,
     gearProgress,
-    inspectItemName
+    inspectItemName,
+    spriteIcon
 } from '../components/items.js';
 import { inspectItem, grantItem } from '../components/gear-editor.js';
 import { spriteCard } from '../components/sprite-card.js';
@@ -380,7 +381,54 @@ export async function mount(ctx) {
     }
     function equipment() {
         const grid = el('div', null, 'equipment-grid'),
-            cache = new Map();
+            cache = new Map(),
+            spriteSlot = el('div', null, 'equipment-slot sprite-slot');
+        // The equipped Battle Sprite is part of the Knight's loadout, so it answers the
+        // same "what is this Knight wearing" question as the twelve gear slots.
+        function updateSpriteSlot() {
+            const equipped = view.sprites.find((s) => s.selected);
+            const signature = equipped
+                ? JSON.stringify([
+                      equipped.state.id,
+                      equipped.state.level,
+                      equipped.state.heat,
+                      equipped.iconTier
+                  ])
+                : 'none';
+            if (spriteSlot.dataset.signature === signature) return;
+            spriteSlot.dataset.signature = signature;
+            spriteSlot.classList.toggle('empty-slot', !equipped);
+            const info = el('div', null, 'slot-info');
+            info.append(el('span', 'Battle Sprite', 'slot-label'));
+            if (equipped) {
+                info.append(
+                    el(
+                        'span',
+                        equipped.state.name || equipped.state.config.split('/').at(-1)
+                    )
+                );
+                const progress = el('div', null, 'gear-progress');
+                progress.append(
+                    el(
+                        'small',
+                        `Level ${equipped.displayedLevel} · ${(equipped.state.heat * 100).toFixed(1)}% Heat`
+                    )
+                );
+                const bar = heat(equipped.state.heat);
+                bar.setAttribute('aria-label', 'Sprite heat to next level');
+                progress.append(bar);
+                info.append(progress, el('small', 'Equipped'));
+                spriteSlot.replaceChildren(
+                    spriteIcon(equipped.state.config, equipped.iconTier),
+                    info
+                );
+            } else {
+                const emptyIcon = symbol('sprites');
+                if (emptyIcon) emptyIcon.classList.add('slot-icon');
+                info.append(el('span', 'No battle sprite equipped'));
+                spriteSlot.replaceChildren(emptyIcon || el('span'), info);
+            }
+        }
         function update() {
             const slots = new Map(
                 [6, 7, 8, 9, 0, 1, 2, 3, 4, 15, 10, 11].map((i) => [i, slotNames.get(i)])
@@ -470,6 +518,8 @@ export async function mount(ctx) {
                 }
                 return slot;
             });
+            updateSpriteSlot();
+            desired.push(spriteSlot);
             const wanted = new Set(desired);
             for (const child of [...grid.children]) if (!wanted.has(child)) child.remove();
             desired.forEach((child, i) => {

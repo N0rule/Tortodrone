@@ -31,16 +31,15 @@ function paintBrand() {
 }
 
 function updateThemeLabels() {
+    const button = $('#portal-theme');
+    if (!button) return;
     const current = prefs.read('theme');
     const label = current === 'catppuccin' ? 'Theme: Catppuccin' : 'Theme: Tortodrone';
     const nextLabel =
         current === 'catppuccin' ? 'Switch to Tortodrone theme' : 'Switch to Catppuccin theme';
-    for (const btn of [$('#auth-theme'), $('#portal-theme')]) {
-        if (!btn) continue;
-        btn.textContent = label;
-        btn.title = nextLabel;
-        btn.setAttribute('aria-label', nextLabel);
-    }
+    button.textContent = label;
+    button.title = nextLabel;
+    button.setAttribute('aria-label', nextLabel);
 }
 
 function toggleTheme() {
@@ -68,9 +67,6 @@ function setAuthMode(mode) {
     passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
     passwordInput.minLength = isRegister ? 8 : 0;
     $('#auth-submit').textContent = isRegister ? 'Create account' : 'Sign in';
-    $('#auth-help').textContent = isRegister
-        ? 'Usernames need 3–32 characters starting with a letter. Passwords need 8–128 characters.'
-        : 'New accounts can log into the Spiral Knights client right away.';
     $('#auth-error').textContent = '';
 }
 
@@ -244,7 +240,6 @@ function openDeleteDialog(knight) {
 // Event bindings
 $('#tab-login').onclick = () => setAuthMode('login');
 $('#tab-register').onclick = () => setAuthMode('register');
-$('#auth-theme').onclick = toggleTheme;
 $('#portal-theme').onclick = toggleTheme;
 
 $('#auth-form').onsubmit = async (event) => {
