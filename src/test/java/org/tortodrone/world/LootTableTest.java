@@ -29,6 +29,13 @@ import org.tortodrone.resources.ContentManager;
  *  "Phase 1 notes" in docs/bugfix-roadmap.md for the exact evidence. */
 public final class LootTableTest {
     private static final float NEVER = 0f, ALWAYS = 1f;
+    /** The original crown denominations UseStore.pickup converts directly to currency. */
+    private static final Set<String> CROWNS = Set.of(
+            "Instant/Crown/Copper Crown",
+            "Instant/Crown/Copper-Silver Crown",
+            "Instant/Crown/Silver Crown",
+            "Instant/Crown/Silver-Gold Crown",
+            "Instant/Crown/Gold Crown");
 
     public static void main(String[] args) throws Exception {
         weightedPicksOneChild();
@@ -191,6 +198,11 @@ public final class LootTableTest {
     private static void bundledFloorPays() throws Exception {
         var content = ContentManager.load(Path.of("."));
         var loot = content.scenes().scene(337).loot();
+        var crownSteps = new TreeSet<String>();
+        for (var table : loot.tables().values()) payable(table.root(), content.items(), crownSteps);
+        // The crown ladder pays the original Instant/Crown denominations that UseStore.pickup
+        // converts to currency; the pickup actor config alone is not a payable item.
+        check(crownSteps.containsAll(CROWNS), "every shared crown ladder pays an original denomination: " + crownSteps);
         check(loot.tables().containsKey("monster_primary_small"), "the shared monster sizes are loaded");
         var monster = loot.table("monster_primary_small");
         check(
@@ -256,6 +268,25 @@ public final class LootTableTest {
         entities.advance(stamp + 1, member);
         long paid = pickups(entities) - placed;
         check(paid > 0, "breaking the green boxes adds loot pickups to the scene: " + paid);
+    }
+
+    /** Every award a shared table can pay must name an item the persistent reward path accepts. */
+    private static void payable(
+            LootTable.Node node, org.tortodrone.core.character.ItemCatalog items, Set<String> crownSteps) {
+        switch (node.shape()) {
+            case ITEM -> check(items.find(node.item()) != null, "shared loot pays a catalogued item: " + node.item());
+            case CROWNS -> {
+                for (var step : node.steps()) {
+                    check(
+                            items.find(step.item()) != null,
+                            "shared crown step names a catalogued instance: " + step.item());
+                    if (CROWNS.contains(step.item())) crownSteps.add(step.item());
+                }
+            }
+            default -> {}
+        }
+        for (var child : node.children()) payable(child, items, crownSteps);
+        for (var band : node.bands()) payable(band.then(), items, crownSteps);
     }
 
     /** The one member a solo instance carries: a per-member award needs a claimant. */

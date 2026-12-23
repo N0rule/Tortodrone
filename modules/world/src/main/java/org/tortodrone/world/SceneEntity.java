@@ -45,7 +45,7 @@ final class SceneEntity {
             destroyed = Integer.MAX_VALUE,
             nextGeneration,
             claim;
-    boolean claimTaken, ignited, scriptDestroyed;
+    boolean claimTaken, ignited, scriptDestroyed, suction;
     int doorIncrements;
     String scriptSource = "";
     final SceneMovementScript script;

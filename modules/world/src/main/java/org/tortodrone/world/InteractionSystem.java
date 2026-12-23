@@ -91,13 +91,36 @@ final class InteractionSystem {
         // a deterministic clock. Wall time can precede an explicitly advanced tick.
         e.claim = 0;
         e.claimTaken = false;
-        if (success) e.destroyed = scene.lastStamp();
-        else e.refusedPickups.add(player);
+        boolean vacuum = e.suction;
+        e.suction = false;
+        if (!success) {
+            e.refusedPickups.add(player);
+            return;
+        }
+        var target = vacuum
+                ? scene.occupants().stream()
+                        .filter(p -> p.id() == player && p.clientOid() > 0)
+                        .findFirst()
+                        .orElse(null)
+                : null;
+        if (target == null) {
+            e.destroyed = scene.lastStamp();
+            return;
+        }
+        // The claiming client draws the native suction flight from the activation, so the
+        // shared actor stays published until that flight finishes; the server never moves it.
+        float speed = e.spec.number("vacuum-speed", 0);
+        float distance = (float) Math.hypot(target.x() - e.x, target.y() - e.y);
+        e.pickupState = new ScenePickupState(target.clientOid(), scene.lastStamp());
+        e.destroyed = scene.lastStamp() + (speed <= 0 ? 0 : (int) (distance * 1000 / speed));
     }
 
     void cancel(int player) {
         for (var e : scene.entityValues()) {
-            if (e.claim == player && !e.claimTaken) e.claim = 0;
+            if (e.claim == player && !e.claimTaken) {
+                e.claim = 0;
+                e.suction = false;
+            }
             e.refusedPickups.remove(player);
         }
     }
@@ -218,16 +241,31 @@ final class InteractionSystem {
                     if (scene.healPlayer(player.id(), e.spec.integer("pickup-heal", 0)))
                         e.destroyed = scene.lastStamp();
                     else e.refusedPickups.add(player.id());
-                } else e.claim = player.id();
+                } else {
+                    e.claim = player.id();
+                    e.suction = false;
+                }
                 return;
             }
-            float step = Math.min(distance, e.spec.number("vacuum-speed", 0) * elapsed);
-            float x = e.x + dx * step / distance, y = e.y + dy * step / distance;
-            if (scene.terrain().walkableSegment(e.x, e.y, x, y)) {
-                e.x = x;
-                e.y = y;
-                scene.moved(e);
+            // Native PickupLogic activates a shared pickup anywhere inside its vacuum
+            // expansion. The claiming client animates the flight from the activation, so
+            // the server claims it in place instead of stepping its position.
+            float speed = e.spec.number("vacuum-speed", 0);
+            if (speed <= 0) return;
+            if (heal) {
+                // A heart heals only on contact, so it keeps the server-authoritative walk in;
+                // shared item rewards are the pickups the claiming client draws itself.
+                float step = Math.min(distance, speed * elapsed);
+                float x = e.x + dx * step / distance, y = e.y + dy * step / distance;
+                if (scene.terrain().walkableSegment(e.x, e.y, x, y)) {
+                    e.x = x;
+                    e.y = y;
+                    scene.moved(e);
+                }
+                return;
             }
+            e.claim = player.id();
+            e.suction = true;
             return;
         }
     }

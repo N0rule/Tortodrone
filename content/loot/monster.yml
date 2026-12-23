@@ -137,12 +137,12 @@ tables:
           - {depth: 23, min: 1.25, max: 36}
           - {depth: 30, min: 3, max: 71}
         steps:
-          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
-          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
-          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
-          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
-          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
-          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+          - {value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Instant/Crown/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Rarity/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
   monster_crowns_medium:
     root:
       crowns:
@@ -159,12 +159,12 @@ tables:
           - {depth: 23, min: 1.66, max: 46.75}
           - {depth: 30, min: 4, max: 87}
         steps:
-          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
-          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
-          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
-          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
-          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
-          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+          - {value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Instant/Crown/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Rarity/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
   monster_crowns_large:
     root:
       crowns:
@@ -181,12 +181,12 @@ tables:
           - {depth: 23, min: 7, max: 76}
           - {depth: 30, min: 10, max: 125}
         steps:
-          - {value: 1, item: Item/Consumable/Crowns/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
-          - {value: 5, item: Item/Consumable/Crowns/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
-          - {value: 10, item: Item/Consumable/Crowns/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
-          - {value: 25, item: Item/Consumable/Crowns/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
-          - {value: 50, item: Item/Consumable/Crowns/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
-          - {value: 200, item: Item/Consumable/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+          - {value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Instant/Crown/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Rarity/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
 
   # --- heat: Treasure/Heat/Monster Heat, <size> (same ladders, crownHeatModifier) -------
   monster_heat_small:

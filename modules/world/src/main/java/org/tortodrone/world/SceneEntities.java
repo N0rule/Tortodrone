@@ -1078,6 +1078,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
         entity.flags = 0;
         entity.claim = 0;
         entity.claimTaken = false;
+        entity.suction = false;
         entity.carrier = 0;
         entity.owner = 0;
         entity.ownerOid = 0;
