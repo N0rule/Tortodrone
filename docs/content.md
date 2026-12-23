@@ -77,6 +77,7 @@ packs:
 - `featured` (570×300 PNG/JPEG) is the pack's only banner and is required; a pack is a single banner because the stock News panel draws one 570×300 promo slot. Startup checks image headers and enforces an 8 MiB file cap without initializing AWT; paths may not escape `content/shared/news/`. No banner assets are bundled.
 - `tooltip` appears only when `url` or `action: depot` (opens native Supply Depot) is set; other actions are rejected.
 - An absent `news.yml` or `enabled: false` returns no News; `enabled: true` with no packs fails startup.
+- Symptom: the News tab shows the client's red error icon and `projectx.log` reports `Could not read news image ... <status>`. The client concatenates its launcher **Content URL** with the value, so a stock `http://content.spiralknights.com/` there means our banner is requested from the stock CDN. Set the Content URL to `http://<server host>:<webui/content_url-port>/` — the trailing slash is required — and relaunch, since the launcher rewrites `code/config.jar`'s deployment properties only at launch.
 
 ## NPC dialogue
 
