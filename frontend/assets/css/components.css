@@ -636,21 +636,11 @@ td .toolbar .button .ui-icon,
     grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
     gap: 10px;
 }
-/* An item with Unique Variants is taller than its neighbours. A row grid stretched every
-   card to that height, and starting each card at its own height left the common cards
-   with a gap beside the tall ones. The inventory packs the cards into balanced columns
-   instead, so every card keeps its own height and the gaps disappear. */
+/* An item with Unique Variants is taller than its neighbours. Letting the row stretch
+   every card to that height filled the common cards with blank space below Bound; here
+   each card ends with its own content instead. */
 .item-grid.inventory-grid {
-    display: block;
-    columns: 170px;
-    column-gap: 10px;
-}
-.item-grid.inventory-grid > * {
-    break-inside: avoid;
-    margin-block-end: 10px;
-}
-.item-grid.inventory-grid > .empty-state {
-    column-span: all;
+    align-items: start;
 }
 /* The empty state is a message about the grid, not a tile in it: it takes the whole
    row instead of one 155px cell. */
@@ -1212,9 +1202,6 @@ html.dialog-open {
     }
     .item-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .item-grid.inventory-grid {
-        columns: 2;
     }
 }
 .ui-icon {
