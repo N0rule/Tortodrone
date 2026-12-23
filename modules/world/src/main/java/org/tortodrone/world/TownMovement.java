@@ -67,6 +67,7 @@ public final class TownMovement {
     private ScenePortals.Trigger portal;
     private float x, y, rotation, direction;
     private int flags, inputFlags, activity, activityStarted, lastTimestamp, timestamp;
+    private int playerFlags;
     private long lastInputAt;
     private boolean inputSeen;
     private boolean inTransit;
@@ -329,6 +330,11 @@ public final class TownMovement {
 
     public void combat(KnightCombat controller) {
         combat = java.util.Objects.requireNonNull(controller);
+    }
+
+    /** Effective stock player flags; FAST triples translation and UNCOLLIDABLE skips geometry. */
+    public void playerFlags(int flags) {
+        playerFlags = flags;
     }
 
     public KnightCombat.State combatState() {
@@ -599,7 +605,12 @@ public final class TownMovement {
             }
             float distance = (flags & PUBLISHED_MOVING_FLAG) == 0
                     ? 0
-                    : SPEED * step / 1000f * status.speed() * (combat == null ? 1 : combat.movementScale());
+                    : SPEED
+                            * step
+                            / 1000f
+                            * status.speed()
+                            * (combat == null ? 1 : combat.movementScale())
+                            * ((playerFlags & org.tortodrone.core.character.ClientFlags.FAST) != 0 ? 3f : 1f);
             float dx = (float) Math.cos(direction) * distance, dy = (float) Math.sin(direction) * distance;
             var impulse = combat == null ? null : combat.state().impulse();
             if (impulse != null && status.canMove()) {
@@ -625,6 +636,12 @@ public final class TownMovement {
         if (length > MAX_STEP) {
             dx *= MAX_STEP / length;
             dy *= MAX_STEP / length;
+        }
+        // Native Knight.isUncollidable(): translation ignores geometry and occupant separation.
+        if ((playerFlags & org.tortodrone.core.character.ClientFlags.UNCOLLIDABLE) != 0) {
+            x += dx;
+            y += dy;
+            return;
         }
         float nx = x + dx, ny = y + dy;
         // Stock MobileAdvancer resolves the deepest penetration, with three bounded attempts.

@@ -598,6 +598,8 @@ final class WorldSession implements AutoCloseable {
     }
 
     void publishClientFlags() throws IOException {
+        var membership = membership();
+        if (membership != null) membership.playerFlags(clientFlags());
         responder.send(() -> responder.codec().playerFlags(responder.oid(), publishedClientFlags(), clientTokens()));
     }
 

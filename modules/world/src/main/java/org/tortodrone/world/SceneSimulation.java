@@ -23,6 +23,9 @@ public final class SceneSimulation {
     /** Native Dungeoneer TIER_ENABLED publication flag (2048): served content has no gated subtown
      * segment, so live captures show it set on every Character/PC/Level pawn in every dungeon. */
     public static final int TIER_ENABLED_FLAG = 2048;
+    /** Native Knight publication flags for the stock player toggles. */
+    public static final int KNIGHT_INVISIBLE_FLAG = 8, KNIGHT_UNCOLLIDABLE_FLAG = 16, KNIGHT_FAST_FLAG = 32;
+
     /** Native Knight.HIDDEN_FOR_DIALOG (64): published while the Cloak status
      * condition is active, hiding the knight from other clients' scene views.
      * Same value as Monster.CAMO, but this is the Knight/KnightData namespace. */
@@ -224,7 +227,9 @@ public final class SceneSimulation {
         });
         entities.playerTargetable(id -> {
             var member = members.get(id);
-            return member != null && member.health.status().modifiers().canBeTargeted();
+            return member != null
+                    && !member.invisible()
+                    && member.health.status().modifiers().canBeTargeted();
         });
         entities.playerImpulse((id, impulse) -> {
             var member = members.get(id);
@@ -233,7 +238,8 @@ public final class SceneSimulation {
         });
         entities.playerHits(hit -> {
             var member = members.get(hit.actor());
-            if (member != null && member.entered) {
+            // Player flag 1 (invincible): the native Dungeoneer rejects the hit entirely.
+            if (member != null && member.entered && !member.invincible()) {
                 var result = member.health.hit(hit.damage(), hit.timestamp(), hit.multiplier(), member.loadout.combat);
                 // A held charge is never interruptable natively; post-hit invulnerability still applies.
                 if (result.react()

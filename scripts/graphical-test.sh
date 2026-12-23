@@ -26,6 +26,8 @@
 #   rapid           fastest single-client combat burst: login-scene jump, seeded
 #                   GM knight, every weapon family, shield/bash/dodge, sprites,
 #                   armor/shield equips and a real shield bump
+#   admin-tools     GM client opens the stock F3 dashboard, runs Sprite Creator
+#                   (Drakon) and Actor Spawner on a supported catalogue monster
 #   party-hud       the owner's client forms a party with seven headless
 #                   in-process players in Haven, follows them into Training and
 #                   keeps the populated party HUD on screen to watch
@@ -96,7 +98,7 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|admin-tools|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
             scenario=$arg
             ;;
         --*)
@@ -135,6 +137,7 @@ case $scenario in
     mission) scenario_flags=(--mission-only) ;;
     playability) scenario_flags=(--playability-only) ;;
     rapid) scenario_flags=(--rapid-only) ;;
+    admin-tools) scenario_flags=(--admin-tools-only) ;;
     party-hud) scenario_flags=(--party-hud-only --party-bots=7) ;;
     explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell)
         if [ -z "$scene" ]; then

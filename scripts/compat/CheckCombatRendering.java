@@ -23,7 +23,7 @@ public final class CheckCombatRendering {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             throw new IllegalArgumentException(
-                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break|--explore-rocket|--explore-shell]|--mission-only|--manual]");
+                    "Usage: java scripts/compat/CheckCombatRendering.java \"/path/to/Spiral Knights\" [output-dir] [--opening-tutorial-only|--tutorial-entry-only|--tutorial-only|--ready-room-only|--ready-room-mail-only|--mail-campaign-only|--ready-room-forge-only|--equipment-groups|--items-only|--arsenal-blink-only|--boxes-only|--town-dialogs-only|--dialogue-only|--training-only|--health-only|--movement-only|--playability-only|--rapid-only|--admin-tools-only|--depot-only|--hazards-only|--vortex-shield-only|--multiplayer-only|--multiplayer-world-only|--explore-only --scene=<id> [--explore-interact|--explore-exit|--explore-break|--explore-rocket|--explore-shell]|--mission-only|--manual]");
         }
         boolean campProgression = Arrays.asList(args).contains("--camp-progression-only");
         boolean campStory = campProgression || Arrays.asList(args).contains("--camp-story-only");
@@ -53,6 +53,7 @@ public final class CheckCombatRendering {
         boolean movementOnly = Arrays.asList(args).contains("--movement-only");
         boolean playabilityOnly = Arrays.asList(args).contains("--playability-only");
         boolean rapidOnly = Arrays.asList(args).contains("--rapid-only");
+        boolean adminToolsOnly = Arrays.asList(args).contains("--admin-tools-only");
         boolean equipmentGroups = Arrays.asList(args).contains("--equipment-groups");
         boolean exploreOnly = Arrays.asList(args).contains("--explore-only");
         boolean exploreInteract = Arrays.asList(args).contains("--explore-interact");
@@ -245,7 +246,9 @@ public final class CheckCombatRendering {
                                                                                                             ? "--seed-mission"
                                                                                                             : rapidOnly
                                                                                                                     ? "--seed-rapid"
-                                                                                                                    : "--seed",
+                                                                                                                    : adminToolsOnly
+                                                                                                                            ? "--seed-admin"
+                                                                                                                            : "--seed",
                     scratch.resolve("data").toString()));
             if (manual) seed.set(seed.size() - 2, "--seed-manual");
             ClientCheckHarness.runQuiet(scratch, seed, "seed", manual ? 120 : partyHudOnly ? 240 : 45, scratch);
@@ -338,6 +341,7 @@ public final class CheckCombatRendering {
                             || movementOnly
                             || playabilityOnly
                             || rapidOnly
+                            || adminToolsOnly
                             || exploreOnly
                             || missionOnly
                             || partyHudOnly
@@ -366,6 +370,7 @@ public final class CheckCombatRendering {
                 if (exploreShell) graphical.add("--explore-shell");
             } else if (manual) graphical.add("--manual");
             else if (rapidOnly) graphical.add("--rapid-only");
+            else if (adminToolsOnly) graphical.add("--admin-tools-only");
             else if (trainingOnly)
                 graphical.add(
                         campProgression

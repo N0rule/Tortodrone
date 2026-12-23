@@ -3,6 +3,7 @@ import com.threerings.projectx.dungeon.data.actor.Dungeoneer;
 import com.threerings.projectx.item.data.Item;
 import com.threerings.tudey.data.actor.Actor;
 import com.threerings.tudey.dobj.SceneDeltaEvent;
+import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -11,6 +12,9 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.imageio.ImageIO;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.SwingUtilities;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL11;
@@ -137,6 +141,8 @@ public final class CombatRenderingCheck {
     private boolean movementOnly;
     private boolean playabilityOnly;
     private boolean rapidOnly;
+    private boolean adminToolsOnly;
+    private int adminMonstersBefore;
     private boolean layoutVerified;
     private int rapidEquipmentIndex, rapidSpriteIndex;
     private boolean rapidEquipmentRequested, rapidSpriteRequested, rapidSpritePressed;
@@ -387,10 +393,15 @@ public final class CombatRenderingCheck {
                         || args[0].equals("--seed-boxes")
                         || args[0].equals("--seed")
                         || args[0].equals("--seed-rapid")
+                        || args[0].equals("--seed-admin")
                         || args[0].equals("--seed-depot")
                         || args[0].equals("--seed-forge"))) {
             seed(Path.of(args[1]));
             if (args[0].equals("--seed-equipment") || args[0].equals("--seed-rapid")) seedEquipment(Path.of(args[1]));
+            if (args[0].equals("--seed-admin"))
+                try (var store = new AccountStore(Path.of(args[1]))) {
+                    store.setGameMaster("LanPlayer", true);
+                }
             if (args[0].equals("--seed-items"))
                 try (var store = new AccountStore(Path.of(args[1]))) {
                     for (String config : ITEM_ACTIONS) store.grantItems("LanPlayer", "Town-Knight", config, 2, -1, -1);
@@ -469,6 +480,7 @@ public final class CombatRenderingCheck {
                                 || args[3].equals("--movement-only")
                                 || args[3].equals("--playability-only")
                                 || args[3].equals("--rapid-only")
+                                || args[3].equals("--admin-tools-only")
                                 || args[3].equals("--depot-only")
                                 || args[3].equals("--hazards-only")
                                 || args[3].equals("--vortex-shield-only")
@@ -564,6 +576,7 @@ public final class CombatRenderingCheck {
         probe.movementOnly = Arrays.asList(args).contains("--movement-only");
         probe.playabilityOnly = Arrays.asList(args).contains("--playability-only");
         probe.rapidOnly = Arrays.asList(args).contains("--rapid-only");
+        probe.adminToolsOnly = Arrays.asList(args).contains("--admin-tools-only");
         probe.partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         probe.partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
         for (String arg : args)
@@ -579,6 +592,7 @@ public final class CombatRenderingCheck {
             probe.deadline = System.nanoTime() + 180_000_000_000L;
             probe.actions = RAPID_ACTIONS;
         }
+        if (probe.adminToolsOnly) probe.deadline = System.nanoTime() + 180_000_000_000L;
         if (probe.playabilityOnly) probe.deadline = System.nanoTime() + 240_000_000_000L;
         probe.vortexShieldOnly = Arrays.asList(args).contains("--vortex-shield-only");
         probe.equipmentGroups = Arrays.asList(args).contains("--equipment-groups");
@@ -3086,11 +3100,11 @@ public final class CombatRenderingCheck {
                 }
                 return;
             }
-            if (rapidOnly && stage == 0) {
-                // The login handshake always places a knight in a town first, but the rapid
-                // smoke does not play there. Request Training as soon as the initial place
-                // move settles, before the Haven pawn is created, so the window goes from
-                // login straight to the Training Hall.
+            if ((rapidOnly || adminToolsOnly) && stage == 0) {
+                // The login handshake always places a knight in a town first, but these smoke
+                // runs do not play there. Request Training as soon as the initial place move
+                // settles, before the Haven pawn is created, so the window goes from login
+                // straight to the Training Hall.
                 var player = app.Dp();
                 if (player != null
                         && player.knight != null
@@ -3098,7 +3112,8 @@ public final class CombatRenderingCheck {
                         && !app.Hf().mS()
                         && !app.GU()) {
                     app.Hf().bn(294);
-                    System.out.println("CHECK: rapid smoke requests Advanced Training as its login scene");
+                    System.out.println("CHECK: " + (adminToolsOnly ? "admin tools" : "rapid smoke")
+                            + " requests Advanced Training as its login scene");
                     started = now;
                     stage = 2;
                 }
@@ -3123,6 +3138,7 @@ public final class CombatRenderingCheck {
                 return;
             }
             if (rapidOnly && rapidTick(view, now)) return;
+            if (adminToolsOnly && adminTick(view, now)) return;
             if (equipmentGroups) {
                 equipmentGroupsTick(view, now);
                 return;
@@ -3976,6 +3992,226 @@ public final class CombatRenderingCheck {
             images.shutdownNow();
             app.shutdown();
         }
+    }
+
+    /**
+     * Stock F3 acceptance: open the real admin dashboard, run the stock Sprite Creator for
+     * Drakon and the Actor Spawner for a catalogue-supported monster, and prove the client
+     * received both results instead of a disconnect or an "unsupported" refusal.
+     */
+    private boolean adminTick(View view, long now) throws Exception {
+        if (stage == 2) {
+            if (view.sceneId() != 294
+                    || !(view.PO().acU() instanceof Dungeoneer)
+                    || app.Hf().mS()
+                    || app.GU()
+                    || !view.PO().acL().isVisible()
+                    || view.PO().acL().getConfig() == null) {
+                if (now - started > 25_000_000_000L)
+                    throw new AssertionError("Admin tool run did not reach Advanced Training: scene=" + view.sceneId());
+                return true;
+            }
+            capture("admin-training-entry");
+            openAdminDashboard();
+            System.out.println("CHECK: stock admin dashboard requested with the F3 action");
+            started = now;
+            stage = 10;
+            return true;
+        }
+        if (stage == 10) {
+            var frame = adminDashboard();
+            if (frame == null) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("Stock admin dashboard did not open");
+                return true;
+            }
+            configureAdminTool(frame, "SpriteCreator", "sprite", ADMIN_SPRITE, "_create");
+            captureWindow("admin-sprite-creator");
+            clickAdminTool(frame, "SpriteCreator", "_create");
+            System.out.println("CHECK: stock F3 Sprite Creator pressed for " + ADMIN_SPRITE);
+            started = now;
+            stage = 20;
+            return true;
+        }
+        if (stage == 20) {
+            if (!hasSprite(ADMIN_SPRITE)) {
+                if (now - started > 20_000_000_000L)
+                    throw new AssertionError("Sprite Creator did not deliver " + ADMIN_SPRITE + " to the client");
+                return true;
+            }
+            captureWindow("admin-sprite-created");
+            System.out.println("CHECK: Sprite Creator created " + ADMIN_SPRITE + " without disconnecting");
+            var frame = adminDashboard();
+            configureAdminTool(frame, "ActorSpawner", "actor", ADMIN_MONSTER, "_spawn");
+            captureWindow("admin-actor-spawner");
+            adminMonstersBefore = adminMonsters();
+            clickAdminTool(frame, "ActorSpawner", "_spawn");
+            System.out.println("CHECK: stock F3 Actor Spawner pressed for " + ADMIN_MONSTER);
+            started = now;
+            stage = 30;
+            return true;
+        }
+        if (stage == 30) {
+            if (adminMonsters() <= adminMonstersBefore) {
+                if (now - started > 20_000_000_000L)
+                    throw new AssertionError("Actor Spawner did not create " + ADMIN_MONSTER
+                            + " as " + ADMIN_MONSTER_ACTOR + " (live monsters: " + adminMonsterNames()
+                            + "; see the disposable server log for the refusal)");
+                return true;
+            }
+            capture("admin-actor-spawned");
+            captureWindow("admin-actor-spawned-dashboard");
+            finishImages();
+            Files.writeString(output.resolve("primary-complete"), "");
+            passed = done = true;
+            System.out.println("PASS: stock F3 admin dashboard, Sprite Creator (" + ADMIN_SPRITE
+                    + ") and Actor Spawner (" + ADMIN_MONSTER + " -> " + ADMIN_MONSTER_ACTOR
+                    + ") completed through the real client UI with live state published");
+            app.shutdown();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * The stock ActorSpawner sends the scene actor config, and the client's native monster for the
+     * catalogued {@code jelly_cube} type is published as its first actor config.
+     */
+    private static final String ADMIN_SPRITE = "Drakon",
+            ADMIN_MONSTER = "Character/NPC/Monster/Slime/Jelly Cube (Intro)",
+            ADMIN_MONSTER_ACTOR = "Character/NPC/Monster/Slime/Jelly/Jelly Cube/Jelly Cube 1";
+
+    /**
+     * Invoke the stock dashboard action ({@code am.DL}) that the F3 release calls, after the
+     * same stock permission gate ({@code PlayerObject.a(AdminCodes.awe)}) the key binding uses.
+     */
+    private void openAdminDashboard() throws Exception {
+        Object controls = null;
+        for (Class<?> type = app.getClass(); type != null && controls == null; type = type.getSuperclass())
+            for (Field candidate : type.getDeclaredFields())
+                if (candidate.getType() == com.threerings.projectx.client.am.class) {
+                    candidate.setAccessible(true);
+                    controls = candidate.get(app);
+                    if (controls != null) break;
+                }
+        if (controls == null) throw new AssertionError("Stock admin key controller is missing");
+        if (!app.b(com.threerings.projectx.admin.data.a.awe, controls))
+            throw new AssertionError("GM account lacks the stock admin dashboard permission");
+        Method action = null;
+        for (Class<?> type = controls.getClass(); type != null && action == null; type = type.getSuperclass())
+            try {
+                action = type.getDeclaredMethod("DL");
+            } catch (NoSuchMethodException ignored) {
+            }
+        if (action == null) throw new AssertionError("Stock admin dashboard action is missing");
+        action.setAccessible(true);
+        action.invoke(controls);
+    }
+
+    /** The stock dashboard is an anonymous AdminDashboard opened by the F3 action. */
+    private Window adminDashboard() {
+        for (var window : Window.getWindows())
+            if (window.isVisible() && window instanceof com.threerings.projectx.admin.client.AdminDashboard)
+                return window;
+        return null;
+    }
+
+    /** Select the stock tool and feed it a reference exactly as its config tree does. */
+    private void configureAdminTool(
+            Window frame, String toolName, String referenceField, String reference, String buttonField)
+            throws Exception {
+        onEdt(() -> {
+            try {
+                Object tool = adminTool(frame, toolName);
+                ((JComboBox<?>) field(frame, "_tools").get(frame)).setSelectedItem(tool);
+                Object editable = field(tool, "_eref").get(tool);
+                var configReference = new com.threerings.config.ConfigReference<>(reference);
+                field(editable, referenceField).set(editable, configReference);
+                Method select = null;
+                for (Class<?> type = tool.getClass(); type != null && select == null; type = type.getSuperclass())
+                    try {
+                        select = type.getDeclaredMethod("d", com.threerings.config.ConfigReference.class);
+                    } catch (NoSuchMethodException ignored) {
+                    }
+                if (select == null) throw new AssertionError("Stock admin tool select hook is missing");
+                select.setAccessible(true);
+                select.invoke(tool, configReference);
+                if (!((JButton) field(tool, buttonField).get(tool)).isEnabled())
+                    throw new AssertionError("Stock admin tool refused " + reference);
+            } catch (Exception failure) {
+                throw new RuntimeException(failure);
+            }
+        });
+    }
+
+    private void clickAdminTool(Window frame, String toolName, String buttonField) throws Exception {
+        onEdt(() -> {
+            try {
+                Object tool = adminTool(frame, toolName);
+                ((JButton) field(tool, buttonField).get(tool)).doClick();
+            } catch (Exception failure) {
+                throw new RuntimeException(failure);
+            }
+        });
+    }
+
+    private static Object adminTool(Window frame, String name) throws Exception {
+        var tools = (JComboBox<?>) field(frame, "_tools").get(frame);
+        for (int i = 0; i < tools.getItemCount(); i++) {
+            Object item = tools.getItemAt(i);
+            if (item.getClass().getSimpleName().equals(name)) return item;
+        }
+        throw new AssertionError("Stock admin tool is missing: " + name);
+    }
+
+    private static void onEdt(Runnable action) throws Exception {
+        Throwable[] failure = new Throwable[1];
+        SwingUtilities.invokeAndWait(() -> {
+            try {
+                action.run();
+            } catch (Throwable problem) {
+                failure[0] = problem;
+            }
+        });
+        if (failure[0] instanceof Exception problem) throw problem;
+        if (failure[0] != null) throw new AssertionError(failure[0]);
+    }
+
+    /** The dashboard is a separate Swing window, so the GL framebuffer cannot show it. */
+    private void captureWindow(String name) throws Exception {
+        if (noCapture) return;
+        var frame = adminDashboard();
+        if (frame == null) throw new AssertionError("Admin dashboard closed before capture: " + name);
+        var image = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_RGB);
+        onEdt(() -> {
+            var graphics = image.createGraphics();
+            try {
+                frame.printAll(graphics);
+            } finally {
+                graphics.dispose();
+            }
+        });
+        ImageIO.write(image, "png", output.resolve(name + ".png").toFile());
+    }
+
+    private boolean hasSprite(String config) {
+        if (app.Dp() == null || app.Dp().sprites == null) return false;
+        for (var sprite : app.Dp().sprites) if (sprite.PF().getName().equals(config)) return true;
+        return false;
+    }
+
+    private int adminMonsters() {
+        return (int) authoritative.values().stream()
+                .filter(actor -> actor.getClass().getSimpleName().equals("Monster"))
+                .filter(actor -> actor.PF().getName().equals(ADMIN_MONSTER_ACTOR))
+                .count();
+    }
+
+    private String adminMonsterNames() {
+        return authoritative.values().stream()
+                .filter(actor -> actor.getClass().getSimpleName().equals("Monster"))
+                .map(actor -> actor.PF().getName())
+                .toList()
+                .toString();
     }
 
     private boolean rapidTick(View view, long now) throws Exception {

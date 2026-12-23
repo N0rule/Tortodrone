@@ -154,21 +154,36 @@ Acceptance: add/clear round-trips, persistence across reconnect, refusal for non
 bits, published `flags`; one graphical run confirming the F3 tool list and that the badge, the
 OOO shield (256 cleared, stealth clear) and stealth (flag 4) look right.
 
-### Slice 2 — in-scene flag effects (deferred)
+`scripts/graphical-test.sh admin-tools` seeds a GM knight, opens the real F3 dashboard
+(`GlobalControls` action `DL` behind the same stock permission gate as the key release), creates
+the `Drakon` battle sprite through the stock **Sprite Creator**, and spawns the catalogued
+`jelly_cube` type through the stock **Actor Spawner**. It asserts the client's live state
+(`PlayerObject.sprites`, a `Monster` with the resolved native actor config) and captures both
+dashboard panels plus the spawned monster in the scene. This proves the panels themselves, not
+only the wire methods the console commands use.
 
-Player flags are not actor flags; the scene needs its own translation and enforcement:
+### Slice 2 — in-scene flag effects (done)
 
-| Player flag | Actor flag | Effect |
+Player flags are not actor flags, so the scene translates and enforces the ones with server-side
+meaning. `WorldSession.publishClientFlags` pushes the stored bits into the current membership
+(`SceneMembership.playerFlags`), and `SessionRuntime.attach` re-applies them on scene join, so a
+reconnect, house or level transition never loses an effect:
+
+| Player flag | Native actor flag | Server effect |
 | --- | --- | --- |
-| `1` invincible | `Dungeoneer.INVULNERABLE` (512) | damage refused |
-| `2` invisible | `Knight.INVISIBLE` (8) | not drawn / not targeted |
-| `8` uncollidable | `Knight.UNCOLLIDABLE` (16) | collision ignored |
-| `16` fast | `Knight.FAST` (32) | speed ×3 |
-| `64` unlimited | — | server skips energy charges for that knight |
+| `1` invincible | `Dungeoneer.INVULNERABLE` (512) | damage from `SceneSimulation.playerHits` is refused |
+| `2` invisible | `Knight.INVISIBLE` (8) | excluded from `playerTargetable` (monsters and traps) |
+| `8` uncollidable | `Knight.UNCOLLIDABLE` (16) | `TownMovement` ignores static and dynamic geometry |
+| `16` fast | `Knight.FAST` (32) | translation speed ×3 |
+| `64` unlimited | — | publish-only: this server has no energy-charge cost path to skip |
 
-`TownMovement.flags()` already ORs warp and `KnightCombat` flags, so the publication point exists;
-simulation checks live in the damage, collision and energy paths. Staff-only, audited, and one
-focused scene test per effect plus the graphical check.
+`stealth` (4), `debug` (128) and `monster_number` (512) stay client-display only. The native bits
+are published on the pawn, so the client reacts to the same flags it always used; those flag
+visuals were not part of the graphical run.
+
+Acceptance: `PlayerFlagEffectsTest` (pawn bits, invisible targetability, invincibility damage
+refusal, clearing) and the extended `MovementCollisionTest` (fast ×3, uncollidable through a solid
+wall), plus the graphical `admin-tools` scenario below.
 
 ### Slice 3 — small GM tools (8/40/55 done; guild/reboot/broadcast deferred)
 
@@ -195,8 +210,8 @@ support.
 
 - Token `9` only changes what the client draws and offers; the server re-checks the GM role on
   every call, so it adds no authority.
-- Flags are published but not enforced in simulation yet (Slice 2): `/toggle fast`, `invisible`
-  and `invincible` currently change what the client draws, not server-side behaviour.
+- `unlimited` (64) is publish-only: no server path charges energy, so the flag cannot be
+  enforced until one exists. `stealth`, `debug` and `monster_number` remain client-display flags.
 - Flag rows live in `metadata` and are validated by `ClientFlags.storable`; unknown or
   server-computed bits must stay out of storage, or a reconnect would fail the profile load.
 - `/unlock_achievement` names another knight only to be refused: unlocking across accounts needs

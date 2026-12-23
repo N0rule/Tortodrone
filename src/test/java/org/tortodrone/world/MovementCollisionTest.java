@@ -93,6 +93,15 @@ public final class MovementCollisionTest {
         combat.impulse(new KnightCombat.Impulse(1000, 100, 100, 0));
         forced.advance(1100, 1100);
         check(forced.x() < 0, "native maximum substep keeps a large impulse from tunnelling through a thin wall");
+        var runner = new TownMovement(terrain, 0, 1);
+        runner.playerFlags(org.tortodrone.core.character.ClientFlags.FAST);
+        walk(runner, 1000, 0, 1000);
+        check(runner.x() > 14.5f && runner.x() < 15.5f, "the fast player flag triples native translation speed");
+        var ghost = new TownMovement(terrain, -1, 1);
+        ghost.staticCollision(geometry("P;0;0;2;0;2;2;0;2"), 43);
+        ghost.playerFlags(org.tortodrone.core.character.ClientFlags.UNCOLLIDABLE);
+        walk(ghost, 1000, 0, 1000);
+        check(ghost.x() > 2.5f, "the uncollidable player flag ignores solid static geometry");
         impulseFlags(terrain);
         System.out.println(
                 "PASS: overlap escape, rounded corner/mob sliding, solid/thin walls and replicated lunge guard");

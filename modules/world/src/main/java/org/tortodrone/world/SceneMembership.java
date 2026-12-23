@@ -41,6 +41,9 @@ public final class SceneMembership implements AutoCloseable {
     final SceneHealth health;
     float floorHeat;
     boolean revivePending;
+    /** Effective stock player flags from the owning session; never stored in the scene. */
+    int playerFlags;
+
     final PetCompanion pet;
     final MemberLoadout loadout = new MemberLoadout(this);
 
@@ -482,6 +485,23 @@ public final class SceneMembership implements AutoCloseable {
         return health.state();
     }
 
+    /** Apply the session's effective stock player flags (published and enforced in-scene). */
+    public void playerFlags(int flags) {
+        synchronized (scene) {
+            if (detached) return;
+            playerFlags = flags;
+            movement.playerFlags(flags);
+        }
+    }
+
+    boolean invisible() {
+        return (playerFlags & org.tortodrone.core.character.ClientFlags.INVISIBLE) != 0;
+    }
+
+    boolean invincible() {
+        return (playerFlags & org.tortodrone.core.character.ClientFlags.INVINCIBLE) != 0;
+    }
+
     ActorState petSnapshot() {
         return pet.actor();
     }
@@ -507,7 +527,19 @@ public final class SceneMembership implements AutoCloseable {
                         | (!scene.instance.map().town() && health.invulnerable(SceneClock.now())
                                 ? SceneHealth.INVULNERABLE_FLAG
                                 : 0)
-                        | (health.cloaked() ? SceneSimulation.HIDDEN_FOR_DIALOG_FLAG : 0),
+                        | (health.cloaked() ? SceneSimulation.HIDDEN_FOR_DIALOG_FLAG : 0)
+                        | ((playerFlags & org.tortodrone.core.character.ClientFlags.INVISIBLE) != 0
+                                ? SceneSimulation.KNIGHT_INVISIBLE_FLAG
+                                : 0)
+                        | ((playerFlags & org.tortodrone.core.character.ClientFlags.UNCOLLIDABLE) != 0
+                                ? SceneSimulation.KNIGHT_UNCOLLIDABLE_FLAG
+                                : 0)
+                        | ((playerFlags & org.tortodrone.core.character.ClientFlags.FAST) != 0
+                                ? SceneSimulation.KNIGHT_FAST_FLAG
+                                : 0)
+                        | ((playerFlags & org.tortodrone.core.character.ClientFlags.INVINCIBLE) != 0
+                                ? SceneHealth.INVULNERABLE_FLAG
+                                : 0),
                 movement.activity(),
                 movement.activityStarted(),
                 a.config(),

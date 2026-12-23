@@ -223,7 +223,7 @@ IDs come from `/sprite_list`; invalid or locked indices are refused.
 | Command (aliases) | Example | What it does |
 | --- | --- | --- |
 | `/fire name attr value attr value...` | `/fire Player/Max Health` | Play one deployed effect at your knight; the F3 Effect Firer uses the same call. |
-| `/toggle flag` | `/toggle game_master` | Toggle one native player flag for your knight (`invincible`, `invisible`, `stealth`, `uncollidable`, `fast`, `unlimited`, `debug`, `game_master`, `monster_number`, `mission_test`, `bypass_restrictions`). Stored per knight; unknown or computed bits are refused. Flags currently change what the client draws; scene-side enforcement is not implemented yet. |
+| `/toggle flag` | `/toggle game_master` | Toggle one native player flag for your knight (`invincible`, `invisible`, `stealth`, `uncollidable`, `fast`, `unlimited`, `debug`, `game_master`, `monster_number`, `mission_test`, `bypass_restrictions`). Stored per knight; unknown or computed bits are refused. `invincible`, `invisible`, `uncollidable` and `fast` are enforced in the scene (damage refused, excluded from targeting, geometry ignored, ×3 speed); `unlimited` is publish-only. |
 | `/unlock_achievement knight-name achievement` | `/unlock_achievement Jane REACHED_HAVEN` | Unlock a native achievement for the selected knight only; select another knight first. |
 
 ### GM monster spawning

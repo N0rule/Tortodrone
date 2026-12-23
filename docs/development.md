@@ -104,6 +104,7 @@ scripts/graphical-test.sh explore-interact 337     # walk to authored prop and i
 scripts/graphical-test.sh explore-exit 1           # walk collision route into exit portal
 scripts/graphical-test.sh playability              # Haven -> /training -> /haven smoke
 scripts/graphical-test.sh rapid                    # fast combat sweep in Advanced Training (294)
+scripts/graphical-test.sh admin-tools               # GM F3 Sprite Creator + Actor Spawner
 ```
 
 - **Arguments:** `<scenario> [scene-id] [game-dir] [output-dir]`. `game-dir` defaults to `$SPIRAL_KNIGHTS_DIR` or the Linux Steam library path; `output-dir` must not exist and defaults to `/tmp/tortodrone-graphical-<scenario>-<timestamp>`. Set `TORTODRONE_SKIP_BUILD=1` to reuse `dist/tortodrone.jar`, and `TORTODRONE_DEPLOYMENT` to override `dist/`.
@@ -137,6 +138,7 @@ Every run logs `WINDOW: windowed=... window=... pos=... framebuffer=...`; trust 
 **Focused modes and caveats:**
 - `playability` logs into Haven, runs `/training`, checks actors/movement/conversation/Vial/sword/gun/bomb, and returns with `/haven`.
 - `rapid` uses a `--seed-rapid` GM knight, moves directly to Advanced Training (294), equips armor/shield, sweeps 23 sword/gun/bomb/shield/sprite actions (holding real charges for bombs), and tests a native shield bump.
+- `admin-tools` uses a `--seed-admin` GM knight, moves to Advanced Training (294), opens the stock F3 dashboard below its normal permission gate, creates the `Drakon` battle sprite through Sprite Creator, and spawns the catalogued `jelly_cube` type through Actor Spawner, asserting the client's live sprite and monster state and capturing both Swing panels.
 - Extra `CheckCombatRendering` modes: `--town-dialogs-only` (12 rapid crafter open/close cycles verifying the 100-msg/s Town throttle and `TCP_NODELAY`), `--dialogue-only` (verifies localized Konway dialogue nodes; arbitrary literals are rejected), and `--depot-only` (Silver Key discount, Specials, debit/delivery, refused real-money billing).
 - Ready Room is client-local with no server place object; party-event delivery starts at knight selection (`ReadyRoomSessionTest`, `ReadyRoomCompatibility`).
 - Stock reader/network probes never prove visuals; quote the scenario's `RESULT PASS` line and what layer it proved.
