@@ -292,24 +292,8 @@ button.metric:focus-visible {
     border-radius: var(--radius);
     color: var(--muted);
 }
-/* The chosen slot is marked by its edge and by nothing else: a gold border *and* a gold
-   inset ring drew two lines 1px apart, 1.8px of gold on a 0.8px border, so the featured
-   slot read as a double frame beside its 0.8px neighbours. Selection is one line, in the
-   colour this console already uses for "this one". */
-.news-preview .news-slot[aria-pressed='true'] {
-    border-color: var(--gold);
-}
 .news-preview .featured {
     aspect-ratio: 570/300;
-}
-.news-preview .spotlights {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 10px;
-}
-.news-preview .spotlight {
-    aspect-ratio: 280/190;
 }
 .news-slot img {
     max-width: 100%;

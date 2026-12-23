@@ -58,7 +58,7 @@ final class NewsEditor {
                 "images",
                 images,
                 "dimensions",
-                Map.of("featured", List.of(570, 300), "spotlight", List.of(280, 190)));
+                Map.of("featured", List.of(570, 300)));
     }
 
     synchronized Object saveCatalog(String json, String expected) throws IOException {

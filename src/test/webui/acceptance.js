@@ -343,9 +343,9 @@ export async function run(group, { disposable = false, username, knight } = {}) 
         if (group === 'news') {
             await navigate('news', {}, () => !!control('Enable News'));
             const canvas = document.createElement('canvas');
-            canvas.width = 280;
-            canvas.height = 190;
-            canvas.getContext('2d').fillRect(0, 0, 280, 190);
+            canvas.width = 570;
+            canvas.height = 300;
+            canvas.getContext('2d').fillRect(0, 0, 570, 300);
             const upload = await api.change('news-upload', {
                 name: 'acceptance.png',
                 data: canvas.toDataURL().split(',')[1]
@@ -355,25 +355,15 @@ export async function run(group, { disposable = false, username, knight } = {}) 
             set(control('Enable News'), true, 'change');
             set(control('Banner image'), upload.image, 'change');
             set(control('Tooltip'), 'Fixture featured');
-            check(
-                button('Remove spotlight').disabled,
-                'Featured banner cannot be removed as a spotlight'
-            );
-            control('left spotlight').click();
-            set(control('Banner image'), upload.image, 'change');
-            set(control('Tooltip'), 'Fixture left');
-            control('right spotlight').click();
-            set(control('Banner image'), upload.image, 'change');
-            set(control('Tooltip'), 'Fixture right');
             button('Review and save News').click();
             await until(() => $('#dialog').open, 'News review');
             await save();
             const published = await api.request('news');
             check(
-                published.catalog.packs.at(-1).right.tooltip === 'Fixture right',
-                'Three-slot visual News saved'
+                published.catalog.packs.at(-1).featured.tooltip === 'Fixture featured',
+                'Single-banner visual News saved'
             );
-            pass('three-slot News publishing');
+            pass('single-banner News publishing');
             set(control('Tooltip'), 'Preserved local draft');
             const remote = await api.change('news-save', {
                 yaml: published.yaml + '\n# concurrent fixture edit\n',

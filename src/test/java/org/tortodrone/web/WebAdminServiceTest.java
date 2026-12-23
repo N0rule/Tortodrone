@@ -533,9 +533,7 @@ public final class WebAdminServiceTest {
                                         "argument",
                                         "",
                                         "url",
-                                        ""),
-                                "spotlights",
-                                Map.of()))));
+                                        "")))));
                 write(
                         service,
                         "news-visual-save",

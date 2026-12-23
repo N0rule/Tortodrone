@@ -72,14 +72,9 @@ packs:
       image: featured.png
       tooltip: Tortodrone Server
       url: https://github.com/N0rule/Tortodrone
-    spotlights:
-      left:
-        image: left.png
-      right:
-        image: right.png
 ```
 
-- `featured` (570×300 PNG/JPEG) is required; `spotlights.left` and `spotlights.right` (280×190) are optional. Startup checks image headers and enforces an 8 MiB file cap without initializing AWT; paths may not escape `content/shared/news/`. No banner assets are bundled.
+- `featured` (570×300 PNG/JPEG) is the pack's only banner and is required; a pack is a single banner because the stock News panel draws one 570×300 promo slot. Startup checks image headers and enforces an 8 MiB file cap without initializing AWT; paths may not escape `content/shared/news/`. No banner assets are bundled.
 - `tooltip` appears only when `url` or `action: depot` (opens native Supply Depot) is set; other actions are rejected.
 - An absent `news.yml` or `enabled: false` returns no News; `enabled: true` with no packs fails startup.
 

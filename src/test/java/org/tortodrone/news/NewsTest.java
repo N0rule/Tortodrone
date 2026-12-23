@@ -21,8 +21,7 @@ public final class NewsTest {
             Path news = home.resolve("content/shared/news");
             Files.createDirectories(news);
             byte[] featured = image(news.resolve("featured.png"), 570, 300);
-            image(news.resolve("left.png"), 280, 190);
-            image(news.resolve("right.jpg"), 280, 190);
+            image(news.resolve("photo.jpg"), 570, 300);
             image(news.resolve("second.png"), 1, 1);
             Files.createDirectories(home.resolve("content/shared"));
             Files.write(home.resolve("content/shared/secret.png"), "TOP-SECRET".getBytes(StandardCharsets.US_ASCII));
@@ -34,11 +33,6 @@ public final class NewsTest {
                       image: featured.png
                       tooltip: Featured
                       url: https://example.invalid/featured
-                    spotlights:
-                      left:
-                        image: left.png
-                      right:
-                        image: right.jpg
                   - featured:
                       image: second.png
                 """);
@@ -52,13 +46,11 @@ public final class NewsTest {
                                     "top.tip",
                                     "Featured",
                                     "top.url",
-                                    "https://example.invalid/featured",
-                                    "left.image",
-                                    "news/left.png",
-                                    "right.image",
-                                    "news/right.jpg")),
-                    "first pack property pairs use the news/ image prefix");
-            check(catalog.propertyList(1).equals(List.of("top.image", "news/second.png")), "spotlights stay optional");
+                                    "https://example.invalid/featured")),
+                    "a pack publishes exactly one banner under the top prefix");
+            check(
+                    catalog.propertyList(1).equals(List.of("top.image", "news/second.png")),
+                    "a pack needs only its image");
             write(
                     news,
                     "enabled: true\npacks:\n  - featured:\n      image: featured.png\n      action: depot\n      tooltip: Supply Depot\n");
@@ -74,7 +66,7 @@ public final class NewsTest {
                                     "Supply Depot")),
                     "native Depot action and tooltip pairs");
             image(news.resolve("too-wide.png"), 571, 300);
-            image(news.resolve("too-high.jpg"), 280, 191);
+            image(news.resolve("too-high.jpg"), 570, 301);
             Files.write(news.resolve("invalid.png"), new byte[] {1, 2, 3});
             Files.write(news.resolve("large.png"), new byte[(int) NewsCatalog.MAX_IMAGE_BYTES + 1]);
 
@@ -113,12 +105,13 @@ public final class NewsTest {
                 {"enabled: true\npacks:\n  - nope\n", "expected a mapping"},
                 {"enabled: true\npacks:\n  - featured:\n      image: featured.png\n    extra: 1\n", "unknown field"},
                 {
-                    "enabled: true\npacks:\n  - spotlights:\n      left:\n        image: left.png\n",
-                    "requires a featured banner"
+                    // The old shipped format: the lower banners are gone, so the keys are refused.
+                    "enabled: true\npacks:\n  - featured:\n      image: featured.png\n    spotlights:\n      left:\n        image: featured.png\n      right:\n        image: featured.png\n",
+                    "unknown field"
                 },
                 {"enabled: true\npacks:\n  - featured: null\n", "requires a featured banner"},
                 {
-                    "enabled: true\npacks:\n  - featured:\n      image: featured.png\n    spotlights:\n      middle:\n        image: left.png\n",
+                    "enabled: true\npacks:\n  - featured:\n      image: featured.png\n    spotlights:\n      middle:\n        image: featured.png\n",
                     "unknown field"
                 },
                 {
@@ -134,10 +127,7 @@ public final class NewsTest {
                     "takes no argument"
                 },
                 {"enabled: true\npacks:\n  - featured:\n      image: too-wide.png\n", "570x300"},
-                {
-                    "enabled: true\npacks:\n  - featured:\n      image: featured.png\n    spotlights:\n      left:\n        image: too-high.jpg\n",
-                    "280x190"
-                },
+                {"enabled: true\npacks:\n  - featured:\n      image: too-high.jpg\n", "570x300"},
                 {"enabled: true\npacks:\n  - featured:\n      image: invalid.png\n", "not a valid PNG or JPEG"},
                 {"enabled: true\npacks:\n  - featured:\n      image: large.png\n", "8 MiB"},
                 {"enabled: true\npacks:\n  - featured:\n      tooltip: x\n", "requires an image"},
@@ -161,16 +151,8 @@ public final class NewsTest {
                                     "top.tip",
                                     "Tortodrone Server",
                                     "top.url",
-                                    "https://github.com/N0rule/Tortodrone",
-                                    "left.image",
-                                    "news/left.png",
-                                    "left.tip",
-                                    "left image",
-                                    "right.image",
-                                    "news/right.png",
-                                    "right.tip",
-                                    "right image")),
-                    "shipped pack carries its banner tooltips and link");
+                                    "https://github.com/N0rule/Tortodrone")),
+                    "shipped pack carries its banner tooltip and link");
 
             // Native result: one List<String> of alternating names and values on the result listener.
             byte[] frame = new SessionCodec().listResult(42, (short) 7, List.of("top.image", "news/featured.png"));
@@ -203,7 +185,7 @@ public final class NewsTest {
                         got.head().toLowerCase(Locale.ROOT).contains("content-type: image/png"),
                         "news image content type");
                 check(
-                        request(server.port(), "GET", "/news/right.jpg").head().contains("image/jpeg"),
+                        request(server.port(), "GET", "/news/photo.jpg").head().contains("image/jpeg"),
                         "jpeg content type");
                 check(
                         request(server.port(), "GET", "/news/unknown.png").status() == 404,

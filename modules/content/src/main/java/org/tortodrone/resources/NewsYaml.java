@@ -31,7 +31,7 @@ public final class NewsYaml {
 
     private static NewsCatalog.Pack pack(Object raw, Path directory, Path file, String where) throws IOException {
         var pack = Yaml.map(raw, file + ": " + where);
-        Yaml.fields(pack, file + ": " + where, "featured", "spotlights");
+        Yaml.fields(pack, file + ": " + where, "featured");
         if (pack.get("featured") == null) throw new IOException(file + ": " + where + " requires a featured banner");
         var featured = banner(
                 pack.get("featured"),
@@ -40,26 +40,7 @@ public final class NewsYaml {
                 where + ".featured",
                 NewsCatalog.FEATURED_WIDTH,
                 NewsCatalog.FEATURED_HEIGHT);
-        NewsCatalog.Banner left = null, right = null;
-        if (pack.containsKey("spotlights")) {
-            var spotlights = Yaml.map(pack.get("spotlights"), file + ": " + where + ".spotlights");
-            Yaml.fields(spotlights, file + ": " + where + ".spotlights", "left", "right");
-            left = banner(
-                    spotlights.get("left"),
-                    directory,
-                    file,
-                    where + ".spotlights.left",
-                    NewsCatalog.SPOTLIGHT_WIDTH,
-                    NewsCatalog.SPOTLIGHT_HEIGHT);
-            right = banner(
-                    spotlights.get("right"),
-                    directory,
-                    file,
-                    where + ".spotlights.right",
-                    NewsCatalog.SPOTLIGHT_WIDTH,
-                    NewsCatalog.SPOTLIGHT_HEIGHT);
-        }
-        return new NewsCatalog.Pack(featured, left, right);
+        return new NewsCatalog.Pack(featured);
     }
 
     private static NewsCatalog.Banner banner(

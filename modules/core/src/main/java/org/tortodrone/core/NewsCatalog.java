@@ -7,14 +7,14 @@ import java.util.concurrent.ThreadLocalRandom;
 public record NewsCatalog(boolean enabled, List<Pack> packs) {
     /** The client resolves banner images relative to the launcher's content_url, so every value is news/<file>. */
     public static final String IMAGE_ROOT = "news/";
-    /** The native promo buttons in ui/uplink/parts/interface_news.dat are 570x300 and 280x190. */
-    public static final int FEATURED_WIDTH = 570, FEATURED_HEIGHT = 300, SPOTLIGHT_WIDTH = 280, SPOTLIGHT_HEIGHT = 190;
+    /** The native promo banner in ui/uplink/parts/interface_news.dat is 570x300. */
+    public static final int FEATURED_WIDTH = 570, FEATURED_HEIGHT = 300;
     /** Shared with the image server; startup refuses files it would not serve. */
     public static final long MAX_IMAGE_BYTES = 8L * 1024 * 1024;
 
     private static final NewsCatalog DISABLED = new NewsCatalog(false, List.of());
-    /** One banner set: a featured banner with optional left/right spotlights. */
-    public record Pack(Banner featured, Banner left, Banner right) {}
+    /** One banner set: a single featured banner. */
+    public record Pack(Banner featured) {}
     /** One banner image with optional tooltip, link and supported native Depot action. */
     public record Banner(String image, String tooltip, String url, String action, String argument) {
         public Banner(String image, String tooltip, String url) {
@@ -53,8 +53,6 @@ public record NewsCatalog(boolean enabled, List<Pack> packs) {
         var pack = packs.get(index);
         var pairs = new ArrayList<String>();
         banner(pairs, "top", pack.featured());
-        banner(pairs, "left", pack.left());
-        banner(pairs, "right", pack.right());
         return List.copyOf(pairs);
     }
 

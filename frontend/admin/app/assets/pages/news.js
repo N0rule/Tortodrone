@@ -5,13 +5,7 @@ import { openDialog, conflict as dialogConflict, localError } from '../component
 function schema(catalog) {
     return {
         enabled: catalog.enabled,
-        packs: catalog.packs.map((p) => ({
-            featured: { ...p.featured },
-            spotlights: {
-                left: p.left ? { ...p.left } : null,
-                right: p.right ? { ...p.right } : null
-            }
-        }))
+        packs: catalog.packs.map((p) => ({ featured: { ...p.featured } }))
     };
 }
 const emptyBanner = () => ({ image: '', tooltip: '', url: '', action: '', argument: '' });
@@ -26,10 +20,7 @@ export function newsDocument(draft) {
             : null;
     return {
         enabled: draft.enabled,
-        packs: draft.packs.map((p) => ({
-            featured: banner(p.featured),
-            spotlights: { left: banner(p.spotlights.left), right: banner(p.spotlights.right) }
-        }))
+        packs: draft.packs.map((p) => ({ featured: banner(p.featured) }))
     };
 }
 export async function mount(ctx) {
@@ -37,7 +28,6 @@ export async function mount(ctx) {
         welcome = await ctx.request('welcome'),
         draft = schema(data.catalog),
         pack = 0,
-        slot = 'featured',
         dirty = false,
         revision = data.revision,
         welcomeRevision = welcome.revision,
@@ -82,12 +72,8 @@ export async function mount(ctx) {
     enabled.setAttribute('aria-labelledby', 'news-enabled-label');
     enabledField.append(enabledLabel, enabled);
     const preview = el('div', null, 'news-preview'),
-        featured = button('', () => choose('featured'), 'news-slot featured'),
-        spots = el('div', null, 'spotlights'),
-        left = button('', () => choose('left'), 'news-slot spotlight'),
-        right = button('', () => choose('right'), 'news-slot spotlight');
-    spots.append(left, right);
-    preview.append(featured, spots);
+        featured = el('div', null, 'news-slot featured');
+    preview.append(featured);
     const image = select('Banner image', [], ''),
         tooltip = input('Tooltip'),
         url = input('Link URL'),
@@ -104,12 +90,6 @@ export async function mount(ctx) {
         dimensions = el('small'),
         error = el('p', null, 'error'),
         title = el('h2');
-    const removeSpotlight = button('Remove spotlight', () => {
-        if (slot === 'featured' || !draft.packs[pack]) return;
-        draft.packs[pack].spotlights[slot] = null;
-        mark();
-        showSlot();
-    });
     // Declared before the panel that holds it: the panel list is built above the rest of
     // this function, and a `const` placed after it is a temporal-dead-zone error on mount.
     const library = el('div', null, 'news-library');
@@ -135,7 +115,6 @@ export async function mount(ctx) {
         label('Tooltip', tooltip),
         label('Link URL', url),
         label('Action', action),
-        toolbar(removeSpotlight),
         error
     );
     fields.classList.add('stack');
@@ -233,12 +212,8 @@ export async function mount(ctx) {
             button(
                 'Add pack',
                 () => {
-                    draft.packs.push({
-                        featured: emptyBanner(),
-                        spotlights: { left: null, right: null }
-                    });
+                    draft.packs.push({ featured: emptyBanner() });
                     pack = draft.packs.length - 1;
-                    slot = 'featured';
                     mark();
                     updatePacks();
                     showSlot();
@@ -258,7 +233,7 @@ export async function mount(ctx) {
             uploadRow,
             el(
                 'small',
-                'Featured: 570 × 300. Spotlights: 280 × 190. Smaller images retain their native dimensions.',
+                'Featured: 570 × 300. Smaller images keep their native size; wider or taller files are refused.',
                 'muted'
             ),
             // The library used to be an upload field and a sentence: the only way to see
@@ -274,12 +249,7 @@ export async function mount(ctx) {
     function usageOf(name) {
         const uses = [];
         draft.packs.forEach((row, index) => {
-            for (const [slotName, value] of [
-                ['featured', row.featured],
-                ['left', row.spotlights?.left],
-                ['right', row.spotlights?.right]
-            ])
-                if (value && value.image === name) uses.push(`pack ${index + 1} ${slotName}`);
+            if (row.featured && row.featured.image === name) uses.push(`pack ${index + 1}`);
         });
         return uses;
     }
@@ -318,7 +288,6 @@ export async function mount(ctx) {
             );
             return;
         }
-        const max = slot === 'featured' ? [570, 300] : [280, 190];
         library.replaceChildren(
             ...shown.map((info) => {
                 const tile = el('button', null, 'news-library-tile');
@@ -328,7 +297,7 @@ export async function mount(ctx) {
                 thumb.alt = '';
                 thumb.src = '/news/' + info.image.split('/').map(encodeURIComponent).join('/');
                 const uses = usageOf(info.image),
-                    tooBig = info.width > max[0] || info.height > max[1];
+                    tooBig = info.width > 570 || info.height > 300;
                 tile.append(
                     thumb,
                     el('span', info.image, 'news-library-name'),
@@ -340,7 +309,7 @@ export async function mount(ctx) {
                     el('small', uses.length ? `used by ${uses.join(', ')}` : 'not used yet', 'muted')
                 );
                 const refusal = tooBig
-                    ? `${info.width} × ${info.height} does not fit this slot (${max[0]} × ${max[1]}).`
+                    ? `${info.width} × ${info.height} does not fit the 570 × 300 banner.`
                     : draft.packs.length
                       ? ''
                       : 'Save a pack before choosing an image.';
@@ -370,12 +339,7 @@ export async function mount(ctx) {
             })
         );
     }
-    const banner = () =>
-        !draft.packs[pack]
-            ? null
-            : slot === 'featured'
-              ? draft.packs[pack].featured
-              : draft.packs[pack].spotlights[slot];
+    const banner = () => draft.packs[pack]?.featured ?? null;
     function mark() {
         dirty = true;
         text(dirtyLabel, 'Unsaved draft');
@@ -396,43 +360,25 @@ export async function mount(ctx) {
         packs.value = pack;
     }
     function renderPreview() {
-        for (const [name, target, value] of [
-            ['featured', featured, draft.packs[pack]?.featured],
-            ['left', left, draft.packs[pack]?.spotlights.left],
-            ['right', right, draft.packs[pack]?.spotlights.right]
-        ]) {
-            target.setAttribute('aria-pressed', name === slot);
-            target.setAttribute(
-                'aria-label',
-                name === 'featured' ? 'Featured banner' : name + ' spotlight'
+        const value = draft.packs[pack]?.featured;
+        if (!value?.image) {
+            featured.replaceChildren(
+                el('span', 'Featured banner · 570 × 300', 'slot-empty')
             );
-            if (!value?.image) {
-                // An empty slot names what belongs in it and how big the picture has to
-                // be; "left · 280 × 190" was the scene key, not a word an operator uses.
-                const placeholder = el(
-                    'span',
-                    name === 'featured'
-                        ? 'Featured banner · 570 × 300'
-                        : `${name === 'left' ? 'Left' : 'Right'} spotlight · 280 × 190`,
-                    'slot-empty'
-                );
-                target.replaceChildren(placeholder);
-                continue;
-            }
-            const img = el('img');
-            img.src = '/news/' + value.image.split('/').map(encodeURIComponent).join('/');
-            img.alt = value.tooltip || name + ' banner';
-            img.title = value.tooltip;
-            img.onerror = () => {
-                target.replaceChildren(el('span', 'Image unavailable', 'slot-empty'));
-                text(error, 'The selected image could not be loaded.');
-            };
-            target.replaceChildren(img);
+            return;
         }
+        const img = el('img');
+        img.src = '/news/' + value.image.split('/').map(encodeURIComponent).join('/');
+        img.alt = value.tooltip || 'Featured banner';
+        img.title = value.tooltip;
+        img.onerror = () => {
+            featured.replaceChildren(el('span', 'Image unavailable', 'slot-empty'));
+            text(error, 'The selected image could not be loaded.');
+        };
+        featured.replaceChildren(img);
     }
     function renderImages() {
         const value = banner(),
-            max = slot === 'featured' ? [570, 300] : [280, 190],
             // The filter above the picture grid is the filter for the field too: it was
             // the one control still listing all 128 images, so the fix reached the tiles
             // and not the thing the operator has to use.
@@ -448,7 +394,7 @@ export async function mount(ctx) {
                 const option = el('option', text);
                 option.value = name;
                 const info = data.images.find((i) => i.image === name);
-                option.disabled = !!info && (info.width > max[0] || info.height > max[1]);
+                option.disabled = !!info && (info.width > 570 || info.height > 300);
                 return option;
             })
         );
@@ -463,20 +409,9 @@ export async function mount(ctx) {
         image.value = value?.image || '';
     }
     function showSlot() {
-        const value = banner(),
-            max = slot === 'featured' ? [570, 300] : [280, 190];
-        text(
-            title,
-            slot === 'featured'
-                ? 'Featured banner'
-                : slot[0].toUpperCase() + slot.slice(1) + ' spotlight'
-        );
+        const value = banner();
+        text(title, 'Featured banner');
         renderImages();
-        // The action speaks for the slot the panel is showing. Headed "Featured banner"
-        // over a button that said "Remove spotlight", the panel named two different
-        // things: the featured slot is not a spotlight.
-        text(removeSpotlight, slot === 'featured' ? 'Remove featured banner' : 'Remove spotlight');
-        removeSpotlight.disabled = slot === 'featured' || !value;
         tooltip.value = value?.tooltip || '';
         url.value = value?.url || '';
         action.value = value?.action || '';
@@ -486,15 +421,11 @@ export async function mount(ctx) {
             dimensions,
             info
                 ? `${info.width} × ${info.height} · ${(info.bytes / 1024).toFixed(1)} KiB`
-                : `Maximum ${max[0]} × ${max[1]}`
+                : 'Maximum 570 × 300'
         );
         text(error, value?.image && !info ? 'Selected image is missing or invalid.' : '');
         renderLibrary();
         renderPreview();
-    }
-    function choose(name) {
-        slot = name;
-        showSlot();
     }
     for (const control of [image, tooltip, url, action])
         control.addEventListener(
@@ -504,7 +435,7 @@ export async function mount(ctx) {
                 let value = banner();
                 if (!value) {
                     value = emptyBanner();
-                    draft.packs[pack].spotlights[slot] = value;
+                    draft.packs[pack].featured = value;
                 }
                 value.image = image.value;
                 value.tooltip = tooltip.value;
@@ -512,7 +443,6 @@ export async function mount(ctx) {
                 value.action = action.value;
                 value.argument = '';
                 mark();
-                removeSpotlight.disabled = slot === 'featured' || !banner();
                 renderPreview();
                 if (control === url) {
                     const problem = checkUrl(url.value);
@@ -587,16 +517,10 @@ export async function mount(ctx) {
         if (stale) return;
         if (route === 'news-visual-save') {
             const broken = draft.packs
-                .flatMap((row, index) =>
-                    [
-                        ['featured', row.featured],
-                        ['left', row.spotlights?.left],
-                        ['right', row.spotlights?.right]
-                    ]
-                        .filter(([, value]) => value && checkUrl(value.url))
-                        .map(([slotName]) => `pack ${index + 1} ${slotName}`)
-                )
-                .slice(0, 3);
+                .map((row, index) => [index + 1, row.featured])
+                .filter(([, value]) => value && checkUrl(value.url))
+                .slice(0, 3)
+                .map(([number]) => `pack ${number}`);
             if (broken.length) {
                 notify(
                     `A banner link must start with https:// before this can be published: ${broken.join(', ')}.`,
