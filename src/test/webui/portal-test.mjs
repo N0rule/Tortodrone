@@ -36,7 +36,7 @@ test('the detail view reuses the console equipment and inventory presentation', 
     assert.match(script, /gearProgress\(item\)/, 'items show level and heat');
     assert.match(script, /'item-grid portal-inventory'/, 'inventory keeps one tile grid');
     assert.match(script, /'item-tile'/, 'inventory tiles use the console tile');
-    assert.ok(script.includes('spriteSlot'), 'the equipped battle sprite joins the equipment grid');
+    assert.ok(!script.includes('spriteSlot'), 'the gear grid keeps its twelve slots');
     assert.ok(!script.includes("'inventory-card'"), 'the portal-only card layout is gone');
 });
 
@@ -71,7 +71,9 @@ test('the equipped Sprite card shows appetite, harness, perk and every ability i
         'utf8'
     );
     assert.match(admin, /spriteLoadout\(equipped \|\| null\)/, 'the console draws the same card');
-    assert.match(admin, /panel\('Equipped gear', grid\), spriteHost/, 'it sits below the gear grid');
+    assert.match(admin, /panel\('Equipped gear', grid\), spriteHost/, 'the Sprite is its own section');
+    assert.match(admin, /spriteHost = el/, 'the console Sprite section is not a gear cell');
+    assert.ok(!admin.includes('spriteSlot'), 'the console grid holds only gear');
     for (const className of ['sprite-loadout', 'sprite-ability', 'sprite-power', 'sprite-ultimate'])
         assert.ok(component.includes(className), `console card keeps ${className}`);
     assert.match(component, /sprite\.hungry/, 'the console card reads the server appetite verdict');

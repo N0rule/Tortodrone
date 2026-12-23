@@ -228,36 +228,6 @@ function equipmentSlot(slot) {
     return card;
 }
 
-/** The equipped battle sprite, presented as one more cell of the gear grid. */
-function spriteSlot(sprites) {
-    const card = el('div', null, 'equipment-slot sprite-slot');
-    const info = el('div', null, 'slot-info');
-    info.append(el('span', 'Battle Sprite', 'slot-label'));
-    const equipped = (sprites || []).find((sprite) => sprite.equipped);
-    if (equipped) {
-        info.append(el('span', equipped.name));
-        const progress = el('div', null, 'gear-progress');
-        progress.append(
-            el(
-                'small',
-                `Level ${equipped.level} · ${(Number(equipped.heat) * 100).toFixed(1)}% Heat`
-            )
-        );
-        const bar = heat(equipped.heat);
-        bar.setAttribute('aria-label', 'Sprite heat to next level');
-        progress.append(bar);
-        info.append(progress, el('small', 'Equipped'));
-        card.append(spriteIcon(equipped.config, equipped.iconTier || 1), info);
-    } else {
-        card.classList.add('empty-slot');
-        info.append(el('span', 'No battle sprite equipped'));
-        const node = symbol('sprites');
-        if (node) node.classList.add('slot-icon');
-        card.append(node || el('span'), info);
-    }
-    return card;
-}
-
 /** Client art for one ability, upgrade or ultimate; a key the pack lacks yields nothing. */
 function spriteArt(config, key, className) {
     const node = spriteIcon(config, key);
@@ -400,7 +370,6 @@ export function renderCharacterDetail(detail) {
 
     const eqGrid = el('div', null, 'equipment-grid');
     for (const slot of detail.equipment || []) eqGrid.append(equipmentSlot(slot));
-    eqGrid.append(spriteSlot(detail.sprites));
     eqPanel.append(eqGrid);
     root.append(eqPanel, spriteLoadout(detail));
 
