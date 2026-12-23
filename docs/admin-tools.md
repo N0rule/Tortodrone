@@ -149,7 +149,10 @@ cannot detect it either; the on-screen window is what differs.
 (`no-actor-config`, native actions we do not execute, and a few unverified fire-action shapes).
 The F3 list is the client's own `ActorConfig` registry — every prop, NPC, PC and unsupported
 monster in the build — so most entries are not monsters, and 31 of the monsters are refused by
-design. The server's messages are `Unknown monster type: X`, `Monster type <id> is not implemented:
+design. Monsters are a deep group in that tree (`Character` → `NPC` → `Monster` → `Beast`/`Boss`/
+`Undead`/…, where 214 of the 222 spawnable types live), while `Bomb/…` and `Bullet/…` are actor
+configs that sort first, so use the filter box above the tree rather than scrolling.
+The server's messages are `Unknown monster type: X`, `Monster type <id> is not implemented:
 <reasons>`, `Monsters can only be spawned in a level scene`, `Ally spawning is not implemented`,
 and (for a malformed request) a decoder rejection that closes the connection. Unknown/ambiguous
 references now point at the console `monsters [filter]` listing, which prints catalogue ids,
