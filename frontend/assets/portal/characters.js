@@ -400,24 +400,29 @@ function spriteLoadout(detail) {
     return node;
 }
 
-/** One inventory cell in the console's item-tile language. */
+/** The rarity is a row of every tile, filled or blank, so the count, heat and binding
+    lines sit at the same height across the grid, as on the console. */
+function rarityRow(rarity) {
+    if (rarity) return rarity;
+    const blank = el('small', '\u00a0', 'item-rarity is-empty');
+    blank.setAttribute('aria-hidden', 'true');
+    return blank;
+}
+
+/** One inventory cell in the console's item-tile language: art, name, rarity, count,
+    progression and binding, in the console's order so both surfaces line up. */
 function inventoryTile(item) {
     const tile = el('div', null, 'item-tile');
+    tile.append(icon(item.config), el('span', item.name, 'item-name'));
+    tile.append(rarityRow(rarityLine(item.rarity)));
     tile.append(
-        icon(item.config),
-        el('span', item.name, 'item-name'),
         el(
             'small',
             `×${formatNumber(item.count)}${item.equippedSlotName ? ' · Equipped' : ''}`
         )
     );
-    const rarity = rarityLine(item.rarity);
-    if (rarity) tile.append(rarity);
     if (item.progression) tile.append(gearProgress(item));
     if (item.bound) tile.append(el('small', 'Bound'));
-    if (item.variants?.length) tile.append(el('small', `UV: ${item.variants.join(', ')}`));
-    if (item.accessories?.length)
-        tile.append(el('small', `Accessories: ${item.accessories.join(', ')}`));
     return tile;
 }
 

@@ -167,6 +167,14 @@ export async function inspectItemName(config, { definition, item, actions } = {}
     const links = actions ?? itemLinks(config, def.name);
     if (links.length) host.append(toolbar(...links));
 }
+/** The rarity is a row of every held item, filled or blank, so the quantity, heat and
+    binding lines sit at the same height in every column of the grid. */
+function rarityRow(rarity) {
+    if (rarity) return rarity;
+    const blank = el('small', '\u00a0', 'item-rarity is-empty');
+    blank.setAttribute('aria-hidden', 'true');
+    return blank;
+}
 export function itemTile(def, item, onClick, { availability = true } = {}) {
     const root = el('button', null, 'item-tile');
     root.type = 'button';
@@ -177,7 +185,7 @@ export function itemTile(def, item, onClick, { availability = true } = {}) {
         el('span', def?.name || item.config.split('/').at(-1), 'item-name')
     );
     if (item) {
-        if (rarity) root.append(rarity);
+        root.append(rarityRow(rarity));
         root.append(
             el('small', `×${number(item.count)}${item.equippedSlot != null ? ' · Equipped' : ''}`)
         );
