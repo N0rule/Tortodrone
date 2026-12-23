@@ -176,9 +176,13 @@ final class PartyHandler {
             publishedPartyScene = null;
             publishedPartyVisited = null;
             responder.send(() -> responder.codec().partyOid(responder.oid(), visibleParty));
+            // A training portal assigns the automatic public group as part of the travel. That is
+            // not the knight losing a party seat, so it must not trigger the safe town exit that
+            // releases the pending destination (which bounced Haven's training-hall portal back).
             if (changed
                     && !traveling
                     && !session.inReadyRoom()
+                    && !view.automatic()
                     && (!scene.map().town() || session.sceneTravelPending())) session.forcePartyExit();
         } else if (visibleParty != 0 && !kind.equals(announcedPartyKind)) {
             // The stock PartyDirector subscribes once per party identity and keeps the payload it
