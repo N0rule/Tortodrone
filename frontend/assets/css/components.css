@@ -721,7 +721,9 @@ td .toolbar .button .ui-icon,
 .item-tile small {
     font-size: 11.5px;
 }
-.heat {
+/* Rating meters stay a quiet progress element; the game's heat bar below is its own
+   fixed material, so the two no longer share a shape. */
+.meter {
     width: 100%;
     height: 6px;
     border: 1px solid var(--line-bright);
@@ -729,14 +731,77 @@ td .toolbar .button .ui-icon,
     overflow: hidden;
     background: var(--inset);
 }
-.heat::-webkit-progress-bar {
+.meter::-webkit-progress-bar {
     background: var(--inset);
 }
-.heat::-webkit-progress-value {
+.meter::-webkit-progress-value {
     background: var(--meter);
 }
-.heat::-moz-progress-bar {
+.meter::-moz-progress-bar {
     background: var(--meter);
+}
+/* The client's gear-tooltip heat bar (ui/window/geartip_levelbar.png and
+   geartip_levelexp.png): a dark inset track, an orange fill and the HEAT caption.
+   Its colours are fixed in both themes, like the tooltip's effect rows. */
+.heat {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 18px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--effect-bonus-bg);
+    box-shadow:
+        inset 0 0 0 1px #0b1014,
+        0 0 0 1px #6f93a1,
+        0 0 8px #2c6f7d59;
+    overflow: hidden;
+    isolation: isolate;
+}
+.heat-fill {
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: 0;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, #ff9d4d, #f4771f 46%, #e85f12);
+    box-shadow: inset 0 1px #ffc992;
+    transition: width 140ms linear;
+}
+/* The fire at the fill's end is a particle in the client, not exported art: an ember
+   glow evokes it without inventing a glyph. */
+.heat-fill::after {
+    content: '';
+    position: absolute;
+    inset-block: 1px;
+    right: 1px;
+    width: 8px;
+    border-radius: var(--radius-pill);
+    background: radial-gradient(circle at 50% 55%, #ffe9a8, #ffb43c 45%, #ff7a1a00 72%);
+    opacity: 0;
+    transition: opacity 140ms linear;
+}
+.heat:not([aria-valuenow='0']) .heat-fill::after {
+    opacity: 1;
+}
+/* The client's "heatbar" label style is right aligned with an OUTLINE text effect, so
+   the word stays readable where the fill runs beneath it. */
+.heat-caption {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.16em;
+    color: #ffd76a;
+    text-shadow:
+        -1px -1px 0 #3a1600,
+        1px -1px 0 #3a1600,
+        -1px 1px 0 #3a1600,
+        1px 1px 0 #3a1600,
+        0 0 3px #3a1600;
 }
 .currency {
     display: inline-flex;

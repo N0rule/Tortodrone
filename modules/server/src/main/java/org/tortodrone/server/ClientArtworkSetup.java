@@ -15,7 +15,7 @@ public final class ClientArtworkSetup {
      * Artwork manifest contract. Bump it whenever the exporter emits new groups or keys:
      * an older pack is then regenerated instead of silently serving a partial catalogue.
      */
-    public static final int MANIFEST_VERSION = 2;
+    public static final int MANIFEST_VERSION = 3;
 
     @FunctionalInterface
     interface Prompt {

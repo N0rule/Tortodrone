@@ -1837,6 +1837,95 @@ td:has(> .time-stamp) {
     color: var(--text);
     overflow-wrap: anywhere;
 }
+/* The client Battle Sprite tab's appetite panel: its label, the drumstick glyph and five
+   pills. The pips keep the client's fixed cyan so they read the same in both themes. */
+.sprite-appetite {
+    display: grid;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 10px 12px 11px;
+    background: var(--inset);
+    border: 1px solid var(--line-data);
+    border-radius: var(--radius-control);
+}
+.sprite-appetite-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.sprite-appetite-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.sprite-appetite-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.sprite-appetite-face {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+.sprite-appetite-pips {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+}
+.sprite-appetite-pip {
+    flex: 1;
+    height: 12px;
+    min-width: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--effect-bonus) 16%, var(--inset));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--effect-bonus) 28%, transparent);
+}
+.sprite-appetite-pip.filled {
+    background: var(--effect-bonus);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--effect-bonus) 45%, transparent);
+}
+/* Harness and perk as pet gear: compact versions of the gear-grid cell, not badges. */
+.sprite-gear {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+.sprite-gear-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--inset);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+}
+.sprite-gear-tile .slot-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+.sprite-gear-tile .slot-info > span:not(.slot-label) {
+    font-size: 13.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.sprite-gear-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+}
+.sprite-gear-tile.empty-slot {
+    border-style: dashed;
+    color: var(--muted);
+}
 .sprite-abilities {
     display: grid;
     gap: 10px;
@@ -1872,13 +1961,66 @@ td:has(> .time-stamp) {
 .sprite-ability-head .badge {
     margin-left: auto;
 }
-.sprite-powers,
+/* One upgrade path per ability: its augments are steps along that path, each with its
+   own rank pips, so the card no longer reads as three parallel upgrade choices. */
+.sprite-upgrade {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+.sprite-upgrade-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.sprite-upgrade-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+}
+.sprite-upgrade-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+.sprite-upgrade-step + .sprite-upgrade-step::before {
+    content: '';
+    width: 10px;
+    height: 1px;
+    margin-right: -6px;
+    background: var(--line-bright);
+}
+.sprite-upgrade-step.chosen {
+    color: var(--text);
+}
+.sprite-upgrade-name {
+    overflow-wrap: anywhere;
+}
+.sprite-upgrade-pips {
+    display: inline-flex;
+    gap: 2px;
+}
+.sprite-upgrade-pip {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--line-bright);
+}
+.sprite-upgrade-pip.filled {
+    background: var(--effect-bonus);
+}
 .sprite-ultimates {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
-.sprite-power,
 .sprite-ultimate {
     display: inline-flex;
     align-items: center;
@@ -1892,19 +2034,6 @@ td:has(> .time-stamp) {
     font-size: 11.5px;
     color: var(--muted);
 }
-.sprite-power.chosen {
-    color: var(--text);
-    border-color: var(--line-bright);
-}
-.sprite-power-name {
-    overflow-wrap: anywhere;
-}
-.sprite-power small {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-.sprite-power-icon,
 .sprite-ultimate-icon {
     width: 22px;
     height: 22px;
@@ -1933,6 +2062,18 @@ td:has(> .time-stamp) {
 }
 .knight-identity .badges {
     gap: 7px;
+}
+/* The guild badge carries the client's crest on its left, the same glyph the console's
+   Guilds destination uses, so the name is not the only cue that this is a guild. */
+.guild-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.badge-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
 }
 .knight-account {
     display: flex;
@@ -1966,9 +2107,6 @@ td:has(> .time-stamp) {
 .gear-progress {
     width: 100%;
     margin: 10px 0;
-}
-.gear-progress .heat {
-    height: 10px;
 }
 .max-level {
     color: var(--gold);
@@ -2278,7 +2416,7 @@ button.variant-remove:not(:disabled):not([aria-disabled='true']):hover {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
-.item-property .heat {
+.item-property .meter {
     grid-column: 1 / -1;
 }
 .equipment-slot .slot-icon {

@@ -56,10 +56,12 @@ final class AdminViews {
             List<TownCatalog.Perk> perkCatalogue,
             TownState.Harness harness,
             boolean hungry,
+            int appetitePoints,
             long appetiteReturnsAt,
             LiveSprite live,
             Object display,
             Map<String, String> perkNames,
+            String perkIcon,
             int spentPoints,
             int availablePoints) {}
 
@@ -322,12 +324,18 @@ final class AdminViews {
                             rules.perks(),
                             harness,
                             SpriteRules.appetite(s.lastFull(), now),
+                            SpriteRules.appetitePoints(s.lastFull(), now),
                             SpriteRules.fedAt(s.lastFull(), now),
                             live,
                             presentation.sprites().getOrDefault(s.config(), Map.of()),
                             rules.perks().stream()
                                     .collect(java.util.stream.Collectors.toMap(
                                             TownCatalog.Perk::name, perk -> presentation.perk(perk.name()))),
+                            s.perk() == null
+                                            || s.perk() < 0
+                                            || s.perk() >= rules.perks().size()
+                                    ? ""
+                                    : rules.perks().get(s.perk()).icon(),
                             s.powers().stream().mapToInt(Integer::intValue).sum(),
                             Math.max(
                                     0,

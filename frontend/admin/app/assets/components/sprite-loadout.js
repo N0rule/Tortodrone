@@ -1,9 +1,10 @@
 import { el, badge } from '../ui.js';
-import { spriteIcon } from './items.js';
+import { spriteIcon, uiArt } from './items.js';
 
-/* The client's appetite rule: a Sprite eats again twelve minutes after it last ate.
-   The server sends the verdict, so both surfaces agree on when it is hungry. */
-const APPETITE_TITLE = 'A Battle Sprite becomes hungry again twelve minutes after it last ate.';
+/* The client's appetite rule: five points, one regained every twelve minutes. The
+   server sends the verdict and the point count, so both surfaces agree. */
+const APPETITE_TITLE =
+    'Appetite is five points that return one every twelve minutes; a Sprite can eat while it has one.';
 
 function minutesUntil(epoch) {
     return Math.max(1, Math.ceil((Number(epoch) - Date.now()) / 60000));
@@ -48,12 +49,60 @@ function skillFacts(sprite) {
 }
 
 function perkLabel(sprite) {
-    if (sprite.state.perk == null) return 'None';
+    if (sprite.state.perk == null || sprite.state.perk < 0) return 'None';
     return (
         sprite.perkNames?.[sprite.perkCatalogue?.[sprite.state.perk]?.name] || 'Unknown perk'
     );
 }
 
+/** The client appetite scale: one pill per point the Sprite can still spend. */
+function appetitePips(points) {
+    const pips = el('span', null, 'sprite-appetite-pips');
+    pips.setAttribute('role', 'img');
+    pips.setAttribute('aria-label', `Appetite ${points} of 5`);
+    for (let point = 0; point < 5; point++)
+        pips.append(
+            el('span', null, point < points ? 'sprite-appetite-pip filled' : 'sprite-appetite-pip')
+        );
+    return pips;
+}
+
+/** The Battle Sprite tab's appetite bar: the client's own glyph and five appetite pills. */
+function appetiteBar(sprite) {
+    const points = Math.max(0, Math.min(5, Number(sprite.appetitePoints) || 0)),
+        box = el('div', null, 'sprite-appetite'),
+        head = el('div', null, 'sprite-appetite-head'),
+        track = el('div', null, 'sprite-appetite-track');
+    head.append(
+        el('span', 'Appetite', 'sprite-appetite-label'),
+        el(
+            'small',
+            sprite.hungry ? 'Ready to eat' : `Next point in ${minutesUntil(sprite.appetiteReturnsAt)} min`,
+            'muted'
+        )
+    );
+    const face = uiArt('appetite');
+    if (face) {
+        face.className = 'sprite-appetite-face';
+        track.append(face);
+    }
+    track.append(appetitePips(points));
+    box.title = APPETITE_TITLE;
+    box.append(head, track);
+    return box;
+}
+
+/** Harness and perk are pet gear: the client's icon, a slot label and the name. */
+function petGear(label, name, picture, empty) {
+    const tile = el('div', null, 'sprite-gear-tile' + (name ? '' : ' empty-slot')),
+        info = el('div', null, 'slot-info');
+    if (picture) tile.append(picture);
+    info.append(el('span', label, 'slot-label'), el('span', name || empty));
+    tile.append(info);
+    return tile;
+}
+
+/** One ability: its client icon, one upgrade path, and the two ultimate choices. */
 function ability(config, skill, index) {
     const node = el('div', null, 'sprite-ability'),
         head = el('div', null, 'sprite-ability-head'),
@@ -64,18 +113,26 @@ function ability(config, skill, index) {
         badge(skill.unlocked ? 'Unlocked' : 'Locked', skill.unlocked ? 'good' : '')
     );
 
-    const powers = el('div', null, 'sprite-powers');
-    for (const [rank, power] of skill.upgrades.entries()) {
-        const chip = el('span', null, 'sprite-power' + (power.rank > 0 ? ' chosen' : ''));
-        chip.title = `${power.name} · ${power.rank} of 3`;
-        const picture = art(config, `skill:${index}:power:${rank}`, 'sprite-power-icon');
-        if (picture) chip.append(picture);
-        chip.append(
-            el('span', power.name, 'sprite-power-name'),
-            el('small', `${power.rank}/3`)
-        );
-        powers.append(chip);
+    // One upgrade path per ability: the client's three augments are steps along that
+    // path, each with its own rank pips, not three parallel chips.
+    const upgrade = el('div', null, 'sprite-upgrade'),
+        path = el('div', null, 'sprite-upgrade-path');
+    upgrade.append(el('span', 'Upgrades', 'sprite-upgrade-label'));
+    for (const power of skill.upgrades) {
+        const step = el('span', null, 'sprite-upgrade-step' + (power.rank > 0 ? ' chosen' : ''));
+        step.title = `${power.name} · ${power.rank} of 3`;
+        step.append(el('span', power.name, 'sprite-upgrade-name'));
+        const pips = el('span', null, 'sprite-upgrade-pips');
+        pips.setAttribute('role', 'img');
+        pips.setAttribute('aria-label', `${power.name} ${power.rank} of 3`);
+        for (let rank = 0; rank < 3; rank++)
+            pips.append(
+                el('span', null, rank < power.rank ? 'sprite-upgrade-pip filled' : 'sprite-upgrade-pip')
+            );
+        step.append(pips);
+        path.append(step);
     }
+    upgrade.append(path);
 
     const ultimates = el('div', null, 'sprite-ultimates');
     for (const [choice, ultimate] of skill.ultimates.entries()) {
@@ -95,13 +152,13 @@ function ability(config, skill, index) {
         ultimates.append(chip);
     }
 
-    node.append(head, powers, ultimates);
+    node.append(head, upgrade, ultimates);
     return node;
 }
 
 /**
- * The equipped Battle Sprite under the gear grid: appetite, level and tier, harness,
- * chosen perk, and each ability with the client's upgrade and ultimate icons.
+ * The equipped Battle Sprite under the gear grid: level, the client appetite bar,
+ * harness and chosen perk as pet gear, and each ability with its upgrade path.
  */
 export function spriteLoadout(sprite) {
     const node = el('section', null, 'panel sprite-loadout'),
@@ -118,24 +175,27 @@ export function spriteLoadout(sprite) {
         identity = el('div', null, 'sprite-identity'),
         badges = el('div', null, 'badges'),
         figure = art(config, sprite.iconTier, 'sprite-figure'),
-        appetite = badge(
-            sprite.hungry ? 'Appetite ready' : `Appetite in ${minutesUntil(sprite.appetiteReturnsAt)} min`,
-            sprite.hungry ? 'good' : ''
-        );
-    appetite.title = APPETITE_TITLE;
-    badges.append(
-        badge(`Level ${sprite.displayedLevel}`),
-        appetite,
-        badge(`Harness: ${sprite.harness?.config || 'Iron Harness'}`),
-        badge(`Perk: ${perkLabel(sprite)}`)
-    );
+        harness = sprite.harness?.config || 'Iron Harness',
+        perk = perkLabel(sprite);
+    badges.append(badge(`Level ${sprite.displayedLevel}`));
     if (figure) facts.append(figure);
     identity.append(el('span', sprite.state.name || config.split('/').at(-1), 'sprite-name'), badges);
     facts.append(identity);
 
+    const gear = el('div', null, 'sprite-gear');
+    gear.append(
+        petGear('Harness', harness, art(harness, 'harness', 'sprite-gear-icon'), 'No harness'),
+        petGear(
+            'Perk',
+            perk === 'None' ? '' : perk,
+            sprite.perkIcon ? art('perk', sprite.perkIcon, 'sprite-gear-icon') : null,
+            'No perk chosen'
+        )
+    );
+
     const abilities = el('div', null, 'sprite-abilities');
     for (const [index, skill] of skillFacts(sprite).entries())
         abilities.append(ability(config, skill, index));
-    node.append(facts, abilities);
+    node.append(facts, appetiteBar(sprite), gear, abilities);
     return node;
 }

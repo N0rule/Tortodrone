@@ -49,15 +49,31 @@ test('the header leaves the rank plain and the Sprite to its own card', () => {
     assert.ok(!css.includes('.portal-sprite'), 'the removed chips have no styles left');
 });
 
-test('the equipped Sprite card shows appetite, harness, perk and every ability icon', () => {
-    const portal = script.slice(script.indexOf('function spriteAbility'));
+test('the guild badge carries the client crest on the left of its name', () => {
+    const header = script.slice(script.indexOf('function knightHeader'));
+    assert.match(header, /symbol\('guilds'\)/, 'the badge takes the client guild crest');
+    assert.match(header, /crest\.classList\.add\('badge-icon'\)/, 'the crest is sized as a badge icon');
+    assert.ok(
+        header.indexOf('guild.append(crest)') < header.indexOf("guild.append(el('span'"),
+        'the crest is added before the guild name'
+    );
+});
+
+test('the equipped Sprite card shows the client appetite bar, pet gear and one upgrade path', () => {
+    const portal = script.slice(script.indexOf('function appetitePips'));
     assert.match(portal, /panel sprite-loadout/, 'the card is its own panel');
-    assert.match(portal, /Appetite ready/, 'a hungry Sprite says it can eat');
-    assert.match(portal, /Appetite in /, 'a full Sprite says when it eats next');
-    assert.match(portal, /Harness: /, 'the equipped harness is named');
-    assert.match(portal, /Perk: /, 'the selected perk is named');
+    assert.match(portal, /uiArt\('appetite'\)/, 'appetite takes the client glyph');
+    assert.match(portal, /sprite-appetite-pip/, 'appetite is five pills, not a text badge');
+    assert.match(portal, /sprite\.appetitePoints/, 'the pills read the native point count');
+    assert.match(portal, /Ready to eat/, 'a ready Sprite says it can eat');
+    assert.match(portal, /Next point in /, 'a spent point says when it returns');
+    assert.match(portal, /petGear\(\s*'Harness'/, 'the equipped harness is a pet gear tile');
+    assert.match(portal, /petGear\(\s*'Perk'/, 'the selected perk is a pet gear tile');
+    assert.match(portal, /'harness', 'sprite-gear-icon'/, 'harness art is the client icon');
+    assert.match(portal, /'perk', sprite\.perkIcon/, 'perk art is the client icon');
     assert.match(portal, /`skill:\$\{index\}`/, 'abilities take the client skill icon');
-    assert.match(portal, /`skill:\$\{index\}:power:\$\{rank\}`/, 'upgrade ranks take their icons');
+    assert.match(portal, /sprite-upgrade-step/, 'each ability has one upgrade path');
+    assert.ok(!portal.includes('sprite-power'), 'no parallel upgrade chips are left');
     assert.match(
         portal,
         /`skill:\$\{index\}:ultimate:\$\{choice\}`/,
@@ -74,8 +90,16 @@ test('the equipped Sprite card shows appetite, harness, perk and every ability i
     assert.match(admin, /panel\('Equipped gear', grid\), spriteHost/, 'the Sprite is its own section');
     assert.match(admin, /spriteHost = el/, 'the console Sprite section is not a gear cell');
     assert.ok(!admin.includes('spriteSlot'), 'the console grid holds only gear');
-    for (const className of ['sprite-loadout', 'sprite-ability', 'sprite-power', 'sprite-ultimate'])
+    for (const className of [
+        'sprite-loadout',
+        'sprite-ability',
+        'sprite-upgrade',
+        'sprite-appetite',
+        'sprite-gear-tile',
+        'sprite-ultimate'
+    ])
         assert.ok(component.includes(className), `console card keeps ${className}`);
     assert.match(component, /sprite\.hungry/, 'the console card reads the server appetite verdict');
+    assert.match(component, /sprite\.appetitePoints/, 'the console pills read the point count');
     assert.match(component, /skillFacts\(sprite\)/, 'the console card lists every ability');
 });

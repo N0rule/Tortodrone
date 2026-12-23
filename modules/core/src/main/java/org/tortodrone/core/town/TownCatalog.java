@@ -47,7 +47,13 @@ public final class TownCatalog {
 
     public record Accessory(String config, String location, Set<String> blocks, boolean remove, boolean destroy) {}
 
-    public record Perk(String name, int tier, String variant, String previous) {}
+    public record Perk(String name, int tier, String variant, String previous) {
+        /** The client art basename: the perk name without its tier suffix. */
+        public String icon() {
+            int tier = name.lastIndexOf('_');
+            return (tier < 0 ? name : name.substring(0, tier)).toLowerCase(java.util.Locale.ROOT);
+        }
+    }
 
     public record Shop(String catalog, int level, String preparer, String cycle, boolean perKnight) {
         public static final Shop EMPTY = new Shop("", 10, "BASIC", "CONSTANT", false);

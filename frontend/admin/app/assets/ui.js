@@ -368,10 +368,37 @@ export function localDate(time) {
     return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 export function heat(value) {
-    const node = el('progress', null, 'heat');
+    // The client's gear tooltip: a dark inset track, an orange fill and the HEAT caption.
+    // The fill is a span, not a progress element, so the caption can sit on top of it.
+    const node = el('div', null, 'heat'),
+        fill = el('span', null, 'heat-fill'),
+        caption = el('span', 'HEAT', 'heat-caption');
+    node.setAttribute('role', 'progressbar');
+    node.setAttribute('aria-valuemin', '0');
+    node.setAttribute('aria-valuemax', '1');
+    node.append(fill, caption);
+    let current = 0;
+    const apply = (next) => {
+        current = Math.max(0, Math.min(1, Number(next) || 0));
+        fill.style.width = `${current * 100}%`;
+        node.setAttribute('aria-valuenow', String(current));
+        node.title = `${(current * 100).toFixed(1)}% Heat`;
+        node.setAttribute('aria-label', node.title);
+    };
+    apply(value);
+    // Callers update a live Sprite's heat in place, as they did with the progress element.
+    Object.defineProperty(node, 'value', {
+        get: () => current,
+        set: apply
+    });
+    return node;
+}
+/** A plain rating meter, kept quieter than the game heat bar it used to share a shape with. */
+export function meter(value) {
+    const node = el('progress', null, 'meter');
     node.max = 1;
     node.value = value;
-    node.title = `${(value * 100).toFixed(1)}% Heat`;
+    node.title = `${(value * 100).toFixed(1)}%`;
     node.setAttribute('aria-label', node.title);
     return node;
 }

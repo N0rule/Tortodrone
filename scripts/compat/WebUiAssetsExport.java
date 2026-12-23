@@ -92,6 +92,14 @@ public final class WebUiAssetsExport {
         int missing = 0;
         var itemConfigs = configurations(manager, ItemConfig.class);
         var spriteConfigs = configurations(manager, BattleSpriteConfig.class);
+        var harnessConfigs = configurations(manager, com.threerings.projectx.sprites.config.HarnessConfig.class);
+        // Perk art is one file per perk family, shared by its three tiers: the client's own
+        // SpritePerk.iconPath() strips the trailing tier suffix. Export each file once.
+        var perkIcons = new TreeMap<String, String>();
+        for (var perk : com.threerings.projectx.sprites.data.SpritePerk.values())
+            if (perk.icon != null && !perk.icon.isBlank())
+                perkIcons.putIfAbsent(
+                        perk.icon, perk.icon.substring(perk.icon.lastIndexOf('/') + 1, perk.icon.length() - 4));
         var navigation = new TreeMap<String, String>();
         for (var entry : Map.ofEntries(
                         Map.entry("overview", "readyroom"),
@@ -144,15 +152,19 @@ public final class WebUiAssetsExport {
                 Map.entry("energy", "ui/icon/energy_32.png"),
                 Map.entry("prestige", "ui/icon/prestige_16.png"),
                 Map.entry("heat", "ui/window/geartip_levelbar.png"),
+                Map.entry("appetite", "ui/icon/stats/appetite.png"),
                 Map.entry("variants", "ui/window/tooltip_parts/icon_variant.png"),
                 Map.entry("bonus", "ui/window/tooltip_parts/icon_bonus.png"),
                 Map.entry("penalty", "ui/window/tooltip_parts/icon_penalty.png"),
                 Map.entry("equipment", "ui/status/images/backing_slots.png"),
                 Map.entry("button", "ui/button/up.png"),
                 Map.entry("button-active", "ui/button/up_yellow.png"));
-        // Work units: one item, three icons plus every ability, upgrade and ultimate per
-        // Sprite, and one job per UI asset.
+        // Work units: one item, one harness icon per harness config, one file per perk
+        // family, three icons plus every ability, upgrade and ultimate per Sprite, and
+        // one job per UI asset.
         total = itemConfigs.size()
+                + harnessConfigs.size()
+                + perkIcons.size()
                 + spriteConfigs.stream()
                         .mapToInt(c -> 3
                                 + java.util.Arrays.stream(c.skills)
@@ -216,6 +228,31 @@ public final class WebUiAssetsExport {
                     progress();
                 }
             }
+        // A harness is pet gear: the gear card shows the same icon the client's harness
+        // vendor and Battle Sprite tab draw. Keyed "<config>:harness", like the Sprite
+        // icon tiers, so the WebUI's one spriteIcon lookup serves both.
+        for (var config : harnessConfigs) {
+            try {
+                var icon = config.icon;
+                if (icon != null && !icon.file.isBlank()) sprites.put(config.getName() + ":harness", write(icon));
+                else missing++;
+            } catch (RuntimeException | IOException unavailable) {
+                missing++;
+            }
+            completed++;
+            progress();
+        }
+        for (var entry : perkIcons.entrySet()) {
+            try {
+                var icon = new IconConfig.ColorizedImage();
+                icon.file = entry.getKey();
+                sprites.put("perk:" + entry.getValue(), write(icon));
+            } catch (RuntimeException | IOException unavailable) {
+                missing++;
+            }
+            completed++;
+            progress();
+        }
         for (var entry : navigation.entrySet()) {
             var icon = new IconConfig.ColorizedImage();
             icon.file = entry.getValue();

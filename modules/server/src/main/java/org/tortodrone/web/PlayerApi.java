@@ -389,7 +389,9 @@ final class PlayerApi {
             // this way, so the card never claims a Sprite runs without one.
             row.put("harness", harnesses.getOrDefault(sprite.harness(), "Iron Harness"));
             row.put("perk", perkName(rules, sprite.perk()));
+            row.put("perkIcon", perkIcon(rules, sprite.perk()));
             row.put("appetite", SpriteRules.appetite(sprite.lastFull(), now));
+            row.put("appetitePoints", SpriteRules.appetitePoints(sprite.lastFull(), now));
             row.put("appetiteReturnsAt", SpriteRules.fedAt(sprite.lastFull(), now));
             row.put("skills", spriteSkills(rules, sprite));
             sprites.add(row);
@@ -428,6 +430,12 @@ final class PlayerApi {
     private String perkName(TownCatalog rules, Integer perk) {
         if (perk == null || perk < 0 || perk >= rules.perks().size()) return "";
         return presentation.perk(rules.perks().get(perk).name());
+    }
+
+    /** The selected perk's client art basename, or an empty key when the Sprite has none. */
+    private static String perkIcon(TownCatalog rules, Integer perk) {
+        if (perk == null || perk < 0 || perk >= rules.perks().size()) return "";
+        return rules.perks().get(perk).icon();
     }
 
     /** The Sprite's abilities with the client's own upgrade and ultimate labels. */

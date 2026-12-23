@@ -610,7 +610,9 @@ public final class WebAdminServiceTest {
                                         view.sprites().getFirst().active())
                                 && view.sprites().getFirst().live() == null
                                 && view.sprites().getFirst().hungry()
-                                && view.sprites().getFirst().appetiteReturnsAt() <= System.currentTimeMillis(),
+                                && view.sprites().getFirst().appetitePoints() == 5
+                                && view.sprites().getFirst().appetiteReturnsAt() <= System.currentTimeMillis()
+                                && view.sprites().getFirst().perkIcon().isEmpty(),
                         "Sprite inspection exposes exact progression, appetite and offline deployment state");
                 check(
                         view.sprites().getFirst().state().harness() == 0

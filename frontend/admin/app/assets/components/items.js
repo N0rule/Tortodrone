@@ -4,13 +4,14 @@ import {
     rarityLine,
     currency,
     spriteIcon,
+    uiArt,
     effectIcon
 } from '../../../../assets/components/artwork.js';
 import { el, number, heat, $, toolbar, button, details, report } from '../ui.js';
 import { openDialog } from './dialog.js';
 import { go } from '../router.js';
 import { api } from '../api.js';
-export { loadAssets, icon, currency, spriteIcon, effectIcon };
+export { loadAssets, icon, currency, spriteIcon, uiArt, effectIcon };
 const definitions = new Map();
 export async function definitionsFor(configs) {
     const missing = [...new Set(configs)].filter((c) => c && !definitions.has(c));

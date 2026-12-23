@@ -6,7 +6,7 @@ import {
     label,
     toolbar,
     button,
-    heat,
+    meter,
     text,
     date,
     details,
@@ -45,10 +45,10 @@ export function statPanel() {
                 }
                 text(row.children[1], Number(property.value.toFixed(2)));
                 row.title = property.note || '';
-                let bar = row.querySelector('progress');
+                let bar = row.querySelector('.meter');
                 if (property.meter != null) {
                     if (!bar) {
-                        bar = heat(0);
+                        bar = meter(0);
                         row.append(bar);
                     }
                     bar.value = property.meter;

@@ -982,6 +982,10 @@ public final class WebUiTest {
                         && detail.body.contains("\"progression\"")
                         && detail.body.contains("\"harness\":\"Iron Harness\"")
                         && detail.body.contains("\"appetite\":true")
+                        // The card's pill bar reads the native point count, and a Sprite
+                        // with no chosen perk sends no art key instead of a placeholder.
+                        && detail.body.contains("\"appetitePoints\":5")
+                        && detail.body.contains("\"perkIcon\":\"\"")
                         // This fixture has no client presentation pack, so the card keeps
                         // its empty ability list rather than inventing names.
                         && detail.body.contains("\"skills\":[]")

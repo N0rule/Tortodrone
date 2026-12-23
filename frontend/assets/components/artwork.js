@@ -106,6 +106,21 @@ export function spriteIcon(config, iconTier) {
     return root;
 }
 
+/** One exported UI asset by manifest key; a key the pack lacks yields nothing. */
+export function uiArt(key) {
+    const source = assetPath(manifest.ui?.[key]);
+    if (!source) return null;
+    const image = el('img');
+    image.src = source;
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    image.onerror = () => {
+        image.onerror = null;
+        image.remove();
+    };
+    return image;
+}
+
 export function effectIcon(kind = 'bonus') {
     const asset = kind === 'variant' ? 'variants' : kind,
         source = assetPath(manifest.ui?.[asset]);

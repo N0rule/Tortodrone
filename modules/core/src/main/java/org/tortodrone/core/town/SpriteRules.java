@@ -77,6 +77,13 @@ public final class SpriteRules {
         return lastFull == null || now - lastFull > 720000;
     }
 
+    /** The native appetite scale: five points, one regained per twelve minutes; null is full.
+     * The client draws pip {@code i} while {@code i < floor(av(now) * 5)}. */
+    public static int appetitePoints(Long lastFull, long now) {
+        if (lastFull == null) return 5;
+        return (int) (Math.clamp(now - lastFull, 0, 3600000) * 5 / 3600000);
+    }
+
     public static int heatScale(int level) {
         int i = tier(level);
         int next = i + 1 < TIERS.length ? TIERS[i + 1] : 99;
