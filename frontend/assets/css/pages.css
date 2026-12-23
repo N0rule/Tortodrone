@@ -2521,6 +2521,12 @@ button.variant-remove:not(:disabled):not([aria-disabled='true']):hover {
     gap: 0 3px;
     padding: 4px 6px;
 }
+/* A tile's own captions are centred, so a wrapped strength follows them instead of the
+   flex start, where "Very High" sat under the row's leading edge. */
+.item-tile .variant-effect .effect-copy {
+    justify-content: center;
+    text-align: center;
+}
 .equipment-slot .variant-effect .effect-mark,
 .item-tile .variant-effect .effect-mark {
     inline-size: 28px;
