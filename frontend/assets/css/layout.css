@@ -233,13 +233,20 @@
     padding: 0 12px;
 }
 main {
-    /* One gutter value: the page heading spans it with a negative margin, so the two
-       numbers cannot drift apart at a breakpoint. */
+    /* One gutter value for the whole content column: the heading and `#page` both read
+       it, so the two cannot drift apart at a breakpoint. It is `#page`'s padding and
+       not `main`'s because `#page` is the scroller and reserves its own scroll lane:
+       with the gutter on `main`, that lane came out of the panels' width while the
+       heading kept the full one, so the heading rule and Refresh ended 16px past the
+       panels they sit above. */
     --gutter: 30px;
+    /* The lane base.css draws on every scrollbar. `#page` reserves it, and the heading
+       adds it to its trailing padding, which is what puts both columns on one edge.
+       Only whitespace depends on it: a platform whose lane is a few pixels narrower
+       ends the heading just inside the panels instead of just outside them. */
+    --scrollbar: 16px;
     inline-size: 100%;
-    max-width: 1560px;
-    margin: 0 auto;
-    padding: 26px var(--gutter) 0;
+    padding: 26px 0 0;
     /* The content column is the shell's middle row: its heading is fixed and `#page`
        is the only scroller, so the page name never travels out of sight. */
     flex: 1 1 auto;
@@ -260,8 +267,9 @@ main {
     margin-bottom: 26px;
     padding-bottom: 20px;
     border-bottom: 1px solid var(--line-panel);
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    /* The rule spans the workspace; the text and the action sit on the same gutter as
+       the panels below, plus the scroll lane those panels give up. */
+    padding-inline: var(--gutter) calc(var(--gutter) + var(--scrollbar));
     background: var(--canvas);
 }
 .page-heading h1 {
@@ -278,6 +286,9 @@ main {
     overflow-x: hidden;
     padding-bottom: 50px;
     scrollbar-gutter: stable;
+    /* The workspace gutter belongs to the scroller, so the reserved lane stays outside
+       the column the panels live in and the heading can end where they do. */
+    padding-inline: var(--gutter);
     /* The scroll viewport fills the workspace; its content must not. Without this a
        page shorter than the window (Preferences, three panels) stretched its one grid
        row to the viewport, and the stack inside it stretched its panels in turn, so
@@ -422,7 +433,7 @@ main {
     }
     main {
         --gutter: 22px;
-        padding: 22px var(--gutter) 0;
+        padding: 22px 0 0;
     }
 }
 /* The sidebar becomes the overlay drawer at 900px, not 760: at 844x390 (a landscape
@@ -504,12 +515,11 @@ main {
         padding: 0 16px;
     }
     main {
-        /* The gutter is the padding, and the page heading spans it with a negative
-           margin of the same value: leaving --gutter at the 22px of the breakpoint
-           above while the padding became 14px made every page 8px wider than the
-           viewport. */
+        /* One value, read by the page's own padding and by the heading: leaving
+           --gutter at the 22px of the breakpoint above while the padding became 14px
+           made every page 8px wider than the viewport. */
         --gutter: 14px;
-        padding: 20px var(--gutter) 0;
+        padding: 20px 0 0;
     }
     .two-columns {
         grid-template-columns: 1fr;

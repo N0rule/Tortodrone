@@ -73,13 +73,23 @@
 }
 .metric-strip {
     display: grid;
-    /* auto-fit so a strip of any length (4, 5 or 6 tiles) fills its row instead
-       of leaving a hole where the fourth column used to be. */
+    /* Six figures on one row while the row can hold six: 6 × 158px plus the 10px gaps
+       needs a 998px panel column, which is a 1322px window. Below that `auto-fit`
+       folded the sixth tile onto a second row and left the rest of it empty — five
+       tiles and an orphan at 1280, four and two at 1024 — so the two breakpoints
+       below count columns instead of fitting them, and every row stays full. */
     grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
     /* Six tiles with air between them, each one its own surface. A 1px gap painted
        in the rule colour made one long band with five seams in it, which read as a
        form row rather than as six figures an operator can compare. */
     gap: 10px;
+}
+/* Half the strip: 3 + 3, from the width where a row of six no longer fits. The
+   phone's two-across rule lives with the other 600px overrides further down. */
+@media (max-width: 1322px) {
+    .metric-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 .metric {
     /* A grid, not the inherited inline-flex: the label, the number and the caption
@@ -1715,8 +1725,9 @@ td:has(> .time-stamp) {
         /* Two tiles a row down to 158px each, and one below that. The old 130 let a
            320px phone keep two columns at 141px, which is narrower than the widest
            figure the strip holds: the number then ran under its neighbour instead of
-           dropping to a row of its own. */
-        grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+           dropping to a row of its own. Two counted columns, not `auto-fit`, because
+           `auto-fit` fits what it can and leaves the last row short. */
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .knight-header {
         padding: 15px;

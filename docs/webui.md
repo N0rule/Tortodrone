@@ -111,10 +111,11 @@ All record lists share `DataTable` (`assets/components/table.js`):
 
 | Width | Behaviour |
 | --- | --- |
-| `≥ 1560 px` | Content column capped for readable measure |
-| `901–1559 px` | Fixed sidebar; two-column sections |
+| `≥ 1323 px` | Content fills the workspace; the six metric tiles stay on one row |
+| `901–1322 px` | Fixed sidebar; two-column sections; the metric strip reads 3 + 3 |
 | `≤ 1000 px` | Search trigger drops the `Ctrl K` keycap hint |
 | `≤ 900 px` | Sidebar becomes an `inert`-backed drawer; tables render as `data-label` cards with 36 px action targets |
+| `≤ 600 px` | The metric strip reads 2 + 2 + 2 |
 | `360 px` | Minimum supported width with zero horizontal overflow |
 
 - **Landmarks & ARIA:** banner, navigation, main, one `h1` per page, polite navigation live region, combobox/listbox palette (`aria-activedescendant`), tabbed regions (`aria-controls`/`role="tabpanel"`), captioned tables with `scope="col"` and `aria-sort`.

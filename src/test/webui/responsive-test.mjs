@@ -152,3 +152,36 @@ test('the fixed-height shell grids hug their content', () => {
         assert.match(declarations, /align-content:\s*start/, reason);
     }
 });
+
+test('the heading and the panels end on the same edge', () => {
+    // `#page` is the scroller and holds a scroll lane open for itself; the heading is not
+    // a scroller and keeps the full width. While the gutter lived on `main`, that lane
+    // came out of the panels only, so the heading rule and Refresh ended 16px past every
+    // panel — a 30px left gutter against a 46px right one. The gutter therefore belongs
+    // to `#page`, and the heading adds the reserved lane back on its trailing side.
+    const page = ruleOf(layout, '#page');
+    assert.match(page, /padding-inline:\s*var\(--gutter\)/, 'the scroller carries the gutter');
+    assert.match(ruleOf(layout, 'main'), /--scrollbar:\s*\d+px/, 'the lane width is named once');
+    assert.match(
+        ruleOf(layout, '.page-heading'),
+        /padding-inline:[^;]*var\(--scrollbar\)/,
+        'the heading must add the reserved lane, or it overhangs the panels'
+    );
+    assert.doesNotMatch(
+        ruleOf(layout, 'main'),
+        /padding:[^;]*var\(--gutter\)/,
+        'main must not pad horizontally as well as the scroller'
+    );
+});
+
+test('the metric strip never leaves an orphan row', () => {
+    // Six tiles. `auto-fit` put five on one row and one on the next at 1280, and four
+    // plus two at 1024, each with the rest of the row empty. A column count that divides
+    // six keeps every row full at every width the strip is overrun.
+    const counts = [...pages.matchAll(/\.metric-strip\s*\{[^}]*grid-template-columns:\s*repeat\((\d+),/g)].map(
+        (match) => Number(match[1])
+    );
+    assert.ok(counts.length >= 2, 'the strip needs explicit column counts below the six-across width');
+    for (const columns of counts)
+        assert.equal(6 % columns, 0, `${columns} columns leave an orphan row of six tiles`);
+});
