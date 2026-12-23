@@ -23,7 +23,7 @@ public final class SceneSnapshot {
             List<ActorState> added,
             List<ActorState> updated,
             int[] removed,
-            List<ActorState> changedRoles,
+            List<ActorState> changedOccupants,
             Map<Integer, ActorState> baseline) {
         public Delta {
             removed = removed.clone();
@@ -221,6 +221,7 @@ public final class SceneSnapshot {
                 if (actor.player()
                         && (!old.name().equals(actor.name())
                                 || old.gameMaster() != actor.gameMaster()
+                                || old.badge() != actor.badge()
                                 || !Objects.equals(
                                         old.sceneKnight() == null
                                                 ? null

@@ -586,7 +586,7 @@ final class SessionRuntime {
         membership = place.simulation().join(session.appearance.actor(), snapshot -> {}, this::sceneFailed);
         membership.equipment(session.visibleProfile());
         if (!place.map().town()) membership.combat(scenes.weapons(), scenes.equipment(), session.visibleProfile());
-        membership.playerFlags(session.clientFlags());
+        membership.playerFlags(session.clientFlags(), session.occupantBadge());
         try {
             session.publishPartyState();
         } catch (IOException invalid) {

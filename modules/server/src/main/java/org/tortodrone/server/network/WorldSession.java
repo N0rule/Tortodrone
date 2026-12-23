@@ -575,7 +575,15 @@ final class WorldSession implements AutoCloseable {
 
     /** The stock {@code PlayerObject.tokens}: staff get ADMIN|SUPPORT, everyone else none. */
     int clientTokens() {
-        return flags.gameMaster() ? 9 : 0;
+        return flags.gameMaster()
+                ? org.tortodrone.core.character.ClientFlags.TOKEN_ADMIN
+                        | org.tortodrone.core.character.ClientFlags.TOKEN_SUPPORT
+                : 0;
+    }
+
+    /** The occupant badge the client's own {@code Qr()} would draw for the published state. */
+    org.tortodrone.core.character.OccupantBadge occupantBadge() {
+        return org.tortodrone.core.character.OccupantBadge.of(publishedClientFlags(), clientTokens());
     }
 
     /** Stored per-knight flags, or the role default when the knight never chose explicitly. */
@@ -599,7 +607,7 @@ final class WorldSession implements AutoCloseable {
 
     void publishClientFlags() throws IOException {
         var membership = membership();
-        if (membership != null) membership.playerFlags(clientFlags());
+        if (membership != null) membership.playerFlags(clientFlags(), occupantBadge());
         responder.send(() -> responder.codec().playerFlags(responder.oid(), publishedClientFlags(), clientTokens()));
     }
 

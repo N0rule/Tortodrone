@@ -18,6 +18,11 @@ public final class ClientFlags {
     public static final int MISSION_TEST = 2048;
     public static final int BYPASS_RESTRICTIONS = 8192;
 
+    /** {@code ProjectXTokenRing} bits; staff accounts publish {@code ADMIN | SUPPORT}. */
+    public static final int TOKEN_ADMIN = 1;
+
+    public static final int TOKEN_SUPPORT = 8;
+
     /** Set by the server when the opening mission is complete; never a stored toggle. */
     public static final int TUTORIAL_COMPLETE = 32;
 

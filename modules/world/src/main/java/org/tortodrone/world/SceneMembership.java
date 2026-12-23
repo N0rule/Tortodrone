@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import org.tortodrone.core.character.OccupantBadge;
 import org.tortodrone.core.party.PartyView;
 import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.EquipmentCatalog;
@@ -43,6 +44,8 @@ public final class SceneMembership implements AutoCloseable {
     boolean revivePending;
     /** Effective stock player flags from the owning session; never stored in the scene. */
     int playerFlags;
+    /** Badge published in the occupant list, derived from the session's flags and tokens. */
+    OccupantBadge badge = OccupantBadge.NORMAL;
 
     final PetCompanion pet;
     final MemberLoadout loadout = new MemberLoadout(this);
@@ -486,10 +489,11 @@ public final class SceneMembership implements AutoCloseable {
     }
 
     /** Apply the session's effective stock player flags (published and enforced in-scene). */
-    public void playerFlags(int flags) {
+    public void playerFlags(int flags, OccupantBadge badge) {
         synchronized (scene) {
             if (detached) return;
             playerFlags = flags;
+            this.badge = badge;
             movement.playerFlags(flags);
         }
     }
@@ -560,7 +564,9 @@ public final class SceneMembership implements AutoCloseable {
                         loadout.harness,
                         scene.instance.map().town() || loadout.sprite == null ? 0 : pet.id,
                         pet.knightSkill,
-                        health.hitTime()));
+                        health.hitTime()),
+                null,
+                badge);
     }
 
     SceneSimulation.ConversationRequest pendingConversation;

@@ -1,5 +1,6 @@
 package org.tortodrone.core.world;
 
+import org.tortodrone.core.character.OccupantBadge;
 import org.tortodrone.core.character.StarterCatalog;
 
 /** Immutable downstream actor snapshot; client positions are never accepted. */
@@ -23,7 +24,10 @@ public record ActorState(
         SceneEntityState entity,
         InteractionState interaction,
         SceneKnightState sceneKnight,
-        ScenePetState pet) {
+        ScenePetState pet,
+        /** Player badge published in {@code ProjectXOccupantInfo.type}; {@link OccupantBadge#NORMAL}
+         *  for anything that is not a player occupant. */
+        OccupantBadge badge) {
     public ActorState(
             int id,
             int clientOid,
@@ -64,7 +68,54 @@ public record ActorState(
                 entity,
                 interaction,
                 sceneKnight,
-                null);
+                null,
+                OccupantBadge.NORMAL);
+    }
+
+    /** The pet shape: a sprite actor with no session badge. */
+    public ActorState(
+            int id,
+            int clientOid,
+            String name,
+            int color,
+            int created,
+            float x,
+            float y,
+            float rotation,
+            float direction,
+            int flags,
+            int activity,
+            int activityStarted,
+            StarterCatalog.Model config,
+            boolean gameMaster,
+            KnightCombat.State combat,
+            ProjectileState projectile,
+            SceneEntityState entity,
+            InteractionState interaction,
+            SceneKnightState sceneKnight,
+            ScenePetState pet) {
+        this(
+                id,
+                clientOid,
+                name,
+                color,
+                created,
+                x,
+                y,
+                rotation,
+                direction,
+                flags,
+                activity,
+                activityStarted,
+                config,
+                gameMaster,
+                combat,
+                projectile,
+                entity,
+                interaction,
+                sceneKnight,
+                pet,
+                OccupantBadge.NORMAL);
     }
 
     public ActorState(

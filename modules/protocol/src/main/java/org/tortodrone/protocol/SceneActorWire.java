@@ -112,7 +112,9 @@ final class SceneActorWire extends WireWriter {
                 ? org.tortodrone.core.character.KnightProgress.RECRUIT
                 : actor.sceneKnight().progress();
         type(out, "com.threerings.projectx.data.PlayerObject$Type");
-        out.writeByte(actor.gameMaster() ? 2 : 0);
+        // The stock client derives this from PlayerObject.Qr(); publish the same badge the
+        // session would show for itself, not the account role alone.
+        out.writeByte(actor.badge().code());
         out.writeInt(actor.color());
         out.writeShort(0);
         type(out, "com.threerings.projectx.data.ProjectXCodes$PrestigeRank");

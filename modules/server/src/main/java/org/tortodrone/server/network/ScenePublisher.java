@@ -155,14 +155,15 @@ final class ScenePublisher {
                             frameCombat));
             var delta = encoded.delta();
             // Subscription already announces occupants; the first reliable delta has no baseline.
-            var changedRoles = session.lastSnapshotValue() == null
+            var changedOccupants = session.lastSnapshotValue() == null
                     ? current.actors().stream()
                             .filter(a -> session.occupantRolesValue().containsKey(a.id())
                                     && session.occupantRolesValue().get(a.id()) != a.gameMaster())
                             .toList()
-                    : delta.changedRoles();
-            if (!changedRoles.isEmpty())
-                session.responder().send(() -> session.responder().codec().occupantRoles(scene.oid(), changedRoles));
+                    : delta.changedOccupants();
+            if (!changedOccupants.isEmpty())
+                session.responder()
+                        .send(() -> session.responder().codec().occupantRoles(scene.oid(), changedOccupants));
             var clients = current.clientOids();
             if (!clients.equals(session.occupantClientsValue())) {
                 session.responder()

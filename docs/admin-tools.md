@@ -70,6 +70,12 @@ is already decoded as an ordinal with 66 values
 shield; else the normal badge. Flag `256` is display-only: it also makes the published name a
 `GameMasterName` (which is what the archive build's guild-invite refusal keys on).
 
+The server publishes that same derivation in `ProjectXOccupantInfo.type`
+([OccupantBadge.java](../modules/core/src/main/java/org/tortodrone/core/character/OccupantBadge.java)),
+so clearing `256` with `/toggle gm` swaps the visible badge to OOO (or to normal while stealth is
+on) for every observer, and a non-GM account with the admin token can show the OOO shield. A badge
+change republishes the occupant entry; the account role still governs scene permissions.
+
 Decision implemented: GM accounts publish **`9`** (`ADMIN | SUPPORT`), players publish `0`, and
 the badge is the per-knight flag `256`. The stored value lives in the existing `metadata` table
 under `knight.flags.<worldId>`; an absent row means the role default (`256` for a Game Master,

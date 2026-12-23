@@ -6,6 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Predicate;
 import org.tortodrone.core.character.ClientFlags;
+import org.tortodrone.core.character.OccupantBadge;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.ActorState;
@@ -61,7 +62,8 @@ public final class PlayerFlagEffectsTest {
                 publications::add);
         member.combat(WeaponCatalog.empty(), new WorldProfile(219, 1, 1, 0, 0, 1, List.of()));
         member.playerFlags(
-                ClientFlags.INVINCIBLE | ClientFlags.INVISIBLE | ClientFlags.UNCOLLIDABLE | ClientFlags.FAST);
+                ClientFlags.INVINCIBLE | ClientFlags.INVISIBLE | ClientFlags.UNCOLLIDABLE | ClientFlags.FAST,
+                OccupantBadge.GAME_MASTER);
         member.enter();
         // A loaded client ends the native loading pose with its first input frame.
         int loaded = SceneClock.now();
@@ -85,14 +87,20 @@ public final class PlayerFlagEffectsTest {
                         && (flags & SceneHealth.INVULNERABLE_FLAG) != 0,
                 "invisible, uncollidable, fast and invincible publish their native pawn flags");
         check(!entities.targetablePlayer(actor), "an invisible knight is not a monster target candidate");
+        check(
+                simulation.snapshot().players().getFirst().badge() == OccupantBadge.GAME_MASTER,
+                "the occupant badge follows the game-master flag instead of the account role");
 
         int before = SceneClock.now();
         hit(entities);
         awaitTime(publications, before + 50);
         check(member.health().current() == BASE_HEALTH, "an invincible knight refuses the hit without losing health");
 
-        member.playerFlags(0);
+        member.playerFlags(0, OccupantBadge.OOO);
         awaitTime(publications, before + 100);
+        check(
+                simulation.snapshot().players().getFirst().badge() == OccupantBadge.OOO,
+                "clearing the flag republishes the OOO badge for a staff session");
         check(entities.targetablePlayer(actor), "clearing invisible restores targetability");
         before = SceneClock.now();
         hit(entities);
