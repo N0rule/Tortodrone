@@ -132,8 +132,7 @@ public class PartyCompatibility {
                 || heat.amount != 0
                 || heat.promoAmount != 0
                 || heat.safetyAmount != 0
-                || heat.lockboxPrizes == null
-                || !heat.lockboxPrizes.isEmpty()
+                || heat.lockboxPrizes != null
                 || heat.superPrize
                 || heat.goldWheel
                 || heat.watchEventPull != 0

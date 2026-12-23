@@ -3276,6 +3276,9 @@ actors:
     watch-tag: area:2977:0
     x: 12.5
     y: 90.5
+  # Capture 2026-12-23 scene 398 plays the ambush dialogue once and never during the
+  # Giant fight. The stock Player Enter/Spawn Activate handler is edge-triggered with
+  # no Limit, so the prepared action wraps the authored sequence in limit 1.
   player_enter_spawn_activate_3280_0:
     event: signal-start
     interaction-area: true

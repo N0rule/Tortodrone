@@ -368,7 +368,9 @@ public final class PartyCodec extends WireWriter {
         out.writeFloat(member.heat());
         out.writeFloat(0); // promoAmount
         out.writeFloat(0); // safetyAmount
-        emptyCollection(out); // lockboxPrizes: non-null empty List<SlotPrize>
+        // lockboxPrizes: the stock client's EndOfLevelWindow builds a bonus prize wheel for any
+        // non-null list, and retail sends null (no wheel) on every captured Heat entry.
+        out.writeBoolean(false);
         out.writeBoolean(false); // superPrize
         out.writeBoolean(false); // goldWheel
         out.writeInt(0); // watchEventPull

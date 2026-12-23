@@ -10,5 +10,6 @@ dialogue:
       responses:
       - text: I'll scout ahead then! Be careful, Rhendon.
         close: true
+        action: 0
   initial: part 1a
 id: tutorial_rhendon_meetup
