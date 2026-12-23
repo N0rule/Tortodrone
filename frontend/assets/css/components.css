@@ -782,12 +782,13 @@ td .toolbar .button .ui-icon,
 .heat:not([aria-valuenow='0']) .heat-fill::after {
     opacity: 1;
 }
-/* The client's "heatbar" caption, centred on the track and set on a small chip in the
-   track's own ink, so the fill never runs through the word at high heat. */
+/* The client's "heatbar" caption: anchored to the right end of the track, as the client
+   draws it, on a small chip in the track's own ink so the fill never runs through the
+   word at high heat. */
 .heat-caption {
     position: relative;
     z-index: 1;
-    margin-inline: auto;
+    margin-inline: auto 2px;
     padding: 0 7px;
     font-size: 9px;
     line-height: 1.45;
