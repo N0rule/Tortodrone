@@ -1817,6 +1817,7 @@ td:has(> .time-stamp) {
 }
 .sprite-facts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
     min-width: 0;
@@ -1841,9 +1842,12 @@ td:has(> .time-stamp) {
    pills. The pips keep the client's fixed cyan so they read the same in both themes. */
 .sprite-appetite {
     display: grid;
+    /* A compact block beside the sprite's identity: stretched to the row's end, the
+       five client pips read as one battery bar rather than appetite. */
+    flex: 0 1 350px;
     gap: 7px;
-    margin-top: 14px;
-    padding: 10px 12px 11px;
+    min-width: 0;
+    padding: 9px 12px 10px;
     background: var(--inset);
     border: 1px solid var(--line-data);
     border-radius: var(--radius-control);
@@ -1887,6 +1891,12 @@ td:has(> .time-stamp) {
 .sprite-appetite-pip.filled {
     background: var(--effect-bonus);
     box-shadow: 0 0 5px color-mix(in srgb, var(--effect-bonus) 45%, transparent);
+}
+@media (max-width: 640px) {
+    /* Wrapped onto a line of its own, the panel takes the whole row. */
+    .sprite-appetite {
+        flex: 1 1 100%;
+    }
 }
 /* Harness and perk as pet gear: compact versions of the gear-grid cell, not badges. */
 .sprite-gear {
@@ -2005,11 +2015,11 @@ td:has(> .time-stamp) {
 }
 .sprite-upgrade-pips {
     display: inline-flex;
-    gap: 2px;
+    gap: 5px;
 }
 .sprite-upgrade-pip {
-    width: 5px;
-    height: 5px;
+    width: 9px;
+    height: 9px;
     border-radius: var(--radius-pill);
     background: var(--line-bright);
 }
@@ -2045,7 +2055,8 @@ td:has(> .time-stamp) {
     opacity: 0.55;
 }
 .sprite-ultimate.selected {
-    border-color: var(--gold);
+    border-color: color-mix(in srgb, var(--gold) 55%, var(--line-data));
+    background: color-mix(in srgb, var(--gold) 12%, var(--raised));
     color: var(--text);
 }
 

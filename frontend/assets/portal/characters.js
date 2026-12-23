@@ -377,7 +377,7 @@ function spriteLoadout(detail) {
     const badges = el('div', null, 'badges');
     badges.append(el('span', `Level ${sprite.level}`, 'badge'));
     identity.append(el('span', sprite.name, 'sprite-name'), badges);
-    facts.append(identity);
+    facts.append(identity, appetiteBar(sprite));
 
     const gear = el('div', null, 'sprite-gear');
     gear.append(
@@ -398,7 +398,7 @@ function spriteLoadout(detail) {
     const abilities = el('div', null, 'sprite-abilities');
     for (const [index, skill] of (sprite.skills || []).entries())
         abilities.append(spriteAbility(sprite.config, skill, index));
-    node.append(facts, appetiteBar(sprite), gear, abilities);
+    node.append(facts, gear, abilities);
     return node;
 }
 
