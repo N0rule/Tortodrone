@@ -1,0 +1,17 @@
+# Stock town destinations mapped to content/maps folder names.
+#
+# The unmodified client sends its own destination token through KnightMarshaller 7
+# (see the stock chat commands: /training, /lab, /hoh, /townsquare, ...). The token is a
+# client fact; which deployment map answers it is content. Point a token at any folder
+# name under content/maps to move that destination, or remove it to refuse the travel.
+#
+# Tokens not listed here still open a town whose title ends in the token. "haven" always
+# opens the configured startup-map town.
+destinations:
+  haven_town_square: haven
+  haven_bazaar: bazaar
+  haven_eastside: garrison
+  haven_arcade: arcade
+  training: advanced_training
+  lab: laboratory
+  hoh: hall_of_heroes

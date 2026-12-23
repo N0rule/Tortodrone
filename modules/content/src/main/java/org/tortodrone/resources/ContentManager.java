@@ -162,10 +162,15 @@ public final class ContentManager {
             Path startFolder = startEntry.getValue();
             Integer entry = startEntry.getKey();
             Path shared = maps.getParent().resolve("shared");
+            var destinations = DestinationYaml.load(shared, folders);
             var entryScene = loadMap(startFolder, shared, town, items, monsters, loot);
             if (!entryScene.town()) throw new IOException("Entry scene must be a town");
             return SceneCatalog.lazy(
-                    folders, entry, entryScene, folder -> loadMap(folder, shared, town, items, monsters, loot));
+                    folders,
+                    entry,
+                    entryScene,
+                    folder -> loadMap(folder, shared, town, items, monsters, loot),
+                    destinations);
         } catch (IllegalArgumentException invalid) {
             throw new IOException(maps + ": " + invalid.getMessage(), invalid);
         }

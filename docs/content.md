@@ -22,8 +22,8 @@ content/
   missions/                  per-mission folders (mission.yml, grants.yml, comlink.yml, route.yml)
   systems/                   achievements + reserved post-0.42.0 system folders
   shared/                    trap-cycles.yml, statuses.yml, combat.yml, mechanics.yml,
-                             dialogues.yml, presentation.yml, loot/{groups,boxes}.yml,
-                             missions/, news/news.yml
+                             dialogues.yml, presentation.yml, destinations.yml,
+                             loot/{groups,boxes}.yml, missions/, news/news.yml
   _internal/                 item bindings/arguments, Town defaults, fire graphs, provenance
 plugins/README.md            reservation only (no plugin loader)
 data/                        private runtime state, keys, and logs (never in Git)
@@ -261,6 +261,7 @@ python3 scripts/content/import_mission_routes.py --gates /path/to/live-MissionGa
 
 - **`map.yml`:** native ID, type (`town`/`training`/`level`, unique folder names), readable label (does not rename client localization), `defaultSpawn`, and `instances` (1–16 per template, max 64 templates, 128 total instances).
 - **`portals.yml`:** separates `entrances` (arrival ID, x, y, degrees) from `portals` (trigger alias, destination map, arrival entrance). Destinations must be walkable and clear of triggers; coordinate-only defaults have no native ID and cannot be targeted by portals.
+- **Town destinations:** the unmodified client's town-destination tokens (`training`, `lab`, `hoh`, `haven_town_square`, and the other stock chat commands) map to `content/maps` folder names in `content/shared/destinations.yml`. `haven` always opens the configured `startup-map`; a token left out still opens a town whose title ends in that token.
 - **`actors.yml`:** overrides only (shipped files start as `actors: {}`; placements remain in `native/bindings.json`). Discover placement aliases offline:
   ```sh
   java -cp tortodrone.jar org.tortodrone.resources.ContentManager --actors /deployment advanced_training

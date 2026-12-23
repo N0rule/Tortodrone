@@ -72,17 +72,7 @@ final class DestinationHandler {
                 }
                 if (destination.equals("haven"))
                     map = session.sceneRegistry().catalog().entry();
-                if (map == null) {
-                    int candidate = switch (destination) {
-                        case "training" -> 294;
-                        case "lab" -> 30893;
-                        case "hoh" -> 318;
-                        default -> -1;
-                    };
-                    if (candidate > 0 && session.sceneRegistry().catalog().contains(candidate))
-                        map = session.sceneRegistry().catalog().scene(candidate);
-                    if (map == null) map = session.sceneRegistry().catalog().townByName("%town:m." + destination);
-                }
+                if (map == null) map = session.sceneRegistry().catalog().destination(destination);
                 if (map == null && destination.matches("[a-zA-Z0-9_-]{1,96}"))
                     for (var candidate : session.sceneRegistry().catalog().towns()) {
                         String prefix = "destination." + destination + ".";

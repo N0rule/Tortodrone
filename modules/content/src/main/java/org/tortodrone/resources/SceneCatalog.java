@@ -17,26 +17,48 @@ public final class SceneCatalog implements org.tortodrone.core.world.SceneCatalo
     private final Loader loader;
     private final MapScene entryScene;
     private final int entry;
+    private final Map<String, Integer> destinations;
 
     private SceneCatalog(NavigableMap<Integer, MapScene> scenes, int entry) {
+        this(scenes, entry, Map.of());
+    }
+
+    private SceneCatalog(NavigableMap<Integer, MapScene> scenes, int entry, Map<String, Integer> destinations) {
         this.scenes = Collections.synchronizedNavigableMap(new TreeMap<>(scenes));
         this.paths = null;
         this.loader = null;
         this.entry = entry;
         this.entryScene = scenes.get(entry);
+        this.destinations = Map.copyOf(destinations);
     }
 
-    private SceneCatalog(Map<Integer, Path> paths, int entry, MapScene entryScene, Loader loader) {
+    private SceneCatalog(
+            Map<Integer, Path> paths,
+            int entry,
+            MapScene entryScene,
+            Loader loader,
+            Map<String, Integer> destinations) {
         this.scenes = Collections.synchronizedNavigableMap(new TreeMap<>());
         this.scenes.put(entry, entryScene);
         this.paths = Map.copyOf(paths);
         this.loader = Objects.requireNonNull(loader);
         this.entry = entry;
         this.entryScene = entryScene;
+        this.destinations = Map.copyOf(destinations);
     }
     /** Loads map bodies on first use; ids remain addressable and the entry scene is already open. */
     public static SceneCatalog lazy(Map<Integer, Path> paths, int entry, MapScene entryScene, Loader loader) {
-        return new SceneCatalog(paths, entry, entryScene, loader);
+        return lazy(paths, entry, entryScene, loader, Map.of());
+    }
+
+    /** Lazy catalogue with the deployment's stock town-destination aliases. */
+    public static SceneCatalog lazy(
+            Map<Integer, Path> paths,
+            int entry,
+            MapScene entryScene,
+            Loader loader,
+            Map<String, Integer> destinations) {
+        return new SceneCatalog(paths, entry, entryScene, loader, destinations);
     }
 
     public MapScene scene(int id) throws IOException {
@@ -136,6 +158,18 @@ public final class SceneCatalog implements org.tortodrone.core.world.SceneCatalo
 
     public MapScene townByName(String name) throws IOException {
         for (var map : towns()) if (map.name().equals(name)) return map;
+        return null;
+    }
+
+    /** Resolve a stock town-destination token from content/shared/destinations.yml. */
+    public MapScene destination(String token) throws IOException {
+        Integer id = destinations.get(token);
+        if (id != null) return scene(id);
+        for (var map : towns()) {
+            String name = map.name();
+            int dot = name.lastIndexOf('.');
+            if (dot >= 0 && name.substring(dot + 1).equals(token)) return map;
+        }
         return null;
     }
 
