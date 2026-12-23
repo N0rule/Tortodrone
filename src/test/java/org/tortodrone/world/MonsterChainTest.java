@@ -139,7 +139,10 @@ public final class MonsterChainTest {
                         new FireCatalog.DataValue("Damage$Normal", Map.of("flags", 2, "amount", 20f))));
         killed.damage(damage, 0, 0, 0, start + 1, 219);
         killed.advance(start + 1001, List.of(player));
-        check(killedEvents.isEmpty(), "death cancels both pending chain and attacks");
+        check(
+                killedEvents.equals(List.of("Warning")),
+                "death cancels the pending chain and follow-up; only the land-zero head that already "
+                        + "connected remains: " + killedEvents);
         System.out.println(
                 "PASS: strict native chain rearm, follow-up table/timing, target loss, cooldown, duplicate-fire guards and death cancellation");
     }

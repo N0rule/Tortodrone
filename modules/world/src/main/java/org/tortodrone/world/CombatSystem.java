@@ -299,54 +299,7 @@ final class CombatSystem {
         }
         if (target != null) e.idleAttackDone = false;
         if (e.activity >= 4) {
-            var motion = e.attackMotion.get(slot);
-            if (motion != null
-                    && SceneClock.reached(stamp, e.activityStarted + motion.delay())
-                    && e.fired.add("@impulse")) {
-                if (modifiers.canMove() && (motion.x() != 0 || motion.y() != 0)) {
-                    float c = (float) Math.cos(e.rotation), s = (float) Math.sin(e.rotation);
-                    var impulse = new KnightCombat.Impulse(
-                            e.activityStarted + motion.delay(),
-                            motion.duration(),
-                            motion.x() * c - motion.y() * s,
-                            motion.x() * s + motion.y() * c);
-                    e.impulse = SceneDamage.combine(impulse, e.impulse);
-                    e.impulseAdvanced = e.activityStarted + motion.delay();
-                    scene.advanceImpulse(e, stamp);
-                }
-                e.flags |= 128;
-            }
-            for (String fire : e.spec.text(prefix + "fires", "").split(",")) {
-                if (fire.isBlank() || e.fired.contains(fire)) continue;
-                String fp = prefix + "fire." + fire + ".";
-                int due = e.activityStarted
-                        + Math.round((e.spec.integer(prefix + "land", 0)
-                                        + e.spec.integer(fp + "delay", 0) / e.spec.number(prefix + "fire-speed", 1))
-                                / e.attackSpeed);
-                if (SceneClock.reached(stamp, due)) {
-                    var sceneAction = e.sceneFireActions.get(fp + "scene-action");
-                    if (sceneAction != null)
-                        scene.actions().perform(sceneAction, stamp, "actor:" + e.id, "actor:" + e.id);
-                    else
-                        try {
-                            scene.fireAttack(e.snapshot(), FireCatalog.actionJson(e.spec.text(fp + "action", "")));
-                        } catch (java.io.IOException invalid) {
-                            throw new IllegalStateException("Invalid prepared monster attack", invalid);
-                        }
-                    e.fired.add(fire);
-                }
-            }
-            int chain = e.spec.integer(prefix + "chain-next", -1);
-            if (chain >= 0 && stamp - e.activityStarted > e.spec.integer(prefix + "chain-rearm", Integer.MAX_VALUE)) {
-                beginAttack(e, chain, stamp);
-                return;
-            }
-            if (stamp - e.activityStarted >= Math.round(e.spec.integer(prefix + "clear", 0) / e.attackSpeed))
-                e.activity = 0;
-            // Native AttackConfig.monsterMovement: a monster that walks while attacking keeps
-            // closing instead of standing still for the whole sequence.
-            if (e.activity >= 4 && target != null && e.spec.flag(prefix + "monster-movement", false))
-                pursue(e, stamp, elapsed, target, stopDistance(e, e.spec.number("attack-distance", 0)));
+            advanceAttack(e, stamp, elapsed, target, slot, prefix, false);
             return;
         }
         if (target == null && e.follow != null) {
@@ -389,6 +342,9 @@ final class CombatSystem {
                                                 ? e.targetMode.interval()
                                                 : e.targeting.interval())
                                 / e.attackSpeed);
+                // Native resolves an already-due fire on the tick its attack starts; a
+                // land-zero swing must not wait for the next scene tick to hit.
+                advanceAttack(e, stamp, elapsed, target, slot, prefix, true);
             }
             return;
         }
@@ -397,6 +353,62 @@ final class CombatSystem {
             return;
         if (target == null || e.activity != 0) return;
         pursue(e, stamp, elapsed, target, stop);
+    }
+
+    /** Resolve a running attack activity: its native impulse, fire deadlines, chain and clear.
+     *  Deadlines are compared against the whole scene tick, so a deadline already reached
+     *  resolves now, including on the tick the attack starts. */
+    private void advanceAttack(
+            SceneEntity e, int stamp, float elapsed, ActorState target, int slot, String prefix, boolean justStarted) {
+        var modifiers = e.status.state().modifiers();
+        var motion = e.attackMotion.get(slot);
+        if (motion != null
+                && SceneClock.reached(stamp, e.activityStarted + motion.delay())
+                && e.fired.add("@impulse")) {
+            if (modifiers.canMove() && (motion.x() != 0 || motion.y() != 0)) {
+                float c = (float) Math.cos(e.rotation), s = (float) Math.sin(e.rotation);
+                var impulse = new KnightCombat.Impulse(
+                        e.activityStarted + motion.delay(),
+                        motion.duration(),
+                        motion.x() * c - motion.y() * s,
+                        motion.x() * s + motion.y() * c);
+                e.impulse = SceneDamage.combine(impulse, e.impulse);
+                e.impulseAdvanced = e.activityStarted + motion.delay();
+                scene.advanceImpulse(e, stamp);
+            }
+            e.flags |= 128;
+        }
+        for (String fire : e.spec.text(prefix + "fires", "").split(",")) {
+            if (fire.isBlank() || e.fired.contains(fire)) continue;
+            String fp = prefix + "fire." + fire + ".";
+            int due = e.activityStarted
+                    + Math.round((e.spec.integer(prefix + "land", 0)
+                                    + e.spec.integer(fp + "delay", 0) / e.spec.number(prefix + "fire-speed", 1))
+                            / e.attackSpeed);
+            if (SceneClock.reached(stamp, due)) {
+                var sceneAction = e.sceneFireActions.get(fp + "scene-action");
+                if (sceneAction != null) scene.actions().perform(sceneAction, stamp, "actor:" + e.id, "actor:" + e.id);
+                else
+                    try {
+                        scene.fireAttack(e.snapshot(), FireCatalog.actionJson(e.spec.text(fp + "action", "")));
+                    } catch (java.io.IOException invalid) {
+                        throw new IllegalStateException("Invalid prepared monster attack", invalid);
+                    }
+                e.fired.add(fire);
+            }
+        }
+        int chain = e.spec.integer(prefix + "chain-next", -1);
+        if (chain >= 0 && stamp - e.activityStarted > e.spec.integer(prefix + "chain-rearm", Integer.MAX_VALUE)) {
+            beginAttack(e, chain, stamp);
+            return;
+        }
+        if (stamp - e.activityStarted >= Math.round(e.spec.integer(prefix + "clear", 0) / e.attackSpeed))
+            e.activity = 0;
+        // Native AttackConfig.monsterMovement: a monster that walks while attacking keeps
+        // closing instead of standing still for the whole sequence. The start tick already
+        // spent its movement budget walking up to the target.
+        if (!justStarted && e.activity >= 4 && target != null && e.spec.flag(prefix + "monster-movement", false))
+            pursue(e, stamp, elapsed, target, stopDistance(e, e.spec.number("attack-distance", 0)));
     }
 
     /** Close on the target until the shortest usable reach, re-planning inside the scene's
