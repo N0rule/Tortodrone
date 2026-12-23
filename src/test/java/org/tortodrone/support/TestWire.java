@@ -31,7 +31,9 @@ public final class TestWire {
         auctionWonFeePercent:f rebootTime:l rebootMessage:s disabledAchievements:c
         endSurveyProbability:f disabledMissionPrefixes:c scopeVariables:c loveEnabled:b
         loveUploadsEnabled:b events:c spamwords:o avoidSupportSite:b watchEvent:o havenSafety:i
-        safetyHeatMultiplier:f commendationStars:i
+        safetyHeatMultiplier:f commendationStars:i crucibleProvisionalCount:i
+        crucibleApprovalRating:f crucibleApprovalCount:i cruciblePolishRating:f
+        cruciblePolishCount:i cruciblePolishPlayCount:i
         """;
     private final Map<Integer, String> classes = new HashMap<>();
     private final Map<Integer, String> interns = new HashMap<>();

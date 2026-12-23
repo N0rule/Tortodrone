@@ -281,6 +281,15 @@ public final class BootstrapCodec extends WireWriter {
             out.writeInt(-1); // no haven safety report
             out.writeFloat(1.0f);
             out.writeInt(0); // safety multiplier, commendation stars
+            // Crucible rating policy is server config on the stock shard; we ship no
+            // Coliseum, so every threshold stays at its neutral value. The client streams
+            // these positionally after commendationStars, so they must always be present.
+            out.writeInt(0); // crucible provisional count
+            out.writeFloat(0); // crucible approval rating
+            out.writeInt(0); // crucible approval count
+            out.writeFloat(0); // crucible polish rating
+            out.writeInt(0); // crucible polish count
+            out.writeInt(0); // crucible polish play count
         });
     }
 

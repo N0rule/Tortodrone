@@ -85,7 +85,7 @@ public class PartyCompatibility {
             heat(party, 1002);
             party.heat.f(1001).amount = 17;
             apply(input, party);
-            if (party.F(new com.threerings.util.Name(bob.name())).current != 17)
+            if (party.G(new com.threerings.util.Name(bob.name())).current != 17)
                 throw new AssertionError("Native peer health not updated");
             if (party.heat.f(1001).amount != 17) throw new AssertionError("A health update reset existing native heat");
             apply(input, party);

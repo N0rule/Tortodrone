@@ -443,8 +443,8 @@ public final class TownCompatibility {
                 || !nativeGood.special
                 || !nativeGood.aaL()
                 || nativeGood.good.afV() != 500
-                || nativeGood.aei()
-                || nativeGood.aeh()
+                || nativeGood.aef()
+                || nativeGood.aee()
                 || !field(nativeGood.good, "_originalPrice").equals(400)
                 || !field(nativeGood.good, "_sale").equals(true)
                 || nativeGood.promoHeader != null
@@ -453,28 +453,28 @@ public final class TownCompatibility {
             throw new AssertionError(
                     "Callback boundary differs by " + (bytes.size() - in.available() - callbackEnd) + " bytes");
         var added = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        var nativeActor = (com.threerings.projectx.data.actor.Knight) added.anf()[0];
+        var nativeActor = (com.threerings.projectx.data.actor.Knight) added.anc()[0];
         if (field(nativeActor, "_sprite") == null)
             throw new AssertionError("Native equipped sprite absent from Knight");
         var delta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        nativeActor = (com.threerings.projectx.data.actor.Knight) delta.ang()[0].apply(nativeActor);
+        nativeActor = (com.threerings.projectx.data.actor.Knight) delta.and()[0].apply(nativeActor);
         if (field(nativeActor, "_sprite") != null) throw new AssertionError("Native sprite removal delta failed");
         var petAdded = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        var nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petAdded.anf()[0];
+        var nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petAdded.anc()[0];
         if (!field(nativePet, "_knightId").equals(42)) throw new AssertionError("Pet owner missing");
         var petDelta = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petDelta.ang()[0].apply(nativePet);
+        nativePet = (com.threerings.projectx.dungeon.data.actor.SpriteActor) petDelta.and()[0].apply(nativePet);
         if (!field(nativePet, "_follow").equals(true)
                 || !field(nativePet, "_shieldHealth").equals(40)
                 || ((int[]) field(nativePet, "_nextSkill"))[2] != 300
                 || !field(nativePet, "_shieldPower").equals("0")) throw new AssertionError("Native pet delta differs");
         var dungeonAdd = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        var nativeDungeon = dungeonAdd.anf()[0];
+        var nativeDungeon = dungeonAdd.anc()[0];
         if (!field(nativeDungeon, "_spriteId").equals(companion.id())
                 || !field(nativeDungeon, "_spriteAttack").equals(1))
             throw new AssertionError("Dungeon companion identity missing");
         var dungeonUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
-        nativeDungeon = (com.threerings.tudey.data.actor.Actor) dungeonUpdate.ang()[0].apply(nativeDungeon);
+        nativeDungeon = (com.threerings.tudey.data.actor.Actor) dungeonUpdate.and()[0].apply(nativeDungeon);
         if (!field(nativeDungeon, "_spriteId").equals(companion.id()))
             throw new AssertionError("Dungeon companion delta differs");
         if (bytes.size() - in.available() != beforeAuxiliary)
@@ -486,7 +486,7 @@ public final class TownCompatibility {
                     + (bytes.size() - in.available() - afterAuxiliary) + " bytes");
         var auxUpdate = (com.threerings.tudey.dobj.SceneDeltaEvent) ((EventNotification) in.qt()).yB();
         for (int i = 0; i < 3; i++) {
-            var nativeAux = auxUpdate.ang()[i].apply(auxAdd.anf()[i]);
+            var nativeAux = auxUpdate.and()[i].apply(auxAdd.anc()[i]);
             if (i == 1 && !field(nativeAux, "_endPoint").equals(new com.threerings.math.Vector2f(4, 0)))
                 throw new AssertionError("Laser endpoint differs");
             if (i == 2 && !field(nativeAux, "_followId").equals(42))
