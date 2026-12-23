@@ -67,6 +67,11 @@ public final class ContentFixture {
         Files.writeString(
                 target.resolve("town/catalog.json"),
                 Json.stringify(TownYaml.data(Path.of("content/town"), snapshot.items())));
+        Files.createDirectories(target.resolve("shared"));
+        Files.copy(
+                Path.of("content/shared/destinations.yml"),
+                target.resolve("shared/destinations.yml"),
+                StandardCopyOption.REPLACE_EXISTING);
         var resources = new TreeMap<String, String>();
         resources.put("entry", "maps/catalog.properties");
         resources.put("items", "items/catalog.json");

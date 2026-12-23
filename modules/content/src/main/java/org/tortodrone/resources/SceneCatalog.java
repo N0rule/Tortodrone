@@ -212,12 +212,22 @@ public final class SceneCatalog implements org.tortodrone.core.world.SceneCatalo
     public static SceneCatalog load(Map<Integer, Path> folders, int entry) throws IOException {
         return SceneCatalogLoader.load(folders, entry);
     }
+
+    public static SceneCatalog load(Map<Integer, Path> folders, int entry, Map<String, Integer> destinations)
+            throws IOException {
+        return SceneCatalogLoader.load(folders, entry, destinations);
+    }
     /** Inspect one prepared template before assembling a catalog with a valid town entry. */
     public static MapScene loadTemplate(int id, Path folder) throws IOException {
         return SceneCatalogLoader.loadTemplate(id, folder);
     }
 
     public static SceneCatalog of(NavigableMap<Integer, MapScene> scenes, int entry) throws IOException {
+        return of(scenes, entry, Map.of());
+    }
+
+    public static SceneCatalog of(NavigableMap<Integer, MapScene> scenes, int entry, Map<String, Integer> destinations)
+            throws IOException {
         scenes = new TreeMap<>(scenes);
         if (!scenes.containsKey(entry)) throw new IOException("Entry scene is missing");
         if (!scenes.get(entry).town()) throw new IOException("Entry scene must be a town");
@@ -238,6 +248,6 @@ public final class SceneCatalog implements org.tortodrone.core.world.SceneCatalo
         }
         if (scenes.values().stream().mapToInt(MapScene::instances).sum() > 128)
             throw new IOException("Too many scene instances");
-        return new SceneCatalog(scenes, entry);
+        return new SceneCatalog(scenes, entry, destinations);
     }
 }

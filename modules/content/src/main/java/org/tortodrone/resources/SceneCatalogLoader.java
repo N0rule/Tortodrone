@@ -27,7 +27,11 @@ final class SceneCatalogLoader {
             return org.tortodrone.resources.ContentManager.loadMaps(directory, start, null);
         }
         var settings = properties(directory.resolve("catalog.properties"));
-        return load(folders(directory), number(settings, "entry-scene", 1, Integer.MAX_VALUE));
+        var folders = folders(directory);
+        return load(
+                folders,
+                number(settings, "entry-scene", 1, Integer.MAX_VALUE),
+                DestinationYaml.load(directory.toAbsolutePath().getParent().resolve("shared"), folders));
     }
 
     /** Unified content groups map folders by type; legacy packs keep flat templates. */
@@ -66,6 +70,11 @@ final class SceneCatalogLoader {
 
     static SceneCatalog load(Map<Integer, Path> folders, int entry) throws IOException {
         return SceneCatalog.of(readTemplates(folders), entry);
+    }
+
+    static SceneCatalog load(Map<Integer, Path> folders, int entry, Map<String, Integer> destinations)
+            throws IOException {
+        return SceneCatalog.of(readTemplates(folders), entry, destinations);
     }
     /** Inspect one prepared template before assembling a catalog with a valid town entry. */
     static MapScene loadTemplate(int id, Path folder) throws IOException {
