@@ -39,6 +39,7 @@ public final class ClientArtworkSetupTest {
             failures(root.resolve("failures"));
             classpath(root.resolve("classpath with spaces"));
             progress(root.resolve("progress"));
+            manifestVersion(root.resolve("manifest-version"));
             cancellation();
             options();
             System.out.println(
@@ -254,7 +255,9 @@ public final class ClientArtworkSetupTest {
         Path traversal = Files.createDirectory(root.resolve("unsafe"));
         Files.writeString(
                 traversal.resolve("manifest.json"),
-                "{\"items\":{\"item\":\"../../private.txt\"},\"ui\":{\"icon\":\"../../private.txt\"},\"sprites\":{}}");
+                "{\"version\":"
+                        + ClientArtworkSetup.MANIFEST_VERSION
+                        + ",\"items\":{\"item\":\"../../private.txt\"},\"ui\":{\"icon\":\"../../private.txt\"},\"sprites\":{}}");
         try {
             ClientArtworkSetup.ready(traversal);
             throw new AssertionError("Unsafe path accepted");
@@ -484,6 +487,8 @@ public final class ClientArtworkSetupTest {
         Files.writeString(
                 path.resolve("manifest.json"),
                 Json.stringify(Map.of(
+                        "version",
+                        ClientArtworkSetup.MANIFEST_VERSION,
                         "items",
                         Map.of("Weapon/Test", name),
                         "ui",
@@ -492,6 +497,21 @@ public final class ClientArtworkSetupTest {
                         Map.of(),
                         "symbols",
                         Map.of("brand", name))));
+    }
+
+    private static void manifestVersion(Path root) throws Exception {
+        Path pack = root.resolve("pack");
+        pack(pack, 0xff2288aa);
+        check(ClientArtworkSetup.ready(pack), "a pack from this exporter is ready");
+        Map<?, ?> parsed = (Map<?, ?>) Json.parseCatalog(Files.readString(pack.resolve("manifest.json")));
+        var data = new java.util.TreeMap<String, Object>();
+        parsed.forEach((key, value) -> data.put(String.valueOf(key), value));
+        data.remove("version");
+        Files.writeString(pack.resolve("manifest.json"), Json.stringify(data));
+        check(!ClientArtworkSetup.ready(pack), "a pack without a manifest version is regenerated");
+        data.put("version", ClientArtworkSetup.MANIFEST_VERSION + 1);
+        Files.writeString(pack.resolve("manifest.json"), Json.stringify(data));
+        check(!ClientArtworkSetup.ready(pack), "a pack from a newer exporter is refused");
     }
 
     private static void delete(Path path) throws IOException {

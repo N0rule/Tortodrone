@@ -11,6 +11,8 @@ import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.SlotUpgrades;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.core.town.SpriteRules;
+import org.tortodrone.core.town.TownCatalog;
 import org.tortodrone.core.town.TownState;
 import org.tortodrone.resources.PresentationCatalog;
 import org.tortodrone.server.ServerControl;
@@ -368,6 +370,10 @@ final class PlayerApi {
         }
         var equippedSprite = profile.town().equippedSprite();
         var sprites = new ArrayList<Map<String, Object>>();
+        var rules = accounts.townRules();
+        var harnesses = new HashMap<Long, String>();
+        for (var harness : profile.town().harnesses()) harnesses.put(harness.id(), harness.config());
+        long now = System.currentTimeMillis();
         for (var sprite : profile.town().sprites()) {
             var row = new LinkedHashMap<String, Object>();
             row.put("id", sprite.id());
@@ -379,6 +385,13 @@ final class PlayerApi {
             row.put("heat", sprite.heat());
             row.put("iconTier", spriteTier(sprite.level()));
             row.put("equipped", sprite.id() == equippedSprite);
+            // The base harness is implicit: session and scene resolve an unknown harness
+            // this way, so the card never claims a Sprite runs without one.
+            row.put("harness", harnesses.getOrDefault(sprite.harness(), "Iron Harness"));
+            row.put("perk", perkName(rules, sprite.perk()));
+            row.put("appetite", SpriteRules.appetite(sprite.lastFull(), now));
+            row.put("appetiteReturnsAt", SpriteRules.fedAt(sprite.lastFull(), now));
+            row.put("skills", spriteSkills(rules, sprite));
             sprites.add(row);
         }
         var inventory = profile.items().stream().map(this::itemDetail).toList();
@@ -409,6 +422,61 @@ final class PlayerApi {
     /** Native BattleSprite.ad selects icon1 below 14, icon2 below 49, then icon3. */
     private static int spriteTier(int level) {
         return level < 14 ? 1 : level < 49 ? 2 : 3;
+    }
+
+    /** The selected perk's client label, or an empty label when the Sprite has none. */
+    private String perkName(TownCatalog rules, Integer perk) {
+        if (perk == null || perk < 0 || perk >= rules.perks().size()) return "";
+        return presentation.perk(rules.perks().get(perk).name());
+    }
+
+    /** The Sprite's abilities with the client's own upgrade and ultimate labels. */
+    private List<Map<String, Object>> spriteSkills(TownCatalog rules, TownState.Sprite sprite) {
+        var definition = rules.sprite(sprite.config());
+        var display = presentation.sprites().get(sprite.config());
+        var shown = display instanceof Map<?, ?> map && map.get("skills") instanceof List<?> list ? list : List.of();
+        int count = Math.max(
+                shown.size(),
+                Math.min(3, definition == null ? 0 : definition.skills().size()));
+        var skills = new ArrayList<Map<String, Object>>(count);
+        for (int index = 0; index < count; index++) {
+            var labels = shown.size() > index && shown.get(index) instanceof Map<?, ?> map ? map : Map.of();
+            var row = new LinkedHashMap<String, Object>();
+            row.put("name", label(labels.get("name"), "Skill " + (index + 1)));
+            row.put("unlocked", SpriteRules.unlocked(sprite.level(), index));
+            var upgrades = labels.get("upgrades") instanceof List<?> list ? list : List.of();
+            var powers = new ArrayList<Map<String, Object>>(3);
+            for (int rank = 0; rank < 3; rank++) {
+                var power = new LinkedHashMap<String, Object>();
+                power.put("name", label(upgrades.size() > rank ? upgrades.get(rank) : null, "Upgrade " + (rank + 1)));
+                int at = index * 3 + rank;
+                power.put("rank", sprite.powers().size() > at ? sprite.powers().get(at) : 0);
+                powers.add(power);
+            }
+            row.put("upgrades", powers);
+            var ultimates = labels.get("ultimates") instanceof List<?> list ? list : List.of();
+            var choices = new ArrayList<Map<String, Object>>(2);
+            for (int choice = 0; choice < 2; choice++) {
+                var ultimate = new LinkedHashMap<String, Object>();
+                ultimate.put(
+                        "name",
+                        label(
+                                ultimates.size() > choice ? ultimates.get(choice) : null,
+                                "Ultimate " + (char) ('A' + choice)));
+                ultimate.put("unlocked", SpriteRules.ultimate(sprite.level(), index));
+                int selected =
+                        sprite.ultimates().size() > index ? sprite.ultimates().get(index) : 0;
+                ultimate.put("selected", selected == choice + 1);
+                choices.add(ultimate);
+            }
+            row.put("ultimates", choices);
+            skills.add(row);
+        }
+        return skills;
+    }
+
+    private static String label(Object value, String fallback) {
+        return value == null || value.toString().isBlank() ? fallback : value.toString();
     }
 
     private Map<String, Object> equippedSummary(int slot, WorldProfile.Item item) {

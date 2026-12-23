@@ -608,8 +608,10 @@ public final class WebAdminServiceTest {
                                         == view.sprites().getFirst().state().level() + 1
                                 && Boolean.FALSE.equals(
                                         view.sprites().getFirst().active())
-                                && view.sprites().getFirst().live() == null,
-                        "Sprite inspection exposes exact progression and offline deployment state");
+                                && view.sprites().getFirst().live() == null
+                                && view.sprites().getFirst().hungry()
+                                && view.sprites().getFirst().appetiteReturnsAt() <= System.currentTimeMillis(),
+                        "Sprite inspection exposes exact progression, appetite and offline deployment state");
                 check(
                         view.sprites().getFirst().state().harness() == 0
                                 && view.sprites().getFirst().harness().config().equals("Iron Harness"),

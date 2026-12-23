@@ -55,6 +55,8 @@ final class AdminViews {
             TownCatalog.Sprite definition,
             List<TownCatalog.Perk> perkCatalogue,
             TownState.Harness harness,
+            boolean hungry,
+            long appetiteReturnsAt,
             LiveSprite live,
             Object display,
             Map<String, String> perkNames,
@@ -275,6 +277,7 @@ final class AdminViews {
                 .map(this::item)
                 .toList();
         var rules = accounts.townRules();
+        long now = System.currentTimeMillis();
         var sprites = p.town().sprites().stream()
                 .map(s -> {
                     boolean selected = p.town().equippedSprite() == s.id();
@@ -318,6 +321,8 @@ final class AdminViews {
                             rules.sprite(s.config()),
                             rules.perks(),
                             harness,
+                            SpriteRules.appetite(s.lastFull(), now),
+                            SpriteRules.fedAt(s.lastFull(), now),
                             live,
                             presentation.sprites().getOrDefault(s.config(), Map.of()),
                             rules.perks().stream()

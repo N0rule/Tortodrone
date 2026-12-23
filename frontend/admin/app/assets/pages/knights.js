@@ -17,6 +17,7 @@ import {
 } from '../components/items.js';
 import { inspectItem, grantItem } from '../components/gear-editor.js';
 import { spriteCard } from '../components/sprite-card.js';
+import { spriteLoadout } from '../components/sprite-loadout.js';
 import { emptyState } from '../components/states.js';
 
 const slotNames = new Map([
@@ -382,7 +383,10 @@ export async function mount(ctx) {
     function equipment() {
         const grid = el('div', null, 'equipment-grid'),
             cache = new Map(),
-            spriteSlot = el('div', null, 'equipment-slot sprite-slot');
+            spriteSlot = el('div', null, 'equipment-slot sprite-slot'),
+            // The equipped Sprite card answers "what exactly is deployed", which the
+            // grid cell cannot: appetite, harness, perk and every bought upgrade.
+            spriteHost = el('div', null, 'sprite-loadout-host');
         // The equipped Battle Sprite is part of the Knight's loadout, so it answers the
         // same "what is this Knight wearing" question as the twelve gear slots.
         function updateSpriteSlot() {
@@ -428,6 +432,25 @@ export async function mount(ctx) {
                 info.append(el('span', 'No battle sprite equipped'));
                 spriteSlot.replaceChildren(emptyIcon || el('span'), info);
             }
+        }
+        function updateSpriteCard() {
+            const equipped = view.sprites.find((s) => s.selected);
+            const signature = equipped
+                ? JSON.stringify([
+                      equipped.state.id,
+                      equipped.state.level,
+                      equipped.state.powers,
+                      equipped.state.perk,
+                      equipped.state.heat,
+                      equipped.harness?.id,
+                      equipped.hungry,
+                      equipped.appetiteReturnsAt,
+                      equipped.displayedLevel
+                  ])
+                : 'none';
+            if (spriteHost.dataset.signature === signature) return;
+            spriteHost.dataset.signature = signature;
+            spriteHost.replaceChildren(spriteLoadout(equipped || null));
         }
         function update() {
             const slots = new Map(
@@ -519,6 +542,7 @@ export async function mount(ctx) {
                 return slot;
             });
             updateSpriteSlot();
+            updateSpriteCard();
             desired.push(spriteSlot);
             const wanted = new Set(desired);
             for (const child of [...grid.children]) if (!wanted.has(child)) child.remove();
@@ -527,7 +551,9 @@ export async function mount(ctx) {
             });
         }
         update();
-        return { node: panel('Equipped gear', grid), update };
+        const node = el('div', null, 'stack');
+        node.append(panel('Equipped gear', grid), spriteHost);
+        return { node, update };
     }
     function inventory() {
         const node = el('div', null, 'stack'),

@@ -150,9 +150,15 @@ public final class WebUiAssetsExport {
                 Map.entry("equipment", "ui/status/images/backing_slots.png"),
                 Map.entry("button", "ui/button/up.png"),
                 Map.entry("button-active", "ui/button/up_yellow.png"));
-        // Work units: one item, three icons plus each skill per Sprite, and one job per UI asset.
+        // Work units: one item, three icons plus every ability, upgrade and ultimate per
+        // Sprite, and one job per UI asset.
         total = itemConfigs.size()
-                + spriteConfigs.stream().mapToInt(c -> 3 + c.skills.length).sum()
+                + spriteConfigs.stream()
+                        .mapToInt(c -> 3
+                                + java.util.Arrays.stream(c.skills)
+                                        .mapToInt(s -> 1 + s.powerNames.length + 2)
+                                        .sum())
+                        .sum()
                 + navigation.size()
                 + slots.size()
                 + resources.size()
@@ -184,10 +190,31 @@ public final class WebUiAssetsExport {
         }
         for (var config : spriteConfigs)
             for (int i = 0; i < config.skills.length; i++) {
-                var icon = config.skills[i].name.icon;
-                if (icon != null && !icon.file.isBlank()) sprites.put(config.getName() + ":skill:" + i, write(icon));
-                completed++;
-                progress();
+                var skill = config.skills[i];
+                // The client shows one icon per ability, one per upgrade rank and one per
+                // ultimate. They are small UI art, so a missing file is counted, not fatal.
+                // SimpleEntry, not Map.entry: the client leaves some slots empty and a null
+                // label is a missing icon, not an exporter crash.
+                var units = new ArrayList<Map.Entry<String, BattleSpriteConfig.NamedIcon>>();
+                units.add(new java.util.AbstractMap.SimpleEntry<>(config.getName() + ":skill:" + i, skill.name));
+                for (int p = 0; p < skill.powerNames.length; p++)
+                    units.add(new java.util.AbstractMap.SimpleEntry<>(
+                            config.getName() + ":skill:" + i + ":power:" + p, skill.powerNames[p]));
+                units.add(new java.util.AbstractMap.SimpleEntry<>(
+                        config.getName() + ":skill:" + i + ":ultimate:0", skill.ultimateNameA));
+                units.add(new java.util.AbstractMap.SimpleEntry<>(
+                        config.getName() + ":skill:" + i + ":ultimate:1", skill.ultimateNameB));
+                for (var unit : units) {
+                    var icon = unit.getValue() == null ? null : unit.getValue().icon;
+                    if (icon != null && !icon.file.isBlank())
+                        try {
+                            sprites.put(unit.getKey(), write(icon));
+                        } catch (RuntimeException | IOException unavailable) {
+                            missing++;
+                        }
+                    completed++;
+                    progress();
+                }
             }
         for (var entry : navigation.entrySet()) {
             var icon = new IconConfig.ColorizedImage();
@@ -231,6 +258,7 @@ public final class WebUiAssetsExport {
                     .sum();
         }
         var manifest = new TreeMap<String, Object>();
+        manifest.put("version", org.tortodrone.server.ClientArtworkSetup.MANIFEST_VERSION);
         manifest.put("items", items);
         manifest.put("ui", ui);
         manifest.put("sprites", sprites);

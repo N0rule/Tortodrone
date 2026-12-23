@@ -39,3 +39,41 @@ test('the detail view reuses the console equipment and inventory presentation', 
     assert.ok(script.includes('spriteSlot'), 'the equipped battle sprite joins the equipment grid');
     assert.ok(!script.includes("'inventory-card'"), 'the portal-only card layout is gone');
 });
+
+test('the header leaves the rank plain and the Sprite to its own card', () => {
+    assert.ok(
+        script.includes("`Rank ${detail.rank}-${detail.subrank}`, 'badge'"),
+        'the rank reads as a plain badge, not a gold block'
+    );
+    assert.ok(!script.includes('portal-sprites'), 'the header carries no Sprite chips');
+    assert.ok(!css.includes('.portal-sprite'), 'the removed chips have no styles left');
+});
+
+test('the equipped Sprite card shows appetite, harness, perk and every ability icon', () => {
+    const portal = script.slice(script.indexOf('function spriteAbility'));
+    assert.match(portal, /panel sprite-loadout/, 'the card is its own panel');
+    assert.match(portal, /Appetite ready/, 'a hungry Sprite says it can eat');
+    assert.match(portal, /Appetite in /, 'a full Sprite says when it eats next');
+    assert.match(portal, /Harness: /, 'the equipped harness is named');
+    assert.match(portal, /Perk: /, 'the selected perk is named');
+    assert.match(portal, /`skill:\$\{index\}`/, 'abilities take the client skill icon');
+    assert.match(portal, /`skill:\$\{index\}:power:\$\{rank\}`/, 'upgrade ranks take their icons');
+    assert.match(
+        portal,
+        /`skill:\$\{index\}:ultimate:\$\{choice\}`/,
+        'ultimate choices take their icons'
+    );
+    assert.match(script, /root\.append\(eqPanel, spriteLoadout\(detail\)\)/, 'the card sits below gear');
+
+    const admin = readFileSync(`${root}frontend/admin/app/assets/pages/knights.js`, 'utf8');
+    const component = readFileSync(
+        `${root}frontend/admin/app/assets/components/sprite-loadout.js`,
+        'utf8'
+    );
+    assert.match(admin, /spriteLoadout\(equipped \|\| null\)/, 'the console draws the same card');
+    assert.match(admin, /panel\('Equipped gear', grid\), spriteHost/, 'it sits below the gear grid');
+    for (const className of ['sprite-loadout', 'sprite-ability', 'sprite-power', 'sprite-ultimate'])
+        assert.ok(component.includes(className), `console card keeps ${className}`);
+    assert.match(component, /sprite\.hungry/, 'the console card reads the server appetite verdict');
+    assert.match(component, /skillFacts\(sprite\)/, 'the console card lists every ability');
+});

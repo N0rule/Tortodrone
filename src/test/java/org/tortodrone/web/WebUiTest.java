@@ -949,6 +949,18 @@ public final class WebUiTest {
         db.setCurrency("PlayerOne", knightOne.name(), gameAuth.account().id(), -1, Currency.CROWNS, 5_000);
         db.setCurrency("PlayerOne", knightOne.name(), gameAuth.account().id(), -1, Currency.ENERGY, 500);
         accounts.guilds().form(gameAuth.account().id(), knightOne.id(), 1, "Oracion");
+        // A starter Sprite gives the detail view the abilities, harness and appetite the
+        // card under the gear grid presents.
+        var knightProfile = db.worldProfile(gameAuth.account().id(), knightOne.id(), -1);
+        accounts.progress(
+                "PlayerOne",
+                knightOne.name(),
+                null,
+                null,
+                null,
+                gameAuth.account().id(),
+                knightProfile.worldId(),
+                "Drakon");
         var list = request("GET", "/api/characters", null, playerHeaders);
         var listJson = (Map<?, ?>) Json.parse(list.body);
         var chars = (List<?>) listJson.get("characters");
@@ -968,6 +980,11 @@ public final class WebUiTest {
                         && detail.body.contains("\"sprites\"")
                         && detail.body.contains("\"levels\"")
                         && detail.body.contains("\"progression\"")
+                        && detail.body.contains("\"harness\":\"Iron Harness\"")
+                        && detail.body.contains("\"appetite\":true")
+                        // This fixture has no client presentation pack, so the card keeps
+                        // its empty ability list rather than inventing names.
+                        && detail.body.contains("\"skills\":[]")
                         && !detail.body.contains("accountId"),
                 "read-only character view returns player-appropriate equipment, loadouts and inventory");
         check(

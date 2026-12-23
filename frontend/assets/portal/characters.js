@@ -171,7 +171,7 @@ function knightHeader(detail) {
 
     const badges = el('div', null, 'badges');
     badges.append(
-        el('span', `Rank ${detail.rank}-${detail.subrank}`, 'badge gold'),
+        el('span', `Rank ${detail.rank}-${detail.subrank}`, 'badge'),
         el(
             'span',
             detail.online ? 'Online' : 'Offline',
@@ -180,23 +180,6 @@ function knightHeader(detail) {
         el('span', detail.guild || 'No guild', 'badge')
     );
     identity.append(badges);
-
-    const sprites = Array.isArray(detail.sprites) ? detail.sprites : [];
-    if (sprites.length > 0) {
-        const strip = el('div', null, 'portal-sprites');
-        strip.setAttribute('aria-label', 'Battle sprites');
-        strip.append(el('span', 'Battle Sprites', 'portal-sprites-label'));
-        for (const sprite of sprites) {
-            const chip = el('span', null, 'portal-sprite' + (sprite.equipped ? ' equipped' : ''));
-            chip.title = `${sprite.name} · Level ${sprite.level}${sprite.equipped ? ' · Equipped' : ''}`;
-            chip.append(
-                spriteIcon(sprite.config, sprite.iconTier || 1),
-                el('span', sprite.name)
-            );
-            strip.append(chip);
-        }
-        identity.append(strip);
-    }
 
     const created = el('div', null, 'knight-account');
     created.append(el('span', 'Created'), el('span', formatDate(detail.createdAt)));
@@ -275,6 +258,108 @@ function spriteSlot(sprites) {
     return card;
 }
 
+/** Client art for one ability, upgrade or ultimate; a key the pack lacks yields nothing. */
+function spriteArt(config, key, className) {
+    const node = spriteIcon(config, key);
+    if (!node.firstElementChild) return null;
+    node.classList.add(className);
+    return node;
+}
+
+/** One ability with its icon, bought upgrade ranks and the two ultimate choices. */
+function spriteAbility(config, skill, index) {
+    const card = el('div', null, 'sprite-ability');
+    const head = el('div', null, 'sprite-ability-head');
+    const icon = spriteArt(config, `skill:${index}`, 'sprite-skill-icon');
+    if (icon) head.append(icon);
+    head.append(
+        el('span', skill.name, 'sprite-skill-name'),
+        el('span', skill.unlocked ? 'Unlocked' : 'Locked', skill.unlocked ? 'badge good' : 'badge')
+    );
+
+    const powers = el('div', null, 'sprite-powers');
+    for (const [rank, power] of (skill.upgrades || []).entries()) {
+        const chip = el('span', null, 'sprite-power' + (power.rank > 0 ? ' chosen' : ''));
+        chip.title = `${power.name} · ${power.rank} of 3`;
+        const picture = spriteArt(config, `skill:${index}:power:${rank}`, 'sprite-power-icon');
+        if (picture) chip.append(picture);
+        chip.append(
+            el('span', power.name, 'sprite-power-name'),
+            el('small', `${power.rank}/3`)
+        );
+        powers.append(chip);
+    }
+
+    const ultimates = el('div', null, 'sprite-ultimates');
+    for (const [choice, ultimate] of (skill.ultimates || []).entries()) {
+        const chip = el(
+            'span',
+            null,
+            ['sprite-ultimate', !ultimate.unlocked && 'locked', ultimate.selected && 'selected']
+                .filter(Boolean)
+                .join(' ')
+        );
+        chip.title = `${ultimate.name}${
+            !ultimate.unlocked ? ' · Locked' : ultimate.selected ? ' · Selected' : ''
+        }`;
+        const picture = spriteArt(config, `skill:${index}:ultimate:${choice}`, 'sprite-ultimate-icon');
+        if (picture) chip.append(picture);
+        chip.append(el('span', ultimate.name));
+        ultimates.append(chip);
+    }
+
+    card.append(head, powers, ultimates);
+    return card;
+}
+
+/**
+ * The equipped Battle Sprite under the gear grid: appetite, level and tier, harness,
+ * chosen perk, and each ability with the client's upgrade and ultimate icons.
+ */
+function spriteLoadout(detail) {
+    const node = el('section', null, 'panel sprite-loadout');
+    const heading = el('div', null, 'panel-heading');
+    heading.append(el('h2', 'Battle Sprite'), el('span', 'Equipped', 'muted'));
+    node.append(heading);
+
+    const sprite = (detail.sprites || []).find((row) => row.equipped);
+    if (!sprite) {
+        node.append(el('p', 'No Battle Sprite equipped.', 'muted'));
+        return node;
+    }
+
+    const facts = el('div', null, 'sprite-facts');
+    const figure = spriteArt(sprite.config, sprite.iconTier || 1, 'sprite-figure');
+    if (figure) facts.append(figure);
+    const identity = el('div', null, 'sprite-identity');
+    const badges = el('div', null, 'badges');
+    const appetite = el(
+        'span',
+        sprite.appetite
+            ? 'Appetite ready'
+            : `Appetite in ${Math.max(
+                  1,
+                  Math.ceil((Number(sprite.appetiteReturnsAt) - Date.now()) / 60000)
+              )} min`,
+        sprite.appetite ? 'badge good' : 'badge'
+    );
+    appetite.title = 'A Battle Sprite becomes hungry again twelve minutes after it last ate.';
+    badges.append(
+        el('span', `Level ${sprite.level}`, 'badge'),
+        appetite,
+        el('span', `Harness: ${sprite.harness}`, 'badge'),
+        el('span', `Perk: ${sprite.perk || 'None'}`, 'badge')
+    );
+    identity.append(el('span', sprite.name, 'sprite-name'), badges);
+    facts.append(identity);
+
+    const abilities = el('div', null, 'sprite-abilities');
+    for (const [index, skill] of (sprite.skills || []).entries())
+        abilities.append(spriteAbility(sprite.config, skill, index));
+    node.append(facts, abilities);
+    return node;
+}
+
 /** One inventory cell in the console's item-tile language. */
 function inventoryTile(item) {
     const tile = el('div', null, 'item-tile');
@@ -317,7 +402,7 @@ export function renderCharacterDetail(detail) {
     for (const slot of detail.equipment || []) eqGrid.append(equipmentSlot(slot));
     eqGrid.append(spriteSlot(detail.sprites));
     eqPanel.append(eqGrid);
-    root.append(eqPanel);
+    root.append(eqPanel, spriteLoadout(detail));
 
     // Saved loadouts panel
     const loadoutsPanel = el('section', null, 'panel');

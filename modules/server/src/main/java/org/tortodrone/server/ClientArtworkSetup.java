@@ -11,6 +11,12 @@ import org.tortodrone.core.Json;
 
 /** Pre-listener local artwork preparation. Installed game files are always read-only. */
 public final class ClientArtworkSetup {
+    /**
+     * Artwork manifest contract. Bump it whenever the exporter emits new groups or keys:
+     * an older pack is then regenerated instead of silently serving a partial catalogue.
+     */
+    public static final int MANIFEST_VERSION = 2;
+
     @FunctionalInterface
     interface Prompt {
         String read() throws IOException;
@@ -156,6 +162,7 @@ public final class ClientArtworkSetup {
         if (Files.size(manifest) > 8_388_608) throw new IOException("Artwork manifest is too large");
         if (!(Json.parseCatalog(Files.readString(manifest)) instanceof Map<?, ?> data))
             throw new IOException("Invalid artwork manifest");
+        if (!(data.get("version") instanceof Number version) || version.intValue() != MANIFEST_VERSION) return false;
         var files = new LinkedHashSet<String>();
         for (String group : List.of("items", "sprites", "ui", "symbols")) {
             if (!(data.get(group) instanceof Map<?, ?> entries)) {
