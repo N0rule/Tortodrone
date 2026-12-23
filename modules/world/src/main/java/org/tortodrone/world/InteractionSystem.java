@@ -71,13 +71,25 @@ final class InteractionSystem {
                 .findFirst()
                 .orElse(null);
         if (target == null) return false;
-        e.pickupState = new ScenePickupState(target.clientOid(), scene.lastStamp());
-        float speed = e.spec.number("vacuum-speed", 0);
-        e.destroyed = scene.lastStamp()
-                + (speed <= 0 ? 0 : (int) (Math.hypot(target.x() - e.x, target.y() - e.y) * 1000 / speed));
+        activate(e, target);
         e.claim = 0;
         e.claimTaken = false;
         return true;
+    }
+
+    /** Native activation: the claiming client draws the vacuum flight itself, so the shared
+     *  actor keeps its authored position and stays published until the flight ends. */
+    private void activate(SceneEntity e, ActorState target) {
+        activate(e, target, e.spec.number("vacuum-speed", 0), (float) Math.hypot(target.x() - e.x, target.y() - e.y));
+    }
+
+    private void activate(SceneEntity e, ActorState target, float speed, float distance) {
+        if (speed <= 0 || target.clientOid() <= 0) {
+            e.destroyed = scene.lastStamp();
+            return;
+        }
+        e.pickupState = new ScenePickupState(target.clientOid(), scene.lastStamp());
+        e.destroyed = scene.lastStamp() + (int) (distance * 1000 / speed);
     }
 
     void reconsider(int player) {
@@ -109,10 +121,7 @@ final class InteractionSystem {
         }
         // The claiming client draws the native suction flight from the activation, so the
         // shared actor stays published until that flight finishes; the server never moves it.
-        float speed = e.spec.number("vacuum-speed", 0);
-        float distance = (float) Math.hypot(target.x() - e.x, target.y() - e.y);
-        e.pickupState = new ScenePickupState(target.clientOid(), scene.lastStamp());
-        e.destroyed = scene.lastStamp() + (speed <= 0 ? 0 : (int) (distance * 1000 / speed));
+        activate(e, target);
     }
 
     void cancel(int player) {
@@ -216,7 +225,7 @@ final class InteractionSystem {
                 nearest.key());
     }
 
-    void collect(SceneEntity e, float elapsed, List<ActorState> players) {
+    void collect(SceneEntity e, List<ActorState> players) {
         boolean heal = e.spec.integer("pickup-heal", 0) > 0;
         if (e.spec.text("pickup-item", "").isEmpty() && e.spec.integer("pickup-heat", 0) == 0 && !heal) return;
         // A native per-member award carries its owner: only that member may claim it.
@@ -235,35 +244,27 @@ final class InteractionSystem {
                 e.claim = player.id();
                 return;
             }
-            if (distance <= reach) {
-                // Native hearts heal on contact and stay put while the knight is full.
-                if (heal) {
-                    if (scene.healPlayer(player.id(), e.spec.integer("pickup-heal", 0)))
-                        e.destroyed = scene.lastStamp();
-                    else e.refusedPickups.add(player.id());
-                } else {
-                    e.claim = player.id();
-                    e.suction = false;
+            float speed = e.spec.number("vacuum-speed", 0);
+            // A heart is a native Pickup too: it heals when the vacuum claims it, and a
+            // full-health knight leaves it in place. Without a vacuum it needs contact.
+            if (heal) {
+                if (distance > reach && speed <= 0) return;
+                if (!scene.healPlayer(player.id(), e.spec.integer("pickup-heal", 0))) {
+                    e.refusedPickups.add(player.id());
+                    return;
                 }
+                activate(e, player, speed, distance);
+                return;
+            }
+            if (distance <= reach) {
+                e.claim = player.id();
+                e.suction = false;
                 return;
             }
             // Native PickupLogic activates a shared pickup anywhere inside its vacuum
             // expansion. The claiming client animates the flight from the activation, so
             // the server claims it in place instead of stepping its position.
-            float speed = e.spec.number("vacuum-speed", 0);
             if (speed <= 0) return;
-            if (heal) {
-                // A heart heals only on contact, so it keeps the server-authoritative walk in;
-                // shared item rewards are the pickups the claiming client draws itself.
-                float step = Math.min(distance, speed * elapsed);
-                float x = e.x + dx * step / distance, y = e.y + dy * step / distance;
-                if (scene.terrain().walkableSegment(e.x, e.y, x, y)) {
-                    e.x = x;
-                    e.y = y;
-                    scene.moved(e);
-                }
-                return;
-            }
             e.claim = player.id();
             e.suction = true;
             return;

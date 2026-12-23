@@ -165,8 +165,7 @@ final class SceneTick {
             }
             // PickupLogic's minimum activation time lets the spawn visual complete
             // before a knight standing on the pad can collect its replacement.
-            if (e.kind.equals("Pickup") && e.claim == 0 && stamp - e.created >= 1000)
-                scene.collectPickup(e, elapsed, players);
+            if (e.kind.equals("Pickup") && e.claim == 0 && stamp - e.created >= 1000) scene.collectPickup(e, players);
             if (e.kind.equals("Monster")) {
                 scene.tickStatus(e, stamp, elapsed);
                 if (e.program != null) scene.scriptedProgram(e, stamp, elapsed);

@@ -1018,8 +1018,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
         elevatorSystem.advance(e, stamp, players);
     }
 
-    void collectPickup(SceneEntity e, float elapsed, List<ActorState> players) {
-        interactions.collect(e, elapsed, players);
+    void collectPickup(SceneEntity e, List<ActorState> players) {
+        interactions.collect(e, players);
     }
 
     void tickStatus(SceneEntity e, int stamp, float elapsed) {

@@ -69,7 +69,7 @@ public final class ScenePickupVacuumTest {
                 world.actors().stream().noneMatch(a -> a.id() == coin),
                 "the shared actor is removed once the native flight finishes");
 
-        // A heart heals on contact, so it keeps the server-authoritative walk in.
+        // Official hearts are the same native Pickup: the vacuum claims and activates them too.
         var heartFields = new HashMap<>(Map.of(
                 "native-type",
                 "com.threerings.projectx.dungeon.data.actor.Pickup",
@@ -92,14 +92,43 @@ public final class ScenePickupVacuumTest {
                         List.of(new SceneContent.Entry("heart", 1, 0, 0, new SceneContent.Spec(heartFields))),
                         Map.of()),
                 SceneWeaponsTest.openTerrain());
+        hearts.playerHeal((id, amount) -> id == 220 && amount == 40);
         int heartBorn = hearts.actors().getFirst().created();
         int heart = hearts.actors().getFirst().id();
         var healer = new ActorState(
                 220, 1002, "Bob", 0, heartBorn, 0, 0, 0, 0, 0, new StarterCatalog.Model("Player", Map.of()));
-        hearts.advance(heartBorn + 1000, List.of(healer));
-        hearts.advance(heartBorn + 1100, List.of(healer));
-        check(hearts.actor(heart).x() < 1, "a heal pickup still walks toward contact on the server");
+        int healedAt = heartBorn + 1000;
+        hearts.advance(healedAt, List.of(healer));
+        var healed = hearts.actors().stream()
+                .filter(a -> a.id() == heart)
+                .findFirst()
+                .orElseThrow();
+        check(healed.x() == 1, "the server never steps a vacuumed heart");
+        check(
+                healed.entity().pickup().equals(new ScenePickupState(1002, healedAt)),
+                "the healed heart carries the native activation: "
+                        + healed.entity().pickup());
+        check(
+                healed.entity().destroyed() == healedAt + 125,
+                "the heart survives the authored flight: " + healed.entity().destroyed());
+        hearts.advance(healedAt + 125 + 100, List.of(healer));
+        check(
+                hearts.actors().stream().noneMatch(a -> a.id() == heart),
+                "a healed heart is removed once its flight finishes");
+
+        // A full-health knight leaves the heart where it is; it is not consumed or moved.
+        var full = new SceneEntities(
+                new SceneContent(
+                        List.of(new SceneContent.Entry("heart", 1, 0, 0, new SceneContent.Spec(heartFields))),
+                        Map.of()),
+                SceneWeaponsTest.openTerrain());
+        int fullBorn = full.actors().getFirst().created();
+        int fullHeart = full.actors().getFirst().id();
+        full.advance(fullBorn + 1000, List.of(healer));
+        check(
+                full.actor(fullHeart) != null && full.actor(fullHeart).x() == 1,
+                "a heart stays in place while the knight is at full health");
         System.out.println(
-                "PASS: native vacuum claim in place, client activation after commit and removal at the authored flight end");
+                "PASS: native vacuum claim in place, client activation after commit and removal at the authored flight end, hearts included");
     }
 }
