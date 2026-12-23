@@ -22,6 +22,7 @@ public final class SceneWeaponsTest {
         banStickDamageIsAuthored();
         reportedWeaponRegressions();
         chargeTargetDamage();
+        bulletsPinTheMuzzleFloor();
         var map = SceneCatalog.load(org.tortodrone.support.ContentFixture.path("maps"))
                 .entry();
         var model = new StarterCatalog.Model("Fixture", Map.of());
@@ -88,6 +89,7 @@ public final class SceneWeaponsTest {
         var gun = attack("Gun", bullet);
         var grenade = attack("Bomb", bomb);
         var weapons = new SceneWeapons(map.collision());
+        weapons.floorZ((x, y) -> 0f);
         weapons.catalog(new FireCatalog(List.of(gun, grenade), Map.of()));
         var owner = new ActorState(
                 10, 1001, "Fixture", 257, 100, map.spawnX(), map.spawnY(), 0, 0, 0, KnightCombat.NORMAL, 100, model);
@@ -101,8 +103,8 @@ public final class SceneWeaponsTest {
                 first.projectile().faction() == 10 && first.clientOid() == 1001,
                 "faction and controller derive from owned knight");
         check(
-                first.projectile().z() == ProjectileState.UNSPECIFIED_Z,
-                "bullet resolves floor Z in the client instead of adding authored height twice");
+                first.projectile().z() == 0f,
+                "bullet pins the muzzle floor instead of letting the client re-read it every frame");
         weapons.advance(251, List.of(owner));
         check(weapons.actors().getFirst().x() > first.x(), "projectile advances once on scene clock");
         weapons.advance(351, List.of(owner));
@@ -781,6 +783,45 @@ public final class SceneWeaponsTest {
         check(weapons.actors().size() == 1, "scaled native refractory deadline remains strict");
         weapons.advance(321, List.of(owner));
         check(weapons.actors().size() == 2, "repeat fire follows the equipment-scaled animation rate");
+    }
+
+    /**
+     * A knight firing on a raised tile publishes that tile's floor z. With the native
+     * sentinel the client's predicted bullet re-reads the floor every frame, so the shot
+     * drops as it crosses a slope or stair edge; a pinned z keeps the flight straight.
+     *
+     * <p>Scene 337's floor tile at (6,0) authors elevation 12, which the client draws at
+     * 12 * 0.5 = 6 world units (see {@link ThrownLiftFloorTest}).
+     */
+    private static void bulletsPinTheMuzzleFloor() throws Exception {
+        var map = SceneCatalog.load(org.tortodrone.support.ContentFixture.path("maps"))
+                .scene(337);
+        check(map.staticCollision().floorElevation(6, 0) == 12, "scene 337 keeps its raised floor tile");
+        var entities = new SceneEntities(
+                new SceneContent(
+                        List.of(),
+                        map.content().scales(),
+                        Map.of(),
+                        map.content().stats(),
+                        Map.of(),
+                        Map.of(),
+                        map.content().statuses()),
+                map.collision(),
+                map.staticCollision());
+        var model = new StarterCatalog.Model("Fixture", Map.of());
+        var bullet = new FireCatalog.ActorSpec("BULLET", model, 200, 2, .1f, 0, 0, 0, 1, null);
+        var weapons = new SceneWeapons(map.collision());
+        weapons.staticCollision(map.staticCollision());
+        weapons.floorZ(entities::floorZ);
+        weapons.catalog(new FireCatalog(List.of(attack("Gun", bullet)), Map.of()));
+        var owner = new ActorState(10, 1001, "Fixture", 257, 100, 6.5f, .5f, 0, 0, 0, KnightCombat.NORMAL, 100, model);
+        weapons.attack(10, new KnightCombat.AttackStart("Gun", KnightCombat.NORMAL, 100, 0, 500));
+        weapons.advance(101, List.of(owner));
+        check(weapons.actors().size() == 1, "one native gun bullet on the raised tile");
+        var shot = weapons.actors().getFirst();
+        check(
+                Math.abs(shot.projectile().z() - 6f) < 1e-4f,
+                "a bullet pins the raised floor's z: " + shot.projectile().z());
     }
 
     private static FireCatalog.AttackFire attack(String weapon, FireCatalog.ActorSpec actor) {

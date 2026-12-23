@@ -6,6 +6,7 @@ import org.tortodrone.core.world.CollisionMap;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.GearStats;
 import org.tortodrone.core.world.KnightCombat;
+import org.tortodrone.core.world.ProjectileState;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneCollision;
 import org.tortodrone.core.world.SceneDamage;
@@ -145,6 +146,18 @@ public final class SceneWeapons {
     private final CollisionMap terrain;
     private SceneCollision staticCollision = SceneCollision.empty();
     private java.util.Set<Integer> disabledSources = java.util.Set.of();
+
+    /** World floor elevation under a point; the owning scene supplies it from its native
+     *  tile pack. Until a scene wires it, a projectile keeps the client's floor resolution. */
+    public interface FloorZ {
+        float z(float x, float y);
+    }
+
+    private FloorZ floorZ;
+
+    public void floorZ(FloorZ value) {
+        floorZ = Objects.requireNonNull(value);
+    }
 
     public void staticCollision(SceneCollision value) {
         staticCollision = Objects.requireNonNull(value);
@@ -640,6 +653,11 @@ public final class SceneWeapons {
                 shot.x = px;
                 shot.y = py;
             }
+            // Native bullets pin their z at the muzzle. An unspecified z makes the
+            // client's prediction re-read the floor every frame, so the shot drops
+            // as it crosses a slope or stair edge.
+            if (spec.nativeType().equals("BULLET"))
+                shot.z = floorZ == null ? ProjectileState.UNSPECIFIED_Z : floorZ.z(shot.x, shot.y);
             result = true;
         }
         return result;

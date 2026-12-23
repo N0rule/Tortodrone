@@ -65,6 +65,9 @@ final class SceneShots {
         final IdentityHashMap<FireCatalog.Action, Set<Integer>> hits = new IdentityHashMap<>();
         final int[] timers;
         float x, y, relativeX, relativeY;
+        /** Native bullet z: the floor elevation at the muzzle, or the floor-resolution sentinel. */
+        float z = ProjectileState.UNSPECIFIED_Z;
+
         Object contactShape;
         int advanced, followId;
         int destroyed = Integer.MAX_VALUE, collided;
@@ -124,7 +127,7 @@ final class SceneShots {
                     destroyed,
                     originX,
                     originY,
-                    ProjectileState.UNSPECIFIED_Z,
+                    z,
                     spec.speed(),
                     spec.maxStep(),
                     source.ownerId,

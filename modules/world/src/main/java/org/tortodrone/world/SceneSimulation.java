@@ -200,6 +200,7 @@ public final class SceneSimulation {
         entities.soloRewards(instance.tutorial() != null);
         weapons = new SceneWeapons(instance.map().collision());
         weapons.staticCollision(instance.map().staticCollision());
+        weapons.floorZ(entities::floorZ);
         weapons.targets(entities);
         var gearTags = GearStats.damageTags(instance.map().content().stats());
         weapons.damageModifiers((owner, attack) -> {
