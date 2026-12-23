@@ -1980,12 +1980,14 @@ td:has(> .time-stamp) {
     color: var(--text);
     overflow-wrap: anywhere;
 }
-/* The Battle Sprite tab's appetite scale rides the level line, as in the client: the
-   drumstick glyph leads the five pills, and the verdict follows them. The pips keep the
-   client's fixed cyan in both themes. */
-.sprite-level {
+/* The Battle Sprite tab's name row carries the level, and the appetite scale sits on the
+   line below it, as in the client: the drumstick glyph leads the five pills and the verdict
+   follows them. The pips keep the client's fixed cyan in both themes. */
+.sprite-name-row {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 8px;
 }
 .sprite-appetite {
     display: flex;

@@ -372,9 +372,9 @@ function spriteLoadout(detail) {
     const figure = spriteArt(sprite.config, sprite.iconTier || 1, 'sprite-figure');
     if (figure) facts.append(figure);
     const identity = el('div', null, 'sprite-identity');
-    const badges = el('div', null, 'badges sprite-level');
-    badges.append(el('span', `Level ${sprite.level}`, 'badge'), appetiteBar(sprite));
-    identity.append(el('span', sprite.name, 'sprite-name'), badges);
+    const title = el('div', null, 'sprite-name-row');
+    title.append(el('span', sprite.name, 'sprite-name'), el('span', `Level ${sprite.level}`, 'badge'));
+    identity.append(title, appetiteBar(sprite));
     facts.append(identity);
 
     const gear = el('div', null, 'sprite-gear');
