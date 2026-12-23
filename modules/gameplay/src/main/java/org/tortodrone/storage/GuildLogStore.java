@@ -38,7 +38,7 @@ final class GuildLogStore {
             where.append(" AND type IN (" + typesForCategory(category) + ")");
         }
         if (knightName != null && !knightName.isBlank()) {
-            where.append(" AND knight_name=? COLLATE NOCASE");
+            where.append(" AND knight_name ILIKE ?");
             args.add(knightName);
         }
         int total;

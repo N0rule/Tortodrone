@@ -15,8 +15,8 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.town.TownCatalog;
 
-/** Real predecessor layout, deployment exclusion, atomic rename and persisted cooldown. */
-public final class RenameMigrationTest {
+/** Deployment exclusion, atomic knight rename and persisted cooldown. */
+public final class KnightRenameTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-rename-");
         try {
@@ -40,8 +40,10 @@ public final class RenameMigrationTest {
                     "failed renames preserve tickets, state revision and clock");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
-                            "CREATE TRIGGER reject_rename BEFORE DELETE ON inventory_items BEGIN SELECT RAISE(ABORT,'fixture'); END");
+                    s.execute("CREATE FUNCTION reject_rename() RETURNS trigger LANGUAGE plpgsql"
+                            + " AS $$ BEGIN RAISE EXCEPTION 'fixture'; END $$");
+                    s.execute("CREATE TRIGGER reject_rename BEFORE DELETE ON inventory_items"
+                            + " FOR EACH ROW EXECUTE FUNCTION reject_rename()");
                 }
                 return null;
             });
@@ -52,7 +54,8 @@ public final class RenameMigrationTest {
                     "ticket failure rolls back name, clock and revisions");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_rename");
+                    s.execute("DROP TRIGGER reject_rename ON inventory_items");
+                    s.execute("DROP FUNCTION reject_rename()");
                 }
                 return null;
             });
@@ -117,7 +120,7 @@ public final class RenameMigrationTest {
                     "losing duplicate retains ticket and unused clock");
             reopened.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("PRAGMA user_version=999");
+                    s.execute("UPDATE schema_migrations SET version=999");
                 }
                 return null;
             });
@@ -142,7 +145,7 @@ public final class RenameMigrationTest {
     private static int version(Database db) throws IOException {
         return db.read(c -> {
             try (var s = c.createStatement();
-                    var r = s.executeQuery("PRAGMA user_version")) {
+                    var r = s.executeQuery("SELECT version FROM schema_migrations")) {
                 r.next();
                 return r.getInt(1);
             }

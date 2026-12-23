@@ -60,7 +60,8 @@ public final class SceneRewardTest {
                     "stale auth and competing ownership cannot change the paid inventory");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER refuse_reward BEFORE INSERT ON inventory_items WHEN NEW.config='Material/Beast Scale' BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
                 }
                 return null;
@@ -71,7 +72,7 @@ public final class SceneRewardTest {
                     "failed reward rolls back inventory and revision without burning the receipt");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER refuse_reward");
+                    org.tortodrone.support.TestTriggers.drop(c, "refuse_reward");
                 }
                 return null;
             });

@@ -41,7 +41,8 @@ final class InventoryExpiry {
 
     static boolean due(Connection c, long now) throws SQLException {
         try (var s = c.prepareStatement(
-                "SELECT 1 FROM metadata m JOIN inventory_items i ON m.key=?||i.item_id WHERE m.key>=? AND m.key<? AND m.value<=? LIMIT 1")) {
+                "SELECT 1 FROM metadata m JOIN inventory_items i ON m.key=?||i.item_id WHERE m.key>=? AND m.key<? AND ("
+                        + MetaSql.longValue("m.value") + ")<=? LIMIT 1")) {
             s.setString(1, PREFIX);
             s.setString(2, PREFIX);
             s.setString(3, "item.expires/");
@@ -51,12 +52,13 @@ final class InventoryExpiry {
             }
         }
     }
-    /** Caller owns BEGIN IMMEDIATE. Each affected world publishes exactly one new revision. */
+    /** Caller owns the database transaction. Each affected world publishes exactly one new revision. */
     static void prune(Connection c, long now) throws SQLException {
         var worlds = new HashSet<Integer>();
         var ids = new ArrayList<Long>();
         try (var s = c.prepareStatement(
-                "SELECT i.world_id,i.item_id FROM inventory_items i JOIN metadata m ON m.key=?||i.item_id WHERE m.key>='item.expires.' AND m.key<'item.expires/' AND m.value<=?")) {
+                "SELECT i.world_id,i.item_id FROM inventory_items i JOIN metadata m ON m.key=?||i.item_id WHERE m.key>='item.expires.' AND m.key<'item.expires/' AND ("
+                        + MetaSql.longValue("m.value") + ")<=?")) {
             s.setString(1, PREFIX);
             s.setLong(2, now);
             try (var r = s.executeQuery()) {
@@ -86,7 +88,8 @@ final class InventoryExpiry {
     static void reconcile(Connection c, int world, long now) throws SQLException {
         int weapons = 0, trinkets = 0;
         try (var s = c.prepareStatement(
-                "SELECT i.config FROM inventory_items i JOIN metadata m ON m.key='item.expires.'||i.item_id WHERE i.world_id=? AND m.value>?")) {
+                "SELECT i.config FROM inventory_items i JOIN metadata m ON m.key='item.expires.'||i.item_id WHERE i.world_id=? AND ("
+                        + MetaSql.longValue("m.value") + ")>?")) {
             s.setInt(1, world);
             s.setLong(2, now);
             try (var r = s.executeQuery()) {
@@ -100,7 +103,8 @@ final class InventoryExpiry {
             }
         }
         try (var s = c.prepareStatement(
-                "DELETE FROM metadata WHERE key IN (SELECT 'item.weapon-slot.'||item_id FROM inventory_items WHERE world_id=?) AND value>=?")) {
+                "DELETE FROM metadata WHERE key IN (SELECT 'item.weapon-slot.'||item_id FROM inventory_items WHERE world_id=?) AND ("
+                        + MetaSql.longValue("value") + ")>=?")) {
             s.setInt(1, world);
             s.setInt(2, 8 + Math.min(2, weapons));
             s.executeUpdate();

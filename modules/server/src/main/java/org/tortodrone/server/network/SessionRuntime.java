@@ -392,7 +392,7 @@ final class SessionRuntime {
                 session.refreshFriends(
                         null,
                         characters.services().friends().snapshot(),
-                        SessionDirectory.friendPresence(characters.worldStorageFile()));
+                        SessionDirectory.friendPresence(characters.worldStorageId()));
             session.refreshParty();
             session.receiverChanged(receivers);
             session.sessionLog()

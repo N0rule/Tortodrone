@@ -46,6 +46,29 @@ final class AdministrationRepository {
         return profile;
     }
 
+    /**
+     * Load the target while holding its row lock, so concurrent read-modify-write edits of the
+     * same knight linearize instead of overwriting each other.
+     */
+    private static WorldProfile lockedProfile(
+            Connection c, String username, String knightName, int expectedAccount, int expectedWorld)
+            throws SQLException, IOException {
+        var target = target(c, username, knightName);
+        if (expectedAccount >= 0 && target.account() != expectedAccount)
+            throw new IOException("Account changed; refresh");
+        try (var s = c.prepareStatement(
+                "SELECT world_id FROM world_characters WHERE account_id=? AND knight_id=? FOR UPDATE")) {
+            s.setInt(1, target.account());
+            s.setInt(2, target.knight());
+            try (var rows = s.executeQuery()) {
+                if (!rows.next()) throw new IOException("Knight changed; refresh");
+            }
+        }
+        var profile = WorldProfiles.load(c, target.account(), target.knight(), -1);
+        if (expectedWorld >= 0 && profile.worldId() != expectedWorld) throw new IOException("Knight changed; refresh");
+        return profile;
+    }
+
     WorldProfile inspectKnight(String username, String knightName) throws IOException {
         return database.read(c -> {
             c.setAutoCommit(false);
@@ -94,7 +117,7 @@ final class AdministrationRepository {
             long expectedRevision)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knightName, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knightName, expectedAccount, expectedWorld);
             if (expectedRevision >= 0 && profile.revision() != expectedRevision)
                 throw new IOException("Knight changed; refresh before editing");
             var old = profile.progress();
@@ -175,7 +198,7 @@ final class AdministrationRepository {
             throw new IOException(
                     absolute ? "Balance must be between 0 and 2147483647" : "Amount must be between 1 and 2147483647");
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knightName, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knightName, expectedAccount, expectedWorld);
             if (expectedRevision >= 0 && profile.revision() != expectedRevision)
                 throw new IOException("Balance changed; refresh before editing");
             long previous = currency == Currency.CROWNS ? profile.crowns() : profile.energy();
@@ -233,7 +256,7 @@ final class AdministrationRepository {
             throws IOException {
         if (quantity < 0 || quantity > 9999) throw new IOException("Quantity must be between 0 and 9999");
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knightName, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knightName, expectedAccount, expectedWorld);
             if (expectedRevision >= 0 && profile.revision() != expectedRevision)
                 throw new IOException("Inventory changed; refresh before editing");
             var item = profile.items().stream()
@@ -299,7 +322,7 @@ final class AdministrationRepository {
         if (slot != null && !org.tortodrone.core.character.SlotUpgrades.unlocked(profile, slot))
             throw new IOException("Activate a slot upgrade first");
         try (var st = c.prepareStatement(
-                "DELETE FROM metadata WHERE key IN (SELECT 'item.weapon-slot.'||item_id FROM inventory_items WHERE world_id=?) AND (key=? OR value=?)")) {
+                "DELETE FROM metadata WHERE key IN (SELECT 'item.weapon-slot.'||item_id FROM inventory_items WHERE world_id=?) AND (key=? OR value=CAST(? AS text))")) {
             st.setInt(1, profile.worldId());
             st.setString(2, "item.weapon-slot." + itemId);
             if (slot == null) st.setNull(3, Types.INTEGER);
@@ -309,7 +332,7 @@ final class AdministrationRepository {
         // Slot 14 is metadata-backed because the schema-17 equipped_slot CHECK predates
         // the client's PvP shield slot. Moving the item elsewhere clears its old value.
         if (slot == null || slot != 14)
-            try (var st = c.prepareStatement("DELETE FROM metadata WHERE key=? AND value=?")) {
+            try (var st = c.prepareStatement("DELETE FROM metadata WHERE key=? AND value=CAST(? AS text)")) {
                 st.setString(1, "item.pvp-shield." + profile.worldId());
                 st.setLong(2, itemId);
                 st.executeUpdate();
@@ -335,7 +358,7 @@ final class AdministrationRepository {
             }
         }
         if (slot == null || slot != 12)
-            try (var st = c.prepareStatement("DELETE FROM metadata WHERE key=? AND value=?")) {
+            try (var st = c.prepareStatement("DELETE FROM metadata WHERE key=? AND value=CAST(? AS text)")) {
                 st.setString(1, "item.dungeon." + profile.worldId());
                 st.setLong(2, itemId);
                 st.executeUpdate();
@@ -398,7 +421,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knight, account, world);
+            var profile = lockedProfile(c, username, knight, account, world);
             if (profile.revision() != revision) throw new IOException("Inventory changed; refresh before editing");
             long owned = itemId;
             if (!grant.isEmpty()) {
@@ -436,7 +459,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knight, expectedAccount, expectedWorld);
             if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
             new SpriteStore(catalog, rules).webEdit(c, profile, spriteId, level, powers, ultimates, perk, harness);
             TownLedger.touch(c, profile.worldId());
@@ -463,7 +486,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knight, expectedAccount, expectedWorld);
             if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
             new SpriteStore(catalog, rules).webEquip(c, profile, spriteId);
             TownLedger.touch(c, profile.worldId());
@@ -487,7 +510,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knight, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knight, expectedAccount, expectedWorld);
             if (profile.revision() != expectedRevision) throw new IOException("Sprite changed; refresh before editing");
             long id = new SpriteStore(catalog, rules).webCreate(c, profile, config);
             TownLedger.touch(c, profile.worldId());
@@ -641,10 +664,10 @@ final class AdministrationRepository {
                         s.setInt(2, profile.worldId());
                         s.setString(3, entry.slot().persistedName());
                         s.setString(4, entry.config());
-                        s.setBoolean(5, entry.bindOnEquip());
+                        s.setInt(5, entry.bindOnEquip() ? 1 : 0);
                         s.setInt(6, entry.stackable() ? quantity : 1);
-                        s.setBoolean(7, entry.permanent());
-                        s.setBoolean(8, locked || entry.locked() || entry.permanent());
+                        s.setInt(7, entry.permanent() ? 1 : 0);
+                        s.setInt(8, locked || entry.locked() || entry.permanent() ? 1 : 0);
                         s.setInt(9, modifiers.level());
                         s.setFloat(10, modifiers.heat());
                         s.setString(11, org.tortodrone.core.Json.stringify(modifiers.variants()));
@@ -685,7 +708,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knightName, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knightName, expectedAccount, expectedWorld);
             if (profile.revision() != expectedRevision)
                 throw new IOException("Inventory changed; refresh before editing");
             var item = profile.items().stream()
@@ -709,7 +732,7 @@ final class AdministrationRepository {
         });
     }
 
-    /** Web/local administration; expected identity and revision are checked inside BEGIN IMMEDIATE. */
+    /** Web/local administration; expected identity and revision are checked inside one transaction. */
     WorldProfile itemAccessory(
             String username,
             String knightName,
@@ -721,7 +744,7 @@ final class AdministrationRepository {
             org.tortodrone.core.town.TownCatalog rules)
             throws IOException {
         return database.write(c -> {
-            var profile = administrativeProfile(c, username, knightName, expectedAccount, expectedWorld);
+            var profile = lockedProfile(c, username, knightName, expectedAccount, expectedWorld);
             if (profile.revision() != expectedRevision)
                 throw new IOException("Inventory changed; refresh before editing");
             var item = profile.items().stream()

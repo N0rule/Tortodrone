@@ -1,7 +1,6 @@
 package org.tortodrone.server.network;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.tortodrone.character.*;
@@ -11,13 +10,12 @@ import org.tortodrone.protocol.SessionCodec;
 
 /** Deployment-local trade ownership. No callback acquires a world or account lock. */
 final class PlayerTrades {
-    private static final Map<Path, PlayerTrades> DEPLOYMENTS = new HashMap<>();
+    private static final Map<String, PlayerTrades> DEPLOYMENTS = new HashMap<>();
     // Player objects use even IDs >=1002; trade objects use odd IDs >=1001.
     private static final AtomicInteger NEXT_OID = new AtomicInteger(1001);
 
     static synchronized PlayerTrades forStore(CharacterStore store) {
-        return DEPLOYMENTS.computeIfAbsent(
-                store.worldStorageFile().toAbsolutePath().normalize(), p -> new PlayerTrades());
+        return DEPLOYMENTS.computeIfAbsent(store.worldStorageId(), key -> new PlayerTrades());
     }
 
     static final class Member {

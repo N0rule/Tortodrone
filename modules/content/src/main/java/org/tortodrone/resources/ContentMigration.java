@@ -7,7 +7,7 @@ import java.util.*;
 import org.tortodrone.core.ContentFiles;
 import org.tortodrone.core.config.ServerSettings;
 
-/** Reviewable migration candidate only. Never changes source content, config, keys or SQLite. */
+/** Reviewable migration candidate only. Never changes source content, config, keys or the database. */
 public final class ContentMigration {
     private ContentMigration() {}
 

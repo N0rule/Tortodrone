@@ -49,7 +49,8 @@ public final class CharacterStoreTest {
             var failedDb = new Database(blocked, false);
             failedDb.write(c -> {
                 try (var statement = c.createStatement()) {
-                    statement.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER refuse_save BEFORE INSERT ON knights BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -62,7 +63,7 @@ public final class CharacterStoreTest {
             TestWire.check(failure.roster().isEmpty() && failedDb.roster(1).isEmpty(), "failed write not published");
             failedDb.write(c -> {
                 try (var statement = c.createStatement()) {
-                    statement.execute("DROP TRIGGER refuse_save");
+                    org.tortodrone.support.TestTriggers.drop(c, "refuse_save");
                 }
                 return null;
             });

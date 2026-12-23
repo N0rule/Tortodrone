@@ -21,7 +21,7 @@ import org.tortodrone.resources.SceneCatalog;
 import org.tortodrone.storage.Database;
 import org.tortodrone.world.*;
 
-/** Production session/dialogue/SQLite acceptance from explicit post-floor checkpoints.
+/** Production session/dialogue/storage acceptance from explicit post-floor checkpoints.
  * Camp 218 uses synthetic geometry; this does not exercise either mission floor. */
 public final class OpeningComlinkSessionTest {
     private static final Map<String, Short> RECEIVERS = Map.of(SceneRegistry.ZONE_RECEIVER, (short) 0);
@@ -158,8 +158,10 @@ public final class OpeningComlinkSessionTest {
                     String receipt = "world." + checkpoint.worldId() + ".mission." + mission.id();
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("CREATE TRIGGER fail_comlink BEFORE INSERT ON metadata WHEN NEW.key='" + receipt
-                                    + "' BEGIN SELECT RAISE(ABORT,'injected terminal failure'); END");
+                            org.tortodrone.support.TestTriggers.create(
+                                    c,
+                                    "CREATE TRIGGER fail_comlink BEFORE INSERT ON metadata WHEN NEW.key='" + receipt
+                                            + "' BEGIN SELECT RAISE(ABORT,'injected terminal failure'); END");
                         }
                         return null;
                     });
@@ -170,7 +172,7 @@ public final class OpeningComlinkSessionTest {
                             "failed transaction preserves the final panel and rolls back every reward/progression write");
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("DROP TRIGGER fail_comlink");
+                            org.tortodrone.support.TestTriggers.drop(c, "fail_comlink");
                         }
                         return null;
                     });

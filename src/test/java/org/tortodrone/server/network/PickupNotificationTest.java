@@ -83,7 +83,7 @@ public final class PickupNotificationTest {
                                 .findFirst()
                                 .orElseThrow()
                                 .id();
-                        output.close(); // Inventory publication will throw, after the SQLite reward has committed.
+                        output.close(); // Inventory publication will throw, after the reward has committed.
                         var collect = WorldSession.class.getDeclaredMethod("collectPickups");
                         collect.setAccessible(true);
                         collect.invoke(session);

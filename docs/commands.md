@@ -269,7 +269,7 @@ Entered in the running server terminal with an optional leading `/` (`ac` aliase
 | --- | --- | --- |
 | `help [command] [action]` | Show all commands or help for one command. | `help account create` |
 | `status` | Show version, uptime, sessions, resources, memory, outbound counters, and scene cadence. | `status` |
-| `backup [directory \| file.db]` | Write a consistent SQLite snapshot while running. | `backup` |
+| `backup [directory \| file.dump]` | Write a consistent `pg_dump` snapshot of the deployment schema while running. | `backup` |
 | `players` | List active TCP sessions, verified identities, and locations. | `players` |
 | `session <session-id>` | Inspect an active connection. | `session 1` |
 | `inspect <knight-name>` | Inspect persistent identity, balances, and inventory count. | `inspect Jane` |

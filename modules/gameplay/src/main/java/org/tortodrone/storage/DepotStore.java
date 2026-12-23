@@ -6,7 +6,7 @@ import java.util.*;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.town.TownCatalog;
 
-/** SQLite is the sole catalog authority. Quotes and purchases use the same effective-offer resolver. */
+/** PostgreSQL is the sole catalog authority. Quotes and purchases use the same effective-offer resolver. */
 public final class DepotStore {
     public record Offer(
             int id,
@@ -255,7 +255,7 @@ public final class DepotStore {
                 s.setInt(5, p.energy());
                 if (p.referencePrice() == null) s.setNull(6, Types.INTEGER);
                 else s.setInt(6, p.referencePrice());
-                s.setBoolean(7, p.featured());
+                s.setInt(7, p.featured() ? 1 : 0);
                 s.executeUpdate();
             }
             DepotSchema.advance(c, expectedRevision);

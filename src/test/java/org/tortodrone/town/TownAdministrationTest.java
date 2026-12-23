@@ -95,7 +95,8 @@ public final class TownAdministrationTest {
                         "existing gear can be edited without replacing its identity");
                 db.write(c -> {
                     try (var s = c.createStatement()) {
-                        s.execute(
+                        org.tortodrone.support.TestTriggers.create(
+                                c,
                                 "CREATE TRIGGER reject_admin BEFORE INSERT ON account_events BEGIN SELECT RAISE(ABORT,'fixture'); END");
                     }
                     return null;
@@ -107,7 +108,7 @@ public final class TownAdministrationTest {
                         "audit failure rolls back all modifier fields and revision");
                 db.write(c -> {
                     try (var s = c.createStatement()) {
-                        s.execute("DROP TRIGGER reject_admin");
+                        org.tortodrone.support.TestTriggers.drop(c, "reject_admin");
                     }
                     return null;
                 });
@@ -161,7 +162,7 @@ public final class TownAdministrationTest {
                         new DepotStore(new Database(root, false), items, rules)
                                 .snapshot()
                                 .equals(repriced),
-                        "depot edits survive reopening the same SQLite database");
+                        "depot edits survive reopening the same PostgreSQL schema");
             }
             System.out.println(
                     "PASS: admin gear grants/edits, UV validation, ownership/stale revision/audit rollback, depot prices/limits/quotes and persistence");

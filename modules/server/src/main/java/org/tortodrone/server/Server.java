@@ -19,6 +19,7 @@ import org.tortodrone.core.config.ServerSettings;
 import org.tortodrone.server.network.SecureHandshake;
 import org.tortodrone.server.network.SessionLog;
 import org.tortodrone.server.security.HandshakeKeys;
+import org.tortodrone.storage.StorageConfig;
 
 /** Standalone server entry point, independent of the game installation and launcher. */
 public final class Server {
@@ -75,7 +76,18 @@ public final class Server {
                             directory, options.client(), options.skipClientAssets(), log::info, log::warn);
                 ServerControl control = new ServerControl(version(), dataDirectory);
                 var content = org.tortodrone.resources.ContentManager.load(directory, settings);
-                try (var adminAccounts = new AccountStore(dataDirectory, true, content.items(), content.town())) {
+                var storage = settings.storage();
+                try (var adminAccounts = new AccountStore(
+                        dataDirectory,
+                        true,
+                        content.items(),
+                        content.town(),
+                        new StorageConfig(
+                                storage.url(),
+                                storage.username(),
+                                storage.password(),
+                                storage.schema(),
+                                storage.connections()))) {
                     WebFrontend frontend = null;
                     try (var console = new ServerConsole(
                             adminAccounts,
@@ -238,19 +250,14 @@ public final class Server {
                         log.debug("Slow database operation; operation=" + operation + "; duration-ms=" + millis);
                 });
                 accounts.watchSessions();
-                accounts.watchStorage(
-                        64L * 1024 * 1024,
-                        bytes -> log.warn(
-                                "SQLite WAL is large; bytes=" + bytes + "; a maintenance checkpoint is pending"),
-                        log::warn);
-                log.info("Database: SQLite WAL; schema=" + org.tortodrone.storage.Database.SCHEMA_VERSION
-                        + "; application=" + Integer.toHexString(org.tortodrone.storage.Database.APPLICATION_ID));
+                log.info("Database: " + accounts.database().describe() + "; schema="
+                        + org.tortodrone.storage.Database.SCHEMA_VERSION);
                 log.info("Loaded " + scenes.catalog().sceneCount() + " maps, "
                         + catalog.entries().size() + " items, "
                         + accounts.list().size() + " accounts");
                 listener.bind(new InetSocketAddress(address, settings.port()));
                 log.debug("Public key: " + keys.resolve("public.txt"));
-                log.debug("Account database: " + accounts.databaseFile());
+                log.debug("Account database: " + accounts.database().describe());
                 control.resources(scenes, catalog.entries().size());
                 accept(
                         listener,
@@ -296,7 +303,7 @@ public final class Server {
                     } catch (IOException ignored) {
                     }
                     clients.close();
-                    // Stop scene lanes after sessions stop, then checkpoint and close storage before the
+                    // Stop scene lanes after sessions stop, then close storage before the
                     // logger. AccountStore.close is idempotent, so the normal path's close later is a no-op.
                     org.tortodrone.world.SceneScheduler.shared().close();
                     accounts.close();

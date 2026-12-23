@@ -40,7 +40,8 @@ public final class ReturnLocationTest {
             refuse(() -> store.lastTownScene(knight.id(), auth, Integer.MAX_VALUE));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_return BEFORE UPDATE ON metadata WHEN NEW.key GLOB 'world.*.last-town-scene' BEGIN SELECT RAISE(ABORT,'injected rollback'); END");
                 }
                 return null;
@@ -49,7 +50,7 @@ public final class ReturnLocationTest {
             check(store.lastTownScene(knight.id(), auth) == 100, "failed write rolls back return destination");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_return");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_return");
                 }
                 return null;
             });
@@ -81,7 +82,7 @@ public final class ReturnLocationTest {
                     db.read(c -> {
                                 try (var s = c.createStatement();
                                         var r = s.executeQuery(
-                                                "SELECT count(*) FROM metadata WHERE key GLOB 'world.*.last-town-scene'")) {
+                                                "SELECT count(*) FROM metadata WHERE key LIKE 'world.%.last-town-scene'")) {
                                     r.next();
                                     return r.getInt(1);
                                 }

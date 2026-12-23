@@ -43,7 +43,7 @@ public interface WebFrontend extends AutoCloseable {
                 throws IOException;
 
         /** Local-console identity access, available even when the WebUI listener is disabled. */
-        WebIdentities identities(Path data) throws IOException;
+        WebIdentities identities(org.tortodrone.storage.Database database) throws IOException;
     }
 
     /** Load the single registered frontend; a missing provider is a broken build, not a
@@ -62,8 +62,8 @@ public interface WebFrontend extends AutoCloseable {
     }
 
     /** Local-console identity access through the same single provider. */
-    static WebIdentities identities(Path data) throws IOException {
-        return factory().identities(data);
+    static WebIdentities identities(org.tortodrone.storage.Database database) throws IOException {
+        return factory().identities(database);
     }
 
     private static Factory factory() throws IOException {

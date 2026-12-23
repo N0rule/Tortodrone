@@ -17,7 +17,7 @@ import org.tortodrone.loot.BoxFixture;
 import org.tortodrone.resources.*;
 import org.tortodrone.resources.BoxCatalog;
 
-/** Atomicity, identity, concurrent intent and persisted native inventory on disposable SQLite. */
+/** Atomicity, identity, concurrent intent and persisted native inventory on disposable PostgreSQL. */
 public final class BoxOpeningTest {
     private static final String SILVER = "Ticket/Keys/Silver Key",
             SLIME = "Ticket/Keys/Slime Key",
@@ -78,7 +78,7 @@ public final class BoxOpeningTest {
                                     ItemCatalog.Entry::config, nativeItems::referenceId)));
             BoxFixture.write(home.resolve("content"));
             boxes = BoxCatalog.load(home.resolve("content"), items);
-            db = new Database(home.resolve("data"), true);
+            db = new Database(home.resolve("data"), false);
             var admin = player();
             admin.grant(PRIZE, 1);
             var allBefore = admin.profile();
@@ -197,7 +197,7 @@ public final class BoxOpeningTest {
                                 .equals(after),
                         "reconnect reloads all rewards");
                 check(
-                        new Database(home.resolve("data"), true)
+                        new Database(home.resolve("data"), false)
                                 .worldProfile(prize.account, 1, 1)
                                 .equals(after),
                         "database reopen preserves all rewards");
@@ -220,7 +220,8 @@ public final class BoxOpeningTest {
                     events = scalar("SELECT count(*) FROM item_events");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_box_reward BEFORE INSERT ON inventory_items WHEN NEW.config='Rarity/Spark of Life' BEGIN SELECT RAISE(ABORT,'injected grant failure'); END");
                 }
                 return null;
@@ -234,7 +235,7 @@ public final class BoxOpeningTest {
                             && scalar("SELECT count(*) FROM item_events") == events,
                     "rollback preserves identity allocation and item audit events");
             db.write(c -> {
-                c.createStatement().execute("DROP TRIGGER reject_box_reward");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_box_reward");
                 return null;
             });
             var racing = player();

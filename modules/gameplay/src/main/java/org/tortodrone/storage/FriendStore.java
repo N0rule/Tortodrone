@@ -94,8 +94,13 @@ public final class FriendStore {
     private static Map<Integer, List<Peer>> lists(Connection c) throws SQLException, IOException {
         var result = new HashMap<Integer, List<Peer>>();
         try (var s = c.createStatement();
-                var r = s.executeQuery(
-                        "SELECT m.key,m.value,k.name,k.color,COALESCE(seen.value,k.created_at) FROM metadata m JOIN world_characters w ON w.world_id=m.value JOIN knights k ON k.account_id=w.account_id AND k.id=w.knight_id LEFT JOIN metadata seen ON seen.key='social.seen.'||w.world_id WHERE m.key LIKE 'social.friend.%' ORDER BY k.name_key")) {
+                var r = s.executeQuery("SELECT m.key,m.value,k.name,k.color,COALESCE("
+                        + MetaSql.longValue("seen.value")
+                        + ",k.created_at) FROM metadata m"
+                        + " JOIN world_characters w ON w.world_id::text=m.value"
+                        + " JOIN knights k ON k.account_id=w.account_id AND k.id=w.knight_id"
+                        + " LEFT JOIN metadata seen ON seen.key='social.seen.'||w.world_id"
+                        + " WHERE m.key LIKE 'social.friend.%' ORDER BY k.name_key")) {
             while (r.next()) {
                 String key = r.getString(1);
                 int dot = key.lastIndexOf('.'), world;
@@ -126,7 +131,7 @@ public final class FriendStore {
             capacity(c, world);
             capacity(c, peer);
             try (var s = c.prepareStatement(
-                    "SELECT 1 FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE m.world_id=? AND r.value=? AND m.claimed=0")) {
+                    "SELECT 1 FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE m.world_id=? AND r.value=CAST(? AS text) AND m.claimed=0")) {
                 s.setInt(1, peer);
                 s.setInt(2, world);
                 try (var r = s.executeQuery()) {
@@ -134,7 +139,7 @@ public final class FriendStore {
                 }
             }
             try (var s = c.prepareStatement(
-                    "SELECT (SELECT count(*) FROM town_mail WHERE world_id=?),(SELECT count(*) FROM metadata r JOIN town_mail m ON r.key='social.request.'||m.id WHERE r.value=? AND m.claimed=0)")) {
+                    "SELECT (SELECT count(*) FROM town_mail WHERE world_id=?),(SELECT count(*) FROM metadata r JOIN town_mail m ON r.key='social.request.'||m.id WHERE r.value=CAST(? AS text) AND m.claimed=0)")) {
                 s.setInt(1, peer);
                 s.setInt(2, world);
                 try (var r = s.executeQuery()) {
@@ -177,7 +182,7 @@ public final class FriendStore {
     }
 
     private static boolean linked(Connection c, int world, int peer) throws SQLException {
-        try (var s = c.prepareStatement("SELECT 1 FROM metadata WHERE key=? AND value=?")) {
+        try (var s = c.prepareStatement("SELECT 1 FROM metadata WHERE key=? AND value=CAST(? AS text)")) {
             s.setString(1, prefix(world) + peer);
             s.setInt(2, peer);
             try (var r = s.executeQuery()) {
@@ -215,7 +220,7 @@ public final class FriendStore {
         }
         // Claim both crossed requests together, so old mail cannot recreate a removed friendship.
         try (var s = c.prepareStatement(
-                "UPDATE town_mail SET claimed=1 WHERE id IN(SELECT m.id FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE m.id<>? AND ((m.world_id=? AND r.value=?) OR (m.world_id=? AND r.value=?)))")) {
+                "UPDATE town_mail SET claimed=1 WHERE id IN(SELECT m.id FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE m.id<>? AND ((m.world_id=? AND r.value=CAST(? AS text)) OR (m.world_id=? AND r.value=CAST(? AS text))))")) {
             s.setLong(1, mail.id());
             s.setInt(2, world);
             s.setInt(3, peer);
@@ -236,15 +241,15 @@ public final class FriendStore {
     static void clean(Connection c) throws SQLException {
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "UPDATE world_characters SET state_revision=state_revision+1 WHERE world_id IN(SELECT m.world_id FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE r.value NOT IN(SELECT world_id FROM world_characters))");
+                    "UPDATE world_characters SET state_revision=state_revision+1 WHERE world_id IN(SELECT m.world_id FROM town_mail m JOIN metadata r ON r.key='social.request.'||m.id WHERE r.value NOT IN(SELECT world_id::text FROM world_characters))");
             s.executeUpdate(
-                    "DELETE FROM town_mail WHERE id IN(SELECT CAST(substr(key,16) AS INTEGER) FROM metadata WHERE key LIKE 'social.request.%' AND value NOT IN(SELECT world_id FROM world_characters))");
+                    "DELETE FROM town_mail WHERE id::text IN(SELECT substr(key,16) FROM metadata WHERE key LIKE 'social.request.%' AND value NOT IN(SELECT world_id::text FROM world_characters))");
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key LIKE 'social.request.%' AND CAST(substr(key,16) AS INTEGER) NOT IN(SELECT id FROM town_mail)");
+                    "DELETE FROM metadata WHERE key LIKE 'social.request.%' AND substr(key,16) NOT IN(SELECT id::text FROM town_mail)");
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key LIKE 'social.friend.%' AND (value NOT IN(SELECT world_id FROM world_characters) OR CAST(substr(key,15,instr(substr(key,15),'.')-1) AS INTEGER) NOT IN(SELECT world_id FROM world_characters))");
+                    "DELETE FROM metadata WHERE key LIKE 'social.friend.%' AND (value NOT IN(SELECT world_id::text FROM world_characters) OR split_part(substr(key,15),'.',1) NOT IN(SELECT world_id::text FROM world_characters))");
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key LIKE 'social.seen.%' AND CAST(substr(key,13) AS INTEGER) NOT IN(SELECT world_id FROM world_characters)");
+                    "DELETE FROM metadata WHERE key LIKE 'social.seen.%' AND substr(key,13) NOT IN(SELECT world_id::text FROM world_characters)");
         }
     }
 

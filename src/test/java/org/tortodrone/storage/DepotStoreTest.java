@@ -133,7 +133,8 @@ public final class DepotStoreTest {
             refused(() -> town.depot(account, 1, 999, base.id(), 7, current));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_depot_grant BEFORE INSERT ON inventory_items BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -142,7 +143,7 @@ public final class DepotStoreTest {
             check(before.equals(db.worldProfile(account, 1, 1)), "grant failure rolls back debit and ledger");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_depot_grant");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_depot_grant");
                 }
                 return null;
             });

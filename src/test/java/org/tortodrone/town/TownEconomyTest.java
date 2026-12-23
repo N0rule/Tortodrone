@@ -204,7 +204,7 @@ public final class TownEconomyTest {
                     "replayed harness installation cannot duplicate a harness");
             town.sprite(a, 1, 1, 5, List.of(sprite, harness), false);
             check(
-                    new Database(home, true)
+                    new Database(home, false)
                                     .worldProfile(a, 1, 1)
                                     .town()
                                     .sprites()
@@ -244,7 +244,7 @@ public final class TownEconomyTest {
                             .anyMatch(i -> i.config().equals("Weapon/Sword/Calibur")),
                     "buyout delivers owned attachment exactly once");
             check(
-                    new Database(home, true)
+                    new Database(home, false)
                             .worldProfile(a, 1, 1)
                             .town()
                             .sprites()

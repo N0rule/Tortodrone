@@ -13,7 +13,7 @@ final class GiftStore {
     static void initialize(Connection c) throws SQLException {
         try (var s = c.createStatement()) {
             s.execute(
-                    "CREATE TABLE town_gifts(item_id INTEGER PRIMARY KEY REFERENCES inventory_items(item_id) ON DELETE CASCADE,record TEXT NOT NULL) STRICT");
+                    "CREATE TABLE town_gifts(item_id INTEGER PRIMARY KEY REFERENCES inventory_items(item_id) ON DELETE CASCADE,record TEXT NOT NULL)");
         }
     }
 

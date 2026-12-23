@@ -5,7 +5,7 @@ import java.sql.*;
 import java.util.*;
 import org.tortodrone.core.character.KnightObjective;
 
-/** Bounded objective identities/configuration in existing SQLite metadata, within caller transaction. */
+/** Bounded objective identities/configuration in PostgreSQL metadata, within caller transaction. */
 final class KnightObjectives {
     private static String prefix(int world) {
         return "world." + world + ".objective.";
@@ -94,9 +94,9 @@ final class KnightObjectives {
     static void clean(Connection c) throws SQLException {
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key GLOB 'world.*.objective.*' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.objective.%')");
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.objective.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.objective.%')");
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key GLOB 'world.*.next-objective' AND key NOT IN(SELECT 'world.'||world_id||'.next-objective' FROM world_characters)");
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.next-objective' AND key NOT IN(SELECT 'world.'||world_id||'.next-objective' FROM world_characters)");
         }
     }
 }

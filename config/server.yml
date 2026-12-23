@@ -15,6 +15,17 @@ startup-map: haven
 # Shown once in chat after a knight enters the world. Set to "" to disable.
 welcome-message: Welcome to Tortodrone!
 
+# --- Storage ---
+# PostgreSQL holds accounts, knights, inventories, economy and WebUI identity state.
+# Create the database first (the role must be able to create its private schema):
+#   createdb -O tortodrone tortodrone
+# Change this password for any deployment reachable beyond the local machine.
+storage-url: jdbc:postgresql://127.0.0.1:5432/tortodrone
+storage-username: tortodrone
+storage-password: tortodrone
+storage-schema: tortodrone
+storage-connections: 8
+
 # --- Logging ---
 log-mode: normal
 log-max-mib: 10

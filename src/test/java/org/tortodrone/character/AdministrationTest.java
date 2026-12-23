@@ -13,7 +13,7 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.storage.Database;
 
-/** Independent stores race through SQLite, with exact audit/revision/rollback acceptance. */
+/** Independent stores race through PostgreSQL, with exact audit/revision/rollback acceptance. */
 public final class AdministrationTest {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("tortodrone-administration-");
@@ -68,7 +68,7 @@ public final class AdministrationTest {
                 set.get();
                 grant.get();
                 int balance = accounts.inspectKnight("Jane").crowns();
-                check(balance == 500 || balance == 510, "set/grant linearize through shared SQLite write transaction");
+                check(balance == 500 || balance == 510, "set/grant linearize through shared database transaction");
                 List<Callable<Void>> jobs = new ArrayList<>();
                 for (int n = 0; n < 20; n++)
                     jobs.add(() -> {
@@ -84,7 +84,8 @@ public final class AdministrationTest {
             }
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_currency BEFORE INSERT ON currency_events BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -94,7 +95,7 @@ public final class AdministrationTest {
             check(accounts.inspectKnight("Jane").equals(before), "audit rejection rolls back balance/revision");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_currency");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_currency");
                 }
                 return null;
             });

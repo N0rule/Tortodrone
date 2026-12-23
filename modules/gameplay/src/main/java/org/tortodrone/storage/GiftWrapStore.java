@@ -116,7 +116,7 @@ final class GiftWrapStore {
                 st.setInt(1, item.heat());
                 st.setString(2, item.accessory());
                 st.setString(3, Json.stringify(item.additionalAccessories()));
-                st.setBoolean(4, item.bindOnEquip());
+                st.setInt(4, item.bindOnEquip() ? 1 : 0);
                 st.setInt(5, p.worldId());
                 st.setLong(6, id);
                 st.executeUpdate();

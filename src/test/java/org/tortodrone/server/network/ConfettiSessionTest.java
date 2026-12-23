@@ -74,9 +74,9 @@ public final class ConfettiSessionTest {
                     db.worldProfile(account, knight.id(), 1).equals(initial),
                     "auth, revision and foreign ownership failures preserve inventory");
             db.write(c -> {
-                c.createStatement()
-                        .execute(
-                                "CREATE TRIGGER reject_confetti BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'injected commit failure'); END");
+                org.tortodrone.support.TestTriggers.create(
+                        c,
+                        "CREATE TRIGGER reject_confetti BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'injected commit failure'); END");
                 return null;
             });
             refused(() -> store.confetti(account, knight.id(), 1, initial.revision(), id));
@@ -84,7 +84,7 @@ public final class ConfettiSessionTest {
                     db.worldProfile(account, knight.id(), 1).equals(initial),
                     "late failure rolls back stack consumption and revision");
             db.write(c -> {
-                c.createStatement().execute("DROP TRIGGER reject_confetti");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_confetti");
                 return null;
             });
             var scenes = org.tortodrone.world.SceneRegistry.create(content);

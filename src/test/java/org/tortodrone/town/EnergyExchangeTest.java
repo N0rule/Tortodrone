@@ -15,7 +15,7 @@ import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.town.ExchangeState;
 import org.tortodrone.storage.*;
 
-/** Escrow conservation, matching, rollback and ownership over a disposable SQLite order book. */
+/** Escrow conservation, matching, rollback and ownership over a disposable PostgreSQL order book. */
 public final class EnergyExchangeTest {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("tortodrone-energy-");
@@ -81,8 +81,10 @@ public final class EnergyExchangeTest {
             int carolWorld = carol.worldId();
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_energy BEFORE INSERT ON currency_events WHEN NEW.world_id="
-                            + carolWorld + " BEGIN SELECT RAISE(ABORT,'fixture'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_energy BEFORE INSERT ON currency_events WHEN NEW.world_id="
+                                    + carolWorld + " BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
             });
@@ -94,7 +96,7 @@ public final class EnergyExchangeTest {
                     "counterparty failure rolls back debit, delivery, order remainder and market revision");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_energy");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_energy");
                 }
                 return null;
             });

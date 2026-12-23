@@ -180,14 +180,16 @@ final class ServerConsole implements AutoCloseable {
             }
         }
         if (command.equals("backup") && words.length <= 2) {
-            if (accounts.databaseFile() == null) throw new IOException("Backups require persistent SQLite storage");
-            java.nio.file.Path data = accounts.databaseFile().getParent();
+            if (accounts.database() == null) throw new IOException("Backups require persistent storage");
+            java.nio.file.Path data = control != null
+                    ? control.dataDirectory()
+                    : java.nio.file.Path.of("data").toAbsolutePath().normalize();
             java.nio.file.Path requested =
                     words.length == 2 ? java.nio.file.Path.of(words[1]) : data.resolve("backups");
-            boolean file = requested.getFileName().toString().endsWith(".db");
+            boolean file = requested.getFileName().toString().endsWith(".dump");
             if (!file) java.nio.file.Files.createDirectories(requested);
             java.nio.file.Path target =
-                    file ? requested : requested.resolve("tortodrone-" + System.currentTimeMillis() + ".db");
+                    file ? requested : requested.resolve("tortodrone-" + System.currentTimeMillis() + ".dump");
             java.nio.file.Path written = accounts.backup(target);
             log.info("Database backup written: " + written + " (" + java.nio.file.Files.size(written)
                     + " bytes); the server keeps running.");
@@ -348,13 +350,8 @@ final class ServerConsole implements AutoCloseable {
         boolean revoke = words.length == 3 && words[1].equals("revoke");
         if (!list && !user && !password && !revoke) throw new IOException(ConsoleHelp.usage(words));
         if (webIdentities == null) {
-            var data = control != null
-                    ? control.dataDirectory()
-                    : accounts.databaseFile() == null
-                            ? null
-                            : accounts.databaseFile().getParent();
-            if (data == null) throw new IOException("WebUI accounts require persistent server storage");
-            webIdentities = WebFrontend.identities(data);
+            if (accounts.database() == null) throw new IOException("WebUI accounts require persistent server storage");
+            webIdentities = WebFrontend.identities(accounts.database());
         }
         if (list) {
             for (var id : webIdentities.list()) log.info(id.username() + " | " + id.role());

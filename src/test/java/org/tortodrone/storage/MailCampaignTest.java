@@ -313,7 +313,7 @@ public final class MailCampaignTest {
     private static int version(Database db) throws Exception {
         return db.read(c -> {
             try (var s = c.createStatement();
-                    var r = s.executeQuery("PRAGMA user_version")) {
+                    var r = s.executeQuery("SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1")) {
                 r.next();
                 return r.getInt(1);
             }

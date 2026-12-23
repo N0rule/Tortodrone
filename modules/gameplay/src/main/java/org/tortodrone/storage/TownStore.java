@@ -12,7 +12,7 @@ import org.tortodrone.core.town.*;
 import org.tortodrone.core.town.TownCatalog;
 import org.tortodrone.core.town.TownState;
 
-/** Town inventory/progression mutations share the existing authenticated SQLite write transaction. */
+/** Town inventory/progression mutations share the existing authenticated database transaction. */
 public final class TownStore {
     private final Database database;
     private final ItemCatalog items;

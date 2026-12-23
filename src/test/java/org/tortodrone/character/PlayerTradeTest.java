@@ -55,7 +55,8 @@ public final class PlayerTradeTest {
             long counter = counter(db);
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER fail_trade BEFORE INSERT ON currency_events BEGIN SELECT RAISE(ABORT,'test rollback'); END");
                 }
                 return null;
@@ -69,7 +70,7 @@ public final class PlayerTradeTest {
                     "failed currency audit rolls back both inventories, split ID, balances and revisions");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER fail_trade");
+                    org.tortodrone.support.TestTriggers.drop(c, "fail_trade");
                 }
                 return null;
             });

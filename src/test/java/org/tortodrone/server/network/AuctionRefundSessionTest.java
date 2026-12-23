@@ -44,11 +44,10 @@ public final class AuctionRefundSessionTest {
                     var bob = client(db, content.items(), scenes, "Bobby", 1002)) {
                 aw = db.worldProfile(alice.account(), 1, 1).worldId();
                 check(
-                        SessionDirectory.auctionPresence(db.file()).keySet().contains(aw),
+                        SessionDirectory.auctionPresence(db.identity()).keySet().contains(aw),
                         "selected authenticated knight is online for this deployment");
                 check(
-                        SessionDirectory.auctionPresence(root.resolve("other.db"))
-                                .isEmpty(),
+                        SessionDirectory.auctionPresence("other-deployment").isEmpty(),
                         "same native IDs in another deployment cannot select direct refunds");
                 var listener = new SessionDecoder.Listener(
                         "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller", (short) 7);
@@ -82,7 +81,9 @@ public final class AuctionRefundSessionTest {
                         "My Bids native call acknowledges durable indicator");
             }
             WorldStatePoller.awaitStopped();
-            check(!SessionDirectory.auctionPresence(db.file()).containsKey(aw), "closed connection leaves presence");
+            check(
+                    !SessionDirectory.auctionPresence(db.identity()).containsKey(aw),
+                    "closed connection leaves presence");
             System.out.println(
                     "PASS: native online outbid credit, deployment presence, poller publication, notification and My Bids acknowledgement");
         } finally {

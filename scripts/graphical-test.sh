@@ -203,6 +203,13 @@ if [ ! -f "$deployment/tortodrone.jar" ]; then
     exit 2
 fi
 
+# shellcheck source=scripts/postgres-fixture.sh
+if ! source scripts/postgres-fixture.sh || ! tortodrone_postgres_ensure; then
+    log "RESULT FAIL scenario=$scenario${scene:+ scene=$scene} stage=postgres"
+    exit 2
+fi
+log "STORAGE ${TORTODRONE_STORAGE_URL}"
+
 command=(java -cp "$deployment/tortodrone.jar" scripts/compat/CheckCombatRendering.java
     "$game" "$session" "${scenario_flags[@]}" "${extra[@]}")
 log "COMMAND $(printf '%q ' "${command[@]}")"

@@ -1,6 +1,5 @@
 package org.tortodrone.server.network;
 
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +52,7 @@ final class SessionDirectory {
         }
     }
 
-    static Map<Integer, SessionPresence.FriendPresence> friendPresence(Path storage) {
+    static Map<Integer, SessionPresence.FriendPresence> friendPresence(String storage) {
         var result = new HashMap<Integer, SessionPresence.FriendPresence>();
         synchronized (ACTIVE) {
             for (var entry : ACTIVE.entrySet()) {
@@ -61,14 +60,14 @@ final class SessionDirectory {
                 if (session.presenceState.online()
                         && session.responder().open()
                         && session.charactersStore().hasWorldStorage()
-                        && session.charactersStore().worldStorageFile().equals(storage))
+                        && session.charactersStore().worldStorageId().equals(storage))
                     result.put(entry.getKey(), session.presenceState.location());
             }
         }
         return Map.copyOf(result);
     }
 
-    static Map<Integer, Long> auctionPresence(Path storage) {
+    static Map<Integer, Long> auctionPresence(String storage) {
         var result = new HashMap<Integer, Long>();
         synchronized (ACTIVE) {
             for (var entry : ACTIVE.entrySet()) {
@@ -76,7 +75,7 @@ final class SessionDirectory {
                 if (session.presenceState.online()
                         && session.responder().open()
                         && session.charactersStore().hasWorldStorage()
-                        && session.charactersStore().worldStorageFile().equals(storage))
+                        && session.charactersStore().worldStorageId().equals(storage))
                     result.put(entry.getKey(), session.authRevision());
             }
         }

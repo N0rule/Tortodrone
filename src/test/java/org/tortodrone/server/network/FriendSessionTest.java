@@ -81,7 +81,7 @@ public final class FriendSessionTest {
                 alice.world.friendInvocation(joinRpc("Bobby"));
                 alice.socket.await("changing scenes");
                 move(bob, town);
-                var presence = SessionDirectory.friendPresence(db.file());
+                var presence = SessionDirectory.friendPresence(db.identity());
                 int bobWorld = bob.chars.worldProfile("Bobby", 1).worldId();
                 check(
                         presence.get(bobWorld).instance() > 0
@@ -142,7 +142,7 @@ public final class FriendSessionTest {
                                         (short) 8))));
                 move(bob, training);
                 var trainingPresence =
-                        SessionDirectory.friendPresence(db.file()).get(bobWorld);
+                        SessionDirectory.friendPresence(db.identity()).get(bobWorld);
                 check(
                         trainingPresence.instance() > 0,
                         "shared Training room publishes the instance that enables native Join");
@@ -153,7 +153,7 @@ public final class FriendSessionTest {
                         alice.world.ownsScene(trainingPresence.instance()),
                         "friend join reaches the exact Training party instance");
                 check(
-                        SessionDirectory.friendPresence(db.file())
+                        SessionDirectory.friendPresence(db.identity())
                                         .get(alice.chars
                                                 .worldProfile("Alice", 1)
                                                 .worldId())
@@ -186,7 +186,10 @@ public final class FriendSessionTest {
                 alice.world.friendInvocation(joinRpc("Bobby"));
                 alice.socket.await("friend_unjoinable");
                 check(
-                        SessionDirectory.friendPresence(db.file()).get(bobWorld).instance() == 0,
+                        SessionDirectory.friendPresence(db.identity())
+                                        .get(bobWorld)
+                                        .instance()
+                                == 0,
                         "private interior is published as unjoinable");
                 bob.world.close();
                 alice.world.friendInvocation(joinRpc("Bobby"));
@@ -234,7 +237,7 @@ public final class FriendSessionTest {
                                         (short) 8))));
                 move(mate, room);
                 int mateWorld = mate.chars.worldProfile("Mate", 1).worldId();
-                int mateScene = SessionDirectory.friendPresence(db.file())
+                int mateScene = SessionDirectory.friendPresence(db.identity())
                         .get(mateWorld)
                         .instance();
                 check(mateScene == lead.world.currentScene().oid(), "party members enter one Training simulation");
@@ -242,7 +245,7 @@ public final class FriendSessionTest {
                 lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
                         leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 6, List.of(true, confirm())));
                 mate.socket.await("inviteOnly");
-                await(() -> SessionDirectory.friendPresence(db.file())
+                await(() -> SessionDirectory.friendPresence(db.identity())
                                 .get(mateWorld)
                                 .instance()
                         == 0);
@@ -253,7 +256,7 @@ public final class FriendSessionTest {
                         "the stock party panel writes inviteOnly through LevelPartyMarshaller");
                 lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
                         leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 6, List.of(false, confirm())));
-                await(() -> SessionDirectory.friendPresence(db.file())
+                await(() -> SessionDirectory.friendPresence(db.identity())
                                 .get(mateWorld)
                                 .instance()
                         == mateScene);
@@ -271,7 +274,7 @@ public final class FriendSessionTest {
                         "friend join reaches the explicit party instance and seat");
                 lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
                         leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 6, List.of(true, confirm())));
-                await(() -> SessionDirectory.friendPresence(db.file())
+                await(() -> SessionDirectory.friendPresence(db.identity())
                                 .get(mateWorld)
                                 .instance()
                         == 0);

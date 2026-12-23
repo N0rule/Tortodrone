@@ -8,7 +8,7 @@ import java.util.Set;
 import org.tortodrone.core.character.WorldProfile;
 
 /** Session-scoped pickups and the native four-slot quickbar. These items are not written to
- *  SQLite; they disappear when the scene changes and are published through the ordered stream
+ *  PostgreSQL; they disappear when the scene changes and are published through the ordered stream
  *  under the session monitor. */
 final class SessionCarriedItems {
     private final WorldSession session;

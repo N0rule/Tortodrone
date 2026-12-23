@@ -1,5 +1,7 @@
 # Phase 0 baseline (0.42.0 redesign)
 
+> Historical record: measurements and SQLite details below describe the `0.42.0`-era releases. Current storage is PostgreSQL; see [architecture.md](architecture.md#critical-identities-and-persistence).
+
 Fixed measurement and wire-evidence reference for the `0.42.0` redesign. Phase 0 rows record the pre-`0.42.0` starting point (`VERSION` `0.41.16`, commit `3e8f15d3be10e7b59d27e11b5bdbcc845339c7c6`, recorded 2026-11-21); the persistence reset is documented in [architecture.md](architecture.md#main-components) and Phase 4 post-redesign measurements appear below.
 
 - **Phase 0 host/JDK:** Temurin OpenJDK 25.0.5, Linux 7.3.5 x86_64, Intel i5-8250U (4 cores / 8 threads), 15 GiB RAM.

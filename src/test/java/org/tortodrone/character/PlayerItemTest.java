@@ -62,7 +62,8 @@ public final class PlayerItemTest {
             final var before = p;
             store.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_audit BEFORE INSERT ON item_events BEGIN SELECT RAISE(ABORT,'test'); END");
                 }
                 return null;
@@ -71,7 +72,7 @@ public final class PlayerItemTest {
             check(store.worldProfile(1, 1, 1).equals(before), "audit failure rolls back stack merge and revision");
             store.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_audit");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_audit");
                 }
                 return null;
             });

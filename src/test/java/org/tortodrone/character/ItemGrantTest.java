@@ -58,7 +58,8 @@ public final class ItemGrantTest {
             refused(() -> db.grantItems("Alice", knight.name(), 2, before.worldId(), entry, 21, -1, -1));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_audit BEFORE INSERT ON item_events BEGIN SELECT RAISE(ABORT,'test'); END");
                 }
                 return null;
@@ -69,7 +70,7 @@ public final class ItemGrantTest {
                     "failed audit rolls back items, revisions and IDs");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_audit");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_audit");
                 }
                 return null;
             });

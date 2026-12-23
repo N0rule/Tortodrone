@@ -51,7 +51,8 @@ public final class FriendStoreTest {
                     "duplicate/self/auth/ownership/name/text failures leave mail unchanged");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_friend BEFORE INSERT ON metadata WHEN NEW.key='social.friend.1.2' BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -64,7 +65,7 @@ public final class FriendStoreTest {
                     "failed second friendship write rolls back both lists and attachment claim");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_friend");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_friend");
                 }
                 return null;
             });
@@ -78,7 +79,7 @@ public final class FriendStoreTest {
                             && friends.list(2, 1, 1).getFirst().world() == 1,
                     "accept adds both sides atomically");
             check(
-                    new FriendStore(new Database(home, true))
+                    new FriendStore(new Database(home, false))
                                     .list(2, 1, 1)
                                     .getFirst()
                                     .lastSession()

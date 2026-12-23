@@ -49,8 +49,10 @@ public final class KnightMemoriesTest {
             String prefix = "world." + initial.worldId() + ".memory.";
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_memory BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
-                            + "rollback_second' BEGIN SELECT RAISE(ABORT,'injected memory failure'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_memory BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
+                                    + "rollback_second' BEGIN SELECT RAISE(ABORT,'injected memory failure'); END");
                 }
                 return null;
             });
@@ -65,7 +67,7 @@ public final class KnightMemoriesTest {
                     "failed insert restores prior erased memory, all additions and world revision");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_memory");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_memory");
                 }
                 return null;
             });

@@ -9,7 +9,7 @@ import java.util.*;
 import org.tortodrone.core.ContentFiles;
 import org.tortodrone.core.Json;
 
-/** Offline, candidate-only conversion of effective customized unified item content. Never opens SQLite. */
+/** Offline, candidate-only conversion of effective customized unified item content. Never opens the database. */
 public final class ItemMigration {
     private ItemMigration() {}
 
@@ -75,7 +75,7 @@ public final class ItemMigration {
                                 + old.items().entries().size() + "\nWeapons: "
                                 + old.weapons().weapons().size() + "\nShields: "
                                 + old.weapons().shields().size() + "\nDisambiguated IDs: " + collisions
-                                + "\nNative configs, stock IDs, variants, model arguments, equipment membership/modifiers and combat records are identical.\nTown references normalize identically. SQLite, keys, Depot offers, inventory and other runtime state were neither copied nor opened.\nReview the candidate; install content/ and config/ while stopped, retaining data/.\n",
+                                + "\nNative configs, stock IDs, variants, model arguments, equipment membership/modifiers and combat records are identical.\nTown references normalize identically. The database, keys, Depot offers, inventory and other runtime state were neither copied nor opened.\nReview the candidate; install content/ and config/ while stopped, retaining data/.\n",
                         StandardOpenOption.CREATE_NEW);
                 Files.move(prepared, target, StandardCopyOption.ATOMIC_MOVE);
             } finally {

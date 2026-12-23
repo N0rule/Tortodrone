@@ -10,9 +10,8 @@ import org.tortodrone.core.character.WorldProfile;
 
 /** Game-store facade: repositories over a {@link StorageEngine}. Transactions are short;
  *  password derivation runs outside them. */
-public final class Database {
+public final class Database implements AutoCloseable {
     public static final int SCHEMA_VERSION = SchemaMigrations.LATEST;
-    public static final int APPLICATION_ID = SchemaMigrations.APPLICATION_ID;
 
     public static final class KnightNameInUse extends IOException {
         KnightNameInUse(SQLException cause) {
@@ -27,9 +26,7 @@ public final class Database {
             long busyErrors,
             long expiryRuns,
             long expiryNanos,
-            long checkpoints,
-            long checkpointNanos,
-            long walBytes,
+            long databaseBytes,
             long durationP50Micros,
             long durationP99Micros) {}
 
@@ -43,18 +40,23 @@ public final class Database {
     }
 
     public StorageMetrics storageMetrics() {
+        long bytes;
+        try {
+            bytes = databaseBytes();
+        } catch (IOException unavailable) {
+            // A closed or unreachable backend still reports its counters; size becomes unknown.
+            bytes = -1;
+        }
         return new StorageMetrics(
                 StorageTelemetry.busyErrors(),
                 StorageTelemetry.expiryRuns(),
                 StorageTelemetry.expiryNanos(),
-                StorageTelemetry.checkpoints(),
-                StorageTelemetry.checkpointNanos(),
-                walBytes(),
+                bytes,
                 StorageTelemetry.percentile(.50),
                 StorageTelemetry.percentile(.99));
     }
 
-    private final SqliteStorage storage;
+    private final PostgresStorage storage;
     private final AccountRepository accounts;
     private final RosterRepository roster;
     private final WorldRepository worlds;
@@ -66,15 +68,24 @@ public final class Database {
     public interface Observer extends StorageEngine.Observer {}
 
     /** Queue-wait ceiling for a write issued while a scene or party monitor is held. */
-    public static final long LOCKED_WRITE_TIMEOUT_MILLIS = SqliteStorage.LOCKED_WRITE_TIMEOUT_MILLIS;
+    public static final long LOCKED_WRITE_TIMEOUT_MILLIS = PostgresStorage.LOCKED_WRITE_TIMEOUT_MILLIS;
 
+    /** Isolated deployment: derive a stable schema from the data directory. */
     public Database(Path directory, boolean deploymentLocked) throws IOException {
-        storage = new SqliteStorage(directory, deploymentLocked);
+        this(StorageConfig.forDirectory(directory), deploymentLocked);
+    }
+
+    public Database(StorageConfig config, boolean deploymentLocked) throws IOException {
+        storage = new PostgresStorage(config, deploymentLocked);
         accounts = new AccountRepository(this);
         roster = new RosterRepository(this);
         worlds = new WorldRepository(this);
         preferences = new PreferenceRepository(this);
-        DepotSchema.alignDefaults(this);
+    }
+
+    /** Stable identity for this deployment's tables; never rendered to players. */
+    public String identity() {
+        return storage.identity();
     }
 
     /** One operator-facing line describing the live backend for startup logs. */
@@ -86,29 +97,12 @@ public final class Database {
         storage.observe(observer);
     }
 
-    public Path file() {
-        return storage.file();
+    /** Current database size in bytes; reported for operator status only. */
+    public long databaseBytes() throws IOException {
+        return storage.databaseBytes();
     }
 
-    /** Fold the WAL back into the main file after every writer has stopped. */
-    public void checkpoint() {
-        storage.checkpoint();
-    }
-
-    /** Current WAL size; used by the maintenance alarm and shutdown report. */
-    public long walBytes() {
-        return storage.walBytes();
-    }
-
-    /**
-     * Periodic maintenance: checkpoint a WAL that has grown past {@code alarmBytes} and
-     * report the observed size so the caller can raise an alarm. Never drops writes.
-     */
-    public long maintain(long alarmBytes) {
-        return storage.maintain(alarmBytes);
-    }
-
-    /** Consistent single-file backup using SQLite's own snapshot; the target must not exist. */
+    /** Consistent operator snapshot; the target must not exist. */
     public Path backup(Path target) throws IOException {
         return storage.backup(target);
     }
@@ -144,6 +138,7 @@ public final class Database {
         });
     }
     /** Stop accepting work; the engine drains its pools before returning. */
+    @Override
     public void close() {
         storage.close();
     }
@@ -285,7 +280,7 @@ public final class Database {
     public List<Knight> roster(int id) throws IOException {
         return roster.roster(id);
     }
-    /** One SQLite snapshot for the roster, allocation counter and compare-and-swap revision. */
+    /** One database read for the roster, allocation counter and compare-and-swap revision. */
     public RosterState rosterState(int id) throws IOException {
         return roster.rosterState(id);
     }
@@ -590,7 +585,7 @@ public final class Database {
                 catalog,
                 rules);
     }
-    /** Web/local administration; expected identity and revision are checked inside BEGIN IMMEDIATE. */
+    /** Web/local administration; expected identity and revision are checked inside one transaction. */
     public WorldProfile itemAccessory(
             String username,
             String knightName,

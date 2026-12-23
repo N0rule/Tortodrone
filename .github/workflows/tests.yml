@@ -75,6 +75,21 @@ jobs:
     name: Unit programs (${{ matrix.shard }}/4)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # Tortodrone persists to PostgreSQL; every storage test needs a real server.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tortodrone
+          POSTGRES_PASSWORD: tortodrone
+          POSTGRES_DB: tortodrone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tortodrone -d tortodrone"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     strategy:
       fail-fast: false
       matrix:
@@ -99,6 +114,10 @@ jobs:
 
       - name: Run standalone unit programs (shard ${{ matrix.shard }})
         shell: bash
+        env:
+          TORTODRONE_STORAGE_URL: jdbc:postgresql://127.0.0.1:5432/tortodrone
+          TORTODRONE_STORAGE_USERNAME: tortodrone
+          TORTODRONE_STORAGE_PASSWORD: tortodrone
         run: |
           chmod +x ./gradlew
           # Dependency resolution is the one part of this job that can fail for reasons

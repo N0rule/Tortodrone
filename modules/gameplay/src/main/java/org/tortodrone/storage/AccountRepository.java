@@ -65,17 +65,16 @@ final class AccountRepository {
                 r.next();
                 if (r.getInt(1) >= 1000) throw new IOException("Account limit reached");
             }
-            int id;
+            int next;
             try (Statement s = c.createStatement();
-                    ResultSet r = s.executeQuery("SELECT value FROM metadata WHERE key='next-account-id'")) {
-                r.next();
-                id = r.getInt(1);
+                    ResultSet r = s.executeQuery(
+                            "UPDATE metadata SET value=((value::bigint+1))::text WHERE key='next-account-id' RETURNING value")) {
+                if (!r.next()) throw new IOException("Account ID space exhausted or invalid counter");
+                next = r.getInt(1);
             }
-            if (id >= Integer.MAX_VALUE) throw new IOException("Account ID space exhausted");
+            int id = next - 1;
+            if (id < 1 || id >= Integer.MAX_VALUE) throw new IOException("Account ID space exhausted");
             insertAccount(c, id, username, protection.salt(), protection.verifier(), gameMaster, 1);
-            try (Statement s = c.createStatement()) {
-                s.executeUpdate("UPDATE metadata SET value=value+1 WHERE key='next-account-id'");
-            }
             event(c, id, "created");
             return id;
         });
@@ -103,7 +102,7 @@ final class AccountRepository {
             if (expectedId >= 0 && id != expectedId) throw new IOException("Account changed; refresh the account list");
             try (PreparedStatement s =
                     c.prepareStatement("UPDATE accounts SET game_master=?,revision=revision+1 WHERE id=?")) {
-                s.setBoolean(1, gameMaster);
+                s.setInt(1, gameMaster ? 1 : 0);
                 s.setInt(2, id);
                 s.executeUpdate();
             }
@@ -171,7 +170,7 @@ final class AccountRepository {
             s.setString(3, username.toLowerCase(Locale.ROOT));
             s.setBytes(4, salt);
             s.setBytes(5, verifier);
-            s.setBoolean(6, gameMaster);
+            s.setInt(6, gameMaster ? 1 : 0);
             s.setLong(7, System.currentTimeMillis());
             s.setInt(8, next);
             s.executeUpdate();

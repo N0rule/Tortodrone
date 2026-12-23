@@ -366,7 +366,7 @@ public final class OpeningMissionStore {
     static void clean(Connection c) throws SQLException {
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key GLOB 'world.*.mission.*' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.mission.%')");
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.mission.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.mission.%')");
         }
     }
 }

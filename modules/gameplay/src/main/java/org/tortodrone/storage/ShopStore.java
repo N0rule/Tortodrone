@@ -139,7 +139,7 @@ final class ShopStore {
             TownLedger.create(c, p, items, good.item(), (int) quantity, locked, 0, 0, List.of());
             if (limits.containsKey(good.item()))
                 try (var s = c.prepareStatement(
-                        "INSERT INTO town_purchases(world_id,catalog,item,cycle,purchased) VALUES(?,?,?,?,?) ON CONFLICT(world_id,catalog,item,cycle) DO UPDATE SET purchased=purchased+excluded.purchased")) {
+                        "INSERT INTO town_purchases(world_id,catalog,item,cycle,purchased) VALUES(?,?,?,?,?) ON CONFLICT(world_id,catalog,item,cycle) DO UPDATE SET purchased=town_purchases.purchased+excluded.purchased")) {
                     s.setInt(1, p.worldId());
                     s.setString(2, station.shop().catalog());
                     s.setString(3, good.item());
@@ -179,7 +179,7 @@ final class ShopStore {
                 def.variant() == ItemCatalog.Variant.LEVEL_ITEM && !def.type().endsWith("Costume");
         TownLedger.create(c, p, items, good.item(), good.count(), locked, 0, 0, List.of());
         try (var st = c.prepareStatement(
-                "INSERT INTO town_purchases(world_id,catalog,item,cycle,purchased) VALUES(?,'Supply Depot',?,0,1) ON CONFLICT(world_id,catalog,item,cycle) DO UPDATE SET purchased=purchased+1")) {
+                "INSERT INTO town_purchases(world_id,catalog,item,cycle,purchased) VALUES(?,'Supply Depot',?,0,1) ON CONFLICT(world_id,catalog,item,cycle) DO UPDATE SET purchased=town_purchases.purchased+1")) {
             st.setInt(1, p.worldId());
             st.setString(2, good.item());
             st.executeUpdate();

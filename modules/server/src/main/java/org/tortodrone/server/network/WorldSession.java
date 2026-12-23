@@ -360,7 +360,7 @@ final class WorldSession implements AutoCloseable {
     boolean sameWorld(WorldSession peer) {
         return peer != null
                 && peer.scenes == scenes
-                && peer.characters.worldStorageFile().equals(characters.worldStorageFile());
+                && peer.characters.worldStorageId().equals(characters.worldStorageId());
     }
     /** Snapshot taken under the session monitor, never under ACTIVE (close locks in that order). */
     int identityWorld(String name) {

@@ -7,7 +7,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.character.WorldProfile;
 
-/** Deterministically checks shutdown's lock ordering; no SQLite or sockets are needed. */
+/** Deterministically checks shutdown's lock ordering; no database or sockets are needed. */
 public final class WorldStatePollerTest {
     public static void main(String[] args) throws Exception {
         var field = WorldStatePoller.class.getDeclaredField("timer");

@@ -28,7 +28,8 @@ public final class OpeningProgressTest {
             refused(() -> store.createForOpening(knight("Bad-Owner"), -1));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_opening BEFORE INSERT ON metadata WHEN NEW.key GLOB 'world.*.opening-stage' BEGIN SELECT RAISE(ABORT,'injected checkpoint failure'); END");
                 }
                 return null;
@@ -40,7 +41,7 @@ public final class OpeningProgressTest {
                     "failed checkpoint creation rolls back roster, inventory and ID allocation");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_opening");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_opening");
                 }
                 return null;
             });
@@ -64,8 +65,10 @@ public final class OpeningProgressTest {
             String key = "world." + before.worldId() + ".opening-stage";
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_checkpoint BEFORE UPDATE ON metadata WHEN NEW.key='" + key
-                            + "' BEGIN SELECT RAISE(ABORT,'injected completion failure'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_checkpoint BEFORE UPDATE ON metadata WHEN NEW.key='" + key
+                                    + "' BEGIN SELECT RAISE(ABORT,'injected completion failure'); END");
                 }
                 return null;
             });
@@ -75,7 +78,7 @@ public final class OpeningProgressTest {
                     "failed completion cannot publish Haven, receipt or checkpoint");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_checkpoint");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_checkpoint");
                 }
                 return null;
             });

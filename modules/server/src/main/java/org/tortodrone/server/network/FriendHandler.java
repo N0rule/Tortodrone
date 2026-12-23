@@ -323,7 +323,7 @@ final class FriendHandler {
             session.refreshFriends(
                     null,
                     friends.snapshot(),
-                    SessionDirectory.friendPresence(session.charactersStore().worldStorageFile()));
+                    SessionDirectory.friendPresence(session.charactersStore().worldStorageId()));
         }
     }
 

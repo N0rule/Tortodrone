@@ -39,6 +39,8 @@ Stop only test processes you started, run `git diff --check`, and report only ve
 
 Unit tests are standalone `main` programs, **not JUnit** (`--tests` is unsupported). Use `-PunitTests=SimpleName,OtherTest` (or FQCNs); unknown, empty, or ambiguous names fail. Programs run sequentially in one JVM and report durations slowest-first.
 
+Storage tests need PostgreSQL. `PostgresFixture` starts (or reuses) container `tortodrone-test-postgres` (`postgres:17`, `127.0.0.1:55432`, user/password/db `tortodrone`) on first use; set `TORTODRONE_STORAGE_URL`/`_USERNAME`/`_PASSWORD` to use an existing server instead. Each test data directory maps to its own `td_<hash>` schema under that server, so programs never share rows. `scripts/postgres-fixture.sh` provides the same container for graphical and integration runs. Never point tests at owner data or a production schema; the backup assertion is skipped when `pg_dump` is not installed (`TORTODRONE_PG_DUMP` overrides the binary).
+
 For sharded CI or full runs, `-PunitShard=<k>/<n>` slices tests deterministically by measured duration using `scripts/tests/unit-timings.properties` (overridden locally by `build/unit-timings.properties` after a whole-suite run).
 
 You can also invoke `StandaloneTestSuite` directly after `./gradlew build testClasses`:
@@ -54,7 +56,7 @@ java --enable-native-access=ALL-UNNAMED \
 
 ### Build and CI details
 
-- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one WebUI job (`node --test src/test/webui/*-test.mjs` + `node --check` on frontend modules) and four `testUnit` shards. Release tags (`v<VERSION>`) run `.github/workflows/release.yml` with `testIntegration` and portable ZIP verification.
+- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one WebUI job (`node --test src/test/webui/*-test.mjs` + `node --check` on frontend modules) and four `testUnit` shards, each with a `postgres:17` service container and `TORTODRONE_STORAGE_*` environment. Release tags (`v<VERSION>`) run `.github/workflows/release.yml` with `testIntegration` and portable ZIP verification against the same service.
 - **Module and bytecode checks:** `buildServer` runs `checkModuleGraph` and `checkBytecodeDependencies` (`jdeps` over the packaged JAR), enforcing declared module edges (including no `server -> web` dependency).
 - **Incremental tasks:** `validateContent`, `prepareContent`, and `checkContentDuplication` track inputs/outputs and stay `UP-TO-DATE` on unchanged trees.
 - **Deployment redirection:** override `dist/` with `-PdeploymentOutput=<path>` or `TORTODRONE_DEPLOYMENT=<path>`. Test JVMs set `java.io.tmpdir` to `build/test-tmp`, and a shared build-service slot serializes regression runs.

@@ -20,19 +20,14 @@ public final class BuildTools {
         Path project = Path.of("").toAbsolutePath();
         if (args.length == 0)
             throw new IllegalArgumentException(
-                    "Usage: java scripts/build/BuildTools.java sqlite|jline output, or content|defaults|maps [output]");
+                    "Usage: java scripts/build/BuildTools.java jline output, or content|defaults|maps [output]");
         switch (args[0]) {
-            case "sqlite", "jline" -> {
+            case "jline" -> {
                 if (args.length != 2) throw new IllegalArgumentException("Expected dependency output path");
-                boolean sqlite = args[0].equals("sqlite");
                 fetch(
                         Path.of(args[1]),
-                        sqlite
-                                ? "https://repo.maven.apache.org/maven2/org/xerial/sqlite-jdbc/3.53.4.0/sqlite-jdbc-3.53.4.0.jar"
-                                : "https://repo.maven.apache.org/maven2/org/jline/jline/4.4.7/jline-4.4.7-jdk11.jar",
-                        sqlite
-                                ? "bcb1f51e36f940867e83342f9efbf5968ac44a6bef4d397bb4af7b17b45cd2fb"
-                                : "091c6aaf65de86d4106528a626fe1d9daebcd2313102d6f7e484700846d0e63d");
+                        "https://repo.maven.apache.org/maven2/org/jline/jline/4.4.7/jline-4.4.7-jdk11.jar",
+                        "091c6aaf65de86d4106528a626fe1d9daebcd2313102d6f7e484700846d0e63d");
             }
             case "maps", "defaults", "content" -> {
                 if (args.length > 2) throw new IllegalArgumentException("Expected at most one map output directory");

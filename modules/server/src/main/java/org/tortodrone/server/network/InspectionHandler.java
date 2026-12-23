@@ -53,7 +53,7 @@ final class InspectionHandler {
         WorldSession peer;
         peer = SessionDirectory.activeSessions().stream()
                 .filter(w -> w.selectedKnightName().equalsIgnoreCase(target)
-                        && w.charactersStore().worldStorageFile().equals(store.worldStorageFile()))
+                        && w.charactersStore().worldStorageId().equals(store.worldStorageId()))
                 .findFirst()
                 .orElse(null);
         Inspection found = peer == null ? null : peer.inspectionNow(place);

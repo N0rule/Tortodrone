@@ -108,7 +108,7 @@ public final class SpriteServicesTest {
             refused(() -> town.installHarnesses(other, 1, 1, station, 0, Set.of(advanced)));
             refused(() -> town.installHarnesses(gm, 1, 99, station, 0, Set.of(elite)));
             check(
-                    new Database(root, true).worldProfile(gm, 1, 1).equals(upgraded),
+                    new Database(root, false).worldProfile(gm, 1, 1).equals(upgraded),
                     "harness and perks survive restart; foreign and stale requests change nothing");
             System.out.println(
                     "PASS: native harness catalogue/prerequisites/prices/upgrades, GM perk progression, ownership, restart and expected purchase rollback logging");

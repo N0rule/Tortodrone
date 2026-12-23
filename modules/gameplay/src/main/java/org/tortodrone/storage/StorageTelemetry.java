@@ -13,9 +13,7 @@ final class StorageTelemetry {
             maximum = new AtomicLong();
     private static final AtomicLong busyErrors = new AtomicLong(),
             expiryRuns = new AtomicLong(),
-            expiryNanos = new AtomicLong(),
-            checkpoints = new AtomicLong(),
-            checkpointNanos = new AtomicLong();
+            expiryNanos = new AtomicLong();
     private static final long[] durationSamples = new long[256];
     private static int durationCount, durationNext;
 
@@ -45,11 +43,6 @@ final class StorageTelemetry {
 
     static void busyError() {
         busyErrors.incrementAndGet();
-    }
-
-    static void checkpoint(long nanos) {
-        checkpoints.incrementAndGet();
-        checkpointNanos.addAndGet(nanos);
     }
 
     static void expiry(long nanos) {
@@ -87,14 +80,6 @@ final class StorageTelemetry {
 
     static long expiryNanos() {
         return expiryNanos.get();
-    }
-
-    static long checkpoints() {
-        return checkpoints.get();
-    }
-
-    static long checkpointNanos() {
-        return checkpointNanos.get();
     }
 
     static synchronized long percentile(double quantile) {

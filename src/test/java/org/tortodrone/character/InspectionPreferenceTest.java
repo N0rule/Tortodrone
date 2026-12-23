@@ -114,7 +114,8 @@ public final class InspectionPreferenceTest {
     private static int schemaVersion(Database db) throws IOException {
         return db.read(c -> {
             try (Statement s = c.createStatement();
-                    ResultSet r = s.executeQuery("PRAGMA user_version")) {
+                    ResultSet r =
+                            s.executeQuery("SELECT version FROM schema_migrations ORDER BY version DESC LIMIT 1")) {
                 r.next();
                 return r.getInt(1);
             }

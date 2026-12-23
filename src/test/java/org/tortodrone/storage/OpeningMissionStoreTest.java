@@ -60,8 +60,10 @@ public final class OpeningMissionStoreTest {
             refused(() -> store.complete(account, knight.id(), 1, before, OpeningMission.SECURING_CAMP.id(), "EASY"));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_completion BEFORE INSERT ON metadata WHEN NEW.key='" + receipt
-                            + "' BEGIN SELECT RAISE(ABORT,'reject after rewards'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_completion BEFORE INSERT ON metadata WHEN NEW.key='" + receipt
+                                    + "' BEGIN SELECT RAISE(ABORT,'reject after rewards'); END");
                 }
                 return null;
             });
@@ -74,7 +76,7 @@ public final class OpeningMissionStoreTest {
                     "receipt failure rolls back inventory, allocation counters, story effects, rank and prestige");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_completion");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_completion");
                 }
                 return null;
             });
@@ -133,8 +135,11 @@ public final class OpeningMissionStoreTest {
                     String gateReceipt = "world." + expected.worldId() + ".mission." + mission.id();
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("CREATE TRIGGER reject_floor_receipt BEFORE INSERT ON metadata WHEN NEW.key='"
-                                    + gateReceipt + "' BEGIN SELECT RAISE(ABORT,'reject after heat and rewards'); END");
+                            org.tortodrone.support.TestTriggers.create(
+                                    c,
+                                    "CREATE TRIGGER reject_floor_receipt BEFORE INSERT ON metadata WHEN NEW.key='"
+                                            + gateReceipt
+                                            + "' BEGIN SELECT RAISE(ABORT,'reject after heat and rewards'); END");
                         }
                         return null;
                     });
@@ -144,7 +149,7 @@ public final class OpeningMissionStoreTest {
                             "failed gate receipt rolls back heat, rewards and progression together");
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("DROP TRIGGER reject_floor_receipt");
+                            org.tortodrone.support.TestTriggers.drop(c, "reject_floor_receipt");
                         }
                         return null;
                     });
@@ -245,7 +250,7 @@ public final class OpeningMissionStoreTest {
                                     .load(account, knight.id(), 1)
                                     .equals(replayed)
                             && reopened.worldProfile(knight.name(), 1).equals(finalState),
-                    "receipts and reward state survive reopening SQLite");
+                    "receipts and reward state survive reopening PostgreSQL");
             check(peer.worldProfile(other.name(), 1).equals(peerBefore), "foreign knight unaffected");
         } finally {
             try (var paths = Files.walk(home)) {

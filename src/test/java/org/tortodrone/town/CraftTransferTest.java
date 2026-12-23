@@ -12,7 +12,7 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.town.TownCatalog;
 import org.tortodrone.storage.*;
 
-/** Upgrade transfer and post-debit rollback on real, disposable SQLite inventory. */
+/** Upgrade transfer and post-debit rollback on real, disposable PostgreSQL inventory. */
 public final class CraftTransferTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-craft-transfer-");
@@ -96,7 +96,8 @@ public final class CraftTransferTest {
             // Fail after debit and ingredient deletion, while inserting the crafted output.
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER fail_craft BEFORE INSERT ON inventory_items WHEN NEW.config='Gear/Armor/Dusker Coat' BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
                 }
                 return null;
@@ -107,7 +108,7 @@ public final class CraftTransferTest {
                     "output failure rolls back crowns, all ingredients and revision");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER fail_craft");
+                    org.tortodrone.support.TestTriggers.drop(c, "fail_craft");
                 }
                 return null;
             });

@@ -61,7 +61,7 @@ invent an achievement.
 
 Rows live in the existing `metadata` table as `account.achievement.<account>.<ordinal>`
 and `account.stat.<account>.<ordinal>`, so the 0.42.0 schema baseline is unchanged
-and a receipt commits in the same SQLite transaction as the event that produced it.
+and a receipt commits in the same database transaction as the event that produced it.
 Deleting an account removes both prefixes.
 
 ## Predicate audit

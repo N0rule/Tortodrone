@@ -10,7 +10,7 @@ import org.tortodrone.core.town.*;
 import org.tortodrone.core.town.AuctionState;
 import org.tortodrone.core.town.TownCatalog;
 
-/** Durable auction escrow and settlement, atomically protected by SQLite's write lock.
+/** Durable auction escrow and settlement, atomically protected by one database transaction.
  *  Settlement letters and the inbox itself belong to {@link TownMail}. */
 public final class AuctionHouse {
     private final Database database;
@@ -104,10 +104,10 @@ public final class AuctionHouse {
                         refundOutbid(c, listing, presence.get(listing.bidder()));
                     boolean buy = listing.buy() != 0 && amount == listing.buy();
                     try (var s = c.prepareStatement(
-                            "UPDATE town_auctions SET bid=?,bidder=?,expires=CASE WHEN ? THEN ? ELSE expires END WHERE id=? AND ended=0")) {
+                            "UPDATE town_auctions SET bid=?,bidder=?,expires=CASE WHEN ?=1 THEN ? ELSE expires END WHERE id=? AND ended=0")) {
                         s.setInt(1, amount);
                         s.setInt(2, p.worldId());
-                        s.setBoolean(3, buy);
+                        s.setInt(3, buy ? 1 : 0);
                         s.setLong(4, System.currentTimeMillis());
                         s.setLong(5, id);
                         if (s.executeUpdate() != 1) throw new IOException("e.auction_busy");
@@ -317,7 +317,7 @@ public final class AuctionHouse {
         var result = new ArrayList<AuctionState.Outbid>();
         String prefix = outbidPrefix(world);
         try (var s = c.prepareStatement(
-                "SELECT a.id,a.item,m.value FROM metadata m JOIN town_auctions a ON a.id=CAST(substr(m.key,?) AS INTEGER) WHERE m.key LIKE ? ORDER BY a.id")) {
+                "SELECT a.id,a.item,m.value FROM metadata m JOIN town_auctions a ON a.id::text=substr(m.key,?) WHERE m.key LIKE ? ORDER BY a.id")) {
             s.setInt(1, prefix.length() + 1);
             s.setString(2, prefix + "%");
             try (var r = s.executeQuery()) {
@@ -411,7 +411,7 @@ public final class AuctionHouse {
         try (var s = c.prepareStatement(
                 "SELECT a.*,EXISTS(SELECT 1 FROM town_auction_bids b WHERE b.auction=a.id AND b.world_id=? AND b.has_bid=1) participated,EXISTS(SELECT 1 FROM town_auction_bids w WHERE w.auction=a.id AND w.world_id=? AND w.watching=1) watching FROM town_auctions a "
                         + (active
-                                ? "WHERE a.ended=0 AND a.available_at<=? AND a.expires>? AND (a.featured_total>0)=? "
+                                ? "WHERE a.ended=0 AND a.available_at<=? AND a.expires>? AND (CASE WHEN a.featured_total>0 THEN 1 ELSE 0 END)=? "
                                 : "")
                         + "ORDER BY a.id DESC")) {
             s.setInt(1, world);
@@ -420,7 +420,7 @@ public final class AuctionHouse {
                 long now = System.currentTimeMillis();
                 s.setLong(3, now);
                 s.setLong(4, now);
-                s.setBoolean(5, featured);
+                s.setInt(5, featured ? 1 : 0);
             }
             try (var r = s.executeQuery()) {
                 while (r.next()) result.add(row(r, world));

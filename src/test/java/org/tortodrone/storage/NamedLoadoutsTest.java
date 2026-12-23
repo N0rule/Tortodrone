@@ -36,7 +36,7 @@ public final class NamedLoadoutsTest {
                     Arrays.equals(initial.equipment(), basic.equipment()),
                     "switch restores all original equipment slots atomically");
             check(
-                    new Database(home, true)
+                    new Database(home, false)
                                     .worldProfile(a, 1, 1)
                                     .town()
                                     .loadouts()
@@ -52,7 +52,8 @@ public final class NamedLoadoutsTest {
                     "ownership, stale authentication and malformed-name failures change nothing");
             db.write(c -> {
                 try (var st = c.createStatement()) {
-                    st.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_loadout BEFORE UPDATE OF equipped_slot ON inventory_items BEGIN SELECT RAISE(ABORT,'test'); END");
                 }
                 return null;
@@ -61,7 +62,7 @@ public final class NamedLoadoutsTest {
             check(db.worldProfile(a, 1, 1).equals(basic), "failed equipment write rolls back the complete loadout");
             db.write(c -> {
                 try (var st = c.createStatement()) {
-                    st.execute("DROP TRIGGER reject_loadout");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_loadout");
                 }
                 return null;
             });
@@ -121,7 +122,7 @@ public final class NamedLoadoutsTest {
                     "GM clear removes accessories without deleting gear");
             var pvp = town.loadoutPvp(a, 1, 1, "Basic", true).profile();
             check(
-                    new Database(home, true)
+                    new Database(home, false)
                             .worldProfile(a, 1, 1).town().loadouts().stream()
                                     .anyMatch(l -> l.name().equals("Basic") && l.pvp()),
                     "PvP designation persists across reopen");
@@ -133,15 +134,15 @@ public final class NamedLoadoutsTest {
                     db.worldProfile(a, 1, 1).equals(pvp),
                     "invalid and foreign PvP changes leave the owned loadout intact");
             db.write(c -> {
-                c.createStatement()
-                        .execute(
-                                "CREATE TRIGGER reject_pvp BEFORE INSERT ON metadata WHEN NEW.key LIKE 'knight.loadout.%.pvp' BEGIN SELECT RAISE(ABORT,'test'); END");
+                org.tortodrone.support.TestTriggers.create(
+                        c,
+                        "CREATE TRIGGER reject_pvp BEFORE INSERT ON metadata WHEN NEW.key LIKE 'knight.loadout.%.pvp' BEGIN SELECT RAISE(ABORT,'test'); END");
                 return null;
             });
             refused(() -> town.loadoutPvp(a, 1, 1, "Basic", false));
             check(db.worldProfile(a, 1, 1).equals(pvp), "PvP write failure rolls back state and revision");
             db.write(c -> {
-                c.createStatement().execute("DROP TRIGGER reject_pvp");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_pvp");
                 return null;
             });
             var resaved = town.loadout(a, 1, 1, "Basic", true).profile();
@@ -160,9 +161,9 @@ public final class NamedLoadoutsTest {
                     db.worldProfile(a, 1, 1).equals(beforeRemoval),
                     "foreign, stale and missing deletion cannot change loadouts");
             db.write(c -> {
-                c.createStatement()
-                        .execute(
-                                "CREATE TRIGGER reject_loadout_delete BEFORE DELETE ON metadata WHEN OLD.key LIKE 'knight.loadout.%.slot9' BEGIN SELECT RAISE(ABORT,'test'); END");
+                org.tortodrone.support.TestTriggers.create(
+                        c,
+                        "CREATE TRIGGER reject_loadout_delete BEFORE DELETE ON metadata WHEN OLD.key LIKE 'knight.loadout.%.slot9' BEGIN SELECT RAISE(ABORT,'test'); END");
                 return null;
             });
             refused(() -> town.removeLoadout(a, 1, 1, "Basic"));
@@ -170,7 +171,7 @@ public final class NamedLoadoutsTest {
                     db.worldProfile(a, 1, 1).equals(beforeRemoval),
                     "failed multi-row loadout deletion rolls back metadata and revision");
             db.write(c -> {
-                c.createStatement().execute("DROP TRIGGER reject_loadout_delete");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_loadout_delete");
                 return null;
             });
             var removed = town.removeLoadout(a, 1, 1, "bAsIc").profile();
@@ -181,7 +182,7 @@ public final class NamedLoadoutsTest {
                             && Arrays.equals(removed.equipment(), beforeRemoval.equipment()),
                     "deleting a loadout preserves equipped gear and other loadouts");
             check(
-                    new Database(home, true)
+                    new Database(home, false)
                             .worldProfile(a, 1, 1)
                             .town()
                             .loadouts()

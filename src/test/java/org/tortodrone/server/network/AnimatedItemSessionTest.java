@@ -71,7 +71,8 @@ public final class AnimatedItemSessionTest {
             refused(() -> store.animatedItem(stranger, 1, 1, other.revision(), held.id()));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_animated BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'test'); END");
                 }
                 return null;
@@ -82,7 +83,7 @@ public final class AnimatedItemSessionTest {
                     "failed auth/revision/ownership and late write roll back consumption");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_animated");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_animated");
                 }
                 return null;
             });

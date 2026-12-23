@@ -34,61 +34,18 @@ public final class DepotDefaultsTest {
                             .equals(catalog),
                     "restart serves the same plain catalogue");
 
-            // An already-installed database retains old default flags and withheld rows until the one-time alignment
-            // runs.
-            Path legacy = root.resolve("legacy");
-            var old = new Database(legacy, false);
-            old.write(c -> {
-                try (var s = c.createStatement()) {
-                    s.execute("UPDATE town_depot_offers SET featured=1 WHERE id BETWEEN 0 AND 4");
-                    s.execute("UPDATE town_depot_offers SET enabled=0 WHERE id IN (0,1,2,4,154,160,192,196,198)");
-                    s.execute("DELETE FROM metadata WHERE key='supply-depot-defaults'");
-                }
-                return null;
-            });
-            long before = new DepotStore(old, items, rules).snapshot().revision();
-            var aligned = new DepotStore(new Database(legacy, false), items, rules).snapshot();
-            check(
-                    aligned.offers().stream().noneMatch(o -> o.featured()),
-                    "seeded featured flags are retired in an existing database");
-            check(
-                    aligned.offers().stream()
-                            .filter(o -> WITHHELD.contains(o.id()))
-                            .allMatch(o -> o.enabled()),
-                    "verified seeded offers are enabled in an existing database");
-            check(aligned.revision() == before + 1, "aligning defaults advances the catalog revision once");
-            var again = new DepotStore(new Database(legacy, false), items, rules).snapshot();
-            check(
-                    again.revision() == aligned.revision() && again.offers().equals(aligned.offers()),
-                    "alignment never runs twice");
-
-            // A database already cleared by the earlier release only needs the withheld rows enabled.
-            Path grants = root.resolve("grants");
-            var pending = new Database(grants, false);
-            pending.write(c -> {
-                try (var s = c.createStatement()) {
-                    s.execute("UPDATE town_depot_offers SET enabled=0 WHERE id IN (0,1,2,4,154,160,192,196,198)");
-                    s.execute("UPDATE metadata SET value=2 WHERE key='supply-depot-defaults'");
-                }
-                return null;
-            });
-            var enabled = new DepotStore(new Database(grants, false), items, rules).snapshot();
-            check(
-                    enabled.offers().stream()
-                            .filter(o -> WITHHELD.contains(o.id()))
-                            .allMatch(o -> o.enabled()),
-                    "pending support alignment enables only the verified defaults");
-
-            // An administrator-repriced row is no longer the seeded row and keeps its explicit featured flag.
-            old.write(c -> {
+            // An explicit administrator choice is data, not a seed default: it survives restarts.
+            Path edited = root.resolve("edited");
+            var admin = new Database(edited, false);
+            admin.write(c -> {
                 try (var s = c.createStatement()) {
                     s.execute("UPDATE town_depot_offers SET featured=1,energy=1601 WHERE id=0");
-                    s.execute("DELETE FROM metadata WHERE key='supply-depot-defaults'");
                 }
                 return null;
             });
-            var kept = new DepotStore(new Database(legacy, false), items, rules).snapshot();
+            var kept = new DepotStore(new Database(edited, false), items, rules).snapshot();
             check(kept.offers().getFirst().featured(), "administrator-edited rows keep their featured flag");
+
             check(
                     items.require("Gear/Shield/Heater Shield").grantable()
                             && items.require("Gear/Shield/Omega Shell").grantable()
@@ -124,7 +81,7 @@ public final class DepotDefaultsTest {
                             && promoted.promotionId() > 0,
                     "promotion featured flag and direct price remain available");
             System.out.println(
-                    "PASS: plain 328-offer defaults, existing featured flags and withheld rows aligned once without touching edits, promotions still supported");
+                    "PASS: plain 328-offer defaults, explicit featured choices preserved, promotions still supported");
         } finally {
             ContentFixture.delete(root);
         }

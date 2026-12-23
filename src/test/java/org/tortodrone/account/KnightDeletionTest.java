@@ -31,7 +31,8 @@ public final class KnightDeletionTest {
             refused(() -> manager.deleteKnight("Alice", "Delete-Knight", alice.id(), survivor.worldId()));
             database.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER fail_delete BEFORE DELETE ON inventory_items BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
                 }
                 return null;
@@ -46,7 +47,7 @@ public final class KnightDeletionTest {
                     "failed deletion preserves balances/audit");
             database.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER fail_delete");
+                    org.tortodrone.support.TestTriggers.drop(c, "fail_delete");
                 }
                 return null;
             });

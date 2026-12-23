@@ -1,7 +1,6 @@
 package org.tortodrone.character;
 
 import java.io.*;
-import java.nio.file.Path;
 import java.util.*;
 import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.LockOrder;
@@ -17,7 +16,7 @@ import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.character.WorldSummary;
 import org.tortodrone.storage.Database;
 
-/** Account-owned roster with transactional SQLite saves. */
+/** Account-owned roster with transactional PostgreSQL saves. */
 public final class CharacterStore {
     public static final String USERNAME = AccountStore.DEFAULT_USERNAME;
     public static final int MAX_KNIGHTS = 3;
@@ -87,7 +86,7 @@ public final class CharacterStore {
         }
     }
 
-    /** In-memory store for isolated wire tests. Production uses SQLite. */
+    /** In-memory store for isolated wire tests. Production uses PostgreSQL. */
     public CharacterStore() {
         this(1, USERNAME);
     }
@@ -117,15 +116,15 @@ public final class CharacterStore {
 
     public WorldProfile grantItems(String username, String name, String config, int quantity, long revision)
             throws IOException {
-        if (database == null) throw new IOException("Item grants require SQLite storage");
-        // No cross-account CharacterStore locks; resolve target and permissions in SQLite.
+        if (database == null) throw new IOException("Item grants require PostgreSQL storage");
+        // No cross-account CharacterStore locks; resolve target and permissions in PostgreSQL.
         return database.grantItems(username, name, -1, -1, catalog.require(config), quantity, accountId, revision);
     }
 
     public WorldProfile createItem(
             String name, String config, int quantity, long revision, boolean locked, int expireDays)
             throws IOException {
-        if (database == null) throw new IOException("Item grants require SQLite storage");
+        if (database == null) throw new IOException("Item grants require PostgreSQL storage");
         var entry = catalog.require(config);
         return database.grantItems(
                 username,
@@ -142,7 +141,7 @@ public final class CharacterStore {
                 expireDays == 0 ? entry.expireDays() : expireDays);
     }
 
-    /** Stamp when a knight's session ended, for the guild roster. No-op without SQLite storage. */
+    /** Stamp when a knight's session ended, for the guild roster. No-op without PostgreSQL storage. */
     public void recordLastSession(int worldId, long when) throws IOException {
         if (database == null) return;
         database.lastSession(worldId, when);
@@ -177,8 +176,9 @@ public final class CharacterStore {
         return database != null;
     }
 
-    public Path worldStorageFile() {
-        return database.file();
+    /** Deployment identity shared by every store that sees the same rows. */
+    public String worldStorageId() {
+        return database.identity();
     }
     /** Domain view of the poller's batch metadata; storage records stay inside the facade. */
     public Map<Integer, WorldSummary> worldStates() throws IOException {

@@ -37,7 +37,7 @@ dependencies {
     // JLine's aggregate classifier already contains its providers/native libraries.
     implementation("org.jline:jline:4.4.7:jdk11") { isTransitive = false }
     // Production uses java.sql and loads the driver at runtime.
-    runtimeOnly("org.xerial:sqlite-jdbc:3.53.4.0") { isTransitive = false }
+    runtimeOnly("org.postgresql:postgresql:42.7.14") { isTransitive = false }
 }
 
 /**

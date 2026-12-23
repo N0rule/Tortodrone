@@ -265,16 +265,22 @@ public final class WebUiSetupIntegrationTest {
 
         Running(Path root) throws IOException {
             output = root.resolve("console-output.txt");
-            process = new ProcessBuilder(
-                            Path.of(System.getProperty("java.home"), "bin/java").toString(),
-                            "--enable-native-access=ALL-UNNAMED",
-                            "-jar",
-                            root.resolve("tortodrone.jar").toString(),
-                            "--nogui",
-                            // Setup and account management do not need extracted artwork; this also
-                            // keeps the run identical on hosts that do and do not have the client.
-                            "--skip-client-assets")
-                    .directory(root.toFile())
+            var builder = new ProcessBuilder(
+                    Path.of(System.getProperty("java.home"), "bin/java").toString(),
+                    "--enable-native-access=ALL-UNNAMED",
+                    "-jar",
+                    root.resolve("tortodrone.jar").toString(),
+                    "--nogui",
+                    // Setup and account management do not need extracted artwork; this also
+                    // keeps the run identical on hosts that do and do not have the client.
+                    "--skip-client-assets");
+            builder.environment().putAll(org.tortodrone.support.PostgresFixture.environment());
+            builder.environment()
+                    .put(
+                            "TORTODRONE_STORAGE_SCHEMA",
+                            org.tortodrone.storage.StorageConfig.forDirectory(root.resolve("data"))
+                                    .schema());
+            process = builder.directory(root.toFile())
                     .redirectErrorStream(true)
                     .redirectOutput(output.toFile())
                     .start();

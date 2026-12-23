@@ -43,7 +43,7 @@ final class WorldProfiles {
     static void appearance(Connection c, int accountId, Knight knight) throws SQLException {
         boolean changed = false;
         try (PreparedStatement s = c.prepareStatement(
-                "UPDATE inventory_items SET config=?,accessory=? WHERE world_id=(SELECT world_id FROM world_characters WHERE account_id=? AND knight_id=?) AND slot=? AND starter=1 AND (config IS NOT ? OR accessory IS NOT ?)")) {
+                "UPDATE inventory_items SET config=?,accessory=? WHERE world_id=(SELECT world_id FROM world_characters WHERE account_id=? AND knight_id=?) AND slot=? AND starter=1 AND (config IS DISTINCT FROM ? OR accessory IS DISTINCT FROM ?)")) {
             for (Slot slot : List.of(Slot.HELM, Slot.ARMOR)) {
                 s.setString(1, slot == Slot.HELM ? knight.helm() : knight.armor());
                 s.setString(2, slot == Slot.HELM ? knight.helmAccessory() : knight.armorAccessory());
@@ -79,20 +79,23 @@ final class WorldProfiles {
         }
     }
 
+    /**
+     * Reserve the next identity with one atomic increment, so concurrent writers on separate
+     * connections cannot hand out the same item or world id. The increment rolls back with the
+     * caller's transaction when the reserved range is exhausted.
+     */
     static long allocate(Connection c, String key, long limit) throws SQLException, IOException {
-        long id;
-        try (PreparedStatement s = c.prepareStatement("SELECT value FROM metadata WHERE key=?")) {
+        long next;
+        try (PreparedStatement s = c.prepareStatement("UPDATE metadata SET value=((value::bigint+1))::text "
+                + "WHERE key=? AND value ~ '^-?[0-9]{1,18}$' RETURNING value")) {
             s.setString(1, key);
             try (ResultSet r = s.executeQuery()) {
-                if (!r.next() || (id = r.getLong(1)) < 1 || id >= limit)
-                    throw new IOException("World identity space exhausted or invalid counter");
+                if (!r.next()) throw new IOException("World identity space exhausted or invalid counter");
+                next = Long.parseLong(r.getString(1));
             }
         }
-        try (PreparedStatement s = c.prepareStatement("UPDATE metadata SET value=? WHERE key=?")) {
-            s.setLong(1, id + 1);
-            s.setString(2, key);
-            s.executeUpdate();
-        }
+        long id = next - 1;
+        if (id < 1 || id >= limit) throw new IOException("World identity space exhausted or invalid counter");
         return id;
     }
 
@@ -224,12 +227,12 @@ final class WorldProfiles {
             }
         }
         int opening = -1;
-        try (var s = c.prepareStatement("SELECT value,typeof(value) FROM metadata WHERE key=?")) {
+        try (var s = c.prepareStatement("SELECT value,value ~ '^-?[0-9]{1,19}$' FROM metadata WHERE key=?")) {
             s.setString(1, "world." + worldId + ".opening-stage");
             try (var r = s.executeQuery()) {
                 if (r.next()) {
                     long value = r.getLong(1);
-                    if (!r.getString(2).equals("integer") || value < 0 || value > 3)
+                    if (!r.getBoolean(2) || value < 0 || value > 3)
                         throw new IOException("Invalid saved opening checkpoint");
                     opening = (int) value;
                 }
@@ -237,12 +240,12 @@ final class WorldProfiles {
         }
         int storedFlags = -1;
         boolean explicitFlags = false;
-        try (var s = c.prepareStatement("SELECT value,typeof(value) FROM metadata WHERE key=?")) {
+        try (var s = c.prepareStatement("SELECT value,value ~ '^-?[0-9]{1,19}$' FROM metadata WHERE key=?")) {
             s.setString(1, flagsKey(worldId));
             try (var r = s.executeQuery()) {
                 if (r.next()) {
                     long value = r.getLong(1);
-                    if (!r.getString(2).equals("integer")
+                    if (!r.getBoolean(2)
                             || value < 0
                             || !org.tortodrone.core.character.ClientFlags.storable((int) value))
                         throw new IOException("Invalid saved knight flags");
@@ -303,11 +306,11 @@ final class WorldProfiles {
         OpeningMissionStore.clean(c);
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key GLOB 'world.*.opening-stage' AND key NOT IN (SELECT 'world.'||world_id||'.opening-stage' FROM world_characters)");
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.opening-stage' AND key NOT IN (SELECT 'world.'||world_id||'.opening-stage' FROM world_characters)");
         }
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key GLOB 'world.*.last-town-scene' AND key NOT IN (SELECT 'world.'||world_id||'.last-town-scene' FROM world_characters)");
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.last-town-scene' AND key NOT IN (SELECT 'world.'||world_id||'.last-town-scene' FROM world_characters)");
         }
         FriendStore.clean(c);
         NamedLoadouts.clean(c);

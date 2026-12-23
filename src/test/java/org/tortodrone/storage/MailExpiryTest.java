@@ -119,7 +119,7 @@ public final class MailExpiryTest {
                     3);
             long friendMail = insert(
                     db, bobWorld, now - 31L * 86_400_000L, "fixture", "friend request", 0, 0, null, aliceWorld, 1);
-            try (var c = DriverManager.getConnection("jdbc:sqlite:" + db.file());
+            try (var c = org.tortodrone.support.PostgresFixture.connection(db);
                     var s = c.prepareStatement("INSERT INTO metadata(key,value) VALUES(?,?)")) {
                 s.setString(1, "social.request." + friendMail);
                 s.setInt(2, aliceWorld);
@@ -229,7 +229,7 @@ public final class MailExpiryTest {
     }
 
     private static void age(Database db, long id, long sent) throws Exception {
-        try (var c = DriverManager.getConnection("jdbc:sqlite:" + db.file());
+        try (var c = org.tortodrone.support.PostgresFixture.connection(db);
                 var s = c.prepareStatement("UPDATE town_mail SET sent=? WHERE id=?")) {
             s.setLong(1, sent);
             s.setLong(2, id);
@@ -249,7 +249,7 @@ public final class MailExpiryTest {
             int sender,
             int type)
             throws Exception {
-        try (var c = DriverManager.getConnection("jdbc:sqlite:" + db.file());
+        try (var c = org.tortodrone.support.PostgresFixture.connection(db);
                 var s = c.prepareStatement(
                         "INSERT INTO town_mail(world_id,sent,subject,body,crowns,energy,attachments,sender,mail_type) VALUES(?,?,?,?,?,?,?,?,?) RETURNING id")) {
             s.setInt(1, world);
@@ -269,7 +269,7 @@ public final class MailExpiryTest {
     }
 
     private static boolean metadata(Database db, String key) throws Exception {
-        try (var c = DriverManager.getConnection("jdbc:sqlite:" + db.file());
+        try (var c = org.tortodrone.support.PostgresFixture.connection(db);
                 var s = c.prepareStatement("SELECT 1 FROM metadata WHERE key=?")) {
             s.setString(1, key);
             try (var r = s.executeQuery()) {

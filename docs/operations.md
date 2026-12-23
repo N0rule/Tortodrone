@@ -4,7 +4,9 @@ Operator reference for the **current implementation**. See [README](../README.md
 
 ## Deployment and lifecycle
 
-Install **JDK 25** and run `java -jar tortodrone.jar` beside `config/`, `content/`, `plugins/`, and `webui/`. Persistent runtime state always lives in **`data/` beside the JAR**, regardless of the working directory. `./gradlew build` assembles `dist/tortodrone.jar` and `dist/{config,content,plugins,webui}/` (override with `-PdeploymentOutput` or `TORTODRONE_DEPLOYMENT`).
+Install **JDK 25** and a reachable **PostgreSQL** server, then run `java -jar tortodrone.jar` beside `config/`, `content/`, `plugins/`, and `webui/`. All durable game, account, and WebUI state lives in PostgreSQL; **`data/` beside the JAR** holds only server keys, logs, the server lease, and the proxy key, regardless of the working directory. `./gradlew build` assembles `dist/tortodrone.jar` and `dist/{config,content,plugins,webui}/` (override with `-PdeploymentOutput` or `TORTODRONE_DEPLOYMENT`).
+
+Tortodrone creates and owns its PostgreSQL schema on first start; it never imports or migrates pre-PostgreSQL SQLite files. Point it at a dedicated database role and schema:
 
 Startup prints the ASCII banner and `Starting Tortodrone server version <server> | Tested client version <client>`.
 
@@ -17,6 +19,11 @@ Startup prints the ASCII banner and `Starting Tortodrone server version <server>
 Edit `config/server.yml` while stopped:
 
 ```yaml
+storage-url: jdbc:postgresql://127.0.0.1:5432/tortodrone
+storage-username: tortodrone
+storage-password: change-me
+storage-schema: tortodrone
+storage-connections: 8
 server-ip: 0.0.0.0
 server-port: 47624
 webui/content_url-port: 8080
@@ -32,7 +39,9 @@ startup-map: haven
 welcome-message: Welcome to Tortodrone!
 ```
 
-Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables). Unrecognized settings are refused. Logs rotate under `data/logs/latest.log`.
+Bounds: `max-clients` `1–1024`, `party-max-players` `1–64`, `log-mode` `normal|debug`, `log-max-mib` `1–1024`, `log-retention` `1–100`, `welcome-message` up to 256 printable characters (`""` disables), `storage-connections` `2–64`, `storage-schema` matching `[a-z][a-z0-9_]{0,62}`. Unrecognized settings are refused. `TORTODRONE_STORAGE_URL`, `TORTODRONE_STORAGE_USERNAME`, `TORTODRONE_STORAGE_PASSWORD`, and `TORTODRONE_STORAGE_SCHEMA` override the YAML values for container/service hosting. Logs rotate under `data/logs/latest.log`.
+
+Only one server may run per schema: startup takes a PostgreSQL advisory lock and refuses a second process with "Another server already uses PostgreSQL schema …". During startup the schema is created or verified under an advisory lock inside one transaction.
 
 ## First-start WebUI images
 
@@ -52,7 +61,7 @@ Defaults bind `webui-tls-mode: http` and `webui-public-url: 0.0.0.0` on port `80
 
 ### Secret admin path and first-run setup
 
-Administration is served under `/admin/<secret>/`, where `<secret>` is a per-installation 192-bit URL-safe value persisted in `data/webui.sqlite` (created on first run or schema-2 upgrade after backing up `data/webui.sqlite.v1.bak`). It is printed **only** on the local server console — on startup while setup is pending, and via bare `webui` afterwards — never to log files, log streams, audit records, or unauthenticated responses. Treat console scrollback as sensitive.
+Administration is served under `/admin/<secret>/`, where `<secret>` is a per-installation 192-bit URL-safe value stored in the deployment schema (`settings` table), like the WebUI identities and audit trail. It is printed **only** on the local server console — on startup while setup is pending, and via bare `webui` afterwards — never to log files, log streams, audit records, or unauthenticated responses. Treat console scrollback as sensitive.
 
 On a fresh deployment, open the printed admin URL to create the first administrator using a username, an 8–128 character password, and the 8-digit one-time console setup code:
 
@@ -100,11 +109,11 @@ location /news/ {
 
 ### Authentication, sessions, and audit
 
-- **Separate identity stores:** WebUI identities live in `data/webui.sqlite` with no game-account or GM inference. Player portal accounts are normal game accounts (`data/tortodrone.db`); portal cookies and session tables can never authorize admin routes.
+- **Separate identity stores:** WebUI identities live in the deployment schema's `identities`/`audit`/`settings` tables with no game-account or GM inference. Player portal accounts are normal game accounts in the same schema; portal cookies and session tables can never authorize admin routes.
 - **Passwords & expiry:** WebUI passwords use salted PBKDF2-HMAC-SHA256 (600,000 iterations). Sessions expire after 30 minutes idle or 8 hours absolute and revoke on logout, identity change, or restart.
 - **Cookies & CSRF:** HttpOnly SameSite cookies with session-bound CSRF tokens on every write; admin cookies scope to `/admin/<secret>/`. Reverse-proxy mode adds `Secure` and HSTS.
 - **Rate limits:** per-remote-address buckets — 10/min for admin login/setup, 10/min for player login, 5/min for player registration. Behind a reverse proxy, add per-client rate limiting at the proxy because the backend sees loopback.
-- **Audit trail:** privileged admin attempts and outcomes commit to `data/webui.sqlite` before actions run; audit failure blocks the action. An attempt without an outcome indicates an interrupted operation — inspect before retrying.
+- **Audit trail:** privileged admin attempts and outcomes commit to the deployment schema's `audit` table before actions run; audit failure blocks the action. An attempt without an outcome indicates an interrupted operation — inspect before retrying.
 
 See [WebUI](webui.md) for the player portal, admin pages, mail campaigns, News editor, and remote console details.
 
@@ -153,8 +162,8 @@ A saved GM account can use the stock client's F3 **ItemCreator** and **Actor Spa
 
 ## Data safety, updates, and release builds
 
-- **Backups:** run console `backup` for a live, consistent `VACUUM INTO` snapshot under `data/backups/`. For full backups, stop the server and copy all of `data/` (including WAL/SHM and `data/keys/`), `config/`, and `content/`.
-- **Database migrations:** the 0.42.0 baseline starts at schema 1 with a fixed `PRAGMA application_id` marker; this build is **schema 5** and runs ordered migrations inside one transaction after taking a pre-upgrade backup. Pre-0.42.0, unknown, or newer databases are refused untouched — never hand-edit saved databases or regenerate keys to repair login issues.
+- **Backups:** run console `backup` for a live `pg_dump --format=custom` snapshot of the deployment schema under `data/backups/` (or `backup path/to/file.dump`). The server keeps running; install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`. Also keep scheduled full `pg_dump` backups of the database outside the game server. For a complete copy, back up PostgreSQL plus `config/`, `content/`, and `data/keys/`.
+- **Schema changes:** the PostgreSQL baseline starts at schema 1 with a project marker; ordered `SchemaMigrations` entries run inside one transaction. Missing-marker, unknown, or newer schemas are refused untouched — never hand-edit saved data or regenerate keys to repair login issues. Pre-PostgreSQL SQLite data is not supported.
 - **Content updates:** offline build preparation replaces recognized unmodified defaults and stops if a customized content file conflicts, printing the conflicting paths (no `content-updates/` or `.proposed` folders are generated). Validate a separate candidate with `java -cp tortodrone.jar org.tortodrone.resources.ContentManager /path/to/candidate` before swapping it in while stopped. Updating the game client does not automatically import new content.
 - **Release packaging:** `./gradlew portableZip` builds the cross-platform prerelease ZIP from clean source defaults (never runtime state, keys, or extracted artwork); `./gradlew integrationPackaging` validates it. Releases bundle nineteen maps (including Crash Site 398, Rescue Camp 217/218, and the Shadow Wildwoods floors) and publish only on matching `v<VERSION>` tags via `.github/workflows/release.yml`.
 

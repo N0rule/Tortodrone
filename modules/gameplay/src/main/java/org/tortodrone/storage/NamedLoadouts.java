@@ -252,7 +252,7 @@ final class NamedLoadouts {
     static void clean(Connection c) throws SQLException {
         try (var s = c.createStatement()) {
             s.executeUpdate(
-                    "DELETE FROM metadata WHERE key LIKE 'knight.loadout.%' AND CAST(substr(key,16,instr(substr(key,16),'.')-1) AS INTEGER) NOT IN(SELECT world_id FROM world_characters)");
+                    "DELETE FROM metadata WHERE key LIKE 'knight.loadout.%' AND split_part(substr(key,16),'.',1) NOT IN(SELECT world_id::text FROM world_characters)");
         }
     }
 }

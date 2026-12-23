@@ -90,7 +90,8 @@ public final class WorldProfileTest {
             long counter = counter(db, "next-world-id"), itemCounter = counter(db, "next-item-id");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER refuse_kit BEFORE INSERT ON inventory_items BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -105,7 +106,7 @@ public final class WorldProfileTest {
                     "failed kit rolls back roster, kit and both counters");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER refuse_kit");
+                    org.tortodrone.support.TestTriggers.drop(c, "refuse_kit");
                 }
                 return null;
             });

@@ -116,9 +116,25 @@ public final class AccountStore implements AutoCloseable {
     public AccountStore(
             Path directory, boolean deploymentLocked, ItemCatalog catalog, org.tortodrone.core.town.TownCatalog town)
             throws IOException {
+        this(directory, deploymentLocked, catalog, town, org.tortodrone.storage.StorageConfig.forDirectory(directory));
+    }
+
+    /** Packaged server path: every store shares the configured PostgreSQL target and schema. */
+    public AccountStore(
+            Path directory,
+            boolean deploymentLocked,
+            ItemCatalog catalog,
+            org.tortodrone.core.town.TownCatalog town,
+            org.tortodrone.storage.StorageConfig storage)
+            throws IOException {
         this.catalog = Objects.requireNonNull(catalog);
         this.town = Objects.requireNonNull(town);
-        database = new Database(directory, deploymentLocked);
+        database = new Database(storage, deploymentLocked);
+    }
+
+    /** Shared store used by the WebUI identity seam and local console. */
+    public org.tortodrone.storage.Database database() {
+        return database;
     }
 
     public ItemCatalog catalog() {
@@ -130,18 +146,18 @@ public final class AccountStore implements AutoCloseable {
     }
 
     public org.tortodrone.storage.DepotStore depot() throws IOException {
-        if (database == null) throw new IOException("Supply Depot requires SQLite storage");
+        if (database == null) throw new IOException("Supply Depot requires persistent storage");
         return new org.tortodrone.storage.DepotStore(database, catalog, town);
     }
 
     /** Guild reads for the local console. Guild mutations stay with the game service. */
     public org.tortodrone.storage.GuildStore guilds() throws IOException {
-        if (database == null) throw new IOException("Guilds require SQLite storage");
+        if (database == null) throw new IOException("Guilds require persistent storage");
         return new org.tortodrone.storage.GuildStore(database);
     }
     /** Local admin access; no game invocation dispatch exposes these methods. */
     public org.tortodrone.storage.AuctionHouse auctions() throws IOException {
-        if (database == null) throw new IOException("Auctions require SQLite storage");
+        if (database == null) throw new IOException("Auctions require persistent storage");
         return new org.tortodrone.storage.AuctionHouse(database, catalog, org.tortodrone.core.town.TownCatalog.empty());
     }
 
@@ -169,12 +185,12 @@ public final class AccountStore implements AutoCloseable {
     /** Domain view of one stored knight row for a read-only publication. */
     public org.tortodrone.core.character.WorldSummary knightState(String username, String knight) throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Knight inspection requires SQLite storage");
+        if (database == null) throw new IOException("Knight inspection requires persistent storage");
         return database.knightState(username, knight);
     }
     /** Process-wide storage counters for the admin status view; observation only. */
     public Database.StorageMetrics storageMetrics() throws IOException {
-        if (database == null) throw new IOException("Storage metrics require SQLite storage");
+        if (database == null) throw new IOException("Storage metrics require persistent storage");
         return database.storageMetrics();
     }
     /** Reclaim expired inventory; the scheduled owner runs outside every session monitor. */
@@ -205,7 +221,7 @@ public final class AccountStore implements AutoCloseable {
             String starterSprite)
             throws IOException {
         if (username != null) validateUsername(username);
-        if (database == null) throw new IOException("Knight progress requires SQLite storage");
+        if (database == null) throw new IOException("Knight progress requires persistent storage");
         return database.progress(
                 username, knight, expectedAccount, expectedWorld, rank, subrank, prestige, starterSprite);
     }
@@ -247,7 +263,7 @@ public final class AccountStore implements AutoCloseable {
             String username, String knight, String config, int quantity, int expectedAccount, int expectedWorld)
             throws IOException {
         if (username != null) validateUsername(username);
-        if (database == null) throw new IOException("Item grants require SQLite storage");
+        if (database == null) throw new IOException("Item grants require persistent storage");
         return database.grantItems(
                 username, knight, expectedAccount, expectedWorld, catalog.require(config), quantity, -1, -1);
     }
@@ -262,7 +278,7 @@ public final class AccountStore implements AutoCloseable {
             org.tortodrone.character.ItemModifiers modifiers)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Item grants require SQLite storage");
+        if (database == null) throw new IOException("Item grants require persistent storage");
         return database.grantItems(
                 username,
                 knight,
@@ -288,7 +304,7 @@ public final class AccountStore implements AutoCloseable {
             int expireDays)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Item grants require SQLite storage");
+        if (database == null) throw new IOException("Item grants require persistent storage");
         return database.grantItems(
                 username,
                 knight,
@@ -314,7 +330,7 @@ public final class AccountStore implements AutoCloseable {
             long expectedRevision)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Item editing requires SQLite storage");
+        if (database == null) throw new IOException("Item editing requires persistent storage");
         return database.itemAccessory(
                 username, knight, expectedAccount, expectedWorld, expectedRevision, item, accessory, town);
     }
@@ -329,7 +345,7 @@ public final class AccountStore implements AutoCloseable {
             long expectedRevision)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Item editing requires SQLite storage");
+        if (database == null) throw new IOException("Item editing requires persistent storage");
         return database.itemModifiers(
                 username, knight, expectedAccount, expectedWorld, expectedRevision, itemId, modifiers, catalog, town);
     }
@@ -349,7 +365,7 @@ public final class AccountStore implements AutoCloseable {
             long expectedRevision)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        if (database == null) throw new IOException("Sprite editing requires persistent storage");
         return database.sprite(
                 username,
                 knight,
@@ -371,7 +387,7 @@ public final class AccountStore implements AutoCloseable {
             String username, String knight, int spriteId, int expectedAccount, int expectedWorld, long expectedRevision)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        if (database == null) throw new IOException("Sprite editing requires persistent storage");
         return database.equippedSprite(
                 username, knight, expectedAccount, expectedWorld, expectedRevision, spriteId, catalog, town);
     }
@@ -386,7 +402,7 @@ public final class AccountStore implements AutoCloseable {
             long expectedRevision)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Sprite editing requires SQLite storage");
+        if (database == null) throw new IOException("Sprite editing requires persistent storage");
         return database.createSprite(
                 username, knight, expectedAccount, expectedWorld, expectedRevision, config, catalog, town);
     }
@@ -395,42 +411,10 @@ public final class AccountStore implements AutoCloseable {
         if (database != null) database.observe(observer);
     }
 
-    public Path databaseFile() {
-        return database == null ? null : database.file();
-    }
     /** Consistent snapshot written while the server keeps running; storage owns the mechanism. */
     public Path backup(Path target) throws IOException {
-        if (database == null) throw new IOException("Backups require SQLite storage");
+        if (database == null) throw new IOException("Backups require persistent storage");
         return database.backup(target);
-    }
-    /**
-     * Periodic WAL maintenance. A checkpoint runs only after the WAL crosses the alarm size,
-     * and the observed size is reported so the caller can warn without blocking writes.
-     */
-    public synchronized void watchStorage(long alarmBytes, java.util.function.LongConsumer alarm) {
-        watchStorage(alarmBytes, alarm, message -> LOG.log(System.Logger.Level.WARNING, message));
-    }
-    /** @param warning receives maintenance failures, so the server can route them to its own log */
-    public synchronized void watchStorage(
-            long alarmBytes, java.util.function.LongConsumer alarm, java.util.function.Consumer<String> warning) {
-        if (database == null || maintenance != null) return;
-        maintenance = Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, "StorageMaintenance");
-            thread.setDaemon(true);
-            return thread;
-        });
-        maintenance.scheduleWithFixedDelay(
-                () -> {
-                    try {
-                        long wal = database.maintain(alarmBytes);
-                        if (wal >= alarmBytes) alarm.accept(wal);
-                    } catch (RuntimeException failure) {
-                        warning.accept("Storage maintenance failed; WAL growth is unmanaged: " + failure);
-                    }
-                },
-                60,
-                60,
-                TimeUnit.SECONDS);
     }
 
     public synchronized List<Summary> list() throws IOException {
@@ -464,7 +448,7 @@ public final class AccountStore implements AutoCloseable {
     public void deleteKnight(String username, String knight, int expectedAccount, int expectedWorld)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Local knight deletion requires SQLite storage");
+        if (database == null) throw new IOException("Local knight deletion requires persistent storage");
         synchronized (attachments.lock(expectedAccount)) {
             // Verify ownership and target knight before disconnecting any active session.
             var identity = database.identity(username);
@@ -492,7 +476,7 @@ public final class AccountStore implements AutoCloseable {
             String username, String knight, Currency currency, long delta, int expectedAccount, int expectedWorld)
             throws IOException {
         if (username != null) validateUsername(username);
-        if (database == null) throw new IOException("Currency requires SQLite storage");
+        if (database == null) throw new IOException("Currency requires persistent storage");
         return database.currency(username, knight, expectedAccount, expectedWorld, currency, delta);
     }
 
@@ -500,12 +484,12 @@ public final class AccountStore implements AutoCloseable {
             String username, String knight, Currency currency, long amount, int expectedAccount, int expectedWorld)
             throws IOException {
         if (username != null) validateUsername(username);
-        if (database == null) throw new IOException("Currency requires SQLite storage");
+        if (database == null) throw new IOException("Currency requires persistent storage");
         return database.setCurrency(username, knight, expectedAccount, expectedWorld, currency, amount);
     }
 
     public WorldProfile inspectKnight(String name) throws IOException {
-        if (database == null) throw new IOException("Inspection requires SQLite storage");
+        if (database == null) throw new IOException("Inspection requires persistent storage");
         return database.inspectKnight(null, name);
     }
 
@@ -513,7 +497,7 @@ public final class AccountStore implements AutoCloseable {
             String username, String knight, long item, int quantity, int expectedAccount, int expectedWorld)
             throws IOException {
         validateUsername(username);
-        if (database == null) throw new IOException("Inventory administration requires SQLite storage");
+        if (database == null) throw new IOException("Inventory administration requires persistent storage");
         return database.itemQuantity(username, knight, expectedAccount, expectedWorld, item, quantity, catalog);
     }
 
@@ -728,10 +712,7 @@ public final class AccountStore implements AutoCloseable {
         }
         attachments.shutdownWatcher();
         attachments.closeSessions();
-        if (database != null) {
-            database.checkpoint();
-            database.close();
-        }
+        if (database != null) database.close();
     }
 
     public static char[] transform(char[] password) throws IOException {

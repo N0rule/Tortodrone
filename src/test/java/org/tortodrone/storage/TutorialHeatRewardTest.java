@@ -13,7 +13,7 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.town.TownCatalog;
 
-/** Collected floor heat and the tutorial receipt must settle in one SQLite transaction. */
+/** Collected floor heat and the tutorial receipt must settle in one database transaction. */
 public final class TutorialHeatRewardTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-tutorial-heat-");
@@ -44,7 +44,8 @@ public final class TutorialHeatRewardTest {
                     db.completeTutorial(account, knight.id(), 1, before.worldId(), before.revision() + 1, 25, rules));
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_heat_settlement BEFORE INSERT ON metadata WHEN NEW.key LIKE '%.tutorial-completed' BEGIN SELECT RAISE(ABORT,'reject settlement after heat'); END");
                 }
                 return null;
@@ -55,7 +56,7 @@ public final class TutorialHeatRewardTest {
                     "failed receipt rolls back gear heat, ownership and revision together");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_heat_settlement");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_heat_settlement");
                 }
                 return null;
             });

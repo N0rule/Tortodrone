@@ -1,7 +1,6 @@
 package org.tortodrone.server.network;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.*;
 import org.tortodrone.character.CharacterStore;
@@ -82,7 +81,7 @@ final class WorldStatePoller {
         // Never hold that monitor while shutdownNow() acquires the executor's lock.
         if (stopped != null) stopped.shutdownNow();
     }
-    /** Test teardown can wait until an in-flight SQLite snapshot releases its connection. */
+    /** Test teardown can wait until an in-flight PostgreSQL snapshot releases its connection. */
     static void awaitStopped() throws InterruptedException {
         List<ScheduledExecutorService> stopped;
         synchronized (WorldStatePoller.class) {
@@ -101,10 +100,10 @@ final class WorldStatePoller {
         synchronized (WorldStatePoller.class) {
             active = List.copyOf(registrations);
         }
-        var deployments = new LinkedHashMap<Path, List<Registration>>();
+        var deployments = new LinkedHashMap<String, List<Registration>>();
         for (var registration : active)
             deployments
-                    .computeIfAbsent(registration.characters.worldStorageFile(), key -> new ArrayList<>())
+                    .computeIfAbsent(registration.characters.worldStorageId(), key -> new ArrayList<>())
                     .add(registration);
         for (var members : deployments.values()) {
             try {
@@ -117,7 +116,7 @@ final class WorldStatePoller {
                     }
                 var friends = members.getFirst().characters.services().friends().snapshot();
                 var online = SessionDirectory.friendPresence(
-                        members.getFirst().characters.worldStorageFile());
+                        members.getFirst().characters.worldStorageId());
                 for (var member : members)
                     try {
                         member.session.refreshFriends(member, friends, online);

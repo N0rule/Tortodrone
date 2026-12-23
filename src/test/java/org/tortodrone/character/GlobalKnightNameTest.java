@@ -10,7 +10,7 @@ import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.storage.Database;
 
-/** Global names are arbitrated in SQLite, including separate tools. */
+/** Global names are arbitrated in PostgreSQL, including separate tools. */
 public final class GlobalKnightNameTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-global-names-");

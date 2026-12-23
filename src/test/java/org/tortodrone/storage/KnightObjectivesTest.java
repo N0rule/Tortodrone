@@ -36,8 +36,10 @@ public final class KnightObjectivesTest {
             String prefix = "world." + before.worldId() + ".objective.";
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_objective BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
-                            + "findRhendon' BEGIN SELECT RAISE(ABORT,'injected objective failure'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_objective BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
+                                    + "findRhendon' BEGIN SELECT RAISE(ABORT,'injected objective failure'); END");
                 }
                 return null;
             });
@@ -49,7 +51,7 @@ public final class KnightObjectivesTest {
                     "objective failure rolls back the accompanying memory, counter and revision");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_objective");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_objective");
                 }
                 return null;
             });

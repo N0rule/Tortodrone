@@ -35,8 +35,8 @@ final class ConsoleHelp {
             new Entry(
                     "backup",
                     "",
-                    "backup [directory | file.db]",
-                    "Write a consistent SQLite snapshot while the server keeps running.",
+                    "backup [directory | file.dump]",
+                    "Write a consistent pg_dump snapshot of the deployment schema while the server keeps running.",
                     "backup"),
             new Entry(
                     "players",

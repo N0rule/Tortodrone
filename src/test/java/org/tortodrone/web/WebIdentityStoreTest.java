@@ -4,17 +4,19 @@ import static org.tortodrone.support.TestWire.check;
 
 import java.io.IOException;
 import java.nio.file.*;
-import java.sql.*;
 import java.util.*;
 import java.util.concurrent.*;
 import org.tortodrone.server.WebFrontend;
 import org.tortodrone.server.WebIdentities;
+import org.tortodrone.storage.Database;
+import org.tortodrone.support.PostgresFixture;
 
 /** Atomic setup, authorization, last-administrator protection, recovery and audit rollback. */
 public final class WebIdentityStoreTest {
     private static final char[] PASSWORD = "testpass".toCharArray();
 
     public static void main(String[] args) throws Exception {
+        PostgresFixture.ensure();
         Path root = Files.createTempDirectory("tortodrone-identities-");
         try {
             // Authorization uses explicit ranks, so reordering the enum cannot widen access.
@@ -28,14 +30,15 @@ public final class WebIdentityStoreTest {
                     WebIdentities.Role.MODERATOR.permits(WebIdentities.Role.MODERATOR)
                             && WebIdentities.Role.ADMINISTRATOR.permits(WebIdentities.Role.VIEWER),
                     "ranked roles permit their own and lower levels");
-            var store = new WebIdentityStore(root);
+            var database = new Database(root, false);
+            var store = new WebIdentityStore(database);
             check(store.bootstrapAvailable(), "fresh deployment offers setup");
             String adminPath = store.adminPath();
             check(
                     adminPath != null && adminPath.matches("[A-Za-z0-9_-]{32}"),
                     "secret admin path is URL-safe with at least 128 bits of entropy");
             check(
-                    new WebIdentityStore(root).adminPath().equals(adminPath),
+                    new WebIdentityStore(database).adminPath().equals(adminPath),
                     "secret admin path persists across restart even before setup completes");
             try (var pool = Executors.newFixedThreadPool(2)) {
                 var gate = new CountDownLatch(1);
@@ -95,20 +98,27 @@ public final class WebIdentityStoreTest {
                     "local console password recovery");
             refused(() -> store.create(recovery, "StaleActor", PASSWORD, WebIdentityStore.Role.VIEWER));
             var current = store.find("Recovery");
-            try (var c = DriverManager.getConnection("jdbc:sqlite:" + root.resolve("webui.sqlite"));
-                    var s = c.createStatement()) {
-                s.execute(
-                        "CREATE TRIGGER reject_identity_audit BEFORE INSERT ON audit BEGIN SELECT RAISE(ABORT,'fixture'); END");
-            }
+            database.write(c -> {
+                try (var s = c.createStatement()) {
+                    s.execute("CREATE FUNCTION reject_identity_audit() RETURNS trigger LANGUAGE plpgsql"
+                            + " AS $$ BEGIN RAISE EXCEPTION 'fixture'; END $$");
+                    s.execute("CREATE TRIGGER reject_identity_audit BEFORE INSERT ON audit"
+                            + " FOR EACH ROW EXECUTE FUNCTION reject_identity_audit()");
+                }
+                return null;
+            });
             refused(() -> store.create(current, "Rollback", PASSWORD, WebIdentityStore.Role.VIEWER));
             refused(() -> store.password(current, "Recovery", PASSWORD, current.revision()));
             check(
                     store.list().size() == 1 && store.current(current),
                     "failed audit rolls back identity creation and reset");
-            try (var c = DriverManager.getConnection("jdbc:sqlite:" + root.resolve("webui.sqlite"));
-                    var s = c.createStatement()) {
-                s.execute("DROP TRIGGER reject_identity_audit");
-            }
+            database.write(c -> {
+                try (var s = c.createStatement()) {
+                    s.execute("DROP TRIGGER reject_identity_audit ON audit");
+                    s.execute("DROP FUNCTION reject_identity_audit()");
+                }
+                return null;
+            });
             store.create(current, "SecondAdmin", PASSWORD, WebIdentityStore.Role.ADMINISTRATOR);
             var second = store.find("SecondAdmin");
             try (var pool = Executors.newFixedThreadPool(2)) {
@@ -137,62 +147,42 @@ public final class WebIdentityStoreTest {
                     .filter(i -> i.role() == WebIdentityStore.Role.ADMINISTRATOR)
                     .toList();
             check(surviving.size() == 1, "last-administrator invariant");
-            check(
-                    new WebIdentityStore(root).bootstrapAvailable() == false
-                            && new WebIdentityStore(root).adminPath().equals(adminPath),
-                    "setup closure and secret admin path survive restart without migration");
-            var viaSeam = WebFrontend.identities(root);
+            try (var restarted = new Database(root, false)) {
+                var afterRestart = new WebIdentityStore(restarted);
+                check(
+                        !afterRestart.bootstrapAvailable()
+                                && afterRestart.adminPath().equals(adminPath),
+                        "setup closure and secret admin path survive restart");
+            }
+            var viaSeam = WebFrontend.identities(database);
             check(
                     viaSeam.list().equals(store.list())
                             && viaSeam.find(surviving.getFirst().username()).role() == WebIdentities.Role.ADMINISTRATOR
                             && viaSeam.adminPath().equals(adminPath),
                     "local console reaches identities and secret admin path through the server seam");
-            // Ordered schema 1 -> 2 migration backs up the v1 database and generates one persistent admin path.
-            Path legacyDir = root.resolve("v1-upgrade");
-            Files.createDirectories(legacyDir);
-            Path legacyDb = legacyDir.resolve("webui.sqlite");
-            try (var c = DriverManager.getConnection("jdbc:sqlite:" + legacyDb);
-                    var s = c.createStatement()) {
-                s.execute("PRAGMA application_id=1414677591");
-                s.execute("PRAGMA user_version=1");
-                s.execute(
-                        "CREATE TABLE identities(username TEXT PRIMARY KEY,role TEXT NOT NULL,salt BLOB NOT NULL,verifier BLOB NOT NULL,revision INTEGER NOT NULL)");
-                s.execute(
-                        "CREATE TABLE audit(id INTEGER PRIMARY KEY AUTOINCREMENT,at INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,outcome TEXT NOT NULL)");
-                s.execute("CREATE TABLE state(id INTEGER PRIMARY KEY CHECK(id=1),setup_completed INTEGER NOT NULL)");
-                s.execute("INSERT INTO state(id,setup_completed) VALUES(1,1)");
-                s.execute(
-                        "INSERT INTO identities(username,role,salt,verifier,revision) VALUES('LegacyAdmin','ADMINISTRATOR',X'0102',X'0304',1)");
-            }
-            var upgraded = new WebIdentityStore(legacyDir);
-            String upgradedPath = upgraded.adminPath();
-            check(
-                    upgradedPath != null
-                            && upgradedPath.matches("[A-Za-z0-9_-]{32}")
-                            && !upgradedPath.equals(adminPath)
-                            && Files.isRegularFile(legacyDir.resolve("webui.sqlite.v1.bak"))
-                            && !upgraded.bootstrapAvailable()
-                            && upgraded.find("LegacyAdmin") != null,
-                    "v1 -> v2 migration backs up database, preserves accounts and creates a secret admin path");
-            check(
-                    new WebIdentityStore(legacyDir).adminPath().equals(upgradedPath),
-                    "upgraded secret admin path stays stable across restarts");
             check(
                     store.audit().stream().anyMatch(e -> e.get("action").equals("identity.bootstrap")),
                     "bootstrap is persistently audited");
             Path failed = root.resolve("failed-bootstrap");
-            var candidate = new WebIdentityStore(failed);
-            try (var c = DriverManager.getConnection("jdbc:sqlite:" + failed.resolve("webui.sqlite"));
-                    var s = c.createStatement()) {
-                s.execute(
-                        "CREATE TRIGGER reject_setup_audit BEFORE INSERT ON audit BEGIN SELECT RAISE(ABORT,'fixture'); END");
-            }
+            var candidateDatabase = new Database(failed, false);
+            var candidate = new WebIdentityStore(candidateDatabase);
+            candidateDatabase.write(c -> {
+                try (var s = c.createStatement()) {
+                    s.execute("CREATE FUNCTION reject_setup_audit() RETURNS trigger LANGUAGE plpgsql"
+                            + " AS $$ BEGIN RAISE EXCEPTION 'fixture'; END $$");
+                    s.execute("CREATE TRIGGER reject_setup_audit BEFORE INSERT ON audit"
+                            + " FOR EACH ROW EXECUTE FUNCTION reject_setup_audit()");
+                }
+                return null;
+            });
             refused(() -> candidate.bootstrap("NotCommitted", PASSWORD));
             check(
                     candidate.list().isEmpty() && candidate.bootstrapAvailable(),
                     "failed first-run audit rolls back and leaves setup retryable");
+            candidateDatabase.close();
             System.out.println(
                     "PASS: atomic first-run setup, identity authorization/revisions, concurrent last-admin protection, console recovery and audit rollback");
+            database.close();
         } finally {
             try (var paths = Files.walk(root)) {
                 for (var p : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);

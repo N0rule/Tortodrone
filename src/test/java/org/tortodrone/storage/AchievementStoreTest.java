@@ -11,7 +11,7 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.NativeAchievements;
 import org.tortodrone.core.character.NativeStats;
 
-/** Account-scoped achievement receipts and lifetime counters on disposable SQLite. */
+/** Account-scoped achievement receipts and lifetime counters on disposable PostgreSQL. */
 public final class AchievementStoreTest {
     private static final ItemCatalog ITEMS = ItemCatalog.starter();
 
@@ -66,10 +66,13 @@ public final class AchievementStoreTest {
 
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER refuse_achievement BEFORE INSERT ON metadata "
-                            + "WHEN NEW.key='account.achievement.1." + NativeAchievements.ordinal("ITEMS_CRAFTED_2")
-                            + "' "
-                            + "BEGIN SELECT RAISE(ABORT,'fixture'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER refuse_achievement BEFORE INSERT ON metadata "
+                                    + "WHEN NEW.key='account.achievement.1."
+                                    + NativeAchievements.ordinal("ITEMS_CRAFTED_2")
+                                    + "' "
+                                    + "BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
             });
@@ -82,7 +85,7 @@ public final class AchievementStoreTest {
             check(rolledBack.equals(reread), "a failed receipt rolls the counter and every unlock back with it");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER refuse_achievement");
+                    org.tortodrone.support.TestTriggers.drop(c, "refuse_achievement");
                 }
                 return null;
             });

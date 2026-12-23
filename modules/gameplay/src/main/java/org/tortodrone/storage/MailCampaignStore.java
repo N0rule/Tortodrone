@@ -292,18 +292,15 @@ public final class MailCampaignStore {
         }
         boolean delivered = false;
         for (var campaign : active) {
+            int claimed;
             try (var s = c.prepareStatement(
                     "INSERT INTO mail_campaign_deliveries(campaign,world_id,sent) VALUES(?,?,?) ON CONFLICT DO NOTHING")) {
                 s.setLong(1, campaign.id());
                 s.setInt(2, world);
                 s.setLong(3, now);
-                s.executeUpdate();
+                claimed = s.executeUpdate();
             }
-            try (var s = c.createStatement();
-                    var r = s.executeQuery("SELECT changes()")) {
-                r.next();
-                if (r.getInt(1) == 0) continue;
-            }
+            if (claimed == 0) continue;
             staff.deliver(
                     c,
                     world,
@@ -357,7 +354,7 @@ public final class MailCampaignStore {
             long disabledAt = enabled ? 0 : previous.enabled() ? now : previous.disabledAt();
             try (var s = c.prepareStatement(
                     "INSERT INTO mail_welcome(id,enabled,enabled_at,disabled_at,sender,sender_label,subject,body,crowns,energy,gifts,updated) VALUES(1,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,enabled_at=excluded.enabled_at,disabled_at=excluded.disabled_at,sender=excluded.sender,sender_label=excluded.sender_label,subject=excluded.subject,body=excluded.body,crowns=excluded.crowns,energy=excluded.energy,gifts=excluded.gifts,updated=excluded.updated")) {
-                s.setBoolean(1, enabled);
+                s.setInt(1, enabled ? 1 : 0);
                 s.setLong(2, enabledAt);
                 s.setLong(3, disabledAt);
                 s.setInt(4, sender);
@@ -427,17 +424,14 @@ public final class MailCampaignStore {
         // welcome letter has since been disabled before the knight's first visit.
         if (letter.enabledAt() == 0 || createdAt < letter.enabledAt()) return false;
         if (!letter.enabled() && letter.disabledAt() > 0 && createdAt >= letter.disabledAt()) return false;
+        int claimed;
         try (var s = c.prepareStatement(
                 "INSERT INTO mail_welcome_deliveries(world_id,sent) VALUES(?,?) ON CONFLICT DO NOTHING")) {
             s.setInt(1, world);
             s.setLong(2, System.currentTimeMillis());
-            s.executeUpdate();
+            claimed = s.executeUpdate();
         }
-        try (var s = c.createStatement();
-                var r = s.executeQuery("SELECT changes()")) {
-            r.next();
-            if (r.getInt(1) == 0) return false;
-        }
+        if (claimed == 0) return false;
         long now = System.currentTimeMillis();
         staff.deliver(
                 c,

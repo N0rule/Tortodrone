@@ -6,7 +6,7 @@ import java.util.*;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.WorldProfile;
 
-/** Two-owner exchange, entirely inside the deployment's BEGIN IMMEDIATE transaction. */
+/** Two-owner exchange, entirely inside the deployment's database transaction. */
 final class TradeTransfer {
     private TradeTransfer() {}
 

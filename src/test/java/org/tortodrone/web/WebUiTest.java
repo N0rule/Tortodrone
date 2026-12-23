@@ -24,6 +24,7 @@ public final class WebUiTest {
     private static int port;
 
     public static void main(String[] args) throws Exception {
+        org.tortodrone.support.PostgresFixture.ensure();
         Path root = Files.createTempDirectory("tortodrone-webui-");
         try {
             Path data = root.resolve("data"),
@@ -76,7 +77,8 @@ public final class WebUiTest {
             String goodPublicKey = publicKey.getModulus().toString(16) + "#"
                     + publicKey.getPublicExponent().toString(16);
             firstRunSetup(root, news, frontend);
-            var identities = new WebIdentityStore(data);
+            var database = new org.tortodrone.storage.Database(data, false);
+            var identities = new WebIdentityStore(database);
             identities.put("administrator", PASSWORD.toCharArray(), WebIdentityStore.Role.ADMINISTRATOR);
             identities.put("viewer", PASSWORD.toCharArray(), WebIdentityStore.Role.VIEWER);
             identities.put("moderator", PASSWORD.toCharArray(), WebIdentityStore.Role.MODERATOR);
@@ -462,14 +464,15 @@ public final class WebUiTest {
                 throw new AssertionError("plaintext origin accepted");
             } catch (IllegalArgumentException expected) {
             }
-            try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + data.resolve("webui.sqlite"));
+            try (var c = org.tortodrone.support.PostgresFixture.connection(data);
                     var s = c.createStatement()) {
-                s.execute("PRAGMA user_version=999");
+                s.execute("UPDATE schema_migrations SET version=999");
             }
             try {
-                new WebIdentityStore(data);
+                new org.tortodrone.storage.Database(data, false);
                 throw new AssertionError("unknown schema accepted");
             } catch (IOException expected) {
+                check(expected.getMessage().contains("Unsupported PostgreSQL schema"), "unknown schema is refused");
             }
             System.out.println(
                     "PASS: shared News, opt-in direct HTTP and default HTTPS proxy, Host/Origin/CSRF, roles, cookies, revocation, expiration, audit and rollback");
@@ -493,7 +496,8 @@ public final class WebUiTest {
 
     private static void firstRunSetup(Path root, Path news, Path frontend) throws Exception {
         Path data = root.resolve("setup-data");
-        var identities = new WebIdentityStore(data);
+        var database = new org.tortodrone.storage.Database(data, false);
+        var identities = new WebIdentityStore(database);
         var settings = new WebSettings(true, "http://0.0.0.0", "http");
         var old = new WebSecurity(settings, identities, data);
         String expiredCode = old.setupCode();

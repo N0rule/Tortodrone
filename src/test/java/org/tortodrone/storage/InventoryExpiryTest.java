@@ -71,7 +71,7 @@ public final class InventoryExpiryTest {
                             && deadline >= before + 30L * 86_400_000L
                             && deadline <= System.currentTimeMillis() + 30L * 86_400_000L,
                     "native 30-day deadline begins at grant");
-            check(new Database(home, true).worldProfile(a, 1, 1).equals(first), "deadline survives database reopen");
+            check(new Database(home, false).worldProfile(a, 1, 1).equals(first), "deadline survives database reopen");
             db.trade(first, 1, Map.of(costume.id(), 1), 0, 0, db.worldProfile(b, 1, 1), 1, Map.of(), 0, 0, items);
             var received = db.worldProfile(b, 1, 1);
             check(
@@ -120,7 +120,7 @@ public final class InventoryExpiryTest {
                             && after.revision() > unwrapped.revision(),
                     "expiry advances the revision the observer polls");
             check(
-                    new Database(home, true).worldProfile(b, 1, 1).equals(after),
+                    new Database(home, false).worldProfile(b, 1, 1).equals(after),
                     "expired item remains absent after restart");
             System.out.println(
                     "PASS: native timed prize deadlines, reconnect/restart, trade, escrow, gift, rollback and revision-based expiration publication");
@@ -149,7 +149,8 @@ public final class InventoryExpiryTest {
         }
         db.write(c -> {
             try (var st = c.createStatement()) {
-                st.execute(
+                org.tortodrone.support.TestTriggers.create(
+                        c,
                         "CREATE TRIGGER reject_activation BEFORE UPDATE OF bound ON inventory_items BEGIN SELECT RAISE(ABORT,'test'); END");
             }
             return null;
@@ -162,7 +163,7 @@ public final class InventoryExpiryTest {
         check(db.worldProfile(account, 1, 1).equals(p), "failed activation rolls back binding, deadline and revision");
         db.write(c -> {
             try (var st = c.createStatement()) {
-                st.execute("DROP TRIGGER reject_activation");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_activation");
             }
             return null;
         });

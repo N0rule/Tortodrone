@@ -12,7 +12,7 @@ import org.tortodrone.core.loot.BoxDefinition;
 import org.tortodrone.core.loot.BoxRewardSelector;
 import org.tortodrone.resources.BoxCatalog;
 
-/** One authenticated BEGIN IMMEDIATE write: consume, grant, reload, commit; never publish here. */
+/** One authenticated transactional write: consume, grant, reload, commit; never publish here. */
 public final class BoxOpeningService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final Database database;

@@ -65,7 +65,8 @@ final class UnifiedExport {
                     target.resolve("legacy-depot-import.json"),
                     Json.stringify(Map.of("depot", town.get("depot"))) + "\n",
                     StandardOpenOption.CREATE_NEW);
-            report.add("Legacy Depot preserved as legacy-depot-import.json for audit; runtime offers live in SQLite");
+            report.add(
+                    "Legacy Depot preserved as legacy-depot-import.json for audit; runtime offers live in PostgreSQL");
         }
         for (var section : TownYaml.SECTIONS.entrySet()) {
             var data = new LinkedHashMap<String, Object>();

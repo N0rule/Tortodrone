@@ -9,124 +9,43 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import org.tortodrone.core.ContentFiles;
 import org.tortodrone.server.WebIdentities;
+import org.tortodrone.storage.Database;
 
 /** Independent credentials and atomic identity/audit writes. No game account or GM inference. */
 public final class WebIdentityStore implements WebIdentities {
     private static final String ADMIN_PATH_KEY = "admin-path";
     private static final String ADMIN_PATH_PATTERN = "[A-Za-z0-9_-]{22,128}";
-    private final Path file;
+    private final Database database;
 
-    public WebIdentityStore(Path data) throws IOException {
-        file = data.resolve("webui.sqlite");
-        ContentFiles.safe(file);
-        try {
-            Files.createDirectories(data);
-            try (var c = connect();
-                    var s = c.createStatement()) {
-                int version;
-                try (var r = s.executeQuery("PRAGMA user_version")) {
-                    r.next();
-                    version = r.getInt(1);
-                }
-                if (version != 0 && version != 1 && version != 2)
-                    throw new IOException("Unknown WebUI database schema");
-                if (version == 0) {
-                    try (var r = s.executeQuery("SELECT count(*) FROM sqlite_master WHERE type='table'")) {
-                        if (r.next() && r.getInt(1) != 0) throw new IOException("Unknown WebUI database schema");
-                    }
-                    c.setAutoCommit(false);
-                    s.execute(
-                            "CREATE TABLE identities(username TEXT PRIMARY KEY,role TEXT NOT NULL,salt BLOB NOT NULL,verifier BLOB NOT NULL,revision INTEGER NOT NULL)");
-                    s.execute(
-                            "CREATE TABLE audit(id INTEGER PRIMARY KEY,time INTEGER NOT NULL,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,outcome TEXT NOT NULL)");
-                    s.execute("CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)");
-                    s.execute("PRAGMA user_version=2");
-                    c.commit();
-                } else if (version == 1) {
-                    Path backup = file.resolveSibling("webui.sqlite.v1.bak");
-                    if (Files.notExists(backup, LinkOption.NOFOLLOW_LINKS)) {
-                        Files.copy(file, backup);
-                        privateFile(backup);
-                    }
-                    c.setAutoCommit(false);
-                    s.execute("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)");
-                    s.execute("PRAGMA user_version=2");
-                    c.commit();
-                }
-            }
-            privateFile(file);
-        } catch (SQLException e) {
-            throw new IOException("WebUI identity storage unavailable", e);
-        }
+    public WebIdentityStore(Database database) {
+        this.database = Objects.requireNonNull(database);
     }
 
-    private Connection connect() throws SQLException {
-        var c = DriverManager.getConnection("jdbc:sqlite:" + file);
-        try (var s = c.createStatement()) {
-            s.execute("PRAGMA busy_timeout=5000");
-        }
-        return c;
+    private <T> T read(Database.Work<T> work) throws IOException {
+        return database.read(work);
     }
 
-    public static void privateFile(Path p) throws IOException {
-        try {
-            Files.setPosixFilePermissions(p, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
-        } catch (UnsupportedOperationException ignored) {
-        }
-    }
-
-    @FunctionalInterface
-    private interface Work<T> {
-        T run(Connection c) throws SQLException, IOException;
-    }
-
-    private <T> T write(Work<T> work) throws IOException {
-        try (var c = connect();
-                var s = c.createStatement()) {
-            s.execute("BEGIN IMMEDIATE");
-            try {
-                T result = work.run(c);
-                s.execute("COMMIT");
-                return result;
-            } catch (SQLException | IOException | RuntimeException failure) {
-                try {
-                    s.execute("ROLLBACK");
-                } catch (SQLException rollback) {
-                    failure.addSuppressed(rollback);
-                }
-                throw failure;
-            }
-        } catch (SQLException failure) {
-            throw new IOException("WebUI identity change refused", failure);
-        }
+    private <T> T write(Database.Work<T> work) throws IOException {
+        return database.write(work);
     }
 
     public List<Identity> list() throws IOException {
-        try (var c = connect();
-                var s = c.createStatement();
-                var r = s.executeQuery("SELECT username,role,revision FROM identities ORDER BY username")) {
-            var rows = new ArrayList<Identity>();
-            while (r.next()) rows.add(identity(r));
-            return List.copyOf(rows);
-        } catch (SQLException failure) {
-            throw new IOException("WebUI accounts unavailable", failure);
-        }
+        return read(c -> {
+            try (var s = c.createStatement();
+                    var r = s.executeQuery("SELECT username,role,revision FROM identities ORDER BY username")) {
+                var rows = new ArrayList<Identity>();
+                while (r.next()) rows.add(identity(r));
+                return List.copyOf(rows);
+            }
+        });
     }
 
     public Identity find(String username) throws IOException {
-        try (var c = connect()) {
-            return require(c, username, -1);
-        } catch (SQLException failure) {
-            throw new IOException("WebUI account unavailable", failure);
-        }
+        return read(c -> require(c, username, -1));
     }
 
     public boolean bootstrapAvailable() throws IOException {
-        try (var c = connect()) {
-            return bootstrapAvailable(c);
-        } catch (SQLException failure) {
-            throw new IOException("WebUI setup unavailable", failure);
-        }
+        return read(WebIdentityStore::bootstrapAvailable);
     }
 
     private static boolean bootstrapAvailable(Connection c) throws SQLException {
@@ -251,7 +170,8 @@ public final class WebIdentityStore implements WebIdentities {
         if (existing != null) return validateAdminPath(existing);
         String candidate = pathSecret();
         return write(c -> {
-            try (var p = c.prepareStatement("INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)")) {
+            try (var p =
+                    c.prepareStatement("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING")) {
                 p.setString(1, ADMIN_PATH_KEY);
                 p.setString(2, candidate);
                 p.executeUpdate();
@@ -262,11 +182,7 @@ public final class WebIdentityStore implements WebIdentities {
     }
 
     private String readSetting(String key) throws IOException {
-        try (var c = connect()) {
-            return readSetting(c, key);
-        } catch (SQLException failure) {
-            throw new IOException("WebUI settings unavailable", failure);
-        }
+        return read(c -> readSetting(c, key));
     }
 
     private static String readSetting(Connection c, String key) throws SQLException {
@@ -369,43 +285,40 @@ public final class WebIdentityStore implements WebIdentities {
     }
 
     public Identity authenticate(String username, char[] password) throws IOException {
-        try (var c = connect();
-                var p = c.prepareStatement("SELECT * FROM identities WHERE username=?")) {
-            p.setString(1, username);
-            try (var r = p.executeQuery()) {
-                boolean found = r.next();
-                byte[] salt = found ? r.getBytes("salt") : new byte[32];
-                byte[] expected = found ? r.getBytes("verifier") : new byte[32];
-                byte[] actual = derive(password, salt);
-                boolean matches = MessageDigest.isEqual(actual, expected);
-                Arrays.fill(actual, (byte) 0);
-                return found && matches ? identity(r) : null;
+        return read(c -> {
+            try (var p = c.prepareStatement("SELECT * FROM identities WHERE username=?")) {
+                p.setString(1, username);
+                try (var r = p.executeQuery()) {
+                    boolean found = r.next();
+                    byte[] salt = found ? r.getBytes("salt") : new byte[32];
+                    byte[] expected = found ? r.getBytes("verifier") : new byte[32];
+                    byte[] actual = derive(password, salt);
+                    boolean matches = MessageDigest.isEqual(actual, expected);
+                    Arrays.fill(actual, (byte) 0);
+                    return found && matches ? identity(r) : null;
+                }
             }
-        } catch (SQLException e) {
-            throw new IOException("Authentication unavailable", e);
-        }
+        });
     }
 
     public boolean current(Identity id) throws IOException {
-        try (var c = connect();
-                var p = c.prepareStatement("SELECT revision,role FROM identities WHERE username=?")) {
-            p.setString(1, id.username());
-            try (var r = p.executeQuery()) {
-                return r.next()
-                        && r.getLong(1) == id.revision()
-                        && r.getString(2).equals(id.role().name());
+        return read(c -> {
+            try (var p = c.prepareStatement("SELECT revision,role FROM identities WHERE username=?")) {
+                p.setString(1, id.username());
+                try (var r = p.executeQuery()) {
+                    return r.next()
+                            && r.getLong(1) == id.revision()
+                            && r.getString(2).equals(id.role().name());
+                }
             }
-        } catch (SQLException e) {
-            throw new IOException("Authentication unavailable", e);
-        }
+        });
     }
 
     public void audit(String actor, String action, String target, String outcome) throws IOException {
-        try (var c = connect()) {
+        write(c -> {
             audit(c, actor, action, target, outcome);
-        } catch (SQLException e) {
-            throw new IOException("Audit unavailable; operation refused", e);
-        }
+            return null;
+        });
     }
 
     private static void audit(Connection c, String actor, String action, String target, String outcome)
@@ -435,28 +348,28 @@ public final class WebIdentityStore implements WebIdentities {
         var sql = before > 0
                 ? "SELECT * FROM audit WHERE id < ? ORDER BY id DESC LIMIT 500"
                 : "SELECT * FROM audit ORDER BY id DESC LIMIT 500";
-        try (var c = connect();
-                var p = c.prepareStatement(sql)) {
-            if (before > 0) p.setLong(1, before);
-            try (var r = p.executeQuery()) {
-                while (r.next())
-                    result.add(Map.of(
-                            "id",
-                            r.getLong("id"),
-                            "time",
-                            r.getLong("time"),
-                            "actor",
-                            r.getString("actor"),
-                            "action",
-                            r.getString("action"),
-                            "target",
-                            r.getString("target"),
-                            "outcome",
-                            r.getString("outcome")));
+        read(c -> {
+            try (var p = c.prepareStatement(sql)) {
+                if (before > 0) p.setLong(1, before);
+                try (var r = p.executeQuery()) {
+                    while (r.next())
+                        result.add(Map.of(
+                                "id",
+                                r.getLong("id"),
+                                "time",
+                                r.getLong("time"),
+                                "actor",
+                                r.getString("actor"),
+                                "action",
+                                r.getString("action"),
+                                "target",
+                                r.getString("target"),
+                                "outcome",
+                                r.getString("outcome")));
+                }
             }
-        } catch (SQLException e) {
-            throw new IOException("Audit unavailable", e);
-        }
+            return null;
+        });
         return result;
     }
 

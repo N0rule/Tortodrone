@@ -93,9 +93,11 @@ public final class CharacterManagementStoreTest {
             List<Knight> before = store.roster();
             db.write(c -> {
                 try (var statement = c.createStatement()) {
-                    statement.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER refuse_edit BEFORE UPDATE ON knights BEGIN SELECT RAISE(ABORT,'fixture'); END");
-                    statement.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER refuse_delete BEFORE DELETE ON knights BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -109,8 +111,8 @@ public final class CharacterManagementStoreTest {
             } finally {
                 db.write(c -> {
                     try (var statement = c.createStatement()) {
-                        statement.execute("DROP TRIGGER refuse_edit");
-                        statement.execute("DROP TRIGGER refuse_delete");
+                        org.tortodrone.support.TestTriggers.drop(c, "refuse_edit");
+                        org.tortodrone.support.TestTriggers.drop(c, "refuse_delete");
                     }
                     return null;
                 });

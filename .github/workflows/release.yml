@@ -20,6 +20,20 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: write
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tortodrone
+          POSTGRES_PASSWORD: tortodrone
+          POSTGRES_DB: tortodrone
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tortodrone -d tortodrone"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v5
@@ -60,6 +74,10 @@ jobs:
       # release, so the tag does not repeat the unit suite in a second run.
       - name: Run packaged release gates and build portable release
         shell: bash
+        env:
+          TORTODRONE_STORAGE_URL: jdbc:postgresql://127.0.0.1:5432/tortodrone
+          TORTODRONE_STORAGE_USERNAME: tortodrone
+          TORTODRONE_STORAGE_PASSWORD: tortodrone
         run: |
           chmod +x ./gradlew
           # A 429 from Maven Central would otherwise fail a release run before the gates

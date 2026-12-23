@@ -1,6 +1,6 @@
 # Editing server content
 
-Tortodrone uses one `content/` tree and YAML under `config/`. Edit a file, validate it, and restart the server — no pack selection, manual hashes, Java compilation, or hot reload. Player accounts, inventories, and progression live in SQLite (`data/`). Back up a stopped deployment before upgrading.
+Tortodrone uses one `content/` tree and YAML under `config/`. Edit a file, validate it, and restart the server — no pack selection, manual hashes, Java compilation, or hot reload. Player accounts, inventories, and progression live in PostgreSQL. Back up a stopped deployment before upgrading.
 
 ```text
 config/
@@ -35,7 +35,7 @@ data/                        private runtime state, keys, and logs (never in Git
 
 ## Configuration and validation
 
-`config/server.yml` holds server policy only (static merchants live in `content/town/`; Depot and Auctions live in SQLite):
+`config/server.yml` holds server policy and the PostgreSQL target only (static merchants live in `content/town/`; Depot and Auctions live in PostgreSQL):
 
 ```yaml
 server-ip: 0.0.0.0
@@ -53,7 +53,7 @@ startup-map: haven
 - `party-max-players` (`1–64`, default `4`) sets server-supplied `LevelPartyObject.memberLimit` and is enforced by `PartyRegistry` (excess invites fail with `"The party is full"`). The stock client renders every member row it receives (rows past ~13 clip off the bottom of a default window without error). Haven publishes a town party object so the client offers party invite controls.
 - The knight dodge cooldown (`8000` ms in `WeaponCatalog`) is a verified stock value, not a deployment setting.
 
-Validate content offline without starting listeners or opening SQLite/keys:
+Validate content offline without starting listeners or opening the database/keys:
 
 ```sh
 java -cp dist/tortodrone.jar org.tortodrone.resources.ContentManager /deployment
@@ -105,7 +105,7 @@ dialogue:
 
 Item YAML files under `content/items/` map stable administrator IDs to `name`, `category`, optional `subcategory`, flags, and combat/shield controls. Editing `name` affects admin discovery only — the unmodified client localizes items from its own config. Abstract authoring entries (`Base` / `/Parts/`) use category `Internal` / `Base`.
 
-- **Authoritative bindings:** `_internal/item-bindings.json` maps each stable ID to its native config path, stock ID, native type, slot, localization key, serialization variant, optional seed, and equipment membership; `_internal/item-arguments.json` stores typed model arguments. Never renumber or rename existing IDs (SQLite inventories and Depot offers store native paths). Six dev entries lacking stock localization keys use `~` literal server labels.
+- **Authoritative bindings:** `_internal/item-bindings.json` maps each stable ID to its native config path, stock ID, native type, slot, localization key, serialization variant, optional seed, and equipment membership; `_internal/item-arguments.json` stores typed model arguments. Never renumber or rename existing IDs (saved inventories and Depot offers store native paths). Six dev entries lacking stock localization keys use `~` literal server labels.
 - **Stable ID rule:** generated once from the last segment of the native path (NFKD ASCII lowercase `_`-joined, max 110 chars; colliding stems append `_s<stock-id>_<12-hex-sha256>`). Once assigned, bindings are authoritative.
 - **References:** use readable IDs (e.g. `wrench_wand`), exact native paths, or legacy `sw:wrench-wand` aliases in shops, recipes, tokens, sprite food, progression, overrides, blockers, and `shared/combat.yml`.
 
@@ -234,7 +234,7 @@ Generated and validated by `java -cp tortodrone.jar org.tortodrone.resources.Ite
   ```sh
   java -cp /new/tortodrone.jar org.tortodrone.resources.ItemMigration /old/deployment /fresh/item-candidate
   ```
-  Validates and converts into a fresh candidate without touching SQLite or keys (legacy pack deployments use `ContentMigration`).
+  Validates and converts into a fresh candidate without touching PostgreSQL or keys (legacy pack deployments use `ContentMigration`).
 
 ## Missions
 
@@ -287,13 +287,13 @@ python3 scripts/content/import_mission_routes.py --gates /path/to/live-MissionGa
 
 ## Live economy administration
 
-Supply Depot and Auction House state is **SQLite-only**, administered live via the WebUI (game-client GM status does not expose economy admin APIs).
+Supply Depot and Auction House state lives **only in PostgreSQL**, administered live via the WebUI (game-client GM status does not expose economy admin APIs).
 
 ### Supply Depot
 - **One-time seed:** fresh databases install all **328** captured offers from JAR resource `seeds/supply-depot.json` (seed version 1, pinned SHA-256). All 328 offers are deliverable (including timed slot/heat/coin upgrades and `Heater Shield`, `Omega Shell`, `Big Angry Bomb`). Restarting or editing/clearing offers never reseeds.
 - **Rank availability:** swords/guns/bombs/helms/armor/shields unlock by rarity at ranks 3-1 (1★), 4-1 (2★), 5-2 (3★), 6-2 (4★), and 8-2 (5★); Sprite eggs unlock at 3-1 (`ItemCodes.bvQ`); materials/usables/accessories/keys/tickets are always available. Purchases enforce the same rank gate as catalog listing.
 - **Special slots (no schema change):** PvP shield (slot 14) persists in `item.pvp-shield.<world>` metadata (reserved for future PvP; saved in named loadouts). Vitapods (slot 12 dungeon gear) persist in `item.dungeon.<world>` (+40 max HP per tier; equipping a lower/equal tier is refused).
-- **Transactions & limits:** `town_purchases` tracks lifetime purchases per knight and item config. Purchases validate revision, price/currency, balance, grantability, and limits inside one `BEGIN IMMEDIATE` transaction against server-issued quotes.
+- **Transactions & limits:** `town_purchases` tracks lifetime purchases per knight and item config. Purchases validate revision, price/currency, balance, grantability, and limits inside one database transaction against server-issued quotes.
 - **Promotions:** no automatic daily/featured sales ship by default. Administrators schedule promotions in UTC Unix ms (**start inclusive, end exclusive**; overlapping uncancelled windows on one offer are rejected; `promotionOnly` hides offers outside promotions). Genuine comparison prices trigger native `_originalPrice`/`_sale`; featured/active promotions set `RankGood.special` and native `promoDetail` countdowns (`m.promo_hours_left` < 36 h, else `m.promo_days_left`).
 
 ### Auction House and mail retention
@@ -348,12 +348,12 @@ The installer validates the full candidate and publishes atomically, refusing li
 
 ## Database baseline and content updates
 
-- **SQLite schema:** the 0.42.0 baseline began at `user_version=1` with a fixed project `PRAGMA application_id`. Current builds are **schema 5** (`SchemaMigrations`) and apply ordered versioned migrations in one transaction after a `VACUUM INTO` backup. Pre-0.42.0, missing-marker, unknown, or newer databases are refused untouched. Use console `backup` for live snapshots under `data/backups/`.
+- **PostgreSQL schema:** the baseline is schema 1, created under an advisory lock and marked in `metadata` and `schema_migrations` (`SchemaMigrations`). Ordered migrations run in one transaction. Missing-marker, unknown, or newer schemas are refused untouched, and pre-PostgreSQL SQLite data is unsupported. Use console `backup` for live `pg_dump` snapshots under `data/backups/`.
 - **Content updates:** offline build preparation updates recognized unmodified defaults and stops on conflicting customized files (printing conflicting paths; no `.proposed` files). Validate candidates with `ContentManager` before swapping while stopped.
 
 ## Consumables: confetti, fireworks, instant/spawn/lift items, and Auction counter
 
-- **Confetti (14 variants), Fireworks (81), Jar O' Fireflies:** Arsenal → Usable → Use checks ownership/auth/revision, consumes 1 atomically in SQLite, then plays native activity `267` (confetti: 300 ms land, 1,600/3,100 ms clear, Dark Harvest timestamp-seeded trick 3,500 / treat 1,600; fireworks: 300 ms launch, 500 ms clear, 6 s detached effect; fireflies: 800 ms release, 1,600 ms clear, 5 colors). Busy use returns `e.not_use_busy`; damage/shock/departure interrupts without refund (`AnimatedItemSessionTest`, `SceneItemUseTest`, `ConfettiSessionTest`).
+- **Confetti (14 variants), Fireworks (81), Jar O' Fireflies:** Arsenal → Usable → Use checks ownership/auth/revision, consumes 1 atomically in one transaction, then plays native activity `267` (confetti: 300 ms land, 1,600/3,100 ms clear, Dark Harvest timestamp-seeded trick 3,500 / treat 1,600; fireworks: 300 ms launch, 500 ms clear, 6 s detached effect; fireflies: 800 ms release, 1,600 ms clear, 5 colors). Busy use returns `e.not_use_busy`; damage/shock/departure interrupts without refund (`AnimatedItemSessionTest`, `SceneItemUseTest`, `ConfettiSessionTest`).
 - **Instant, SpawnActor, and Lift items:** Hearts heal native `40`/`80`/`120`/`10,000` (at full health, animation plays without consuming); Lethal Damage applies `100,000` damage (`UnlockAchievement CASINO_WHAMMIE` is not yet wired to item use). Spawn-actor props (4 bucket/pillow/pie-pan items) place static props; Lift items reuse native carry/throw.
 - **Disabled / unsupported items:** Crowns, Arena Autotarget Off, Lockdown shields, Mystery Lockbox, guild bonds, member/storage upgrades, and furniture placement remain unusable (hall theme/environment tickets store bounded strings only). See the [item support matrix](data/item-support.csv).
 - **Haven Auction counter:** placed entry `3733` opens the Auction House via `forceClientAction` (`ControllerAction("auction", "")`) with transformed capsule geometry and unrotated heading.
@@ -366,7 +366,7 @@ The [box support matrix](data/box-support.csv) audits all **254** native definit
 ### Player interaction, protocol, and limitations
 
 - **Opening:** Arsenal → Usable → Open/Unlock With calls native `ItemMarshaller` method **13** (service 9, object 3) with `[boxInstanceId, keyOption, ResultMarshaller]`: option `0` = Silver Key (standard Lockbox) or Slime Key (Slime Lockbox); option `1` = Silver Key (Slime Lockbox); option `-1` = keyless Prize Box. Shadow Keys (`SHADOW_KEY`) are never accepted. Keys are consumed from the lowest-ID eligible stack of the selected type. Method 12 is GM Spawn All; method 14 is Gift Box unwrap; method 15 is ordinary Use; method 6 returns stock spawn-table references.
-- **Presentation & commit:** one `BEGIN IMMEDIATE` transaction checks auth, ownership, revision, and full-bundle inventory capacity (refusing cleanly if full), consumes box/key, grants all rewards, and increments revision. After commit, the server publishes `itemAcquireDelay=7500`, inventory DSet events, actor activity `265` (8,250 ms south-facing reveal with `[boxConfig, ...distinctRewardConfigs]`), `itemAcquireDelay=0`, and callback method 1 with `HashMultiset<Long>` of awarded instance IDs/deltas. A 256-entry per-session receipt cache guards replayed listener tokens.
+- **Presentation & commit:** one database transaction checks auth, ownership, revision, and full-bundle inventory capacity (refusing cleanly if full), consumes box/key, grants all rewards, and increments revision. After commit, the server publishes `itemAcquireDelay=7500`, inventory DSet events, actor activity `265` (8,250 ms south-facing reveal with `[boxConfig, ...distinctRewardConfigs]`), `itemAcquireDelay=0`, and callback method 1 with `HashMultiset<Long>` of awarded instance IDs/deltas. A 256-entry per-session receipt cache guards replayed listener tokens.
 - **Timed & special rewards:**
   - Weapon-slot (30 d), trinket-slot (30 d / 2 d), Heat Amplifier (1/2/7/30 d, 1 active, 2× heat), and Krogmo Coin Booster (1 d, stacks up to 6; Coliseum rewards unavailable) tickets drop as inactive `UpgradingItem`s and activate/extend via native Use.
   - Disguise prizes (4 items) persist 30-day `LevelItem` deadlines in `item.expires.<id>` across trade, gifts, escrow, and restarts (`InventoryExpiryTest`).

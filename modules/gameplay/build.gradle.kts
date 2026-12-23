@@ -11,7 +11,7 @@ dependencies {
     implementation(project(":world"))
     implementation(project(":content"))
     implementation(project(":core"))
-    runtimeOnly("org.xerial:sqlite-jdbc:3.53.4.0") { isTransitive = false }
+    runtimeOnly("org.postgresql:postgresql:42.7.14") { isTransitive = false }
 }
 
 // Documented edge for this project. `implementation` is not re-exported, so javac

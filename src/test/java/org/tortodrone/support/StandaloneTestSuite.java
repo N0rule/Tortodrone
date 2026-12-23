@@ -12,6 +12,8 @@ public final class StandaloneTestSuite {
 
     public static void main(String[] tests) {
         if (tests.length == 0) throw new IllegalArgumentException("Select at least one standalone test class");
+        // Persistent state is PostgreSQL; provision the disposable server before any test opens it.
+        PostgresFixture.ensure();
         System.out.printf(
                 Locale.ROOT,
                 "Run %s of %s programs (shard %s)%n",

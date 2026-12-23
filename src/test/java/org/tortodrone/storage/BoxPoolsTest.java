@@ -76,7 +76,7 @@ public final class BoxPoolsTest {
         try {
             items = ItemYaml.load(Path.of("content/items"));
             boxes = BoxCatalog.load(Path.of("content"), items);
-            db = new Database(home, true);
+            db = new Database(home, false);
             var eyePack = boxes.find(items.require("eyes_amazing").config());
             check(
                     eyePack != null
@@ -126,9 +126,14 @@ public final class BoxPoolsTest {
                                 .worldProfile(p.name, 1)
                                 .equals(after),
                         "reconnect retains real rewards");
-                check(
-                        new Database(home, true).worldProfile(p.account, 1, 1).equals(after),
-                        "reopened database retains real rewards");
+                var reopened = new Database(home, false);
+                try {
+                    check(
+                            reopened.worldProfile(p.account, 1, 1).equals(after),
+                            "reopened database retains real rewards");
+                } finally {
+                    reopened.close();
+                }
             }
             var slime = player();
             slime.grant("item_000", 1);

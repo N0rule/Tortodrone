@@ -16,7 +16,7 @@ import org.tortodrone.core.character.WorldProfile;
  * is selected, so the owner is the account rather than one world. Rows live in the
  * existing {@code metadata} table, like the other server-owned account markers; this
  * keeps the ordered schema at the 0.42.0 baseline while the values stay inside the
- * same SQLite transaction as the event that produced them.
+ * same database transaction as the event that produced them.
  */
 final class AccountAchievements {
     private static final String ACHIEVEMENT = "account.achievement.";
@@ -59,8 +59,8 @@ final class AccountAchievements {
         if (stat < 0 || stat >= NativeStats.count() || delta < 1)
             throw new IOException("Invalid lifetime stat increment");
         try (var s = c.prepareStatement("INSERT INTO metadata(key,value) VALUES(?,?) "
-                + "ON CONFLICT(key) DO UPDATE SET value=value+excluded.value "
-                + "WHERE value+excluded.value BETWEEN 0 AND 2147483647")) {
+                + "ON CONFLICT(key) DO UPDATE SET value=((metadata.value::bigint+excluded.value::bigint))::text "
+                + "WHERE metadata.value::bigint+excluded.value::bigint BETWEEN 0 AND 2147483647")) {
             s.setString(1, STAT + accountId + "." + stat);
             s.setLong(2, delta);
             if (s.executeUpdate() != 1) throw new IOException("Lifetime stat limit reached");

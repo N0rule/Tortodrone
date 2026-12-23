@@ -98,16 +98,11 @@ public final class ConcurrencyMeasurementTest {
             long readNanos = System.nanoTime() - readStarted;
             var diagnostics = Database.diagnostics();
             var storage = database.storageMetrics();
-            long wal =
-                    Files.exists(Path.of(database.file() + "-wal")) ? Files.size(Path.of(database.file() + "-wal")) : 0;
-            long checkpointStarted = System.nanoTime();
-            database.close();
-            database.checkpoint();
-            long checkpointNanos = System.nanoTime() - checkpointStarted;
             var finalStorage = database.storageMetrics();
+            database.close();
             System.out.printf(
                     Locale.ROOT,
-                    "storage writes=200 avgUs=%.1f reads=200 avgUs=%.1f operations=%d slow=%d failures=%d rollbacks=%d maxMs=%d durationP50Us=%d durationP99Us=%d walBytes=%d checkpointMs=%.1f busy=%d expiryRuns=%d expiryAvgUs=%.1f checkpoints=%d%n",
+                    "storage writes=200 avgUs=%.1f reads=200 avgUs=%.1f operations=%d slow=%d failures=%d rollbacks=%d maxMs=%d durationP50Us=%d durationP99Us=%d databaseBytes=%d busy=%d expiryRuns=%d expiryAvgUs=%.1f%n",
                     writeNanos / 1000.0 / 200,
                     readNanos / 1000.0 / 200,
                     diagnostics.operations(),
@@ -117,12 +112,10 @@ public final class ConcurrencyMeasurementTest {
                     diagnostics.maximumMillis(),
                     finalStorage.durationP50Micros(),
                     finalStorage.durationP99Micros(),
-                    wal,
-                    checkpointNanos / 1_000_000.0,
+                    storage.databaseBytes(),
                     storage.busyErrors(),
                     storage.expiryRuns(),
-                    storage.expiryRuns() == 0 ? 0 : storage.expiryNanos() / 1000.0 / storage.expiryRuns(),
-                    finalStorage.checkpoints());
+                    storage.expiryRuns() == 0 ? 0 : storage.expiryNanos() / 1000.0 / storage.expiryRuns());
         } finally {
             try (var paths = Files.walk(home)) {
                 for (var path : paths.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);

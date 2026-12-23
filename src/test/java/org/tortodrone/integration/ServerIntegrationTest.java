@@ -227,9 +227,7 @@ public final class ServerIntegrationTest {
                 directory,
                 "Unified content/maps is missing",
                 "incomplete deployment fails before account/key initialization");
-        check(
-                !Files.exists(directory.resolve("data/keys")) && !Files.exists(directory.resolve("data/tortodrone.db")),
-                "missing content never creates a fallback database or identity");
+        check(!Files.exists(directory.resolve("data/keys")), "missing content never creates a fallback identity");
         check(!Files.exists(directory.resolve("defaults")), "startup never downloads or installs legacy content");
     }
 
@@ -239,13 +237,10 @@ public final class ServerIntegrationTest {
         org.tortodrone.support.TestDeployment.copyServer(source, jar);
         seed(jar, root);
         Path data = root.resolve("data");
+        Files.createDirectories(data);
         Path config = data.resolve("server.properties");
         Files.writeString(config, "server-ip=0.0.0.0\nserver-port=0\nnews-port=0\nlog-mode=normal\n");
-        var files = java.util.List.of(
-                data.resolve("tortodrone.db"),
-                data.resolve("keys/private.pk8"),
-                data.resolve("keys/public.txt"),
-                config);
+        var files = java.util.List.of(data.resolve("keys/private.pk8"), data.resolve("keys/public.txt"), config);
         // Seed creates the account database; isolated first startup prepares its identity.
         try (var server = new Running(jar, null, root)) {
             server.ready();
@@ -260,10 +255,16 @@ public final class ServerIntegrationTest {
         for (Path file : files)
             check(
                     Arrays.equals(original.get(file), Files.readAllBytes(file)),
-                    "migration preserves database, identity and settings: " + file.getFileName());
+                    "migration preserves identity and settings: " + file.getFileName());
+        check(
+                database(data).list().stream()
+                        .anyMatch(account -> account.username().equals("tortodrone")),
+                "content migration leaves the external account store untouched");
         Files.copy(jar, candidate.resolve("tortodrone.jar"));
         org.tortodrone.support.ContentFixture.copy(data, candidate.resolve("data"));
-        try (var server = new Running(candidate.resolve("tortodrone.jar"), null, candidate);
+        String storageSchema =
+                org.tortodrone.storage.StorageConfig.forDirectory(data).schema();
+        try (var server = new Running(candidate.resolve("tortodrone.jar"), null, candidate, storageSchema);
                 var socket = new Socket("127.0.0.1", server.ready())) {
             // The migrated legacy fixture has only bundled maps, so it cannot start the opening
             // story; authentication and the copied identity are what this workflow verifies.
@@ -313,7 +314,9 @@ public final class ServerIntegrationTest {
                         true,
                         (socket, wire, oid) -> CharacterScenario.session(socket, wire, oid, true));
             }
-            check(Files.isRegularFile(data.resolve("tortodrone.db")), "default character save stays under data");
+            check(
+                    !database(data).roster(1).isEmpty(),
+                    "default character save stays in the data-derived PostgreSQL schema");
             identity = Files.readAllBytes(data.resolve("keys/private.pk8"));
             check(!Files.exists(directory.resolve("data")), "startup does not create data in the working directory");
         }
@@ -571,7 +574,9 @@ public final class ServerIntegrationTest {
         // Seed and inspect disposable deployments through the shared service, not removed server options.
         String result;
         boolean succeeded = true;
-        try (var accounts = new org.tortodrone.account.AccountStore(directory.resolve("data"))) {
+        Path data = directory.resolve("data");
+        Files.createDirectories(data);
+        try (var accounts = new org.tortodrone.account.AccountStore(data)) {
             if (command.equals("--list-accounts"))
                 result = accounts.list().stream()
                         .map(a -> a.id() + "\t" + a.username())
@@ -622,11 +627,25 @@ public final class ServerIntegrationTest {
     }
 
     private static ProcessBuilder command(Path jar, Path config, Path directory) {
+        return command(jar, config, directory, null);
+    }
+
+    private static ProcessBuilder command(Path jar, Path config, Path directory, String storageSchema) {
         String javaExecutable =
                 Path.of(System.getProperty("java.home"), "bin", "java").toString();
         ProcessBuilder process =
                 new ProcessBuilder(javaExecutable, "-jar", jar.toString(), "--nogui", "--skip-client-assets");
         if (config != null) process.command().addAll(java.util.List.of("--config", config.toString()));
+        process.environment().putAll(org.tortodrone.support.PostgresFixture.environment());
+        if (storageSchema == null) {
+            Path resolved = (jar.isAbsolute() ? jar : directory.resolve(jar))
+                    .toAbsolutePath()
+                    .normalize();
+            storageSchema = org.tortodrone.storage.StorageConfig.forDirectory(
+                            resolved.getParent().resolve("data"))
+                    .schema();
+        }
+        process.environment().put("TORTODRONE_STORAGE_SCHEMA", storageSchema);
         return process.directory(directory.toFile()).redirectErrorStream(true);
     }
 
@@ -746,9 +765,25 @@ public final class ServerIntegrationTest {
             this(jar, config, directory, jvmOptions, true);
         }
 
+        /** Point at an existing schema, used when a migrated deployment must reuse its storage. */
+        Running(Path jar, Path config, Path directory, String storageSchema) throws IOException {
+            this(jar, config, directory, java.util.List.of(), true, storageSchema);
+        }
+
         Running(Path jar, Path config, Path directory, java.util.List<String> jvmOptions, boolean terminal)
                 throws IOException {
-            var builder = command(jar, config, directory);
+            this(jar, config, directory, jvmOptions, terminal, null);
+        }
+
+        Running(
+                Path jar,
+                Path config,
+                Path directory,
+                java.util.List<String> jvmOptions,
+                boolean terminal,
+                String storageSchema)
+                throws IOException {
+            var builder = command(jar, config, directory, storageSchema);
             if (!terminal) builder.command().remove("--nogui");
             builder.command().addAll(1, jvmOptions);
             process = builder.start();

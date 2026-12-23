@@ -47,10 +47,12 @@ public final class CapsuleStatTest {
 
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER refuse_capsule_achievement BEFORE INSERT ON metadata "
-                            + "WHEN NEW.key='account.achievement.1."
-                            + NativeAchievements.ordinal("HEALTH_CAPSULES_USED_1") + "' "
-                            + "BEGIN SELECT RAISE(ABORT,'fixture'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER refuse_capsule_achievement BEFORE INSERT ON metadata "
+                                    + "WHEN NEW.key='account.achievement.1."
+                                    + NativeAchievements.ordinal("HEALTH_CAPSULES_USED_1") + "' "
+                                    + "BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
             });
@@ -60,7 +62,7 @@ public final class CapsuleStatTest {
                     "a refused achievement receipt rolls the capsule counter back with it");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER refuse_capsule_achievement");
+                    org.tortodrone.support.TestTriggers.drop(c, "refuse_capsule_achievement");
                 }
                 return null;
             });

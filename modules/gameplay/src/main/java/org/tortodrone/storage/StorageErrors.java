@@ -8,16 +8,20 @@ final class StorageErrors {
     private StorageErrors() {}
 
     static IOException failure(SQLException error) {
-        String message = error.getMessage();
-        if (message != null
-                && (error.getErrorCode() == 5
-                        || error.getErrorCode() == 6
-                        || message.contains("SQLITE_BUSY")
-                        || message.contains("database is locked"))) StorageTelemetry.busyError();
-        if (message != null && message.contains("UNIQUE constraint failed: knights.name_key"))
-            return new Database.KnightNameInUse(error);
-        if (message != null && message.contains("accounts.name_key"))
-            return new IOException("Account already exists", error);
+        String state = error.getSQLState();
+        String message = error.getMessage() == null ? "" : error.getMessage();
+        if ("40001".equals(state) || "40P01".equals(state) || "55006".equals(state)) {
+            StorageTelemetry.busyError();
+            return new IOException("Storage busy; try again", error);
+        }
+        if ("23505".equals(state)) {
+            if (message.contains("global_knight_names")) return new Database.KnightNameInUse(error);
+            if (message.contains("accounts_name_key_key")) return new IOException("Account already exists", error);
+        }
+        if ("53300".equals(state) || state != null && state.startsWith("08"))
+            return new IOException(
+                    "PostgreSQL storage unavailable; check storage-url, credentials and that the server is running",
+                    error);
         return new IOException("Database operation failed; existing data was not replaced", error);
     }
 }

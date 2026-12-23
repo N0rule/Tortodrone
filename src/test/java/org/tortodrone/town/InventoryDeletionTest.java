@@ -40,7 +40,8 @@ public final class InventoryDeletionTest {
             check(db.worldProfile(a, 1, 1).equals(owned), "foreign/stale-auth/unknown deletion rolls back");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_trash BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -49,7 +50,7 @@ public final class InventoryDeletionTest {
             check(db.worldProfile(a, 1, 1).equals(owned), "revision failure restores the whole deleted stack");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_trash");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_trash");
                 }
                 return null;
             });

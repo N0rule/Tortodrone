@@ -70,7 +70,7 @@ public final class GiftWrappingTest {
                             == 1,
                     "exactly one paper is consumed");
             check(
-                    new Database(home, true).worldProfile(a, 1, 1).equals(wrapped),
+                    new Database(home, false).worldProfile(a, 1, 1).equals(wrapped),
                     "gift contents and author survive reopening");
             var other = db.worldProfile(b, 1, 1);
             db.trade(wrapped, 1, Map.of(box.id(), 1), 0, 0, other, 1, Map.of(), 0, 0, items);
@@ -114,7 +114,8 @@ public final class GiftWrappingTest {
             var unopened = db.worldProfile(b, 1, 1);
             db.write(c -> {
                 try (var st = c.createStatement()) {
-                    st.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER reject_unwrap BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'test'); END");
                 }
                 return null;
@@ -125,7 +126,7 @@ public final class GiftWrappingTest {
                     "late unwrap failure rolls back box deletion and stack merge");
             db.write(c -> {
                 try (var st = c.createStatement()) {
-                    st.execute("DROP TRIGGER reject_unwrap");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_unwrap");
                 }
                 return null;
             });

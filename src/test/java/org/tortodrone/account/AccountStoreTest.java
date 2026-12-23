@@ -4,7 +4,6 @@ import static org.tortodrone.support.TestWire.check;
 
 import java.io.*;
 import java.nio.file.*;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import java.util.concurrent.*;
 import org.tortodrone.character.*;
@@ -60,16 +59,11 @@ public final class AccountStoreTest {
                         "reset preserves characters");
                 accounts.setGameMaster("Alice", false);
                 check(!accounts.isGameMaster(alice.id()), "Game Master changes read current database state");
-                Path file = accounts.databaseFile(), backup = directory.resolve("saved.db");
-                Files.move(file, backup);
-                Files.createDirectory(file);
-                refused(() -> accounts.create("Retry", "retry-password".toCharArray()));
-                refused(() -> accounts.setPassword("Bob", "changed-password".toCharArray()));
-                Files.delete(file);
-                Files.move(backup, file);
-                check(login(accounts, "Bob", "bob-password") != null, "failed write preserves old password");
+                refused(() -> accounts.create("Bob", "bob-password".toCharArray()));
+                refused(() -> accounts.setPassword("Missing", "changed-password".toCharArray()));
+                check(login(accounts, "Bob", "bob-password") != null, "a refused write preserves the stored password");
                 accounts.create("Retry", "retry-password".toCharArray());
-                check(login(accounts, "Retry", "retry-password").id() == 4, "failed write does not consume identity");
+                check(login(accounts, "Retry", "retry-password").id() == 4, "a refused write does not consume an id");
                 accounts.delete("Alice", alice.id());
                 check(login(accounts, "Alice", "changed-password") == null, "deleted account cannot authenticate");
                 check(
@@ -87,10 +81,6 @@ public final class AccountStoreTest {
                 check(
                         login(accounts, "Alice", "replacement-password") != null,
                         "stale GUI selection cannot modify replacement account");
-                if (Files.getFileStore(file).supportsFileAttributeView("posix"))
-                    check(
-                            Files.getPosixFilePermissions(file).equals(PosixFilePermissions.fromString("rw-------")),
-                            "database is owner-only");
             }
             try (AccountStore restored =
                     new AccountStore(directory, false, org.tortodrone.core.character.ItemCatalog.starter())) {
@@ -111,17 +101,9 @@ public final class AccountStoreTest {
                     new AccountStore(fresh, false, org.tortodrone.core.character.ItemCatalog.starter())) {
                 check(accounts.list().isEmpty(), "deleting last account does not recreate a default login");
             }
-            Path corrupt = directory.resolve("corrupt");
-            Files.createDirectories(corrupt);
-            Files.writeString(corrupt.resolve("tortodrone.db"), "not a database");
-            byte[] malformed = Files.readAllBytes(corrupt.resolve("tortodrone.db"));
-            refused(() -> new AccountStore(corrupt, false, org.tortodrone.core.character.ItemCatalog.starter()));
-            check(
-                    Arrays.equals(malformed, Files.readAllBytes(corrupt.resolve("tortodrone.db"))),
-                    "corrupt database never replaced");
             concurrent(directory.resolve("concurrent"));
             System.out.println(
-                    "PASS: SQLite accounts, gameMaster roles, password reset/check, deletion, stable IDs, stale selection, atomic failures and concurrency");
+                    "PASS: PostgreSQL accounts, gameMaster roles, password reset/check, deletion, stable IDs, stale selection, refused writes and concurrency");
         } finally {
             try (var paths = Files.walk(directory)) {
                 for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);

@@ -45,7 +45,7 @@ final class RosterRepository {
         });
     }
 
-    /** One SQLite snapshot for the roster, allocation counter and compare-and-swap revision. */
+    /** One database read for the roster, allocation counter and compare-and-swap revision. */
     RosterState rosterState(int id) throws IOException {
         return database.read(c -> {
             c.setAutoCommit(false);

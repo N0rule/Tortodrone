@@ -18,7 +18,7 @@ import org.tortodrone.storage.Database;
 import org.tortodrone.support.ContentFixture;
 import org.tortodrone.world.*;
 
-/** Real exit sensor/session/SQLite handoff. Server-side test placement skips combat;
+/** Real exit sensor/session/storage handoff. Server-side test placement skips combat;
  * this is not a full gameplay or graphical acceptance test. */
 public final class TutorialTravelSessionTest {
     private static final Map<String, Short> RECEIVERS = Map.of(SceneRegistry.ZONE_RECEIVER, (short) 0);
@@ -85,8 +85,10 @@ public final class TutorialTravelSessionTest {
                     String location = "world." + before.worldId() + ".last-town-scene";
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("CREATE TRIGGER reject_haven BEFORE INSERT ON metadata WHEN NEW.key='" + location
-                                    + "' BEGIN SELECT RAISE(ABORT,'injected Haven failure'); END");
+                            org.tortodrone.support.TestTriggers.create(
+                                    c,
+                                    "CREATE TRIGGER reject_haven BEFORE INSERT ON metadata WHEN NEW.key='" + location
+                                            + "' BEGIN SELECT RAISE(ABORT,'injected Haven failure'); END");
                         }
                         return null;
                     });
@@ -103,7 +105,7 @@ public final class TutorialTravelSessionTest {
                             "failed Haven write rolls back progress and publishes no travel; report remains retryable");
                     db.write(c -> {
                         try (var s = c.createStatement()) {
-                            s.execute("DROP TRIGGER reject_haven");
+                            org.tortodrone.support.TestTriggers.drop(c, "reject_haven");
                         }
                         return null;
                     });

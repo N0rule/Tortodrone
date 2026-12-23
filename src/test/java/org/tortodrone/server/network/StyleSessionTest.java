@@ -15,7 +15,7 @@ import org.tortodrone.resources.ContentManager;
 import org.tortodrone.storage.*;
 import org.tortodrone.world.*;
 
-/** Native Use/applyStyle routing and atomic cosmetic ownership on disposable SQLite state. */
+/** Native Use/applyStyle routing and atomic cosmetic ownership on disposable PostgreSQL state. */
 public final class StyleSessionTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-styles-");
@@ -52,7 +52,8 @@ public final class StyleSessionTest {
             var beforeRoster = db.roster(account);
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER fail_style BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -65,7 +66,7 @@ public final class StyleSessionTest {
                     "late failure rolls back inventory, saved style and appearance");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER fail_style");
+                    org.tortodrone.support.TestTriggers.drop(c, "fail_style");
                 }
                 return null;
             });
@@ -115,7 +116,8 @@ public final class StyleSessionTest {
                 refused(() -> store.change(account, 1, 1, current.revision(), almond, null));
                 db.write(c -> {
                     try (var st = c.createStatement()) {
-                        st.execute(
+                        org.tortodrone.support.TestTriggers.create(
+                                c,
                                 "CREATE TRIGGER fail_reapply BEFORE UPDATE OF state_revision ON world_characters BEGIN SELECT RAISE(ABORT,'fixture'); END");
                     }
                     return null;
@@ -129,7 +131,7 @@ public final class StyleSessionTest {
                         "failed reapply rolls back fee and roster");
                 db.write(c -> {
                     try (var st = c.createStatement()) {
-                        st.execute("DROP TRIGGER fail_reapply");
+                        org.tortodrone.support.TestTriggers.drop(c, "fail_reapply");
                     }
                     return null;
                 });

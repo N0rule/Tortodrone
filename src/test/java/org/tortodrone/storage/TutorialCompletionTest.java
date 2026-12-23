@@ -38,8 +38,10 @@ public final class TutorialCompletionTest {
                     "bad authentication, ownership and revision cannot alter progress or return location");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("CREATE TRIGGER reject_camp BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
-                            + "last-town-scene' BEGIN SELECT RAISE(ABORT,'injected camp write failure'); END");
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
+                            "CREATE TRIGGER reject_camp BEFORE INSERT ON metadata WHEN NEW.key='" + prefix
+                                    + "last-town-scene' BEGIN SELECT RAISE(ABORT,'injected camp write failure'); END");
                 }
                 return null;
             });
@@ -51,7 +53,7 @@ public final class TutorialCompletionTest {
                     "a failure after receipt insertion rolls back the entire settlement");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER reject_camp");
+                    org.tortodrone.support.TestTriggers.drop(c, "reject_camp");
                 }
                 return null;
             });
@@ -123,8 +125,10 @@ public final class TutorialCompletionTest {
                 "a fresh opening knight starts in Crash Site at 1-1 with no mail");
         db.write(c -> {
             try (var s = c.createStatement()) {
-                s.execute("CREATE TRIGGER reject_receipt BEFORE INSERT ON metadata WHEN NEW.key='world." + world
-                        + ".tutorial-completed' BEGIN SELECT RAISE(ABORT,'injected receipt failure'); END");
+                org.tortodrone.support.TestTriggers.create(
+                        c,
+                        "CREATE TRIGGER reject_receipt BEFORE INSERT ON metadata WHEN NEW.key='world." + world
+                                + ".tutorial-completed' BEGIN SELECT RAISE(ABORT,'injected receipt failure'); END");
             }
             return null;
         });
@@ -135,7 +139,7 @@ public final class TutorialCompletionTest {
                 "a failed settlement rolls back the arrival rank and the letter");
         db.write(c -> {
             try (var s = c.createStatement()) {
-                s.execute("DROP TRIGGER reject_receipt");
+                org.tortodrone.support.TestTriggers.drop(c, "reject_receipt");
             }
             return null;
         });

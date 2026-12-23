@@ -18,7 +18,8 @@ public record ServerSettings(
         String legacyContent,
         String startupMap,
         String welcomeMessage,
-        org.tortodrone.core.config.WebSettings webui) {
+        org.tortodrone.core.config.WebSettings webui,
+        StorageSettings storage) {
     /** Printed once in the chat log when a knight first enters the world after login; empty disables it. */
     public static final String DEFAULT_WELCOME_MESSAGE = "Welcome to Tortodrone!";
     /** Stock parties are four; the client draws more, so only the default follows the original. */
@@ -50,6 +51,38 @@ public record ServerSettings(
                 DEFAULT_WELCOME_MESSAGE,
                 org.tortodrone.core.config.WebSettings.DISABLED);
     }
+    /** Explicit storage target omitted from simplified fixtures; environment/defaults apply. */
+    public ServerSettings(
+            String bind,
+            int port,
+            int newsPort,
+            LogMode logMode,
+            int maxClients,
+            int partyMaxPlayers,
+            int logMaxMiB,
+            int logRetention,
+            String contentPacks,
+            String legacyContent,
+            String startupMap,
+            String welcomeMessage,
+            org.tortodrone.core.config.WebSettings webui) {
+        this(
+                bind,
+                port,
+                newsPort,
+                logMode,
+                maxClients,
+                partyMaxPlayers,
+                logMaxMiB,
+                logRetention,
+                contentPacks,
+                legacyContent,
+                startupMap,
+                welcomeMessage,
+                webui,
+                StorageSettings.DEFAULTS);
+    }
+
     /** One port shared by the WebUI and stock-client content_url News images. */
     public static final String HTTP_PORT_SETTING = "webui/content_url-port";
 

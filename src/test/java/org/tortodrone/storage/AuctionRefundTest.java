@@ -30,7 +30,8 @@ public final class AuctionRefundTest {
             var beforeBob = db.worldProfile(bob, 1, 1);
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute(
+                    org.tortodrone.support.TestTriggers.create(
+                            c,
                             "CREATE TRIGGER fail_outbid BEFORE INSERT ON metadata WHEN NEW.key LIKE 'auction.outbid.%' BEGIN SELECT RAISE(ABORT,'fixture'); END");
                 }
                 return null;
@@ -43,7 +44,7 @@ public final class AuctionRefundTest {
                     "failed notice rolls back both balances and the bid");
             db.write(c -> {
                 try (var s = c.createStatement()) {
-                    s.execute("DROP TRIGGER fail_outbid");
+                    org.tortodrone.support.TestTriggers.drop(c, "fail_outbid");
                 }
                 return null;
             });

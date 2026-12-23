@@ -18,7 +18,7 @@ import org.tortodrone.resources.SceneCatalog;
 import org.tortodrone.storage.Database;
 import org.tortodrone.world.*;
 
-/** Synthetic scene sensor through production membership, session delivery, SQLite and wire output. */
+/** Synthetic scene sensor through production membership, session delivery, PostgreSQL and wire output. */
 public final class MemorySessionTest {
     private static final String MEMORY = "talkto_rhendon_icon";
 
@@ -120,8 +120,10 @@ public final class MemorySessionTest {
                 String key = "world." + peerBefore.worldId() + ".memory." + MEMORY;
                 db.write(c -> {
                     try (var s = c.createStatement()) {
-                        s.execute("CREATE TRIGGER reject_peer_memory BEFORE INSERT ON metadata WHEN NEW.key='" + key
-                                + "' BEGIN SELECT RAISE(ABORT,'injected scene memory failure'); END");
+                        org.tortodrone.support.TestTriggers.create(
+                                c,
+                                "CREATE TRIGGER reject_peer_memory BEFORE INSERT ON metadata WHEN NEW.key='" + key
+                                        + "' BEGIN SELECT RAISE(ABORT,'injected scene memory failure'); END");
                     }
                     return null;
                 });
@@ -154,7 +156,7 @@ public final class MemorySessionTest {
             }
         }
         System.out.println(
-                "PASS: scene sensor -> owned membership -> session -> atomic SQLite memory -> commit-before-publish; peer isolation, held sensor, injected failure, disconnect and Ready Room snapshot");
+                "PASS: scene sensor -> owned membership -> session -> atomic PostgreSQL memory -> commit-before-publish; peer isolation, held sensor, injected failure, disconnect and Ready Room snapshot");
     }
 
     private static Knight knight(String name) {

@@ -167,9 +167,9 @@ final class TownLedger {
                 s.setString(3, def.slot().persistedName());
                 s.setString(4, config);
                 s.setInt(5, def.stackable() ? count : 1);
-                s.setBoolean(6, locked || def.locked());
-                s.setBoolean(7, def.bindOnEquip());
-                s.setBoolean(8, def.permanent());
+                s.setInt(6, locked || def.locked() ? 1 : 0);
+                s.setInt(7, def.bindOnEquip() ? 1 : 0);
+                s.setInt(8, def.permanent() ? 1 : 0);
                 s.setInt(9, level);
                 s.setFloat(10, heat);
                 s.setString(

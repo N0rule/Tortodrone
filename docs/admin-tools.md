@@ -104,8 +104,8 @@ Evidence from `dist/data/logs/latest.log` (read-only, owner run):
   unsubscribes from the old place first).
 - `06:30:12` `Protocol/I/O rejected: Unauthorized movement input` — the connection was closed by
   [SceneInputHandler.java](../modules/server/src/main/java/org/tortodrone/server/network/SceneInputHandler.java).
-- `town_sprites` and `town_equipped` in `dist/data/tortodrone.db` are **empty**: no sprite was
-  ever created.
+- the `town_sprites` and `town_equipped` tables in the then-current SQLite database were
+  **empty**: no sprite was ever created.
 
 So the sprite create was not the cause and did not commit. The defect was the disconnect itself:
 between "left the old place" and "entered the new place" the client legitimately still has

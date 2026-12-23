@@ -42,15 +42,15 @@ public final class AdminFrontend implements WebFrontend, WebFrontend.Factory {
             ServerSettings settings)
             throws IOException {
         var service = new AdminService(accounts, control, log, deployment, content, config, data);
-        var identities = new WebIdentityStore(data);
+        var identities = new WebIdentityStore(accounts.database());
         var security = new WebSecurity(settings.webui(), identities, data);
         var handler = new AdminHandler(security, identities, service, deployment.resolve("webui"));
         return new AdminFrontend(service, security, handler, security.setupCode());
     }
 
     @Override
-    public WebIdentities identities(Path data) throws IOException {
-        return new WebIdentityStore(data);
+    public WebIdentities identities(org.tortodrone.storage.Database database) throws IOException {
+        return new WebIdentityStore(java.util.Objects.requireNonNull(database));
     }
 
     @Override

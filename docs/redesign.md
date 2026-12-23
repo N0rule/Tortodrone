@@ -1,5 +1,7 @@
 # Redesign plan (0.42.0 architecture record)
 
+> Historical record: this plan records the `0.42.0` redesign when storage was SQLite. Current storage is PostgreSQL; see [architecture.md](architecture.md#critical-identities-and-persistence).
+
 Design and sequencing record for Tortodrone's `0.42.0` modular-monolith redesign: one process, one executable JAR, compile-time module boundaries, mission-owned content with shared assets in one place, a clean SQLite baseline, and measured concurrency. Phases 0–8 landed in `0.42.x`; Phase 9 (post-`0.42.0` gameplay systems) remains evidence-gated. Current behavior is defined by source, tests, and [architecture.md](architecture.md).
 
 ## Fixed constraints

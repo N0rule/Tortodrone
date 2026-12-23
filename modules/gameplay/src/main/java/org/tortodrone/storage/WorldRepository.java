@@ -116,7 +116,7 @@ final class WorldRepository {
             if (profile.revision() != revision) throw new IOException("Knight changed before tutorial settlement");
             if (heat > 0) TownStore.applyHeat(c, profile, rules, heat);
             if (profile.progress().crashSiteIncomplete()) {
-                try (var s = c.prepareStatement("UPDATE metadata SET value=3 WHERE key=? AND value=0")) {
+                try (var s = c.prepareStatement("UPDATE metadata SET value='3' WHERE key=? AND value='0'")) {
                     s.setString(1, "world." + worldId + ".opening-stage");
                     if (s.executeUpdate() != 1) throw new IOException("Opening checkpoint changed");
                 }

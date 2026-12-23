@@ -52,14 +52,14 @@ public final class ClientArtworkStartupTest {
                             "bin",
                             System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java")
                     .toString();
-            process = new ProcessBuilder(
-                            javaExecutable,
-                            "-XX:ActiveProcessorCount=2",
-                            "-Duser.home=" + root.resolve("isolated-home"),
-                            "-jar",
-                            jar.toString())
-                    .redirectErrorStream(true)
-                    .start();
+            var builder = new ProcessBuilder(
+                    javaExecutable,
+                    "-XX:ActiveProcessorCount=2",
+                    "-Duser.home=" + root.resolve("isolated-home"),
+                    "-jar",
+                    jar.toString());
+            builder.environment().putAll(org.tortodrone.support.PostgresFixture.environment());
+            process = builder.redirectErrorStream(true).start();
             var lines = new LinkedBlockingQueue<String>();
             var transcript = new ArrayList<String>();
             Process running = process;
@@ -146,13 +146,15 @@ public final class ClientArtworkStartupTest {
             delete(root.resolve("webui"));
             Files.writeString(root.resolve("webui"), "artwork access must be skipped");
             Files.writeString(config, Files.readString(config).replace("webui-enabled: true", "webui-enabled: false"));
-            process = new ProcessBuilder(
-                            javaExecutable,
-                            "-XX:ActiveProcessorCount=2",
-                            "-jar",
-                            jar.toString(),
-                            "--client",
-                            root.resolve("missing-client").toString())
+            var disabledProcess = new ProcessBuilder(
+                    javaExecutable,
+                    "-XX:ActiveProcessorCount=2",
+                    "-jar",
+                    jar.toString(),
+                    "--client",
+                    root.resolve("missing-client").toString());
+            disabledProcess.environment().putAll(org.tortodrone.support.PostgresFixture.environment());
+            process = disabledProcess
                     .redirectErrorStream(true)
                     .redirectOutput(root.resolve("disabled.log").toFile())
                     .start();

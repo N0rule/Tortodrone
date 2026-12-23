@@ -29,7 +29,7 @@ public final class CharacterServices {
     }
 
     private Database require() throws IOException {
-        if (database == null) throw new IOException("SQLite storage is required");
+        if (database == null) throw new IOException("PostgreSQL storage is required");
         return database;
     }
 

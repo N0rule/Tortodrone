@@ -688,7 +688,7 @@ public final class SceneMembership implements AutoCloseable {
             return result;
         }
     }
-    /** Pin the exact live ride through the SQLite transaction. No publication or
+    /** Pin the exact live ride through the database transaction. No publication or
      * socket work is allowed in commit. A failure leaves the request retryable. */
     public <T> T settleSoloElevator(FloorAdvanceRequest request, SceneSimulation.RevivePayment<T> commit)
             throws java.io.IOException {

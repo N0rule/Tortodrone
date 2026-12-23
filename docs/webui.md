@@ -3,7 +3,7 @@
 The shared HTTP listener (`webui/content_url-port`, default `8080`) serves two framework-free ES-module applications from `webui/` (copied verbatim from `frontend/` by `./gradlew buildWebui`), with no build step and no external network requests:
 
 - **Player portal (`/`)** — `frontend/index.html` and `frontend/assets/portal/` (plus shared `/assets/`). Players register game accounts, sign in, inspect their knights, change passwords, and delete knights.
-- **Administration panel (`/admin/<secret>/`)** — `frontend/admin/app/` with admin-only modules under `/admin/<secret>/assets/`. `/admin`, `/admin/`, and wrong secrets return a plain `404` without redirecting. The per-installation 192-bit URL-safe secret is persisted in `data/webui.sqlite` and printed **only** on the local server console (at startup while setup is pending, and via bare `webui` thereafter) — never in log files, log streams, audit trails, or unauthenticated responses.
+- **Administration panel (`/admin/<secret>/`)** — `frontend/admin/app/` with admin-only modules under `/admin/<secret>/assets/`. `/admin`, `/admin/`, and wrong secrets return a plain `404` without redirecting. The per-installation 192-bit URL-safe secret is stored in the deployment schema (`settings` table) and printed **only** on the local server console (at startup while setup is pending, and via bare `webui` thereafter) — never in log files, log streams, audit trails, or unauthenticated responses.
 
 ### Roles and transport
 

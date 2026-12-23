@@ -111,7 +111,7 @@ final class AuctionHandler {
                                 method,
                                 a,
                                 session.gameMasterRole(),
-                                SessionDirectory.auctionPresence(store.worldStorageFile()))
+                                SessionDirectory.auctionPresence(store.worldStorageId()))
                         : house.mail(store.accountId(), knight.id(), session.authRevision(), method, a);
                 session.townChanged(result);
                 if (resultListener) responder.result(listener.requestId(), result.result(), session.currentProfile());

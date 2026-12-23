@@ -260,7 +260,7 @@ public final class DungeonConsumablesTest {
                         check(
                                 characters.worldProfile(knight.name(), 1).items().stream()
                                         .noneMatch(item -> item.id() < 0),
-                                "temporary consumables never enter SQLite");
+                                "temporary consumables never enter PostgreSQL");
                     }
                 }
             }

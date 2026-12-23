@@ -125,7 +125,13 @@ final class ServerSettingsReader {
                 legacy,
                 startupMap(settings),
                 welcomeMessage(settings),
-                org.tortodrone.core.config.WebSettings.read(settings, newsPort));
+                org.tortodrone.core.config.WebSettings.read(settings, newsPort),
+                new StorageSettings(
+                        storage(settings, "storage-url", StorageSettings.ENV_URL),
+                        storage(settings, "storage-username", StorageSettings.ENV_USERNAME),
+                        storage(settings, "storage-password", StorageSettings.ENV_PASSWORD),
+                        storage(settings, "storage-schema", StorageSettings.ENV_SCHEMA),
+                        number(settings, "storage-connections", 2, 64)));
     }
 
     private static String welcomeMessage(Properties settings) throws IOException {
@@ -166,6 +172,12 @@ final class ServerSettingsReader {
         } catch (NumberFormatException ignored) {
         }
         throw new IOException(key + " must be an integer from " + min + " to " + max);
+    }
+
+    /** A deployment environment variable overrides the file so disposable runs stay unedited. */
+    private static String storage(Properties settings, String name, String environment) {
+        String override = System.getenv(environment);
+        return override == null || override.isBlank() ? value(settings, name) : override.trim();
     }
 
     private static String value(Properties settings, String name) {
