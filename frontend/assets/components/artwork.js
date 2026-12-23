@@ -72,15 +72,6 @@ export function rarityLine(rarity) {
     return node;
 }
 
-/** Unique Variants are three short labels at most, so a tile spells them out in its
-    caption size. The client's full effect rows took half a card and stretched the whole
-    grid row, leaving the other tiles blank. */
-export function variantLines(labels) {
-    const node = el('span', null, 'item-variants');
-    for (const label of labels) node.append(el('small', `UV: ${label}`, 'item-variant'));
-    return node;
-}
-
 export function currency(kind, value) {
     const root = el('span', null, 'currency'),
         source = assetPath(manifest.ui?.[kind]);

@@ -34,7 +34,11 @@ test('the detail view reuses the console equipment and inventory presentation', 
         assert.ok(script.includes(`'${className}'`), className);
     assert.match(script, /symbol\('slot-' \+ name\)/, 'empty slots take the client slot icons');
     assert.match(script, /gearProgress\(item\)/, 'items show level and heat');
-    assert.match(script, /'item-grid portal-inventory'/, 'inventory keeps one tile grid');
+    assert.match(
+        script,
+        /'item-grid portal-inventory inventory-grid'/,
+        'inventory keeps one tile grid that sizes each card to its content'
+    );
     assert.match(script, /'item-tile'/, 'inventory tiles use the console tile');
     assert.ok(!script.includes('spriteSlot'), 'the gear grid keeps its twelve slots');
     assert.ok(!script.includes("'inventory-card'"), 'the portal-only card layout is gone');

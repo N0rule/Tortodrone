@@ -317,7 +317,6 @@ export async function mount(ctx) {
             tile.dataset.search = def.name.toLowerCase();
             tile.dataset.equipped = item.equippedSlot != null;
             tile.dataset.uv = !!item.variants.length;
-            if (item.variants.length) tile.append(variantEffects(def, item.variants));
             grid.append(tile);
         }
         const applyFilter = () => {
@@ -529,7 +528,7 @@ export async function mount(ctx) {
             'name'
         );
         search.placeholder = 'Search inventory';
-        const grid = el('div', null, 'item-grid'),
+        const grid = el('div', null, 'item-grid inventory-grid'),
             result = el('div'),
             count = el('span', null, 'muted');
         const table = new DataTable(

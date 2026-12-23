@@ -5,8 +5,7 @@ import {
     currency,
     spriteIcon,
     uiArt,
-    effectIcon,
-    variantLines
+    effectIcon
 } from '../../../../assets/components/artwork.js';
 import { el, number, heat, $, toolbar, button, details, report } from '../ui.js';
 import { openDialog } from './dialog.js';
@@ -200,15 +199,7 @@ export function itemTile(def, item, onClick, { availability = true } = {}) {
                         .join(' · ')
                 )
             );
-        if (item.variants?.length)
-            root.append(
-                variantLines(
-                    item.variants.map((variant) => {
-                        const path = typeof variant === 'string' ? variant : variant.name;
-                        return def?.variantDisplay?.[path]?.label || variantName(path);
-                    })
-                )
-            );
+        if (item.variants?.length) root.append(variantEffects(def, item.variants));
     } else {
         // `Shield · Rarity 1`: what the item is and how rare it is answer one question,
         // so they share a line. On two lines every tile was a row taller than its
