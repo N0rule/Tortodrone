@@ -9,21 +9,54 @@ import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
+import org.tortodrone.core.world.SceneHealth;
 import org.tortodrone.resources.SceneCatalog;
 import org.tortodrone.support.ContentFixture;
 
-/** Maskeraith against the prepared native graphs: Caustic Quills' captured burst cadence and
- *  Hexing Haze's expiry damage. Both fixes come from the 2026-12-22 client capture. */
+/** Maskeraith against the prepared native graphs: every skill, its base and both ultimates, plus the
+ *  status tables the scene actually carries. Evidence is the 2026-12-22 client capture and the
+ *  installed client's own config graphs. */
 public final class PetMaskeraithCombatTest {
     private static final StarterCatalog.Model MODEL = new StarterCatalog.Model("Fixture", Map.of());
+    private static final int TRAINING = 294, LEVEL = 398;
+    /** Statuses the three Maskeraith skills apply; the radius variant is not fired by a pet skill. */
+    private static final List<String> STATUSES = List.of(
+            "Battle Sprite/Cloak",
+            "Battle Sprite/Cloak, Ultimate A",
+            "Battle Sprite/Cloak, Ultimate B",
+            "Battle Sprite/Hexing Haze",
+            "Battle Sprite/Hexing Haze, Ultimate A",
+            "Battle Sprite/Hexing Haze, Ultimate B");
+
+    private static final List<String> SKILLS = List.of(
+            "Sprite/Maskeraith/Caustic Quills",
+            "Sprite/Maskeraith/Caustic Quills, Ultimate A",
+            "Sprite/Maskeraith/Caustic Quills, Ultimate B",
+            "Sprite/Maskeraith/Shadow Cloak",
+            "Sprite/Maskeraith/Shadow Cloak, Ultimate A",
+            "Sprite/Maskeraith/Shadow Cloak, Ultimate B",
+            "Sprite/Maskeraith/Hexing Haze",
+            "Sprite/Maskeraith/Hexing Haze, Ultimate A",
+            "Sprite/Maskeraith/Hexing Haze, Ultimate B");
 
     public static void main(String[] args) throws Exception {
         var fires = FireCatalog.load(ContentFixture.path("town/pet-fires.json"));
-        // Retail capture: five quills exactly 100 ms apart at power 0
-        // (927949..928349), eleven for Ultimate B (845417..846421, 979039..980081).
+        var catalog = SceneCatalog.load(ContentFixture.path("maps"));
+        // Retail capture: five quills exactly 100 ms apart at power 0 (927949..928349), eleven for
+        // both ultimates (845417..846421, 979039..980081).
         quills(fires, "Sprite/Maskeraith/Caustic Quills|0|0|NORMAL", 5);
+        quills(fires, "Sprite/Maskeraith/Caustic Quills, Ultimate A|0|0|NORMAL", 11);
         quills(fires, "Sprite/Maskeraith/Caustic Quills, Ultimate B|0|0|NORMAL", 11);
-        hexingHaze(fires);
+        hexingHaze(fires, catalog.scene(TRAINING).content(), TRAINING, "Sprite/Maskeraith/Hexing Haze|0|0|NORMAL", "");
+        // A level scene binds the shared mechanics table, which must agree with the status defaults.
+        var level = catalog.scene(LEVEL).content();
+        hexingHaze(fires, level, LEVEL, "Sprite/Maskeraith/Hexing Haze, Ultimate A|0|0|NORMAL", " +10");
+        hexingHaze(fires, level, LEVEL, "Sprite/Maskeraith/Hexing Haze, Ultimate B|0|0|NORMAL", " +10");
+        cloak(fires, level);
+        executableStatuses(catalog);
+        executableFires(fires);
+        System.out.println("PASS: Maskeraith quill cadence, Haze expiry (base and both ultimates), Shadow"
+                + " Cloak's cloak and defense buff, and every skill/status graph executable in every combat scene");
     }
 
     private static void quills(FireCatalog fires, String key, int expected) throws Exception {
@@ -54,8 +87,8 @@ public final class PetMaskeraithCombatTest {
             check(shots.get(i).created() - shots.get(i - 1).created() == 100, key + " keeps a 100 ms cadence");
     }
 
-    private static void hexingHaze(FireCatalog fires) throws Exception {
-        var prepared = SceneCatalog.load(ContentFixture.path("maps")).scene(294).content();
+    private static void hexingHaze(FireCatalog fires, SceneContent prepared, int scene, String key, String scaleSuffix)
+            throws Exception {
         var monster = new SceneContent.Spec(Map.of(
                 "native-type",
                 "Monster",
@@ -92,20 +125,106 @@ public final class PetMaskeraithCombatTest {
         world.advance(stamp, players);
         int target = world.actors().getFirst().id();
         float before = world.actor(target).entity().health();
-        var attack = fires.find("Sprite/Maskeraith/Hexing Haze|0|0|NORMAL", KnightCombat.NORMAL);
-        check(attack != null, "base Hexing Haze is prepared");
+        var attack = fires.find(key, KnightCombat.NORMAL);
+        check(attack != null, key + " is prepared");
         clock[0] = stamp;
         // The native graph ends in FAIL so the cast has no continuation; the region action still ran.
         weapons.fire(attack.fireRefs().getFirst().action(), player, stamp);
-        check(has(content, world.actor(target), "Expires"), "Hexing Haze applies its expiry status");
-        check(world.actor(target).entity().health() == before, "the Haze cast itself deals no damage");
+        check(has(content, world.actor(target), "Expires"), key + " applies its expiry status");
+        check(world.actor(target).entity().health() == before, key + " cast itself deals no damage");
         int expires = world.actor(target).entity().status().expires().getFirst();
         clock[0] = expires + 1;
         world.advance(expires + 1, players);
-        float expected = (float) Math.ceil(content.scales().get("PC/Damage/Bomb/Bomb Base"));
+        float expected = (float) Math.ceil(content.scales().get("PC/Damage/Bomb/Bomb Base" + scaleSuffix));
         float dealt = Math.round((before - world.actor(target).entity().health()) * 10000);
-        check(dealt == expected, "Haze expiry deals the native " + expected + " damage, got " + dealt);
-        check(!has(content, world.actor(target), "Expires"), "the Haze status clears at expiry");
+        check(
+                dealt == expected,
+                "scene " + scene + " " + key + " expiry deals the native " + expected + " damage, got " + dealt);
+        check(!has(content, world.actor(target), "Expires"), key + " status clears at expiry");
+    }
+
+    private static void cloak(FireCatalog fires, SceneContent content) throws Exception {
+        var attack = fires.find("Sprite/Maskeraith/Shadow Cloak|0|0|NORMAL", KnightCombat.NORMAL);
+        check(attack != null && attack.fireRefs().size() == 2, "Shadow Cloak applies a cloak and a buff");
+        var health = new SceneHealth(content);
+        int stamp = 1000;
+        for (var ref : attack.fireRefs()) {
+            check(ref.action().kind() == FireCatalog.Kind.APPLY_STATUS, "Shadow Cloak applies a status");
+            var arguments = ref.action().config().arguments();
+            health.condition((StarterCatalog.Model) arguments.get("reference"), arguments.get("data"), stamp);
+        }
+        check(health.cloaked(), "Shadow Cloak hides the knight from targeting");
+        check(!health.status().modifiers().canBeTargeted(), "the cloaked knight is not a monster target");
+        check(
+                Math.abs(health.status().modifiers().defense() - 1.15f) < 1e-4f,
+                "its native Buff adds 15% defense: "
+                        + health.status().modifiers().defense());
+        health.advance(stamp + 11_000, 11_000, false);
+        check(!health.cloaked(), "Shadow Cloak ends at its native 10 s duration");
+        check(Math.abs(health.status().modifiers().defense() - 1f) < 1e-4f, "the defense buff ends with it");
+        check(
+                health.takeActions().stream()
+                        .anyMatch(action -> action.kind() == FireCatalog.Kind.CLEAR_STATUS
+                                && ((Number) action.config().arguments().get("mask")).intValue() == 16384),
+                "its expiry clears mask 16384 instead of dropping an unsupported action");
+    }
+
+    /** Every combat scene carries executable versions of the six statuses Maskeraith applies. Town
+     *  scenes have no status table because battle sprite skills never activate there. */
+    private static void executableStatuses(SceneCatalog catalog) throws Exception {
+        int checked = 0;
+        for (var scene : catalog.scenes()) {
+            if (scene.content().statuses().isEmpty()) continue;
+            checked++;
+            for (String name : STATUSES) {
+                var spec = scene.content().statuses().get(name);
+                check(spec != null, "scene " + scene.id() + " carries " + name);
+                var action = FireCatalog.actionJson(spec.text("finished-action", ""));
+                String where = "scene " + scene.id() + " " + name;
+                executable(action, where);
+            }
+        }
+        check(checked >= 15, "at least every dungeon scene was audited, got " + checked);
+    }
+
+    /** Every prepared Maskeraith fire graph runs without an unsupported native action. */
+    private static void executableFires(FireCatalog fires) throws Exception {
+        for (String skill : SKILLS)
+            for (String damage : List.of("NORMAL", "PIERCING", "ELEMENTAL", "SHADOW"))
+                for (int first = 0; first < 4; first++)
+                    for (int second = 0; second < 4; second++) {
+                        String key = skill + "|" + first + "|" + second + "|" + damage;
+                        var attack = fires.find(key, KnightCombat.NORMAL);
+                        check(attack != null, key + " is prepared");
+                        for (var ref : attack.fireRefs()) {
+                            executable(ref.action(), key);
+                            if (ref.endAction() != null) executable(ref.endAction(), key);
+                        }
+                    }
+    }
+
+    private static void executable(FireCatalog.Action action, String where) {
+        // The haze cloud's native timer pulls its target; that is the one action the engine still
+        // carries as unsupported, and it never blocks the ability's damage or status. An
+        // ActionConfig$None is the native "do nothing" and stays inert.
+        boolean unsupported = action.kind() == FireCatalog.Kind.UNSUPPORTED;
+        boolean tolerated = action.unsupportedType().endsWith("DungeonActionConfig$ImpulseTarget")
+                || action.unsupportedType().endsWith("ActionConfig$None");
+        check(!unsupported || tolerated, where + " carries an unsupported " + action.unsupportedType());
+        for (var child : action.children()) executable(child, where);
+        if (action.actor() != null) executable(action.actor(), where);
+    }
+
+    private static void executable(FireCatalog.ActorSpec actor, String where) {
+        if (actor.detonation() != null) executable(actor.detonation(), where);
+        if (actor.shutdown() != null) executable(actor.shutdown(), where);
+        if (actor.startup() != null) executable(actor.startup(), where);
+        if (actor.activation() != null) executable(actor.activation(), where);
+        for (var timer : actor.timers()) {
+            executable(timer.action(), where);
+            if (timer.endAction() != null) executable(timer.endAction(), where);
+        }
+        if (actor.attachment() != null) executable(actor.attachment(), where);
     }
 
     private static ActorState owner(int stamp, int activity) {
