@@ -64,7 +64,7 @@ public final class WorldSessionTest {
                             new WorldSession(stale, characters, out3, new SessionCodec(), 1003, 999, message -> {})) {
                 var receiver = Map.of(TownSquare.ZONE_RECEIVER, (short) 0);
                 var input = new SessionDecoder.Input(sceneOid, 0, 0, List.of());
-                refuse(() -> first.input(input));
+                dropped(one, () -> first.input(input));
                 refuse(() -> expired.select(knight.name(), receiver));
                 first.select(knight.name(), receiver);
                 var chatRequest = new SessionDecoder.Invocation(
@@ -81,7 +81,7 @@ public final class WorldSessionTest {
                         "closing refused session cannot release another controller");
                 refuse(() -> first.select(knight.name(), receiver));
                 first.subscribe((short) 1);
-                refuse(() -> first.input(input));
+                dropped(one, () -> first.input(input));
                 first.entered();
                 first.entered(); // repeated readiness must not create a second ticker
                 first.input(input);
@@ -109,12 +109,12 @@ public final class WorldSessionTest {
                     check(delta.reference() == previous && delta.added() == 0, "client cannot rewind TCP baseline");
                     previous = delta.timestamp();
                 }
-                refuse(() -> first.input(new SessionDecoder.Input(999, 0, 0, List.of())));
+                dropped(one, () -> first.input(new SessionDecoder.Input(999, 0, 0, List.of())));
                 first.refresh();
                 first.unsubscribe();
                 refuse(() -> first.speak(chatRequest));
                 refuse(() -> first.entered());
-                refuse(() -> first.input(input));
+                dropped(one, () -> first.input(input));
                 // Re-entry starts a new baseline, then resumes the same reliable stream policy.
                 first.subscribe((short) 2);
                 first.entered();
@@ -252,6 +252,14 @@ public final class WorldSessionTest {
                 .snapshot()
                 .actors()
                 .size();
+    }
+
+    /** Input is advisory: a frame before the scene is ready, or for another scene, is
+     *  dropped without a reply rather than failing the connection. */
+    private static void dropped(RecordingSocket socket, Action action) throws Exception {
+        int before = socket.frames.size();
+        action.run();
+        check(socket.frames.size() == before, "an unready input frame must be dropped without a reply");
     }
 
     private static void refuse(Action action) throws Exception {
