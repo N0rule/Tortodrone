@@ -1980,20 +1980,25 @@ td:has(> .time-stamp) {
     color: var(--text);
     overflow-wrap: anywhere;
 }
-/* The client Battle Sprite tab's appetite scale, sitting beside the sprite's identity
-   rather than in a card of its own: the label, the drumstick glyph, five pills and the
-   short verdict on one line. The pips keep the client's fixed cyan in both themes. */
+/* The Battle Sprite tab's appetite scale rides the level line: the client drumstick glyph
+   hangs above its five pills, centred over them, so the bar belongs to the level text the
+   way the client stacks the two. The pips keep the client's fixed cyan in both themes. */
+.sprite-level {
+    align-items: flex-start;
+    gap: 12px;
+}
 .sprite-appetite {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
+    align-items: flex-end;
+    gap: 6px 10px;
     min-width: 0;
 }
 .sprite-appetite-track {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 3px;
     min-width: 0;
 }
 .sprite-appetite-face {
@@ -2003,9 +2008,11 @@ td:has(> .time-stamp) {
 }
 .sprite-appetite-pips {
     display: flex;
-    flex: 0 1 210px;
+    flex: 0 0 auto;
+    width: 210px;
+    height: 11px;
     gap: 4px;
-    min-width: 140px;
+    min-width: 0;
 }
 .sprite-appetite-pip {
     flex: 1;

@@ -171,14 +171,14 @@ export function spriteLoadout(sprite) {
     const config = sprite.state.config,
         facts = el('div', null, 'sprite-facts'),
         identity = el('div', null, 'sprite-identity'),
-        badges = el('div', null, 'badges'),
+        badges = el('div', null, 'badges sprite-level'),
         figure = art(config, sprite.iconTier, 'sprite-figure'),
         harness = sprite.harness?.config || 'Iron Harness',
         perk = perkLabel(sprite);
-    badges.append(badge(`Level ${sprite.displayedLevel}`));
+    badges.append(badge(`Level ${sprite.displayedLevel}`), appetiteBar(sprite));
     if (figure) facts.append(figure);
     identity.append(el('span', sprite.state.name || config.split('/').at(-1), 'sprite-name'), badges);
-    facts.append(identity, appetiteBar(sprite));
+    facts.append(identity);
 
     const gear = el('div', null, 'sprite-gear');
     gear.append(
