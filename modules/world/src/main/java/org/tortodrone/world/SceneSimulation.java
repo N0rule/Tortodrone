@@ -250,7 +250,12 @@ public final class SceneSimulation {
             var member = members.get(hit.actor());
             // Player flag 1 (invincible): the native Dungeoneer rejects the hit entirely.
             if (member != null && member.entered && !member.invincible()) {
-                var result = member.health.hit(hit.damage(), hit.timestamp(), hit.multiplier(), member.loadout.combat);
+                var result = member.health.hit(
+                        hit.damage(),
+                        hit.timestamp(),
+                        hit.multiplier(),
+                        member.loadout.combat,
+                        hit.source() != hit.actor());
                 // A held charge is never interruptable natively; post-hit invulnerability still applies.
                 if (result.react()
                         && member.health.alive()

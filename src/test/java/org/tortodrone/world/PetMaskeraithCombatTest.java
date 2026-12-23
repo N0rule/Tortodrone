@@ -21,6 +21,7 @@ public final class PetMaskeraithCombatTest {
     private static final int TRAINING = 294, LEVEL = 398;
     /** Statuses the three Maskeraith skills apply; the radius variant is not fired by a pet skill. */
     private static final List<String> STATUSES = List.of(
+            "Battle Sprite/Quill",
             "Battle Sprite/Cloak",
             "Battle Sprite/Cloak, Ultimate A",
             "Battle Sprite/Cloak, Ultimate B",
@@ -53,10 +54,12 @@ public final class PetMaskeraithCombatTest {
         hexingHaze(fires, level, LEVEL, "Sprite/Maskeraith/Hexing Haze, Ultimate A|0|0|NORMAL", " +10");
         hexingHaze(fires, level, LEVEL, "Sprite/Maskeraith/Hexing Haze, Ultimate B|0|0|NORMAL", " +10");
         cloak(fires, level);
+        quillDamage(fires, level, LEVEL);
         executableStatuses(catalog);
         executableFires(fires);
-        System.out.println("PASS: Maskeraith quill cadence, Haze expiry (base and both ultimates), Shadow"
-                + " Cloak's cloak and defense buff, and every skill/status graph executable in every combat scene");
+        System.out.println("PASS: Maskeraith quill cadence and bearer reaction, Haze expiry (base and both"
+                + " ultimates), Shadow Cloak's cloak and defense buff, and every skill/status graph"
+                + " executable in every combat scene");
     }
 
     private static void quills(FireCatalog fires, String key, int expected) throws Exception {
@@ -169,6 +172,87 @@ public final class PetMaskeraithCombatTest {
                 "its expiry clears mask 16384 instead of dropping an unsupported action");
     }
 
+    /** Native quills stick to their bearer: the hit that lands them applies Poison (Scaled), every
+     *  later foreign hit spends one quill for the config's own Sword Base -05 damage, and the
+     *  quill's extra hit must not re-trigger itself (source.getUltimateSource() == bearer). */
+    private static void quillDamage(FireCatalog fires, SceneContent prepared, int scene) throws Exception {
+        var monster = new SceneContent.Spec(Map.of(
+                "native-type",
+                "Monster",
+                "config",
+                "Monster/Fixture",
+                "health",
+                "10000",
+                "radius",
+                ".2",
+                "damage-mask",
+                "255",
+                "collision-flags",
+                "8",
+                "impulse-level",
+                "9"));
+        var content = new SceneContent(
+                List.of(new SceneContent.Entry("target", .5f, 0, 0, monster)),
+                prepared.scales(),
+                Map.of(),
+                prepared.stats(),
+                prepared.items(),
+                Map.of(),
+                prepared.statuses());
+        var terrain = SceneWeaponsTest.openTerrain();
+        var world = new SceneEntities(content, terrain);
+        var weapons = new SceneWeapons(terrain);
+        weapons.catalog(fires);
+        weapons.targets(world);
+        var hits = new ArrayList<SceneEntities.PlayerHit>();
+        world.playerHits(hits::add);
+        int[] clock = {0};
+        world.attacks((actor, action) -> weapons.fire(action, actor, clock[0]));
+        int stamp = SceneClock.now() + 10;
+        var player = owner(stamp, KnightCombat.NORMAL);
+        var players = List.of(player);
+        world.advance(stamp, players);
+        int target = world.actors().getFirst().id();
+        var entity = world.entity(target);
+        var spec = prepared.statuses().get("Battle Sprite/Quill");
+        check(spec != null, "scene " + scene + " carries Battle Sprite/Quill");
+        var reference = new StarterCatalog.Model("Battle Sprite/Quill", Map.of());
+        Object data = spec.model("data").arguments().get("data");
+        clock[0] = stamp;
+        check(entity.status.applyResolvedResult(reference, data, stamp), "the quill sticks to its bearer");
+        check(has(prepared, world.actor(target), "Quill"), "the bearer carries Quill");
+        var started = entity.status.takeActions();
+        check(
+                started.size() == 1 && started.getFirst().kind() == FireCatalog.Kind.DAMAGE_TARGET,
+                "the quill start issues the native DamageTarget");
+        // The extra hit is attributed to the bearer, so it cannot spend another quill.
+        entity.status.damaged(1, stamp, false);
+        check(entity.status.takeActions().isEmpty(), "the quill's own hit does not re-trigger it");
+        entity.status.damaged(1, stamp, true);
+        var reaction = entity.status.takeActions();
+        check(
+                reaction.size() == 1 && reaction.getFirst().kind() == FireCatalog.Kind.COMPOUND,
+                "a foreign hit spends a quill");
+        float before = world.actor(target).entity().health();
+        check(weapons.fire(reaction.getFirst(), world.actor(target), stamp), "the quill reaction runs");
+        float expected = content.scales().get("PC/Damage/Sword/Sword Base -05");
+        float dealt = Math.round((before - world.actor(target).entity().health()) * 10000);
+        check(
+                dealt == Math.ceil(expected),
+                "scene " + scene + " quill deals the native " + expected + ", got " + dealt);
+
+        check(weapons.fire(started.getFirst(), world.actor(target), stamp), "the quill start runs as the bearer");
+        check(has(prepared, world.actor(target), "Poison"), "the quill applies Poison (Scaled) to its bearer");
+
+        // DamageTarget resolves a knight activator through the scene's own player hit path.
+        hits.clear();
+        clock[0] = stamp + 1;
+        check(weapons.fire(started.getFirst(), player, stamp + 1), "a knight activator fires the quill start");
+        check(
+                hits.size() == 1 && hits.getFirst().actor() == player.id(),
+                "a knight DamageTarget delivers one PlayerHit, got " + hits.size());
+    }
+
     /** Every combat scene carries executable versions of the six statuses Maskeraith applies. Town
      *  scenes have no status table because battle sprite skills never activate there. */
     private static void executableStatuses(SceneCatalog catalog) throws Exception {
@@ -179,9 +263,16 @@ public final class PetMaskeraithCombatTest {
             for (String name : STATUSES) {
                 var spec = scene.content().statuses().get(name);
                 check(spec != null, "scene " + scene.id() + " carries " + name);
-                var action = FireCatalog.actionJson(spec.text("finished-action", ""));
                 String where = "scene " + scene.id() + " " + name;
-                executable(action, where);
+                boolean any = false;
+                // Every hook a status carries must be executable; Quill reacts to damage and start
+                // (the quills' Poison and extra hit) and some conditions have no finish action.
+                for (String hook : List.of("finished-action", "damage-action", "started-action"))
+                    if (!spec.text(hook, "").isEmpty()) {
+                        executable(FireCatalog.actionJson(spec.text(hook, "")), where + " " + hook);
+                        any = true;
+                    }
+                check(any, where + " carries at least one executable action");
             }
         }
         check(checked >= 15, "at least every dungeon scene was audited, got " + checked);

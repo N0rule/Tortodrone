@@ -404,6 +404,9 @@ public final class SceneStatus {
                     0, Math.min(pickups.size(), (int) parameter(next, "minCursePickups", "maxCursePickups"))));
         }
         active.put(key, next);
+        // Native GenericStatusLogic.didInit executes startedAction as the bearer when a
+        // condition starts; the quills' Poison (Scaled) rides on this hook.
+        queueAction(next, "started-action");
         applications++;
     }
 
@@ -526,12 +529,26 @@ public final class SceneStatus {
     }
 
     public float damaged(float damage, int stamp) {
+        return damaged(damage, stamp, true);
+    }
+
+    /**
+     * One damage event on the bearer. {@code foreign} is the native
+     * {@code source.getUltimateSource() != bearer} gate: a status whose damage action
+     * must not re-trigger itself (the quills' own extra hit) reports false.
+     */
+    public float damaged(float damage, int stamp, boolean foreign) {
         var shield = active.get("Shield");
         if (shield != null && damage > 0) {
             shield.shield -= (int) Math.ceil(damage);
             queueAction(shield, "damage-action");
             if (shield.shield <= 0) active.remove("Shield");
         }
+        // Native QuillStatusLogic: every qualifying hit on the bearer loses one quill and
+        // fires the config's damageAction. The action runs as the bearer, so its own hit
+        // comes back with foreign=false and cannot re-trigger.
+        var quill = active.get("Quill");
+        if (quill != null && damage > 0 && foreign) queueAction(quill, "damage-action");
         float extra = 0;
         var freeze = active.get("Freeze");
         if (freeze != null && stamp - freeze.started >= 250 && damage > 0) {

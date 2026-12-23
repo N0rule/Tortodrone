@@ -169,6 +169,21 @@ final class DamageSystem {
                             new SceneEntities.PlayerHit(player.id(), damage, stamp, sourceId, multiplier, impulse));
                 }
             }
+        } else {
+            // Native DamageTarget resolves its TargetConfig to one actor and bypasses the
+            // region geometry. Knights are not scene entities, so an activator that is a party
+            // member is resolved here.
+            for (var player : scene.occupants())
+                if (player.id() == only && scene.activePlayer(player.id())) {
+                    int sourceId = source == null
+                            ? owner
+                            : source.kind.equals("Monster")
+                                    ? owner
+                                    : (SceneEntities.liftKind(source.kind) || source.kind.equals("Bomb"))
+                                            ? source.owner
+                                            : 0;
+                    scene.damagePlayer(new SceneEntities.PlayerHit(player.id(), damage, stamp, sourceId, multiplier));
+                }
         }
         for (var e : List.copyOf(scene.entityValues())) {
             if (e.destroyed != Integer.MAX_VALUE) continue;
@@ -221,7 +236,7 @@ final class DamageSystem {
             float amount = SceneDamage.amount(
                     accepted, scene.content(), new SceneContent.Spec(defense), multiplier, gear, relative);
             if (e.kind.equals("Monster")) {
-                amount += e.status.damaged(amount, stamp);
+                amount += e.status.damaged(amount, stamp, owner != e.id);
                 e.status.apply(accepted, stamp);
                 if (amount > 0) {
                     int dealt = (int) Math.ceil(amount);

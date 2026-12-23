@@ -54,7 +54,7 @@ final class StatusSystem {
                                 <= pulse.radius() + target.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS) {
                     Object accepted = SceneDamage.prune(pulse.damage(), target.spec.integer("damage-mask", 0));
                     float amount = SceneDamage.amount(accepted, scene.content(), target.spec);
-                    amount += target.status.damaged(amount, stamp);
+                    amount += target.status.damaged(amount, stamp, source != target.id);
                     target.status.apply(accepted, stamp);
                     if (amount > 0)
                         scene.hurtForCombat(

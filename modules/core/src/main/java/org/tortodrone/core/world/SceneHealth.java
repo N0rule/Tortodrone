@@ -224,6 +224,12 @@ public final class SceneHealth {
     }
 
     public Hit hit(Object damage, int stamp, float multiplier, KnightCombat combat) {
+        return hit(damage, stamp, multiplier, combat, true);
+    }
+
+    /** {@code foreign} reports a hit whose ultimate source is not this bearer; the quills'
+     *  own extra hit is not, so it cannot re-trigger itself. */
+    public Hit hit(Object damage, int stamp, float multiplier, KnightCombat combat, boolean foreign) {
         if (current == 0 || invulnerable(stamp) || combat != null && combat.activity() == KnightCombat.HURT_DEFENSE)
             return new Hit(0, 0);
         damage = SceneDamage.prune(
@@ -250,7 +256,7 @@ public final class SceneHealth {
                 Float.parseFloat(value) * status.state().modifiers().defense()));
         var mitigation = new SceneContent.Spec(fields);
         int amount = (int) Math.ceil(SceneDamage.amount(damage, content, mitigation, multiplier, blockableScale));
-        amount += (int) Math.ceil(status.damaged(amount, stamp));
+        amount += (int) Math.ceil(status.damaged(amount, stamp, foreign));
         if (blockableScale > 0) status.apply(damage, stamp);
         rawDamage(amount, stamp);
         died(stamp);
