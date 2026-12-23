@@ -727,6 +727,18 @@ td .toolbar .button .ui-icon,
 .item-tile .item-rarity.is-empty {
     visibility: hidden;
 }
+/* A Unique Variant is a sentence, not a picture: three of the client's full rows made
+   the one card that had them half again as tall as its neighbours. */
+.item-tile .item-variants {
+    display: grid;
+    gap: 1px;
+    max-inline-size: 100%;
+    color: var(--muted);
+}
+.item-tile .item-variants .item-variant {
+    font-size: 10.5px;
+    line-height: 1.35;
+}
 /* Rating meters stay a quiet progress element; the game's heat bar below is its own
    fixed material, so the two no longer share a shape. */
 .meter {

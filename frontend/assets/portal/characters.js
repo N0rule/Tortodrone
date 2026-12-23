@@ -1,4 +1,11 @@
-import { icon, rarityLine, currency, spriteIcon, uiArt, effectIcon } from '../components/artwork.js';
+import {
+    icon,
+    rarityLine,
+    currency,
+    spriteIcon,
+    uiArt,
+    variantLines
+} from '../components/artwork.js';
 import { symbol } from '../components/symbols.js';
 
 function el(tag, text, className) {
@@ -409,28 +416,6 @@ function rarityRow(rarity) {
     return blank;
 }
 
-/** The console's Unique Variant row, built from the portal's display labels. */
-function variantRows(variants) {
-    const node = el('div', null, 'variant-effects');
-    for (const label of variants) {
-        const row = el('div', null, 'variant-effect'),
-            copy = el('span', null, 'effect-copy'),
-            split = label.lastIndexOf(': '),
-            mark = effectIcon('variant'),
-            art = mark ? el('span', null, 'effect-mark') : null;
-        row.dataset.status = 'variant';
-        copy.append(el('span', split < 0 ? label : label.slice(0, split + 1), 'effect-name'));
-        if (split >= 0) copy.append(el('small', label.slice(split + 2), 'effect-strength'));
-        row.append(copy);
-        if (art) {
-            art.append(mark);
-            row.append(art);
-        }
-        node.append(row);
-    }
-    return node;
-}
-
 /** One inventory cell in the console's item-tile language: art, name, rarity, count,
     progression and binding, in the console's order so both surfaces line up. */
 function inventoryTile(item) {
@@ -445,7 +430,7 @@ function inventoryTile(item) {
     );
     if (item.progression) tile.append(gearProgress(item));
     if (item.bound) tile.append(el('small', 'Bound'));
-    if (item.variants?.length) tile.append(variantRows(item.variants));
+    if (item.variants?.length) tile.append(variantLines(item.variants));
     return tile;
 }
 
