@@ -199,6 +199,7 @@ export function itemTile(def, item, onClick, { availability = true } = {}) {
                         .join(' · ')
                 )
             );
+        if (item.variants?.length) root.append(variantEffects(def, item.variants));
     } else {
         // `Shield · Rarity 1`: what the item is and how rare it is answer one question,
         // so they share a line. On two lines every tile was a row taller than its

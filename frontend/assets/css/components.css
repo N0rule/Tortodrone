@@ -697,6 +697,7 @@ td .toolbar .button .ui-icon,
        is still a ring, because a ring is state. */
     background: color-mix(in srgb, var(--text) 5%, transparent);
     border: 1px solid transparent;
+    border-radius: var(--radius-control);
     padding: 13px;
     font-weight: 400;
     box-shadow: none;
