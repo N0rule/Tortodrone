@@ -64,6 +64,7 @@ public final class Server {
                 log.banner(STARTUP_BANNER);
                 log.info("Starting Tortodrone server version " + version() + " | Tested client version "
                         + testedClientVersion());
+                logCollector(log);
                 ServerSettings settings = ServerSettings.load(config);
                 log.setDebugEnabled(settings.logMode() == ServerSettings.LogMode.DEBUG);
                 log.debug("Log mode: " + settings.logMode().name().toLowerCase(java.util.Locale.ROOT));
@@ -189,6 +190,26 @@ public final class Server {
 
     private static String version() throws IOException {
         return bundledText("/version.txt", "server version");
+    }
+
+    /**
+     * Name the running collector so an operator can connect a brief tick stall to a GC pause.
+     * The default G1 mixed collections can pause every scene for 80-300 ms; ZGC and Shenandoah
+     * keep those pauses low, and the packaged startup command documents ZGC.
+     */
+    private static void logCollector(ServerLog log) {
+        var names = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream()
+                .map(java.lang.management.GarbageCollectorMXBean::getName)
+                .distinct()
+                .toList();
+        if (names.isEmpty()) return;
+        String collectors = String.join(", ", names);
+        if (names.stream().anyMatch(name -> name.contains("ZGC") || name.contains("Shenandoah")))
+            log.info("Garbage collector: " + collectors);
+        else
+            log.warn(
+                    "Garbage collector: " + collectors
+                            + "; mixed collections can pause scene ticks for 80-300 ms. Start with -XX:+UseZGC for low pauses.");
     }
 
     private static String testedClientVersion() throws IOException {
@@ -388,10 +409,6 @@ public final class Server {
         log.debug("Host: os-version=" + System.getProperty("os.version") + "; physical-total=" + metrics.physicalTotal()
                 + "; physical-free=" + metrics.physicalFree() + "; process-uptime-ms=" + metrics.processUptime()
                 + "; process-cpu=" + metrics.processCpu());
-        log.debug("Garbage collectors: "
-                + java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream()
-                        .map(java.lang.management.GarbageCollectorMXBean::getName)
-                        .toList());
     }
 
     private static void receive(

@@ -278,6 +278,9 @@ public final class CheckCombatRendering {
             var serverCommand = new ArrayList<String>();
             serverCommand.add(ClientCheckHarness.executable("java"));
             serverCommand.add("-Xlog:gc*:file=" + output.resolve("gc.log") + ":time,uptime,level,tags");
+            // Run the documented low-pause startup so client-visible tests do not measure G1
+            // mixed pauses instead of gameplay.
+            serverCommand.add("-XX:+UseZGC");
             if (partyHudOnly || partyMissionOnly) {
                 serverCommand.add("-cp");
                 serverCommand.add(scratch.resolve("tortodrone.jar") + File.pathSeparator + partyFixture);

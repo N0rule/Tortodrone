@@ -85,8 +85,11 @@ Tortodrone keeps all durable state (accounts, knights, inventory, economy, WebUI
 Start the server:
 
 ```sh
-java -jar tortodrone.jar
+java -XX:+UseZGC -jar tortodrone.jar
 ```
+
+> [!TIP]
+> Keep ZGC on. The default G1 collector can pause every scene for 80 to 300 ms during mixed collections, which the client shows as brief rubber-banding. The server warns at startup when it is not running a low-pause collector.
 
 If you already run a PostgreSQL server and prefer it, set `storage-mode: external` and fill in `storage-url`, `storage-username`, `storage-password`, and `storage-schema` in `config/server.yml`. See [Operations](docs/operations.md#storage) for both modes.
 
@@ -257,7 +260,7 @@ Requires **Git** and **JDK 25** (no system Gradle needed):
 git clone https://github.com/N0rule/Tortodrone.git
 cd Tortodrone
 ./gradlew build
-java -jar dist/tortodrone.jar
+java -XX:+UseZGC -jar dist/tortodrone.jar
 ```
 
 On Windows, use `.\gradlew.bat build`. Later builds support `--offline` once dependencies are cached. `./gradlew build` assembles `dist/` (`tortodrone.jar`, `config/`, `content/`, `webui/`, `plugins/`) without running the test suite.
