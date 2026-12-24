@@ -207,127 +207,139 @@ final class ClientSession {
             byte[] body;
             while ((body = HandshakeCodec.readFrame(socket.getInputStream())) != null) {
                 long receivedAt = System.currentTimeMillis();
-                for (HandshakeCodec.SessionRequest request : incoming.sessionRequests(body)) {
-                    if (!request.type().equals("PingRequest") && !request.type().equals("ThrottleUpdatedMessage"))
-                        log.activity();
-                    if (!session.current()) throw new IOException("Session replaced");
-                    switch (request.type()) {
-                        case "ThrottleUpdatedMessage" -> log.debug("Client acknowledged TCP input throttle update");
-                        case "PingRequest" -> {
-                            output.send(() -> outgoing.pong(request.messageId(), receivedAt));
-                            if (firstPing) {
-                                log.debug("Authentication accepted by client; PingRequest received; PongResponse sent");
-                                firstPing = false;
+                try {
+                    for (HandshakeCodec.SessionRequest request : incoming.sessionRequests(body)) {
+                        if (!request.type().equals("PingRequest")
+                                && !request.type().equals("ThrottleUpdatedMessage")) log.activity();
+                        if (!session.current()) throw new IOException("Session replaced");
+                        switch (request.type()) {
+                            case "ThrottleUpdatedMessage" -> log.debug("Client acknowledged TCP input throttle update");
+                            case "PingRequest" -> {
+                                output.send(() -> outgoing.pong(request.messageId(), receivedAt));
+                                if (firstPing) {
+                                    log.debug(
+                                            "Authentication accepted by client; PingRequest received; PongResponse sent");
+                                    firstPing = false;
+                                }
                             }
-                        }
-                        case "SubscribeRequest" -> {
-                            log.debug("SubscribeRequest received; oid=" + request.objectId()
-                                    + (request.objectId() == clientOid ? "; client bootstrap accepted" : ""));
-                            if (request.objectId() == clientOid) {
-                                if (subscription != null) subscription.close();
-                                boolean gameMaster = session.gameMaster(); // Outside CharacterStore's publication lock.
-                                subscription = characters.subscribe(
-                                        roster -> {
-                                            output.send(() -> outgoing.player(
-                                                    request.messageId(),
-                                                    clientOid,
-                                                    characters.accountId(),
-                                                    characters.username(),
-                                                    receivers,
-                                                    roster,
-                                                    gameMaster,
-                                                    world.externalSecret(),
-                                                    world.lookingForGroup()));
-                                        },
-                                        roster -> output.send(() -> outgoing.rosterChanged(clientOid, roster)));
-                                world.refresh();
-                                log.debug("PlayerObject snapshot sent; available knights="
-                                        + characters.roster().size());
-                            } else if (request.objectId() == SessionCodec.SERVER_OID) {
-                                output.send(() -> outgoing.server(request.messageId(), world.hasInteriors()));
-                                log.debug("ServerObject snapshot sent");
-                            } else if (request.objectId() == SessionCodec.CONFIG_OID) {
-                                output.send(() -> outgoing.configuration(request.messageId()));
-                                log.debug("DConfigObject snapshot sent");
-                            } else if (request.objectId() == SessionCodec.LOVE_TEST_OID) {
-                                output.send(() -> outgoing.loveTest(request.messageId()));
-                                log.debug("LoveTestObject snapshot sent");
-                            } else if (request.objectId() == SessionCodec.MISSION_OID) {
-                                output.send(() -> outgoing.missionObject(request.messageId()));
-                            } else if (request.objectId() == SessionCodec.EXCHANGE_OID) {
-                                try {
-                                    world.subscribeExchange(request.messageId());
-                                } catch (IOException unavailable) {
+                            case "SubscribeRequest" -> {
+                                log.debug("SubscribeRequest received; oid=" + request.objectId()
+                                        + (request.objectId() == clientOid ? "; client bootstrap accepted" : ""));
+                                if (request.objectId() == clientOid) {
+                                    if (subscription != null) subscription.close();
+                                    boolean gameMaster =
+                                            session.gameMaster(); // Outside CharacterStore's publication lock.
+                                    subscription = characters.subscribe(
+                                            roster -> {
+                                                output.send(() -> outgoing.player(
+                                                        request.messageId(),
+                                                        clientOid,
+                                                        characters.accountId(),
+                                                        characters.username(),
+                                                        receivers,
+                                                        roster,
+                                                        gameMaster,
+                                                        world.externalSecret(),
+                                                        world.lookingForGroup()));
+                                            },
+                                            roster -> output.send(() -> outgoing.rosterChanged(clientOid, roster)));
+                                    world.refresh();
+                                    log.debug("PlayerObject snapshot sent; available knights="
+                                            + characters.roster().size());
+                                } else if (request.objectId() == SessionCodec.SERVER_OID) {
+                                    output.send(() -> outgoing.server(request.messageId(), world.hasInteriors()));
+                                    log.debug("ServerObject snapshot sent");
+                                } else if (request.objectId() == SessionCodec.CONFIG_OID) {
+                                    output.send(() -> outgoing.configuration(request.messageId()));
+                                    log.debug("DConfigObject snapshot sent");
+                                } else if (request.objectId() == SessionCodec.LOVE_TEST_OID) {
+                                    output.send(() -> outgoing.loveTest(request.messageId()));
+                                    log.debug("LoveTestObject snapshot sent");
+                                } else if (request.objectId() == SessionCodec.MISSION_OID) {
+                                    output.send(() -> outgoing.missionObject(request.messageId()));
+                                } else if (request.objectId() == SessionCodec.EXCHANGE_OID) {
+                                    try {
+                                        world.subscribeExchange(request.messageId());
+                                    } catch (IOException unavailable) {
+                                        output.send(() -> outgoing.subscriptionFailure(
+                                                request.messageId(), request.objectId(), unavailable.getMessage()));
+                                    }
+                                } else if (world.ownsChannel(request.objectId())) {
+                                    try {
+                                        world.subscribeChannel(request.messageId(), request.objectId());
+                                    } catch (IOException unavailable) {
+                                        output.send(() -> outgoing.subscriptionFailure(
+                                                request.messageId(), request.objectId(), unavailable.getMessage()));
+                                    }
+                                } else if (world.ownsTrade(request.objectId())) {
+                                    try {
+                                        world.subscribeTrade(request.objectId(), request.messageId());
+                                    } catch (IOException expired) {
+                                        output.send(() -> outgoing.subscriptionFailure(
+                                                request.messageId(),
+                                                request.objectId(),
+                                                "Trade is no longer available"));
+                                    }
+                                } else if (world.ownsScene(request.objectId())) {
+                                    world.subscribe(request.messageId());
+                                } else if (world.ownsInteriorParty(request.objectId())) {
+                                    world.subscribeInteriorParty(request.messageId());
+                                } else if (world.ownsGuild(request.objectId())) {
+                                    try {
+                                        world.subscribeGuild(request.messageId());
+                                    } catch (IOException unavailable) {
+                                        output.send(() -> outgoing.subscriptionFailure(
+                                                request.messageId(), request.objectId(), unavailable.getMessage()));
+                                    }
+                                } else {
                                     output.send(() -> outgoing.subscriptionFailure(
-                                            request.messageId(), request.objectId(), unavailable.getMessage()));
+                                            request.messageId(), request.objectId(), "No such object"));
+                                    log.debug("Subscription to unknown object rejected");
                                 }
-                            } else if (world.ownsChannel(request.objectId())) {
-                                try {
-                                    world.subscribeChannel(request.messageId(), request.objectId());
-                                } catch (IOException unavailable) {
-                                    output.send(() -> outgoing.subscriptionFailure(
-                                            request.messageId(), request.objectId(), unavailable.getMessage()));
-                                }
-                            } else if (world.ownsTrade(request.objectId())) {
-                                try {
-                                    world.subscribeTrade(request.objectId(), request.messageId());
-                                } catch (IOException expired) {
-                                    output.send(() -> outgoing.subscriptionFailure(
-                                            request.messageId(), request.objectId(), "Trade is no longer available"));
-                                }
-                            } else if (world.ownsScene(request.objectId())) {
-                                world.subscribe(request.messageId());
-                            } else if (world.ownsInteriorParty(request.objectId())) {
-                                world.subscribeInteriorParty(request.messageId());
-                            } else if (world.ownsGuild(request.objectId())) {
-                                try {
-                                    world.subscribeGuild(request.messageId());
-                                } catch (IOException unavailable) {
-                                    output.send(() -> outgoing.subscriptionFailure(
-                                            request.messageId(), request.objectId(), unavailable.getMessage()));
-                                }
-                            } else {
-                                output.send(() -> outgoing.subscriptionFailure(
-                                        request.messageId(), request.objectId(), "No such object"));
-                                log.debug("Subscription to unknown object rejected");
                             }
-                        }
-                        case "UnsubscribeRequest" -> {
-                            if (request.objectId() == clientOid && subscription != null) {
-                                subscription.close();
-                                subscription = null;
+                            case "UnsubscribeRequest" -> {
+                                if (request.objectId() == clientOid && subscription != null) {
+                                    subscription.close();
+                                    subscription = null;
+                                }
+                                if (world.ownsScene(request.objectId())) world.unsubscribe();
+                                if (world.ownsTrade(request.objectId())) world.unsubscribeTrade(request.objectId());
+                                if (request.objectId() == SessionCodec.EXCHANGE_OID) world.unsubscribeExchange();
+                                world.unsubscribeInteriorParty(request.objectId());
+                                world.unsubscribeChannel(request.objectId());
+                                world.unsubscribeGuild(request.objectId());
+                                output.send(() -> outgoing.unsubscribe(request.messageId(), request.objectId()));
                             }
-                            if (world.ownsScene(request.objectId())) world.unsubscribe();
-                            if (world.ownsTrade(request.objectId())) world.unsubscribeTrade(request.objectId());
-                            if (request.objectId() == SessionCodec.EXCHANGE_OID) world.unsubscribeExchange();
-                            world.unsubscribeInteriorParty(request.objectId());
-                            world.unsubscribeChannel(request.objectId());
-                            world.unsubscribeGuild(request.objectId());
-                            output.send(() -> outgoing.unsubscribe(request.messageId(), request.objectId()));
+                            case "LogoffRequest" -> {
+                                log.debug("Client logged off");
+                                return;
+                            }
+                            case "TransmitDatagramsRequest" -> {
+                                if (peer != null) peer.enable();
+                                else log.debug("Client requested datagrams, but no UDP endpoint is advertised");
+                            }
+                            case "ForwardEventRequest" ->
+                                handleEvent(
+                                        output,
+                                        outgoing,
+                                        request.event(),
+                                        clientOid,
+                                        receivers,
+                                        log,
+                                        characters,
+                                        subscription != null,
+                                        authRevision,
+                                        world,
+                                        router);
+                            default -> throw new IllegalStateException("Unsupported session request");
                         }
-                        case "LogoffRequest" -> {
-                            log.debug("Client logged off");
-                            return;
-                        }
-                        case "TransmitDatagramsRequest" -> {
-                            if (peer != null) peer.enable();
-                            else log.debug("Client requested datagrams, but no UDP endpoint is advertised");
-                        }
-                        case "ForwardEventRequest" ->
-                            handleEvent(
-                                    output,
-                                    outgoing,
-                                    request.event(),
-                                    clientOid,
-                                    receivers,
-                                    log,
-                                    characters,
-                                    subscription != null,
-                                    authRevision,
-                                    world,
-                                    router);
-                        default -> throw new IllegalStateException("Unsupported session request");
                     }
+                } catch (SessionDecoder.Rejected refused) {
+                    // A frame is decoded from its own bytes, so a refused request never desyncs
+                    // the stream. Keep the session alive for the client's other panels.
+                    log.warn("Request rejected; reason=" + refused.getMessage());
+                } catch (RuntimeException failed) {
+                    log.warn("Request failed; " + org.tortodrone.server.ServerLog.frames(failed));
                 }
             }
         } finally {

@@ -285,14 +285,21 @@ final class AdminHandler {
             if (listener == null
                     || !listener.type()
                             .equals(org.tortodrone.core.WireTypes.LISTENER_PREFIX
-                                    + (method == 23 ? "ResultMarshaller" : "ConfirmMarshaller")))
-                throw new SessionDecoder.Rejected("Invalid admin listener");
+                                    + (method == 23 ? "ResultMarshaller" : "ConfirmMarshaller"))) {
+                // No callback means no panel is waiting; never end the session over it.
+                session.sessionLog()
+                        .warn("Admin tool ignored; method=" + method + "; missing or foreign callback; args="
+                                + summarize(args));
+                return;
+            }
             session.sessionLog().debug("Admin tool invoked; method=" + method + "; args=" + summarize(args));
             if (method == 1 || method == 4) {
                 if (args.size() != (method == 1 ? 3 : 2)
                         || !(args.getFirst() instanceof Integer slot)
-                        || method == 1 && !(args.get(1) instanceof String))
-                    throw new SessionDecoder.Rejected("Invalid accessory admin request");
+                        || method == 1 && !(args.get(1) instanceof String)) {
+                    adminFailure(listener, method, args, "Invalid accessory admin request");
+                    return;
+                }
                 try {
                     requireReady();
                     if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
@@ -316,8 +323,10 @@ final class AdminHandler {
             if (method == 16 || method == 44) {
                 if (args.size() != (method == 16 ? 2 : 3)
                         || !(args.getFirst() instanceof Integer)
-                        || method == 44 && !(args.get(1) instanceof Integer))
-                    throw new SessionDecoder.Rejected("Invalid progress admin request");
+                        || method == 44 && !(args.get(1) instanceof Integer)) {
+                    adminFailure(listener, method, args, "Invalid progress admin request");
+                    return;
+                }
                 try {
                     if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
                     if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
@@ -339,8 +348,10 @@ final class AdminHandler {
             if (method == 8) {
                 // Stock EffectFirer: ProjectXAdminMarshaller.b(ConfigReference, callback).
                 if (args.size() != 2
-                        || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference))
-                    throw new SessionDecoder.Rejected("Invalid effect fire request");
+                        || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference)) {
+                    adminFailure(listener, method, args, "Invalid effect fire request");
+                    return;
+                }
                 try {
                     requireReady();
                     if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
@@ -361,8 +372,12 @@ final class AdminHandler {
             }
             if (method == 40) {
                 // Stock /toggle: ProjectXAdminMarshaller.a(int flag, boolean set, callback).
-                if (args.size() != 3 || !(args.get(0) instanceof Integer flag) || !(args.get(1) instanceof Boolean set))
-                    throw new SessionDecoder.Rejected("Invalid player flag request");
+                if (args.size() != 3
+                        || !(args.get(0) instanceof Integer flag)
+                        || !(args.get(1) instanceof Boolean set)) {
+                    adminFailure(listener, method, args, "Invalid player flag request");
+                    return;
+                }
                 try {
                     if (!session.selected()) throw new IOException("Select a knight first");
                     if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
@@ -389,8 +404,10 @@ final class AdminHandler {
                 if (args.size() != 3
                         || !(args.getFirst() instanceof String name)
                         || !(args.get(1) instanceof org.tortodrone.core.wire.EnumValue type)
-                        || !type.type().equals("com.threerings.projectx.data.Achievement$Type"))
-                    throw new SessionDecoder.Rejected("Invalid achievement unlock request");
+                        || !type.type().equals("com.threerings.projectx.data.Achievement$Type")) {
+                    adminFailure(listener, method, args, "Invalid achievement unlock request");
+                    return;
+                }
                 try {
                     if (!session.selected()) throw new IOException("Select a knight first");
                     if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
@@ -416,8 +433,10 @@ final class AdminHandler {
             if (method == 41 || method == 42 || method == 23) {
                 if (args.size() != 3
                         || !(args.getFirst() instanceof Integer)
-                        || !(method == 41 ? args.get(1) instanceof Float : args.get(1) instanceof Integer))
-                    throw new SessionDecoder.Rejected("Invalid gear admin request");
+                        || !(method == 41 ? args.get(1) instanceof Float : args.get(1) instanceof Integer)) {
+                    adminFailure(listener, method, args, "Invalid gear admin request");
+                    return;
+                }
                 try {
                     if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
                     if (!session.gameMasterRole()) throw new IOException("Game Master permission required");
@@ -439,10 +458,12 @@ final class AdminHandler {
                 // boolean ally, callback), id 49 in the installed build.
                 if (args.size() != 3
                         || !(args.getFirst() instanceof org.tortodrone.core.wire.ConfigReference reference)
-                        || !(args.get(1) instanceof Boolean))
-                    throw new SessionDecoder.Rejected("Invalid monster spawn request");
+                        || !(args.get(1) instanceof Boolean ally)) {
+                    adminFailure(listener, method, args, "Invalid monster spawn request");
+                    return;
+                }
                 try {
-                    if ((Boolean) args.get(1))
+                    if (ally)
                         throw new IOException(
                                 "Ally spawning is not implemented; clear the ally option to spawn a hostile monster");
                     requireReady();
@@ -452,13 +473,14 @@ final class AdminHandler {
                     var location = location();
                     if (location.scene().map().town())
                         throw new IOException("Monsters can only be spawned in a level scene");
+                    // The stock spawner also streams its own variant knobs; only the two
+                    // placement options this server honours are read, the rest stay panel state.
                     int count = 1;
                     float radius = 0;
                     for (var entry : reference.arguments().entrySet()) {
-                        if (!Set.of("count", "radius").contains(entry.getKey()))
-                            throw new IOException("Monster spawn accepts only count and radius");
+                        if (entry.getValue() == null) continue;
                         if (entry.getKey().equals("count")) count = adminInteger(entry.getValue(), "count");
-                        else radius = adminNumber(entry.getValue(), "radius");
+                        else if (entry.getKey().equals("radius")) radius = adminNumber(entry.getValue(), "radius");
                     }
                     location.scene()
                             .simulation()

@@ -57,7 +57,7 @@ public final class StarterCatalogTest {
         check(
                 ((Map<?, ?>) preview.get("_arguments")).containsKey("Helmet"),
                 "nested equipment models serialize with ordered class and intern tables");
-        for (int eye = 0; eye < 47; eye++) {
+        for (int eye = 0; eye < StarterCatalog.eyeChoices(); eye++) {
             var k = new Knight(1, "Eye-Knight", choices.helm(), choices.armor(), null, null, "Red", 1, 2, eye, 1);
             var argsMap = StarterCatalog.preview(k).arguments();
             check(
@@ -66,6 +66,27 @@ public final class StarterCatalogTest {
                                     == Set.of(19, 29, 46).contains(eye),
                     "verified eye and blink schema for ordinal " + eye);
         }
+        var wild = new Knight(1, "Wild-Knight", choices.helm(), choices.armor(), null, null, "Red", 1, 2, 47, 1);
+        check(
+                StarterCatalog.preview(wild).arguments().get("Face Texture").equals("character/pc/face/eye_wild.png"),
+                "stock wild eye uses its verified texture");
+        var wildStore = new CharacterStore();
+        wildStore.create(wild);
+        check(wildStore.roster().getFirst().eye() == 47, "stock wild eye is accepted for creation");
+        var nullArguments = new LinkedHashMap<String, Object>();
+        nullArguments.put("variant", null);
+        var reference = new org.tortodrone.core.wire.ConfigReference(
+                "Character/NPC/Monster/Beast/Dust Bunny (TG)", nullArguments);
+        check(
+                reference.arguments().containsKey("variant")
+                        && reference.arguments().get("variant") == null,
+                "a client argument map with an empty optional value still decodes");
+        check(
+                new StarterCatalog.Model("item/x.dat", nullArguments)
+                                .arguments()
+                                .get("variant")
+                        == null,
+                "model arguments keep empty optional values instead of ending the session");
         Knight mismatched =
                 new Knight(0, "Bad-Knight", choices.helm(), choices.armor(), null, null, "Blue", 1, 2, 0, 0);
         check(!StarterCatalog.accepts(mismatched), "creator cannot request gear from a different costume");
@@ -145,6 +166,6 @@ public final class StarterCatalogTest {
                         .containsKey("Shield"),
                 "town model removes unequipped shield");
         System.out.println(
-                "PASS: verified starter equipment, costume validation, nested wire preview, accessories, 47 eyes and blink textures");
+                "PASS: verified starter equipment, costume validation, nested wire preview, accessories, 48 eyes and blink textures");
     }
 }

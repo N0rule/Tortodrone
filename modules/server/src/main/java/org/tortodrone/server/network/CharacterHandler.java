@@ -109,6 +109,7 @@ final class CharacterHandler {
             } else {
                 // Steam persona, friend hints and SteamID are advisory client reports. Accounts
                 // stay username/password and creation must not depend on the player's Steam list.
+                String old = (String) args.get(0);
                 try {
                     Knight choices = new Knight(
                             0,
@@ -122,12 +123,11 @@ final class CharacterHandler {
                             ((org.tortodrone.core.wire.EnumValue) args.get(8)).ordinal(),
                             ((org.tortodrone.core.wire.EnumValue) args.get(9)).ordinal(),
                             0);
-                    if (args.get(0) == null) {
+                    if (old == null || old.isBlank()) {
                         if (!world.openingAvailable())
                             throw new IOException("The opening adventure is unavailable; please try again later");
                         characters.createForOpening(choices, authRevision);
                     } else {
-                        String old = (String) args.get(0);
                         synchronized (characters) {
                             if (characters.roster().stream()
                                     .anyMatch(k -> k.name().equalsIgnoreCase(old)
@@ -139,7 +139,7 @@ final class CharacterHandler {
                 } catch (CharacterStore.Refused e) {
                     failure = e.getMessage();
                 } catch (IOException e) {
-                    log.warn("Character save failed; " + e.getClass().getSimpleName());
+                    log.warn("Character save failed; " + e.getClass().getSimpleName() + ": " + e.getMessage());
                     failure = "Character could not be saved; try again";
                 }
                 if (failure == null) {
@@ -172,11 +172,21 @@ final class CharacterHandler {
                         } catch (CharacterStore.Refused | IOException refused) {
                             failure = refused.getMessage();
                         }
-                    } else failure = args.get(0) == null ? SAVED_WITHOUT_WORLD : UPDATED_WITHOUT_WORLD;
+                    } else failure = old == null || old.isBlank() ? SAVED_WITHOUT_WORLD : UPDATED_WITHOUT_WORLD;
                 }
             }
         }
         String result = failure;
+        if (result != null) {
+            // The stock creator shows this text, but the operator log needs it too: a silent
+            // refusal otherwise looks like the client simply closing the connection.
+            String knight = switch (invocation.method()) {
+                case 5 -> args.size() > 1 ? String.valueOf(args.get(1)) : "unknown";
+                default -> args.isEmpty() ? "unknown" : String.valueOf(args.get(0));
+            };
+            log.info("Character request refused; accountId=" + characters.accountId() + "; method="
+                    + invocation.method() + "; knight=" + knight + "; reason=" + result);
+        }
         output.send(() -> result == null
                 ? outgoing.invocationConfirmed(clientOid, listener.requestId())
                 : outgoing.invocationFailure(clientOid, listener.requestId(), result));

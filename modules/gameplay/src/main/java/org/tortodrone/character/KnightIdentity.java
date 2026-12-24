@@ -48,7 +48,7 @@ public final class KnightIdentity {
                 || knight.height() < 0
                 || knight.height() >= 5
                 || knight.eye() < 0
-                || knight.eye() >= 47) {
+                || knight.eye() >= org.tortodrone.core.character.StarterCatalog.eyeChoices()) {
             throw new IllegalArgumentException("Invalid character choices");
         }
     }

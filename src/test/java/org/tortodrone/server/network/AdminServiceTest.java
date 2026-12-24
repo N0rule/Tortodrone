@@ -169,6 +169,19 @@ public final class AdminServiceTest {
                         (short) 13,
                         (byte) 0,
                         "Monsters can only be spawned in a level scene");
+                // A malformed spawn panel request answers its callback instead of ending the
+                // session, and a listener-less call is ignored rather than treated as fatal.
+                world.admin(spriteInvoke(49, (short) 15, "not-a-reference", false));
+                response(staffFrames, staffSocket, (short) 15, (byte) 0, "Invalid monster spawn request");
+                world.admin(new SessionDecoder.Invocation(
+                        SessionCodec.INVOCATION_OID, SessionCodec.ADMIN_SERVICE, 49, List.of("not-a-reference")));
+                var nullArguments = new LinkedHashMap<String, Object>();
+                nullArguments.put("variant", null);
+                world.admin(spriteInvoke(
+                        8,
+                        (short) 16,
+                        new org.tortodrone.core.wire.ConfigReference("Player/Max Health", nullArguments)));
+                response(staffFrames, staffSocket, (short) 16, (byte) 1, null);
                 check(
                         staff.worldProfile(knight.name(), 1).items().stream()
                                         .filter(i -> !i.starter())

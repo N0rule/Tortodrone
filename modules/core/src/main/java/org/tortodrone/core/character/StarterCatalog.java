@@ -6,7 +6,11 @@ import java.util.*;
 public final class StarterCatalog {
     public record Model(String name, Map<String, Object> arguments) {
         public Model {
-            arguments = Map.copyOf(arguments);
+            // Stock model arguments may leave an optional slot empty (null), so an exact copy
+            // is required; Map.copyOf rejects null values and would break the streamed frame.
+            arguments = arguments == null
+                    ? Map.of()
+                    : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(arguments));
         }
     }
 
@@ -26,8 +30,13 @@ public final class StarterCatalog {
     private static final Map<String, Entry> ENTRIES = StarterCatalogReader.load();
     private static final Set<String> COSTUMES = Set.of("Blue", "Gold", "Green", "Heavy", "Pink", "Purple", "Red");
     private static final String[] EYES =
-            ("default almond cheeky closed determined dot eks happy jolly pill plus rage sad shifty sleepy spiral sultry squint wat blank lash star club diamond heart spade snow clover skull circuit flower_round flower_sharp sparkle cheer flower_tri lotus propeller square triangle hexagon sun moon bug bee gear joy bright")
+            ("default almond cheeky closed determined dot eks happy jolly pill plus rage sad shifty sleepy spiral sultry squint wat blank lash star club diamond heart spade snow clover skull circuit flower_round flower_sharp sparkle cheer flower_tri lotus propeller square triangle hexagon sun moon bug bee gear joy bright wild")
                     .split(" ");
+
+    /** Number of eye choices the installed stock creator offers; {@code WILD} is the last one. */
+    public static int eyeChoices() {
+        return EYES.length;
+    }
 
     private StarterCatalog() {}
 
