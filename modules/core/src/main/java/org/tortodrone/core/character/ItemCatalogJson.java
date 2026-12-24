@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.nio.file.*;
 import java.util.*;
 import org.tortodrone.core.Json;
+import org.tortodrone.core.world.FireCatalog;
 
 /** Human-readable item metadata with explicit types for stock model arguments. */
 final class ItemCatalogJson {
@@ -60,7 +61,7 @@ final class ItemCatalogJson {
                 if (entry.auctionGroup() >= 0) row.put("auctionGroup", entry.auctionGroup());
                 if (comma) out.write(",\n");
                 comma = true;
-                out.write("    " + Json.stringify(row));
+                out.write("    " + Json.stringify(row, 96));
             }
             out.write("\n  ]\n}\n");
         }
@@ -69,7 +70,7 @@ final class ItemCatalogJson {
     static ItemCatalog load(Path file) throws IOException {
         if (Files.size(file) > 32_000_000) throw new IOException("Item catalogue exceeds size limit");
         try {
-            return load(Json.parse(Files.readString(file)));
+            return load(Json.parse(Files.readString(file), 96));
         } catch (IllegalArgumentException invalid) {
             throw new IOException("Invalid JSON item catalogue", invalid);
         }
@@ -128,39 +129,78 @@ final class ItemCatalogJson {
         bounds(args.size(), depth);
         var result = new TreeMap<String, Object>();
         for (var entry : args.entrySet()) {
-            if (++nodes[0] > 128) throw new IOException("Too many item arguments");
-            Object value = entry.getValue(), encoded;
-            if (value instanceof String || value instanceof Integer || value instanceof Boolean) encoded = value;
-            else if (value instanceof StarterCatalog.Model model)
-                encoded = Map.of(
-                        "type",
-                        "model",
-                        "name",
-                        model.name(),
-                        "arguments",
-                        encode(model.arguments(), depth + 1, nodes));
-            else if (value instanceof StarterCatalog.Colorization c)
-                encoded = Map.of("type", "colorization", "value", c.value());
-            else if (value instanceof StarterCatalog.TransColorization c)
-                encoded = Map.of("type", "transColorization", "class", c.clazz(), "value", c.value());
-            else if (value instanceof StarterCatalog.CustomColorization c)
-                encoded = Map.of(
-                        "type",
-                        "customColorization",
-                        "class",
-                        c.clazz(),
-                        "hue",
-                        c.hue(),
-                        "saturation",
-                        c.saturation(),
-                        "value",
-                        c.value());
-            else if (value == ItemCatalog.PlayerColor.VALUE) encoded = Map.of("type", "playerColor");
-            else if (value instanceof Float f && Float.isFinite(f)) encoded = Map.of("type", "float", "value", f);
-            else throw new IOException("Unsupported item model argument");
-            result.put(entry.getKey(), encoded);
+            if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+            result.put(entry.getKey(), encode(entry.getValue(), depth + 1, nodes));
         }
         return result;
+    }
+
+    /** One stock value: the scalar form stays a bare JSON scalar, everything else carries its
+     *  native class so {@link org.tortodrone.protocol.WireWriter} can stream it again. */
+    private static Object encode(Object value, int depth, int[] nodes) throws IOException {
+        if (value instanceof String || value instanceof Integer || value instanceof Boolean) return value;
+        if (value instanceof StarterCatalog.Model model)
+            return Map.of(
+                    "type", "model", "name", model.name(), "arguments", encode(model.arguments(), depth + 1, nodes));
+        if (value instanceof StarterCatalog.Colorization c) return Map.of("type", "colorization", "value", c.value());
+        if (value instanceof StarterCatalog.TransColorization c)
+            return Map.of("type", "transColorization", "class", c.clazz(), "value", c.value());
+        if (value instanceof StarterCatalog.CustomColorization c)
+            return Map.of(
+                    "type",
+                    "customColorization",
+                    "class",
+                    c.clazz(),
+                    "hue",
+                    c.hue(),
+                    "saturation",
+                    c.saturation(),
+                    "value",
+                    c.value());
+        if (value == ItemCatalog.PlayerColor.VALUE) return Map.of("type", "playerColor");
+        if (value == FireCatalog.NullValue.INSTANCE) return Map.of("type", "null");
+        if (value instanceof Float f && Float.isFinite(f)) return Map.of("type", "float", "value", f);
+        if (value instanceof Long l) return Map.of("type", "long", "value", l);
+        if (value instanceof List<?> list) {
+            bounds(list.size(), depth);
+            var values = new ArrayList<Object>();
+            for (Object element : list) {
+                if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                values.add(encode(element, depth + 1, nodes));
+            }
+            return Map.of("type", "collection", "values", values);
+        }
+        if (value instanceof FireCatalog.EnumValue e)
+            return Map.of("type", "enum", "class", e.type(), "name", e.name(), "ordinal", e.ordinal());
+        if (value instanceof FireCatalog.DataValue object) {
+            bounds(object.fields().size(), depth);
+            var fields = new ArrayList<Object>();
+            for (var field : object.fields()) {
+                if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                fields.add(List.of(field.name(), field.type(), encode(field.value(), depth + 1, nodes)));
+            }
+            return Map.of("type", "data", "class", object.type(), "fields", fields);
+        }
+        if (value instanceof FireCatalog.ListValue array) {
+            bounds(array.values().size(), depth);
+            var values = new ArrayList<Object>();
+            for (var element : array.values()) {
+                if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                values.add(encode(element, depth + 1, nodes));
+            }
+            return Map.of("type", "list", "component", array.componentType(), "values", values);
+        }
+        if (value instanceof FireCatalog.MapValue map) {
+            bounds(map.values().size(), depth);
+            var values = new ArrayList<Object>();
+            for (var entry : map.values().entrySet()) {
+                if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                values.add(
+                        List.of(encode(entry.getKey(), depth + 1, nodes), encode(entry.getValue(), depth + 1, nodes)));
+            }
+            return Map.of("type", "map", "values", values);
+        }
+        throw new IOException("Unsupported item model argument");
     }
 
     private static Map<String, Object> decode(Object value, int depth, int[] nodes) throws IOException {
@@ -168,58 +208,125 @@ final class ItemCatalogJson {
         bounds(args.size(), depth);
         var result = new TreeMap<String, Object>();
         for (var entry : args.entrySet()) {
-            if (++nodes[0] > 128) throw new IOException("Too many item arguments");
+            if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
             String key = text(entry.getKey(), 1024);
-            Object v = entry.getValue(), decoded;
-            if (v instanceof String) decoded = text(v, 65536);
-            else if (v instanceof Boolean) decoded = v;
-            else if (v instanceof BigDecimal) decoded = integer(v);
-            else if (v instanceof Map<?, ?> typed) {
-                String type = text(typed.get("type"), 32);
-                decoded = switch (type) {
-                    case "model" -> {
-                        var m = object(v, Set.of("type", "name", "arguments"));
-                        yield new StarterCatalog.Model(
-                                text(m.get("name"), 1024), decode(m.get("arguments"), depth + 1, nodes));
-                    }
-                    case "playerColor" -> {
-                        object(v, Set.of("type"));
-                        yield ItemCatalog.PlayerColor.VALUE;
-                    }
-                    case "colorization" -> {
-                        var m = object(v, Set.of("type", "value"));
-                        yield new StarterCatalog.Colorization(integer(m.get("value")));
-                    }
-                    case "transColorization" -> {
-                        var m = object(v, Set.of("type", "class", "value"));
-                        yield new StarterCatalog.TransColorization(integer(m.get("class")), integer(m.get("value")));
-                    }
-                    case "customColorization" -> {
-                        var m = object(v, Set.of("type", "class", "hue", "saturation", "value"));
-                        yield new StarterCatalog.CustomColorization(
-                                integer(m.get("class")),
-                                number(m.get("hue")),
-                                number(m.get("saturation")),
-                                number(m.get("value")));
-                    }
-                    case "float" -> {
-                        var m = object(v, Set.of("type", "value"));
-                        if (!(m.get("value") instanceof BigDecimal number))
-                            throw new IOException("Invalid model float");
-                        float f = number.floatValue();
-                        if (!Float.isFinite(f)) throw new IOException("Invalid model float");
-                        yield f;
-                    }
-                    default -> throw new IOException("Unknown item argument type");
-                };
-            } else throw new IOException("Invalid item model value");
-            result.put(key, decoded);
+            result.put(key, decodeValue(entry.getValue(), depth + 1, nodes));
         }
         return Map.copyOf(result);
     }
 
+    private static Object decodeValue(Object value, int depth, int[] nodes) throws IOException {
+        if (value instanceof String) return text(value, 65536);
+        if (value instanceof Boolean) return value;
+        if (value instanceof BigDecimal) return integer(value);
+        if (!(value instanceof Map<?, ?> typed)) throw new IOException("Invalid item model value");
+        String type = text(typed.get("type"), 32);
+        return switch (type) {
+            case "model" -> {
+                var m = object(value, Set.of("type", "name", "arguments"));
+                yield new StarterCatalog.Model(text(m.get("name"), 1024), decode(m.get("arguments"), depth + 1, nodes));
+            }
+            case "playerColor" -> {
+                object(value, Set.of("type"));
+                yield ItemCatalog.PlayerColor.VALUE;
+            }
+            case "null" -> {
+                object(value, Set.of("type"));
+                yield FireCatalog.NullValue.INSTANCE;
+            }
+            case "colorization" -> {
+                var m = object(value, Set.of("type", "value"));
+                yield new StarterCatalog.Colorization(integer(m.get("value")));
+            }
+            case "transColorization" -> {
+                var m = object(value, Set.of("type", "class", "value"));
+                yield new StarterCatalog.TransColorization(integer(m.get("class")), integer(m.get("value")));
+            }
+            case "customColorization" -> {
+                var m = object(value, Set.of("type", "class", "hue", "saturation", "value"));
+                yield new StarterCatalog.CustomColorization(
+                        integer(m.get("class")),
+                        number(m.get("hue")),
+                        number(m.get("saturation")),
+                        number(m.get("value")));
+            }
+            case "float" -> {
+                var m = object(value, Set.of("type", "value"));
+                if (!(m.get("value") instanceof BigDecimal number)) throw new IOException("Invalid model float");
+                float f = number.floatValue();
+                if (!Float.isFinite(f)) throw new IOException("Invalid model float");
+                yield f;
+            }
+            case "long" -> {
+                var m = object(value, Set.of("type", "value"));
+                yield longInteger(m.get("value"));
+            }
+            case "enum" -> {
+                var m = object(value, Set.of("type", "class", "name", "ordinal"));
+                yield new FireCatalog.EnumValue(
+                        text(m.get("class"), 512), text(m.get("name"), 256), integer(m.get("ordinal")));
+            }
+            case "data" -> {
+                var m = object(value, Set.of("type", "class", "fields"));
+                if (!(m.get("fields") instanceof List<?> rows)) throw new IOException("Invalid model fields");
+                bounds(rows.size(), depth);
+                var fields = new ArrayList<FireCatalog.FieldValue>();
+                for (Object row : rows) {
+                    if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                    if (!(row instanceof List<?> field) || field.size() != 3)
+                        throw new IOException("Invalid model field");
+                    fields.add(new FireCatalog.FieldValue(
+                            text(field.get(0), 512),
+                            text(field.get(1), 512),
+                            decodeValue(field.get(2), depth + 1, nodes)));
+                }
+                yield new FireCatalog.DataValue(text(m.get("class"), 512), fields);
+            }
+            case "list" -> list(object(value, Set.of("type", "component", "values")), depth, nodes);
+            case "collection" -> collection(object(value, Set.of("type", "values")), depth, nodes);
+            case "map" -> {
+                var m = object(value, Set.of("type", "values"));
+                if (!(m.get("values") instanceof List<?> rows)) throw new IOException("Invalid model map");
+                bounds(rows.size(), depth);
+                var values = new TreeMap<String, Object>();
+                for (Object row : rows) {
+                    if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+                    if (!(row instanceof List<?> pair) || pair.size() != 2)
+                        throw new IOException("Invalid model map entry");
+                    Object key = decodeValue(pair.get(0), depth + 1, nodes);
+                    if (!(key instanceof String name)) throw new IOException("Invalid model map key");
+                    values.put(name, decodeValue(pair.get(1), depth + 1, nodes));
+                }
+                yield new FireCatalog.MapValue(values);
+            }
+            default -> throw new IOException("Unknown item argument type");
+        };
+    }
+
+    private static FireCatalog.ListValue list(Map<?, ?> m, int depth, int[] nodes) throws IOException {
+        if (!(m.get("values") instanceof List<?> rows)) throw new IOException("Invalid model list");
+        bounds(rows.size(), depth);
+        var values = new ArrayList<Object>();
+        for (Object element : rows) {
+            if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+            values.add(decodeValue(element, depth + 1, nodes));
+        }
+        return new FireCatalog.ListValue(text(m.get("component"), 512), values);
+    }
+
+    private static List<Object> collection(Map<?, ?> m, int depth, int[] nodes) throws IOException {
+        if (!(m.get("values") instanceof List<?> rows)) throw new IOException("Invalid model collection");
+        bounds(rows.size(), depth);
+        var values = new ArrayList<Object>();
+        for (Object element : rows) {
+            if (++nodes[0] > 20000) throw new IOException("Too many item arguments");
+            values.add(decodeValue(element, depth + 1, nodes));
+        }
+        return values;
+    }
+
     private static void bounds(int count, int depth) throws IOException {
-        if (count > 64 || depth > 8) throw new IOException("Item arguments exceed limits");
+        if (count > 4096 || depth > 20) throw new IOException("Item arguments exceed limits");
     }
 
     private static Map<?, ?> object(Object value, Set<String> fields) throws IOException {

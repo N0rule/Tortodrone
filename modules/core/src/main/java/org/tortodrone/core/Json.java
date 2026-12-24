@@ -18,7 +18,9 @@ public final class Json {
     }
 
     public static Object parseCatalog(String text) throws IOException {
-        return parse(text, 32, 50_000, 262144);
+        // Item model arguments carry whole stock model graphs (compound models with nested
+        // materials and colorizations), which nest well past the 32 levels ordinary JSON needs.
+        return parse(text, 96, 50_000, 262144);
     }
 
     private static Object parse(String text, int maxDepth, int maxFields) throws IOException {

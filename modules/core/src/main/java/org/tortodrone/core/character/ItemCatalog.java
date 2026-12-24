@@ -3,6 +3,7 @@ package org.tortodrone.core.character;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
+import org.tortodrone.core.world.FireCatalog;
 
 /** Offline references/metadata, never executable client classes or game assets. */
 public final class ItemCatalog {
@@ -536,13 +537,36 @@ public final class ItemCatalog {
 
     private static Map<String, Object> resolve(Map<String, Object> args, int color) {
         var result = new TreeMap<String, Object>();
-        args.forEach((k, v) -> result.put(
-                k,
-                v == PlayerColor.VALUE
-                        ? color
-                        : v instanceof StarterCatalog.Model m
-                                ? new StarterCatalog.Model(m.name(), resolve(m.arguments(), color))
-                                : v));
+        args.forEach((k, v) -> result.put(k, resolve(v, color)));
         return Map.copyOf(result);
+    }
+
+    /** Substitute the player's colour wherever the stock graph referenced it, at any depth. */
+    private static Object resolve(Object value, int color) {
+        if (value == PlayerColor.VALUE) return color;
+        if (value instanceof StarterCatalog.Model m)
+            return new StarterCatalog.Model(m.name(), resolve(m.arguments(), color));
+        if (value instanceof FireCatalog.DataValue object) {
+            var fields = new ArrayList<FireCatalog.FieldValue>();
+            for (var field : object.fields())
+                fields.add(new FireCatalog.FieldValue(field.name(), field.type(), resolve(field.value(), color)));
+            return new FireCatalog.DataValue(object.type(), fields);
+        }
+        if (value instanceof FireCatalog.ListValue array) {
+            var values = new ArrayList<Object>();
+            for (var element : array.values()) values.add(resolve(element, color));
+            return new FireCatalog.ListValue(array.componentType(), values);
+        }
+        if (value instanceof FireCatalog.MapValue map) {
+            var values = new TreeMap<String, Object>();
+            map.values().forEach((k, v) -> values.put(k, resolve(v, color)));
+            return new FireCatalog.MapValue(values);
+        }
+        if (value instanceof List<?> list) {
+            var values = new ArrayList<Object>();
+            for (Object element : list) values.add(resolve(element, color));
+            return values;
+        }
+        return value;
     }
 }

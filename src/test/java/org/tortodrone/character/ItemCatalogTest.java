@@ -8,6 +8,7 @@ import java.util.*;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.server.ItemCommands;
 
 public final class ItemCatalogTest {
@@ -281,12 +282,141 @@ public final class ItemCatalogTest {
             check(
                     !ItemCatalog.load(oldArtifact).find("Item/Artifact/Legacy").grantable(),
                     "version 1 artifact records without seed metadata stay indexed only");
+            // A Dev compound costume carries a stock config graph: streamable data objects, arrays of
+            // components, colour lists, maps, enums and nulls, with the player colour nested deeply.
+            var offsets = new FireCatalog.DataValue(
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$CustomOffsets",
+                    List.of(
+                            new FireCatalog.FieldValue("clazz", "int", 13),
+                            new FireCatalog.FieldValue("Colorization", "int", ItemCatalog.PlayerColor.VALUE),
+                            new FireCatalog.FieldValue(
+                                    "blend",
+                                    "enum",
+                                    new FireCatalog.EnumValue(
+                                            "com.threerings.opengl.renderer.config.ColorizationConfig$Blend",
+                                            "MULTIPLY",
+                                            2)),
+                            new FireCatalog.FieldValue("hue", "float", .25f),
+                            new FireCatalog.FieldValue("ticks", "long", 4294967296L),
+                            new FireCatalog.FieldValue(
+                                    "offsets", "map", new FireCatalog.MapValue(Map.of("feet", List.of(1L, 2L))))));
+            var material = new FireCatalog.DataValue(
+                    "com.threerings.opengl.renderer.config.MaterialConfig",
+                    List.of(new FireCatalog.FieldValue("Colorizations", "java.util.List", List.of(offsets))));
+            var component = new FireCatalog.DataValue(
+                    "com.threerings.opengl.model.config.CompoundConfig$ComponentModel",
+                    List.of(
+                            new FireCatalog.FieldValue("node", "java.lang.String", "%ROOT%"),
+                            new FireCatalog.FieldValue(
+                                    "model",
+                                    "com.threerings.config.ConfigReference",
+                                    new StarterCatalog.Model(
+                                            "item/costume/test/model.dat",
+                                            Map.of(
+                                                    "Colorization",
+                                                    ItemCatalog.PlayerColor.VALUE,
+                                                    "Trail",
+                                                    FireCatalog.NullValue.INSTANCE,
+                                                    "Material",
+                                                    new FireCatalog.ListValue(
+                                                            "com.threerings.opengl.renderer.config.MaterialConfig",
+                                                            List.of(material)))))));
+            var costume = new ItemCatalog.Entry(
+                    "Costume/Dev/Armor/Compound Test",
+                    12345,
+                    "ArmorCostume",
+                    "m.costume",
+                    0,
+                    false,
+                    WorldProfile.Slot.ARMOR_COSTUME,
+                    false,
+                    Map.of(
+                            "Armor",
+                            new StarterCatalog.Model(
+                                    "model/compound/model.dat", Map.of("Models", List.of(component)))));
+            Path compoundFile = home.resolve("compound.json");
+            ItemCatalog.write(compoundFile, List.of(costume));
+            var compoundCatalog = ItemCatalog.load(compoundFile);
+            check(
+                    compoundCatalog.entries().equals(List.of(costume)),
+                    "JSON round trips nested data/list/collection/map/enum/null/float/long model graphs");
+            var stored = compoundCatalog.require(costume.config());
+            check(
+                    stored.grantable() && stored.slot() == WorldProfile.Slot.ARMOR_COSTUME,
+                    "compound-model costume is grantable once its equipment slot is bound");
+            check(playerColors(stored.modelArgs()) == 2, "stock graph keeps both player colour references");
+            var resolved = stored.arguments(263);
+            var storedInner = (StarterCatalog.Model) field(
+                    (FireCatalog.DataValue) ((List<?>) ((StarterCatalog.Model) resolved.get("Armor"))
+                                    .arguments()
+                                    .get("Models"))
+                            .get(0),
+                    "model");
+            var storedOffsets = (FireCatalog.DataValue) ((List<?>) field(
+                            (FireCatalog.DataValue) ((FireCatalog.ListValue)
+                                            storedInner.arguments().get("Material"))
+                                    .values()
+                                    .get(0),
+                            "Colorizations"))
+                    .get(0);
+            check(
+                    playerColors(resolved) == 0
+                            && storedInner.arguments().get("Colorization").equals(263)
+                            && field(storedOffsets, "Colorization").equals(263)
+                            && field(storedOffsets, "blend") instanceof FireCatalog.EnumValue blend
+                            && blend.ordinal() == 2
+                            && field(storedOffsets, "ticks").equals(4294967296L)
+                            && field(storedOffsets, "offsets") instanceof FireCatalog.MapValue feet
+                            && feet.values().get("feet").equals(List.of(1L, 2L)),
+                    "player colour is substituted at every depth of the compound graph");
+            check(
+                    !new ItemCatalog.Entry(
+                                    "Costume/Dev/Armor/Unbound",
+                                    0,
+                                    "ArmorCostume",
+                                    "m.costume2",
+                                    0,
+                                    false,
+                                    WorldProfile.Slot.ARMOR_COSTUME,
+                                    false,
+                                    Map.of())
+                            .grantable(),
+                    "costume without a native identity or model arguments stays unbound");
             System.out.println(
-                    "PASS: item catalogue round trip, typed models/colors, search, multiword commands, unsupported/invalid references and duplicate/version rejection");
+                    "PASS: item catalogue round trip, typed models/colors, compound costume graphs, search, multiword commands, unsupported/invalid references and duplicate/version rejection");
         } finally {
             try (var paths = Files.walk(home)) {
                 for (var p : paths.sorted(Comparator.reverseOrder()).toList()) Files.delete(p);
             }
         }
+    }
+
+    private static Object field(FireCatalog.DataValue value, String name) {
+        return value.fields().stream()
+                .filter(f -> f.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("missing field " + name))
+                .value();
+    }
+
+    private static int playerColors(Object value) {
+        if (value == ItemCatalog.PlayerColor.VALUE) return 1;
+        if (value instanceof StarterCatalog.Model m) return playerColors(m.arguments());
+        if (value instanceof FireCatalog.DataValue d)
+            return d.fields().stream().mapToInt(f -> playerColors(f.value())).sum();
+        if (value instanceof FireCatalog.ListValue l)
+            return l.values().stream().mapToInt(ItemCatalogTest::playerColors).sum();
+        if (value instanceof FireCatalog.MapValue m)
+            return m.values().values().stream()
+                    .mapToInt(ItemCatalogTest::playerColors)
+                    .sum();
+        if (value instanceof Map<?, ?> m)
+            return m.values().stream().mapToInt(ItemCatalogTest::playerColors).sum();
+        if (value instanceof Iterable<?> i) {
+            int total = 0;
+            for (Object element : i) total += playerColors(element);
+            return total;
+        }
+        return 0;
     }
 }
