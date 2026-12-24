@@ -207,8 +207,26 @@ final class ClientSession {
             byte[] body;
             while ((body = HandshakeCodec.readFrame(socket.getInputStream())) != null) {
                 long receivedAt = System.currentTimeMillis();
+                List<HandshakeCodec.SessionRequest> requests;
                 try {
-                    for (HandshakeCodec.SessionRequest request : incoming.sessionRequests(body)) {
+                    requests = incoming.sessionRequests(body);
+                } catch (SessionDecoder.Rejected refused) {
+                    // A decode that stops mid frame leaves the client's per-connection intern
+                    // tables ahead of ours, and no later frame can resynchronize them. Close the
+                    // session with a clear reason instead of leaving a zombie connection.
+                    log.warn("Request rejected while decoding; reason=" + refused.getMessage()
+                            + (refused.remaining() == 0
+                                    ? "; frame fully read"
+                                    : "; " + refused.remaining() + " bytes unread; closing desynchronized session"));
+                    if (refused.remaining() != 0) return;
+                    continue;
+                } catch (RuntimeException failed) {
+                    // The consumed byte count is unknown, so the intern tables may be stale.
+                    log.warn("Request failed while decoding; " + org.tortodrone.server.ServerLog.frames(failed));
+                    return;
+                }
+                try {
+                    for (HandshakeCodec.SessionRequest request : requests) {
                         if (!request.type().equals("PingRequest")
                                 && !request.type().equals("ThrottleUpdatedMessage")) log.activity();
                         if (!session.current()) throw new IOException("Session replaced");
@@ -335,9 +353,9 @@ final class ClientSession {
                         }
                     }
                 } catch (SessionDecoder.Rejected refused) {
-                    // A frame is decoded from its own bytes, so a refused request never desyncs
-                    // the stream. Keep the session alive for the client's other panels.
-                    log.warn("Request rejected; reason=" + refused.getMessage());
+                    // Dispatch refusals happen after the whole frame decoded, so the
+                    // connection's intern tables stay aligned. Keep the session alive.
+                    log.warn("Request refused; reason=" + refused.getMessage());
                 } catch (RuntimeException failed) {
                     log.warn("Request failed; " + org.tortodrone.server.ServerLog.frames(failed));
                 }
