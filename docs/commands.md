@@ -63,6 +63,8 @@ Visits deployed destinations (interiors may require mission or party prerequisit
 | `/vise (/unbind)` | `/vise` | Visit Vise's station. |
 | `/sybil` | `/sybil` | Visit Sybil. |
 
+`/training` can show the stock abandon-party confirmation. That prompt is client-side and follows the saved **Abandon Party** preference, so saving it off teleports directly. The server receives only the destination token.
+
 ### Emotes and signals
 
 A knight name is optional for targetable emotes and must be in your scene. Signals affect only your own knight.
