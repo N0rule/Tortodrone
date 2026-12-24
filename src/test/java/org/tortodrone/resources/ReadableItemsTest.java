@@ -47,6 +47,10 @@ public final class ReadableItemsTest {
                                     .get("Skin")
                                     .equals("wtz"),
                     "the Tech Azure sword streams its native wtz skin, not the default skin");
+            var blastNetwork = items.require("default_s0_443ced651ca7");
+            check(
+                    blastNetwork.grantable() && blastNetwork.slot() == WorldProfile.Slot.BOMB,
+                    "the PvP Blast Network bomb is bound with its native model arguments");
             for (String costume : List.of(
                     "shrouded_crest",
                     "obsidian_obstacle",
