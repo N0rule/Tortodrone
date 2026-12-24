@@ -768,6 +768,29 @@ final class WorldSession implements AutoCloseable {
         return story.deliveredComlink();
     }
 
+    Set<String> deliveredComlinks() {
+        return story.deliveredComlinks();
+    }
+
+    void setDeliveredComlinks(Set<String> value) {
+        story.deliveredComlinks(value);
+    }
+
+    /** Remember a delivered opening comlink for this session and this knight. */
+    void noteDeliveredComlink(OpeningMission mission) {
+        story.deliveredComlink(mission);
+        story.markDelivered(mission.id());
+        if (!characters.hasWorldStorage()) return;
+        try {
+            characters
+                    .services()
+                    .openingMissions(sceneRegistry().town(), sceneRegistry().missions())
+                    .delivered(characters.accountId(), knight.id(), authRevision, mission.id());
+        } catch (IOException failure) {
+            sessionLog().warn("Could not store delivered comlink " + mission.id() + ": " + failure.getMessage());
+        }
+    }
+
     void setArrivalComlink(OpeningMission value) {
         story.arrivalComlink(value);
     }
@@ -939,10 +962,6 @@ final class WorldSession implements AutoCloseable {
 
     OpeningMission arrivalComlinkValue() {
         return story.arrivalComlink();
-    }
-
-    void setDeliveredComlink(OpeningMission value) {
-        story.deliveredComlink(value);
     }
 
     long missionDialogCreatedValue() {

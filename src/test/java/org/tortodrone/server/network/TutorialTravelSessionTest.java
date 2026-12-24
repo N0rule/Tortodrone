@@ -190,6 +190,9 @@ public final class TutorialTravelSessionTest {
                         "reconnect stages in Ready Room without a world pawn");
                 world.invocation(new SessionDecoder.Invocation(3, 1, 11, List.of()));
                 move(world, route.destination());
+                check(
+                        socket.count("m.welcome_to_haven_1a") == 0 && world.arrivalComlinkValue() == null,
+                        "a comlink delivered before the reconnect is not auto-opened again");
                 world.subscribe((short) 5);
                 world.entered();
                 check(

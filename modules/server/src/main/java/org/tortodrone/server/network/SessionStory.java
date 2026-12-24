@@ -24,6 +24,7 @@ final class SessionStory {
     private String missionObjective;
     private OpeningMission arrivalComlink;
     private OpeningMission deliveredComlink;
+    private Set<String> deliveredComlinks = Set.of();
     private long missionDialogCreated;
 
     SessionStory(WorldSession session) {
@@ -82,6 +83,33 @@ final class SessionStory {
                         session.charactersStore().accountId(),
                         session.selectedKnight().id(),
                         session.authRevision());
+        loadDelivered();
+    }
+
+    void loadDelivered() throws IOException {
+        deliveredComlinks = session.charactersStore()
+                .services()
+                .openingMissions(
+                        session.sceneRegistry().town(), session.sceneRegistry().missions())
+                .deliveredComlinks(
+                        session.charactersStore().accountId(),
+                        session.selectedKnight().id(),
+                        session.authRevision());
+    }
+
+    Set<String> deliveredComlinks() {
+        return deliveredComlinks;
+    }
+
+    void deliveredComlinks(Set<String> value) {
+        deliveredComlinks = Set.copyOf(value);
+    }
+
+    void markDelivered(String missionId) {
+        if (deliveredComlinks.contains(missionId)) return;
+        var next = new java.util.LinkedHashSet<>(deliveredComlinks);
+        next.add(missionId);
+        deliveredComlinks = Set.copyOf(next);
     }
 
     void applyMemories(Set<String> fresh) throws IOException {

@@ -380,7 +380,7 @@ final class ScenePublisher {
                 var pending = session.arrivalComlinkValue();
                 session.clearArrivalComlink();
                 session.conversations().openComlink(pending.id());
-                session.setDeliveredComlink(pending);
+                session.noteDeliveredComlink(pending);
             }
             String entryTarget = session.membership().takeInteractionEntry();
             if (entryTarget != null && own != null) {

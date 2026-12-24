@@ -238,6 +238,7 @@ final class SessionRuntime {
             for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))
                 if (scene.map().id() == OpeningComlinks.scene(candidate)
                         && candidate != session.deliveredComlink()
+                        && !session.deliveredComlinks().contains(candidate.id())
                         && session.sceneRegistry()
                                 .missions()
                                 .eligible(
@@ -357,11 +358,13 @@ final class SessionRuntime {
             if (characters.hasWorldStorage())
                 session.setObjectives(
                         characters.knightObjectives(session.selectedKnight().id(), session.authRevision()));
-            if (characters.hasWorldStorage())
-                session.setCompletedOpening(characters
-                        .services()
-                        .openingMissions(scenes.town(), scenes.missions())
-                        .load(characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+            if (characters.hasWorldStorage()) {
+                var opening = characters.services().openingMissions(scenes.town(), scenes.missions());
+                session.setCompletedOpening(opening.load(
+                        characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+                session.setDeliveredComlinks(opening.deliveredComlinks(
+                        characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+            }
             session.responder()
                     .send(() -> session.responder()
                             .codec()
@@ -498,7 +501,7 @@ final class SessionRuntime {
             session.setArrivalComlink(null);
             try {
                 session.conversations().openArrivalComlink(pending);
-                session.setDeliveredComlink(pending);
+                session.noteDeliveredComlink(pending);
             } catch (IOException unavailable) {
                 session.setArrivalComlink(pending);
             }
@@ -551,6 +554,7 @@ final class SessionRuntime {
         for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))
             if (scene.map().id() == OpeningComlinks.scene(candidate)
                     && candidate != session.deliveredComlink()
+                    && !session.deliveredComlinks().contains(candidate.id())
                     && session.sceneRegistry()
                             .missions()
                             .eligible(

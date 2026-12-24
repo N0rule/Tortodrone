@@ -47,6 +47,10 @@ public final class OpeningMissionStore {
         return "world." + world + ".mission.";
     }
 
+    private static String comlinkPrefix(int world) {
+        return "world." + world + ".comlink.";
+    }
+
     public Map<String, OpeningCompletion> load(int account, int knight, long auth) throws IOException {
         requireAuth(auth);
         return database.read(c -> {
@@ -81,6 +85,49 @@ public final class OpeningMissionStore {
             }
         }
         return Collections.unmodifiableMap(result);
+    }
+
+    /** Opening comlinks already delivered to this knight; unlike {@link #load}, no receipt is implied. */
+    public Set<String> deliveredComlinks(int account, int knight, long auth) throws IOException {
+        requireAuth(auth);
+        return database.read(c -> {
+            c.setAutoCommit(false);
+            var profile = WorldProfiles.load(c, account, knight, auth);
+            var result = new TreeSet<String>();
+            String prefix = comlinkPrefix(profile.worldId());
+            try (var s = c.prepareStatement("SELECT key FROM metadata WHERE key LIKE ?")) {
+                s.setString(1, prefix + "%");
+                try (var rows = s.executeQuery()) {
+                    while (rows.next()) {
+                        String missionId = rows.getString(1).substring(prefix.length());
+                        if (!missionId.matches("[a-z][a-z0-9_]{0,127}"))
+                            throw new IOException("Invalid stored comlink delivery");
+                        result.add(missionId);
+                    }
+                }
+            }
+            c.commit();
+            return Collections.unmodifiableSet(result);
+        });
+    }
+
+    /** Record one opening comlink as seen, so a later session does not auto-open it again. */
+    public void delivered(int account, int knight, long auth, String missionId) throws IOException {
+        requireAuth(auth);
+        if (missionId == null || !missionId.matches("[a-z][a-z0-9_]{0,127}"))
+            throw new IOException("Invalid comlink mission");
+        database.write(c -> {
+            var profile = WorldProfiles.load(c, account, knight, auth);
+            if (profile.accountId() != account || profile.knightId() != knight)
+                throw new IOException("Invalid comlink owner");
+            try (var s = c.prepareStatement(
+                    "INSERT INTO metadata(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")) {
+                s.setString(1, comlinkPrefix(profile.worldId()) + missionId);
+                s.setString(2, "1");
+                s.executeUpdate();
+            }
+            return null;
+        });
     }
 
     public Settlement complete(
@@ -367,6 +414,8 @@ public final class OpeningMissionStore {
         try (var s = c.createStatement()) {
             s.executeUpdate(
                     "DELETE FROM metadata WHERE key LIKE 'world.%.mission.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.mission.%')");
+            s.executeUpdate(
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.comlink.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.comlink.%')");
         }
     }
 }

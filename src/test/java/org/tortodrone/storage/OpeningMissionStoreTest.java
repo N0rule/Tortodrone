@@ -30,6 +30,15 @@ public final class OpeningMissionStoreTest {
             var knight = owner.createForOpening(knight("Mission-Knight"), 1);
             var other = peer.createForOpening(knight("Mission-Peer"), 1);
             var store = owner.services().openingMissions(content.town(), content.missions());
+            check(
+                    store.deliveredComlinks(account, knight.id(), 1).isEmpty(),
+                    "no opening comlink is recorded as delivered before the first arrival");
+            store.delivered(account, knight.id(), 1, OpeningMission.FIRST_CONTACT.id());
+            check(
+                    store.deliveredComlinks(account, knight.id(), 1).equals(Set.of(OpeningMission.FIRST_CONTACT.id())),
+                    "a delivered opening comlink is durable per knight");
+            refused(() -> store.delivered(account, knight.id(), 0, OpeningMission.FIRST_CONTACT.id()));
+            refused(() -> store.delivered(account, knight.id() + 1000, 1, OpeningMission.FIRST_CONTACT.id()));
             var incomplete = owner.worldProfile(knight.name(), 1);
             refused(() -> store.complete(account, knight.id(), 1, incomplete, OpeningMission.SECURING_CAMP.id(), null));
             // Explicit legacy Camp checkpoint: new tutorial completions now skip this route.
