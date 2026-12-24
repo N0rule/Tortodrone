@@ -347,7 +347,7 @@ public final class StockTools {
                         "ScenePlayerStatsExport",
                         "SceneCollisionExport")) sources.add(project.resolve("scripts/compat/" + source + ".java"));
             }
-            case "fragmentation-fires", "vortex-fires", "status-bombs", "sealed-fires" -> {
+            case "fragmentation-fires", "vortex-fires", "status-bombs", "sealed-fires", "turbillion-fires" -> {
                 if (args.length != 4)
                     throw new IllegalArgumentException(
                             args[0] + " expects game-directory existing-catalogue fresh-output-directory");
@@ -359,6 +359,7 @@ public final class StockTools {
                 if (args[0].equals("vortex-fires")) fixtureArgs.add("--vortex");
                 if (args[0].equals("status-bombs")) fixtureArgs.add("--status-bombs");
                 if (args[0].equals("sealed-fires")) fixtureArgs.add("--sealed");
+                if (args[0].equals("turbillion-fires")) fixtureArgs.add("--turbillion");
             }
             case "gameplay-check" -> {
                 if (args.length != 2) throw new IllegalArgumentException("gameplay-check expects game-directory");
@@ -537,6 +538,14 @@ public final class StockTools {
             sources.add(project.resolve("scripts/compat/FireCatalogExport.java"));
         }
         if (sources.isEmpty()) sources.add(project.resolve("scripts/compat/" + fixture + ".java"));
+        // FireCatalogExport reuses scene helpers; always compile their transitive source set.
+        if (sources.contains(project.resolve("scripts/compat/FireCatalogExport.java"))
+                || sources.contains(project.resolve("scripts/compat/SceneContentExport.java")))
+            for (String source :
+                    List.of("SceneContentExport", "SceneItemExport", "ScenePlayerStatsExport", "SceneMonsterExport")) {
+                Path path = project.resolve("scripts/compat/" + source + ".java");
+                if (!sources.contains(path)) sources.add(path);
+            }
         // Probes share assertions/frame helpers; add the sibling sources so an explicit javac run resolves them.
         sources.add(project.resolve("scripts/compat/Harness.java"));
         sources.add(project.resolve("scripts/compat/NativeConfig.java"));

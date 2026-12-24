@@ -27,9 +27,10 @@ public final class FireCatalogExport {
         if (args.length < 2
                 || args.length > 4
                 || args.length == 4
-                        && !Set.of("--vortex", "--status-bombs", "--sealed").contains(args[3]))
+                        && !Set.of("--vortex", "--status-bombs", "--sealed", "--turbillion")
+                                .contains(args[3]))
             throw new IllegalArgumentException(
-                    "Usage: FireCatalogExport game-directory fresh-output-directory [existing-catalogue [--vortex|--status-bombs|--sealed]]");
+                    "Usage: FireCatalogExport game-directory fresh-output-directory [existing-catalogue [--vortex|--status-bombs|--sealed|--turbillion]]");
         Path game = Path.of(args[0]).toRealPath(),
                 out = Path.of(args[1]).toAbsolutePath().normalize();
         Path ancestor = out;
@@ -42,9 +43,10 @@ public final class FireCatalogExport {
         var previous = args.length >= 3 ? FireCatalog.load(Path.of(args[2])) : null;
         boolean vortex = args.length == 4 && args[3].equals("--vortex"),
                 statusBombs = args.length == 4 && args[3].equals("--status-bombs"),
-                sealed = args.length == 4 && args[3].equals("--sealed");
-        for (ItemConfig config : manager.be(ItemConfig.class).kR()) {
-            ItemConfig.Original item = config.w(manager);
+                sealed = args.length == 4 && args[3].equals("--sealed"),
+                turbillion = args.length == 4 && args[3].equals("--turbillion");
+        for (ItemConfig config : manager.be(ItemConfig.class).kT()) {
+            if (!(config instanceof ItemConfig.Original item)) continue;
             if (!playerDefinition(config.getConfigId(), item)) continue;
             damageRarity = item.rarity;
             if (previous != null) {
@@ -53,17 +55,19 @@ public final class FireCatalogExport {
                     if (charged != null
                             && (sealed
                                     ? config.getName().equals("Weapon/Sword/Sealed Sword")
-                                    : vortex
-                                            ? Set.of(
-                                                            "Weapon/Bomb/Graviton Vortex",
-                                                            "Weapon/Bomb/Electron Vortex",
-                                                            "Weapon/Bomb/Celestial Vortex")
-                                                    .contains(config.getName())
-                                            : statusBombs
-                                                    ? charged.fireRefs().stream()
-                                                            .anyMatch(ref -> chemicalCloud(ref.action()))
-                                                    : charged.fireRefs().stream()
-                                                            .anyMatch(ref -> fragmentation(ref.action()))))
+                                    : turbillion
+                                            ? config.getName().equals("Weapon/Sword/Turbillion")
+                                            : vortex
+                                                    ? Set.of(
+                                                                    "Weapon/Bomb/Graviton Vortex",
+                                                                    "Weapon/Bomb/Electron Vortex",
+                                                                    "Weapon/Bomb/Celestial Vortex")
+                                                            .contains(config.getName())
+                                                    : statusBombs
+                                                            ? charged.fireRefs().stream()
+                                                                    .anyMatch(ref -> chemicalCloud(ref.action()))
+                                                            : charged.fireRefs().stream()
+                                                                    .anyMatch(ref -> fragmentation(ref.action()))))
                         addAttack(manager, config.getName(), KnightCombat.CHARGED, weapon.chargedAttack, entries);
                 }
                 continue;
@@ -298,14 +302,14 @@ public final class FireCatalogExport {
             List<AttackFire> entries)
             throws Exception {
         if (reference == null) return;
-        AttackConfig.Original attack = AttackConfig.b(manager, reference);
+        AttackConfig.Original attack = AttackConfig.c(manager, reference);
         if (attack == null) throw new IOException("Unresolved stock attack " + reference.getName() + " for " + weapon);
         StarterCatalog.Model attackModel = model(reference);
         if (weapon.startsWith("Sprite/")) {
             var metadata = new TreeMap<>(attackModel.arguments());
-            metadata.put("land", attack.QP());
-            metadata.put("rearm", attack.QO());
-            metadata.put("clear", attack.QN());
+            metadata.put("land", attack.Vv());
+            metadata.put("rearm", attack.Vu());
+            metadata.put("clear", attack.Vt());
             attackModel = new StarterCatalog.Model(attackModel.name(), metadata);
         }
         var refs = new ArrayList<FireRef>();
@@ -344,7 +348,7 @@ public final class FireCatalogExport {
                     "");
             refs.add(new FireRef(
                     new StarterCatalog.Model("ShieldBash", Map.of()),
-                    Math.max(0, 550 - attack.QP()),
+                    Math.max(0, 550 - attack.Vv()),
                     50,
                     false,
                     0,
@@ -371,11 +375,11 @@ public final class FireCatalogExport {
                     // on its carrier and trails; bind the surviving attack arguments.
                     var bound = (DungeonActionConfig.SpawnPrespawned) spawn.clone();
                     bound.actor = new ConfigReference<>(spawn.actor.getName());
-                    bound.actor.ld().putAll(spawn.actor.ld());
-                    if (reference.ld().containsKey("Burst Color"))
-                        bound.actor.ld().put("Color", reference.ld().get("Burst Color"));
-                    if (reference.ld().containsKey("Burst Damage"))
-                        bound.actor.ld().put("Damage", reference.ld().get("Burst Damage"));
+                    bound.actor.lh().putAll(spawn.actor.lh());
+                    if (reference.lh().containsKey("Burst Color"))
+                        bound.actor.lh().put("Color", reference.lh().get("Burst Color"));
+                    if (reference.lh().containsKey("Burst Damage"))
+                        bound.actor.lh().put("Damage", reference.lh().get("Burst Damage"));
                     action = readPrespawned(manager, bound);
                 } else action = readFireAction(manager, fireRef.ref, fire);
                 if (action == null)
@@ -879,7 +883,7 @@ public final class FireCatalogExport {
         if (action instanceof ActionConfig.SpawnActor spawn) {
             if (spawn.actor == null) return noop();
             ActorConfig config = manager.a(ActorConfig.class, spawn.actor);
-            ActorConfig.Original actor = config == null ? null : config.al(manager);
+            ActorConfig.Original actor = config == null ? null : config.ah(manager);
             if (actor == null) throw new IOException("Unresolved actor reference " + spawn.actor.getName());
             if (actor instanceof DungeonActorConfig.Pickup pickup) return pickupSpawn(manager, spawn, pickup);
             if (sceneActors
@@ -985,8 +989,7 @@ public final class FireCatalogExport {
             var itemConfig = manager.a(ItemConfig.class, new ConfigReference<ItemConfig>(item.getName()));
             if (itemConfig == null) return unsupported(spawn);
             fields.put("pickup-item", item.getName());
-            fields.put(
-                    "pickup-transient", Boolean.toString(itemConfig.w(manager).QU()));
+            fields.put("pickup-transient", Boolean.toString(itemConfig.VK()));
         }
         fields.put("vacuum-expansion", Float.toString(pickup.vacuumExpansion));
         fields.put("vacuum-speed", Float.toString(pickup.vacuumSpeed));
@@ -1097,7 +1100,7 @@ public final class FireCatalogExport {
         // SpawnPrespawned.shouldPreExecute() is exactly actor != null in the stock archive.
         if (spawn == null || spawn.actor == null) return noop();
         ActorConfig config = manager.a(ActorConfig.class, spawn.actor);
-        ActorConfig.Original original = config == null ? null : config.al(manager);
+        ActorConfig.Original original = config == null ? null : config.ah(manager);
         if (original == null) throw new IOException("Unresolved prespawned actor " + spawn.actor.getName());
         ActorSpec spec = actor(manager, spawn.actor, original);
         Kind kind = isProjectile(spec.nativeType()) ? Kind.EMIT_PROJECTILE : Kind.SPAWN_ACTOR;
@@ -1179,7 +1182,7 @@ public final class FireCatalogExport {
             var compound = (ActionConfig.Compound) original.clone();
             compound.actions = original.actions.clone();
             var choice = (com.threerings.config.Parameter.Choice) fire.getParameter("Knock-Back Power");
-            String selected = Objects.toString(reference.ld().get("Knock-Back Power"), choice.choice);
+            String selected = Objects.toString(reference.lh().get("Knock-Back Power"), choice.choice);
             ImpulseConfig.DamageImpulse impulse = null;
             for (var option : choice.options)
                 if (option.name.equals(selected)) {
@@ -1210,7 +1213,7 @@ public final class FireCatalogExport {
             action = readAction(manager, conditional.action);
             var choice = (com.threerings.config.Parameter.Choice) fire.getParameter("Damage Size");
             for (var option : choice.options)
-                if (option.name.equals(Objects.toString(reference.ld().get("Damage Size"), choice.choice))) {
+                if (option.name.equals(Objects.toString(reference.lh().get("Damage Size"), choice.choice))) {
                     var field = option.getClass().getDeclaredField("_arguments");
                     field.setAccessible(true);
                     Object shape = ((Map<?, ?>) field.get(option)).get("Damage Region");
@@ -1224,7 +1227,7 @@ public final class FireCatalogExport {
             // RegionConfig's server-only shape is stripped, but each attack's Shape
             // argument survives. Preserve that exact argument rather than the empty
             // Default region prototype returned by the client configuration manager.
-            Object shape = reference.ld().get("Shape");
+            Object shape = reference.lh().get("Shape");
             if (action.kind() != Kind.DAMAGE_REGION || shape == null)
                 throw new IOException("Verified transformed damage action changed shape");
             var data = new TreeMap<>(action.config().arguments());
@@ -1256,7 +1259,7 @@ public final class FireCatalogExport {
             // supplied Attack Shape for damage, and that supplied shape for pushback.
             // Retail strips both regions, but retains this exact two-path binding.
             var parameter = fire.getParameter("Attack Shape");
-            Object rawShape = reference.ld().get("Attack Shape");
+            Object rawShape = reference.lh().get("Attack Shape");
             if (!(parameter instanceof com.threerings.config.Parameter.Direct direct)
                     || !Arrays.equals(direct.paths, new String[] {
                         "action.actions[0].region.shape.shapes[1]", "action.actions[1].region.shape.shapes[0]"
@@ -1440,12 +1443,12 @@ public final class FireCatalogExport {
                                             flatDamage(
                                                     scaled,
                                                     scaled.type,
-                                                    com.threerings.projectx.dungeon.util.DamageSummary.v(
+                                                    com.threerings.projectx.dungeon.util.DamageSummary.A(
                                                             amount, Math.min(1, fraction + offset))),
                                             flatDamage(
                                                     scaled,
                                                     multi.type2,
-                                                    com.threerings.projectx.dungeon.util.DamageSummary.v(
+                                                    com.threerings.projectx.dungeon.util.DamageSummary.A(
                                                             amount, Math.min(1, 1 - fraction + offset))))))));
         }
         return flatDamage(scaled, scaled.type, amount);
@@ -1612,7 +1615,7 @@ public final class FireCatalogExport {
             if (orbital != null) {
                 var definition = manager.a(ActorConfig.class, orbital);
                 if (definition == null) throw new IOException("Missing retained Catalyzer orbital");
-                attachment = actor(manager, orbital, definition.al(manager));
+                attachment = actor(manager, orbital, definition.ah(manager));
             }
         }
         if (refName.equals("Bullet/Monster/Mecha Zombie Beam")) {
@@ -1637,10 +1640,10 @@ public final class FireCatalogExport {
             var trail = new ActionConfig.SpawnActor();
             trail.location = spawn.location;
             trail.actor = new ConfigReference<>(spawn.actor.getName());
-            trail.actor.ld().putAll(spawn.actor.ld());
+            trail.actor.lh().putAll(spawn.actor.lh());
             for (String key : List.of("Color", "Damage (Status)", "Signal (Status)"))
-                if (reference.ld().containsKey(key))
-                    trail.actor.ld().put(key, reference.ld().get(key));
+                if (reference.lh().containsKey(key))
+                    trail.actor.lh().put(key, reference.lh().get(key));
             timers.add(new ActorTimer(50, 50, 9, readAction(manager, trail), null));
         }
         for (var handler : actor.handlers)
@@ -1661,7 +1664,7 @@ public final class FireCatalogExport {
                     || compound.actions.length != 1
                     || !(compound.actions[0] instanceof ActionConfig.SpawnActor spawn)
                     || spawn.actor == null) throw new IOException("Burst bullet timer layout changed");
-            Object count = reference.ld().get("Burst Count");
+            Object count = reference.lh().get("Burst Count");
             if (count != null) {
                 int bursts = Integer.parseInt(count.toString());
                 if (bursts < 1 || bursts > 32) throw new IOException("Invalid burst count");
@@ -1672,12 +1675,12 @@ public final class FireCatalogExport {
                 var trail = new ActionConfig.SpawnActor();
                 trail.location = spawn.location;
                 trail.actor = new ConfigReference<>(spawn.actor.getName());
-                trail.actor.ld().putAll(spawn.actor.ld());
+                trail.actor.lh().putAll(spawn.actor.lh());
                 for (String key : List.of("Color", "Damage", "Extra FX", "Ground Scar"))
-                    if (reference.ld().containsKey(key))
-                        trail.actor.ld().put(key, reference.ld().get(key));
-                if (reference.ld().containsKey("Burst Scale"))
-                    trail.actor.ld().put("Scale", reference.ld().get("Burst Scale"));
+                    if (reference.lh().containsKey(key))
+                        trail.actor.lh().put(key, reference.lh().get(key));
+                if (reference.lh().containsKey("Burst Scale"))
+                    trail.actor.lh().put("Scale", reference.lh().get("Burst Scale"));
                 timers.add(new ActorTimer(100, 100, bursts, readAction(manager, trail), destroySource()));
             }
         } else if (refName.startsWith("Bullet/Handgun/Pulsar/") && !refName.contains("(Charged)")) {
@@ -1781,7 +1784,7 @@ public final class FireCatalogExport {
             // An explosive's retained graph is a single detonation, not a repeating pulse.
             // The client bomb wrapper retains its fuse even though Timer fields are stripped.
             Object visualFuse =
-                    actor.sprite.model == null ? null : actor.sprite.model.ld().get("Fuse");
+                    actor.sprite.model == null ? null : actor.sprite.model.lh().get("Fuse");
             if (!(visualFuse instanceof Float seconds) || !Float.isFinite(seconds) || seconds <= 0)
                 throw new IOException("Shard bomb has no visual fuse");
             for (var handler : actor.handlers)
@@ -1797,7 +1800,7 @@ public final class FireCatalogExport {
             // Its signal trigger/timer is stripped. End the retained visual and damage
             // together at the authored model lifespan rather than leave an invisible bomb.
             Object lifespan =
-                    actor.sprite.model == null ? null : actor.sprite.model.ld().get("Lifespan");
+                    actor.sprite.model == null ? null : actor.sprite.model.lh().get("Lifespan");
             if (!(lifespan instanceof Float seconds) || !Float.isFinite(seconds) || seconds <= 0)
                 throw new IOException("Shard has no visual lifespan");
             for (var handler : actor.handlers)
@@ -1858,7 +1861,7 @@ public final class FireCatalogExport {
                     }
                 }
             }
-        if (type.equals("ORBITAL") && reference.ld().get("Duration") instanceof Number duration)
+        if (type.equals("ORBITAL") && reference.lh().get("Duration") instanceof Number duration)
             fuse = Math.max(1, (int) (duration.floatValue() * 1000));
         if (type.equals("ACTOR") && !timers.isEmpty())
             fuse = timers.stream()
@@ -1963,7 +1966,7 @@ public final class FireCatalogExport {
             }
         if (damage instanceof DamageConfig.Status status
                 && status.statusCondition != null
-                && status.statusCondition.ld().get("Actor") instanceof ConfigReference<?> actor) {
+                && status.statusCondition.lh().get("Actor") instanceof ConfigReference<?> actor) {
             @SuppressWarnings("unchecked")
             var ref = (ConfigReference<ActorConfig>) actor;
             return ref;
@@ -2099,11 +2102,11 @@ public final class FireCatalogExport {
                 && spawn.actor != null
                 && spawn.actor.getName().equals("Bomb/Parts/Shard/Shard Base (Distance Check)")) {
             var copy = (ActionConfig.SpawnActor) spawn.clone();
-            copy.actor = spawn.actor.le();
-            if (source.ld().containsKey("Shard Damage"))
-                copy.actor.ld().put("Damage", source.ld().get("Shard Damage"));
-            if (source.ld().containsKey("Shard Color"))
-                copy.actor.ld().put("Color", source.ld().get("Shard Color"));
+            copy.actor = spawn.actor.li();
+            if (source.lh().containsKey("Shard Damage"))
+                copy.actor.lh().put("Damage", source.lh().get("Shard Damage"));
+            if (source.lh().containsKey("Shard Color"))
+                copy.actor.lh().put("Color", source.lh().get("Shard Color"));
             return copy;
         }
         return raw;
@@ -2257,14 +2260,14 @@ public final class FireCatalogExport {
                 if (parameter instanceof com.threerings.config.Parameter.Direct direct) {
                     for (String path : direct.paths)
                         action = restoreDetonationCircle(
-                                action, path, reference.ld().get(direct.name));
+                                action, path, reference.lh().get(direct.name));
                 } else if (parameter instanceof com.threerings.config.Parameter.Choice choice) {
                     for (var direct : choice.directs)
                         for (String path : direct.paths)
                             if (path.matches(
                                     "implementation\\.detonation_action(?:\\.actions\\[\\d+\\])?\\.region\\.shape\\.radius")) {
                                 String selected =
-                                        Objects.toString(reference.ld().get(choice.name), choice.choice);
+                                        Objects.toString(reference.lh().get(choice.name), choice.choice);
                                 for (var option : choice.options)
                                     if (option.name.equals(selected)) {
                                         var field = option.getClass().getDeclaredField("_arguments");
@@ -2291,7 +2294,7 @@ public final class FireCatalogExport {
                 if (parameter instanceof com.threerings.config.Parameter.Direct direct) {
                     String path = "implementation.handlers[" + handlerIndex + "].action.region.shape.radius";
                     if (Arrays.asList(direct.paths).contains(path)
-                            && reference.ld().get(direct.name) instanceof Number radius)
+                            && reference.lh().get(direct.name) instanceof Number radius)
                         action = withShape(action, circle(radius.floatValue()));
                 }
             reference = config.implementation instanceof ActorConfig.Derived derived ? derived.actor : null;
@@ -2392,7 +2395,7 @@ public final class FireCatalogExport {
     static StarterCatalog.Model model(ConfigReference<?> reference) throws IOException {
         if (reference == null) return null;
         return new StarterCatalog.Model(
-                reference.getName(), arguments(reference.ld(), 0, new IdentityHashMap<>(), new int[] {0}));
+                reference.getName(), arguments(reference.lh(), 0, new IdentityHashMap<>(), new int[] {0}));
     }
 
     static Object argumentValue(Object value) throws IOException {
@@ -2531,14 +2534,14 @@ public final class FireCatalogExport {
 
     private static boolean playerDefinition(int id, ItemConfig.Original item) {
         boolean eligibleSlot = item instanceof ItemConfig.Weapon weapon
-                        && weapon.h(6, false)
+                        && weapon.i(6, false)
                         && (item instanceof ItemConfig.Sword
                                 || item instanceof ItemConfig.Handgun
                                 || item instanceof ItemConfig.Bomb)
-                || item instanceof ItemConfig.Shield shield && shield.h(2, false);
+                || item instanceof ItemConfig.Shield shield && shield.i(2, false);
         return id != 0
-                && item.name != null
-                && !item.name.isBlank()
+                && item.getNameKey() != null
+                && !item.getNameKey().isBlank()
                 && item.icon != null
                 && item.expireDays == 0
                 && (item.expireEvent == null || item.expireEvent.isBlank())
