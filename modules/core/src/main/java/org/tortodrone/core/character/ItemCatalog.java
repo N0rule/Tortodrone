@@ -185,10 +185,8 @@ public final class ItemCatalog {
             if (type.equals("Artifact") && (variant != Variant.SEED_ITEM || seed == null))
                 return "Artifact requires a verified seed item record";
             if (slot != WorldProfile.Slot.OTHER && stackable) return "Stackable equipment is unsupported";
-            if (slot != WorldProfile.Slot.OTHER
-                    && slot != WorldProfile.Slot.TRINKET
-                    && modelArgs.isEmpty()
-                    && stockId == 0) return "Equipment has no verified native identity or model arguments";
+            if (slot != WorldProfile.Slot.OTHER && stockId == 0)
+                return "Equipment has no verified native stock identity";
             return "Available";
         }
 
@@ -199,11 +197,9 @@ public final class ItemCatalog {
                             || slot == WorldProfile.Slot.OTHER
                                     && Set.of("Prop", "Actor", "SpecialProp").contains(type))
                     && (!type.equals("Artifact") || variant == Variant.SEED_ITEM && seed != null)
-                    // Native equipment models are resolved by the client from its own stock-ID config;
-                    // model arguments are only a fallback for items without a native identity.
-                    && (slot == WorldProfile.Slot.OTHER
-                            || !stackable
-                                    && (slot == WorldProfile.Slot.TRINKET || !modelArgs.isEmpty() || stockId != 0));
+                    // The client resolves every native equipment model from its stock-ID config, so
+                    // inventory equipment must carry an identity instead of free-floating arguments.
+                    && (slot == WorldProfile.Slot.OTHER || !stackable && stockId != 0);
         }
 
         public Map<String, Object> arguments(int color) {

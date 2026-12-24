@@ -58,6 +58,9 @@ public final class ItemIdentityTest {
         check(
                 !unsupported.grantable() && unsupported.unavailableReason().contains("slot"),
                 "unsupported entry has concrete reason");
+        check(
+                !first.grantable() && first.unavailableReason().contains("stock") && first.stockId() == 0,
+                "slot-bearing equipment without a native stock identity is refused");
         try {
             catalogue.require("Unavailable");
             throw new AssertionError("Unsupported grant accepted");

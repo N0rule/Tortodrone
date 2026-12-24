@@ -49,8 +49,16 @@ public final class ReadableItemsTest {
                     "the Tech Azure sword streams its native wtz skin, not the default skin");
             var blastNetwork = items.require("default_s0_443ced651ca7");
             check(
-                    blastNetwork.grantable() && blastNetwork.slot() == WorldProfile.Slot.BOMB,
-                    "the PvP Blast Network bomb is bound with its native model arguments");
+                    blastNetwork.grantable()
+                            && blastNetwork.slot() == WorldProfile.Slot.BOMB
+                            && blastNetwork.stockId() == -784085664,
+                    "the PvP Blast Network bomb is bound with its native stock identity");
+            var expiring = Map.of(
+                    "love_puppy_disguise", 30,
+                    "paper_frankenzom_mask", 14,
+                    "paper_zombie_mask", 14,
+                    "replica_howlitzer_mask", 14,
+                    "super_brawl_crown", 7);
             for (String costume : List.of(
                     "shrouded_crest",
                     "obsidian_obstacle",
@@ -64,7 +72,8 @@ public final class ReadableItemsTest {
                 check(
                         entry.grantable()
                                 && Set.of(WorldProfile.Slot.HELM_COSTUME, WorldProfile.Slot.SHIELD_COSTUME)
-                                        .contains(entry.slot()),
+                                        .contains(entry.slot())
+                                && entry.expireDays() == expiring.getOrDefault(costume, 0),
                         "stock costume variant is bound and grantable: " + costume);
             }
             check(
