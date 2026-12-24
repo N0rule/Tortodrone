@@ -259,6 +259,7 @@ final class FloorHandler {
             openingDropStarted = true;
         }
         if (!session.membership().elevatorReady(request)) return false;
+        int worldId = session.currentProfile().worldId();
         SceneRegistry.Instance next;
         ScenePortals.Entrance arrival;
         if (run.lastFloor()) {
@@ -266,15 +267,25 @@ final class FloorHandler {
             if (next.map() != run.destination()) return false;
             arrival = run.arrival();
         } else {
-            next = scenes.advanceRun(run, session.currentProfile().worldId(), session.partyMember());
-            if (next.run() == null || next.map() != next.run().source()) return false;
+            next = scenes.advanceRun(run, worldId, session.partyMember());
+            if (next.run() == null || next.map() != next.run().source()) {
+                scenes.release(next, worldId);
+                return false;
+            }
             arrival = next.run().entrance();
         }
-        scenes.parties()
-                .soloGate(
-                        session.partyMember(),
-                        run.partyOid(),
-                        () -> session.membership().settleSoloElevator(request, () -> Boolean.TRUE));
+        try {
+            scenes.parties()
+                    .soloGate(
+                            session.partyMember(),
+                            run.partyOid(),
+                            () -> session.membership().settleSoloElevator(request, () -> Boolean.TRUE));
+        } catch (IOException failure) {
+            // The destination floor was allocated for this session but never installed as its
+            // pending portal, so teardown cannot find it; return the interior to the pool.
+            scenes.release(next, worldId);
+            throw failure;
+        }
         report.finish();
         report = null;
         session.beginForcedTravel(next, arrival);
