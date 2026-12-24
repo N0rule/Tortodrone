@@ -28,6 +28,15 @@ ACTION = "com.threerings.projectx.config.ProjectXActionConfig$"
 PLAIN_ACTION = "com.threerings.tudey.config.ActionConfig$"
 BASE = "Mission/Base/Simple Images"
 SKIP = {"securing_camp"}  # scene-bound Rescue Camp briefing, not a comlink
+# Hand-pinned from a materialized export by import_rank_npc_comlinks.py; never rewritten
+# or deleted here because this importer cannot reproduce their reconstructed jumps.
+PINNED = {
+    "reporting_duty",
+    "minerals_rock",
+    "alchemy_beginners",
+    "alchemy_mastery",
+    "advanced_alchemy",
+}
 
 
 class Skip(Exception):
@@ -263,6 +272,8 @@ def main():
             continue
         if mission_id in SKIP:
             continue
+        if mission_id in PINNED:
+            continue
         setting = requirement.get("conversation") or {}
         name = setting.get("conversation") or setting.get("name")
         if not name:
@@ -311,7 +322,7 @@ def main():
                     mission_layout.yaml_text("comlinks", {mission_id: row}, header, sort_keys=True, allow_unicode=True))
                    for mission_id, row in sorted(output.items())]
         stale = [path for path in (args.content / "missions").glob("*/comlink.yml")
-                 if path.parent.name not in output]
+                 if path.parent.name not in output and path.parent.name not in PINNED]
         if stale and args.check:
             fail("stale comlink files: " + ", ".join(str(path) for path in stale))
         for path in stale:

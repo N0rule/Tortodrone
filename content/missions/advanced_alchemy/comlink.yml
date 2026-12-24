@@ -1,0 +1,26 @@
+# Pinned rank conversation comlink; regenerate with scripts/content/import_rank_npc_comlinks.py.
+# Stock walks to the NPC instead; the mission card delivers the same dialogue.
+
+comlinks:
+  advanced_alchemy:
+    initial: node_1
+    model:
+      name: character/npc/crew/model_bosco.dat
+    music: Custom/Mission/Comlink
+    name: Mission/Rank/Advanced Alchemy B
+    nodes:
+      node_1:
+        message: m.advanced_alchemy_1a
+        responses:
+        - destination: node_2
+          text: r.advanced_alchemy_1a
+      node_2:
+        message: m.advanced_alchemy_2a
+        responses:
+        - destination: node_end
+          text: r.advanced_alchemy_2a
+      node_end:
+        message: m.advanced_alchemy_3a
+        responses:
+        - terminal: true
+          text: r.advanced_alchemy_3a

@@ -32,7 +32,7 @@ public final class MissionCatalogTest {
                 "prestige/crown properties are retained");
 
         var comlinks = baseline.comlinks();
-        check(comlinks.size() == 28, "imported rank comlink dialogue is available");
+        check(comlinks.size() == 33, "every rank conversation mission has comlink dialogue");
         var trace = comlinks.get("another_trace");
         check(
                 trace != null
@@ -62,6 +62,72 @@ public final class MissionCatalogTest {
         check(
                 comlinks.get("a_call_to_arms").initial().equals("node_end"),
                 "a one-message comlink starts on its closing screen");
+
+        var reporting = comlinks.get("reporting_duty");
+        check(
+                reporting != null
+                        && reporting.name().equals("Mission/Rank/Reporting for Duty B")
+                        && reporting.initial().equals("node_1")
+                        && reporting.nodes().size() == 5
+                        && reporting
+                                .nodes()
+                                .get("node_4")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("node_end")
+                        && reporting
+                                .nodes()
+                                .get("node_end")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the reporting-for-duty NPC conversation is delivered from the mission card");
+        var alchemyBeginners = comlinks.get("alchemy_beginners");
+        check(
+                alchemyBeginners != null
+                        && alchemyBeginners.initial().equals("part 1a")
+                        && alchemyBeginners.nodes().size() == 11
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 9a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 10a")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 9a")
+                                .responses()
+                                .get(1)
+                                .destination()
+                                .equals("part 10b")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 10a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 10b")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 10b")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the alchemy tutorial keeps its two-choice branch and single closing screen");
+        check(
+                comlinks.get("minerals_rock").nodes().size() == 6
+                        && comlinks.get("minerals_rock")
+                                .nodes()
+                                .get("part 2a")
+                                .userInterface()
+                                .arguments()
+                                .get("image")
+                                .equals("ui/conversation/images/gate_construction/step1_minerals.png")
+                        && comlinks.get("alchemy_mastery").nodes().size() == 4
+                        && comlinks.get("advanced_alchemy").nodes().size() == 3,
+                "the mineral and later alchemy conversations keep their stock screens");
 
         var chasm = missions.mission("crossing_chasm");
         check(

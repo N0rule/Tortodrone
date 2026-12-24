@@ -248,7 +248,8 @@ Generated and validated by `java -cp tortodrone.jar org.tortodrone.resources.Ite
 
 `content/missions/` stores one folder per mission (`mission.yml` required; `grants.yml`, `comlink.yml`, `route.yml` optional), with shared groups and prestige/crown properties in `content/shared/missions/`. Flat `.yml` files directly under `content/missions/` are refused.
 
-- **Checked-in import:** **273 missions** (108 rank, 147 prestige, 3 expansion, 15 hidden), 1 group, 27 properties, **28** rank comlink graphs, and **53** imported gate routes (1 fully playable alongside the pinned opening gate).
+- **Checked-in import:** **273 missions** (108 rank, 147 prestige, 3 expansion, 15 hidden), 1 group, 27 properties, **33** rank comlink graphs, and **53** imported gate routes (1 fully playable alongside the pinned opening gate).
+- **NPC rank conversations:** five rank missions (`reporting_duty`, `minerals_rock`, `alchemy_beginners`, `alchemy_mastery`, `advanced_alchemy`) reference an empty or town-launching stock "A" conversation, so stock starts them by walking to the NPC. Tortodrone opens the matching "B" dialogue from the mission card instead. Their graphs are pinned by `import_rank_npc_comlinks.py` because the current client build drops response jumps; Reporting for Duty's closing `SetObjective`/`SetMemory` story actions are skipped (no server system reads those names).
 - **Missions HUD & Rhendon:** the Activities `Missions` panel requires `progressFlags` bit 16 or `securing_camp` completion; Tortodrone sets bit 16 for knights past the intro (`openingStage` 3 or grandfathered `-1`). Rank 1.1 (`securing_camp`) is an in-scene Rescue Camp conversation, so clicking its board card answers with stock `m.find_rhendon`.
 - **Rank settlement & exchanges:** first completions pay catalogue grants/prestige, promote rank via stock rules, and publish settlement/item deltas; repeat gate runs record higher difficulty bands. Conversation missions settle on their closing comlink response; the 9 rank exchanges consume ingredients via mission-service method 1.
 - **Solo policy:** multi-member parties are refused before route creation with `"Missions need a solo party; leave your party first"` (verified by graphical `party-mission`). Party missions, matchmaking, and shared objective progress are not implemented.
@@ -259,8 +260,9 @@ Refresh deterministically (add `--check` to verify without writing):
 
 ```sh
 python3 scripts/content/import_missions.py --source /path/to/exported/config
-python3 scripts/content/import_mission_rewards.py --source /path/to/exported/config
-python3 scripts/content/import_mission_comlinks.py --source /path/to/exported/config
+python3 scripts/content/import_mission_rewards.py --spawn-table /path/to/exported/spawn-table.xml
+python3 scripts/content/import_mission_comlinks.py --conversations /path/to/exported/conversation.xml
+python3 scripts/content/import_rank_npc_comlinks.py --conversations /path/to/exported/conversation.xml
 python3 scripts/content/import_mission_routes.py --gates /path/to/live-MissionGateSummary.json \
   --levels /path/to/deployed-levels.tsv
 ```

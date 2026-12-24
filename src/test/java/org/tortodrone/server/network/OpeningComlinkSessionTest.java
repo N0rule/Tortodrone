@@ -109,7 +109,11 @@ public final class OpeningComlinkSessionTest {
                     enter(world, registry, mission);
                     int oid = registry.destination(OpeningComlinks.scene(mission), checkpoint.worldId())
                             .oid();
-                    await(() -> OpeningComlinks.get(mission).initial().equals(node(world)));
+                    check(node(world) == null, "a comlink delivered before the reconnect does not auto-open again");
+                    world.townInvocation(start(mission.id(), 9));
+                    check(
+                            OpeningComlinks.get(mission).initial().equals(node(world)),
+                            "the mission card still opens the delivered comlink manually");
                     world.townInvocation(start("arbitrary_mission", 11));
                     check(
                             node(world).equals(OpeningComlinks.get(mission).initial()),
@@ -299,6 +303,51 @@ public final class OpeningComlinkSessionTest {
                         node(world) == null && !briefingSocket.contains("m.internal_error"),
                         "the scene-bound Rescue Camp briefing answers with its own hint instead of a comlink or an internal error");
             }
+            // The five rank NPC conversations whose stock A dialogue is empty or a town launch are
+            // pinned comlinks (import_rank_npc_comlinks.py). Pressing START on such a card must open
+            // the NPC's B dialogue and settle its catalogue grant, never answer m.internal_error.
+            var alchemyStore = new CharacterStore(
+                    db, db.create("AlchemyOwner", protection, false), "AlchemyOwner", content.items());
+            var alchemist = alchemyStore.create(knight("Comlink-Alchemy"));
+            int alchemyWorld = alchemyStore.worldProfile(alchemist.name(), 1).worldId();
+            db.write(c -> {
+                try (var s = c.prepareStatement(
+                        "INSERT INTO metadata(key,value) VALUES(?,41) ON CONFLICT(key) DO UPDATE SET value=41")) {
+                    s.setString(1, "knight.progress." + alchemyWorld + ".rank");
+                    s.executeUpdate();
+                }
+                return null;
+            });
+            var alchemySocket = new RecordingSocket();
+            try (var output = new SessionOutput(alchemySocket);
+                    var world = new WorldSession(
+                            alchemySocket,
+                            alchemyStore,
+                            output,
+                            new SessionCodec(),
+                            1501,
+                            1,
+                            message -> {},
+                            registry)) {
+                world.select(alchemist.name(), RECEIVERS, true);
+                enterScene(world, registry, 1);
+                var alchemyBefore = alchemyStore.worldProfile(alchemist.name(), 1);
+                world.townInvocation(start("advanced_alchemy", 140));
+                check(
+                        "node_1".equals(node(world)) && !alchemySocket.contains("m.internal_error"),
+                        "a pinned rank NPC conversation opens from its mission card");
+                int oid = sceneOid(world);
+                world.conversationInvocation(response(oid, 0, 141));
+                world.conversationInvocation(response(oid, 0, 142));
+                check("node_end".equals(node(world)), "the pinned chain reaches its closing screen");
+                world.conversationInvocation(response(oid, 0, 143));
+                var alchemyAfter = alchemyStore.worldProfile(alchemist.name(), 1);
+                int brandish =
+                        count(alchemyAfter, "Weapon/Sword/Brandish") - count(alchemyBefore, "Weapon/Sword/Brandish");
+                check(
+                        node(world) == null && alchemyAfter.revision() == alchemyBefore.revision() + 1 && brandish == 1,
+                        "the pinned comlink settles once and pays its mission grant");
+            }
         } finally {
             SceneRegistry.install(previous);
             try (var files = Files.walk(home)) {
@@ -306,7 +355,7 @@ public final class OpeningComlinkSessionTest {
             }
         }
         System.out.println(
-                "PASS: native First Contact B and Welcome to Haven attempts, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards, completion publication and Ready Room reconnect (post-floor checkpoints; synthetic Camp geometry)");
+                "PASS: native First Contact B and Welcome to Haven attempts, delivered-comlink reconnect skip, pinned rank NPC comlink open/settle, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards and completion publication (post-floor checkpoints; synthetic Camp geometry)");
     }
 
     private static WorldProfile checkpoint(
