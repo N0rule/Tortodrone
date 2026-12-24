@@ -21,6 +21,9 @@ final class SceneShots {
         boolean execute(FireCatalog.Action action, Pose source, int stamp, int depth);
 
         boolean clear(FireCatalog.ActorSpec spec, float fromX, float fromY, float toX, float toY, float rotation);
+
+        /** Distance along the shot's heading to the first solid obstacle, bounded by {@code length}. */
+        float reach(FireCatalog.ActorSpec spec, float fromX, float fromY, float rotation, float length);
     }
 
     /** Default live-projectile bound; config/server.yml can raise or lower it for a deployment. */
@@ -75,6 +78,8 @@ final class SceneShots {
         float x, y, relativeX, relativeY;
         /** Native bullet z: the floor elevation at the muzzle, or the floor-resolution sentinel. */
         float z = ProjectileState.UNSPECIFIED_Z;
+        /** LASER: current endpoint distance, clamped by the first solid obstacle. */
+        float beamLength;
 
         Object contactShape;
         int advanced, followId;
@@ -92,6 +97,8 @@ final class SceneShots {
             advanced = created;
             timers = new int[spec.timers().size()];
             followId = spec.orbit() != null && spec.orbit().follow().equals("SOURCE") ? pose.actorId : pose.ownerId;
+            beamLength =
+                    spec.nativeType().equals("LASER") ? host.reach(spec, x, y, rotation, spec.speed()) : spec.speed();
         }
 
         ActorState snapshot() {
@@ -136,7 +143,7 @@ final class SceneShots {
                     originX,
                     originY,
                     z,
-                    spec.speed(),
+                    beamLength,
                     spec.maxStep(),
                     source.ownerId,
                     fizzle,
@@ -234,6 +241,8 @@ final class SceneShots {
                     continue;
                 }
             }
+            if (shot.spec.nativeType().equals("LASER"))
+                shot.beamLength = host.reach(shot.spec, shot.x, shot.y, shot.rotation, shot.spec.speed());
             int end = sourceBound ? stamp : Math.min(stamp, shot.created + shot.spec.fuse());
             while (shot.destroyed == Integer.MAX_VALUE) {
                 int selected = -1, due = Integer.MAX_VALUE;
@@ -286,7 +295,7 @@ final class SceneShots {
                 : shot.spec.nativeType().equals("LASER")
                         ? new FireCatalog.DataValue(
                                 "com.threerings.tudey.shape.config.ShapeConfig$Segment",
-                                Map.of("length", shot.spec.speed()))
+                                Map.of("length", shot.beamLength))
                         : shot.spec.collisionShape();
         return new Pose(
                 shot.x,

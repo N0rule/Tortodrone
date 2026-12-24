@@ -730,6 +730,9 @@ public final class SceneSimulation {
                 if (pet != null) sources.add(pet);
             }
             weapons.advance(stamp, sources);
+            // Starlink/Ghostlink chains land after the laser endpoint update; the official
+            // capture shows the beam still resting on the block that breaks this tick.
+            entities.drainLinks(stamp);
             combatEvents.removeIf(event -> stamp - event.timestamp() > 5000);
             long publicationStarted = System.nanoTime();
             publication = capture(stamp, previous);

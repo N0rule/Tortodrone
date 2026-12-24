@@ -226,4 +226,44 @@ final class SceneCollisions {
                                         ScenePortals.PAWN_RADIUS))) return true;
         return contactActor(x, y, rotation, owner, shape, mask) != 0;
     }
+
+    /** Native laser reach: distance from the origin to the first live entity the shape touches,
+     *  clamped to {@code length}. Matches {@link #contactActor} exclusions (carried, destroyed,
+     *  open doors) and samples along the ray before closing on the boundary. */
+    float reach(float x, float y, float rotation, Object shape, int mask, float length) {
+        if (mask == 0 || !Float.isFinite(length) || length <= 0) return Math.max(0, length);
+        float c = (float) Math.cos(rotation), s = (float) Math.sin(rotation);
+        float endX = x + c * length, endY = y + s * length;
+        var blockers = new ArrayList<SceneEntity>();
+        for (var e : candidates(Math.min(x, endX), Math.min(y, endY), Math.max(x, endX), Math.max(y, endY)))
+            if (e.carrier == 0
+                    && e.destroyed == Integer.MAX_VALUE
+                    && (e.collisionFlags & mask) != 0
+                    && !(e.kind.equals("Door") && (e.flags & 4) != 0)) blockers.add(e);
+        if (blockers.isEmpty()) return length;
+        int steps = Math.max(1, (int) Math.ceil(length / .1f));
+        float clear = 0;
+        for (int i = 1; i <= steps; i++) {
+            float distance = length * i / steps;
+            if (!reachClear(x + c * distance, y + s * distance, rotation, shape, blockers)) {
+                float low = clear, high = distance;
+                for (int n = 0; n < 10; n++) {
+                    float middle = (low + high) / 2;
+                    if (reachClear(x + c * middle, y + s * middle, rotation, shape, blockers)) low = middle;
+                    else high = middle;
+                }
+                return high;
+            }
+            clear = distance;
+        }
+        return length;
+    }
+
+    private static boolean reachClear(float x, float y, float rotation, Object shape, List<SceneEntity> blockers) {
+        for (var e : blockers)
+            if (shape == null || e.shape == null
+                    ? e.spec.contains(e.x, e.y, e.rotation, x, y, 0)
+                    : SceneCollision.overlaps(shape, x, y, rotation, e.shape, e.x, e.y, e.rotation, 0)) return false;
+        return true;
+    }
 }

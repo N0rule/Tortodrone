@@ -31,7 +31,8 @@ final class SceneTick {
         scene.beginCombatTick(scene.engagedMonsters());
         scene.advanceWaves(stamp);
         scene.tickStations(stamp, players);
-        scene.drainLinks(stamp);
+        // Linked block destruction is applied after weapons, so a laser endpoint
+        // published this tick still sees the block it is about to chain-break.
         float elapsed = scene.advanceClock(stamp);
         for (var e : List.copyOf(scene.entityValues())) {
             if (e.destroyed != Integer.MAX_VALUE) {

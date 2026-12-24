@@ -477,8 +477,8 @@ public final class SceneCollision {
             return List.of(new Capsule(new Point(-half, 0), new Point(half, 0), r));
         }
         if (type.endsWith("$Segment")) {
-            float half = positive(number(data, "length")) / 2;
-            return List.of(new Capsule(new Point(-half, 0), new Point(half, 0), 0));
+            float length = positive(number(data, "length"));
+            return List.of(new Capsule(new Point(0, 0), new Point(length, 0), 0));
         }
         if (type.endsWith("$Polygon")) {
             Object raw = SceneDamage.field(data, "vertices");

@@ -199,7 +199,7 @@ final class DamageSystem {
             if (only != null) hit = true;
             else if (defined instanceof FireCatalog.DataValue geometry) {
                 float tx = dx * c + dy * s, ty = -dx * s + dy * c, r = e.spec.number("radius", 0);
-                hit = e.shape == null || geometry.type().endsWith("$Segment")
+                hit = e.shape == null
                         ? SceneShape.intersects(geometry, tx, ty, r + Math.max(0, expansion))
                         : SceneCollision.overlaps(
                                 geometry, x, y, rotation, e.shape, e.x, e.y, e.rotation, Math.max(0, expansion));

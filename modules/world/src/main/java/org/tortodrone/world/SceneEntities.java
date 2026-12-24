@@ -1371,6 +1371,11 @@ public final class SceneEntities implements SceneWeapons.Targets {
     public boolean contact(float x, float y, float rotation, int owner, Object shape, int mask) {
         return collisions.contact(x, y, rotation, owner, shape, mask);
     }
+
+    @Override
+    public float reach(float x, float y, float rotation, Object shape, int mask, float length) {
+        return collisions.reach(x, y, rotation, shape, mask, length);
+    }
     /** Land one carried pot; pot behavior lives in PotSystem. */
     void potLand(SceneEntity entity, int stamp) {
         pots.land(entity, stamp);

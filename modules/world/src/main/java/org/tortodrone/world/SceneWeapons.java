@@ -33,6 +33,11 @@ public final class SceneWeapons {
             return contact(x, y, owner);
         }
 
+        /** Distance along a ray to the first solid scene entity, or {@code length} when clear. */
+        default float reach(float x, float y, float rotation, Object shape, int mask, float length) {
+            return length;
+        }
+
         void damage(
                 org.tortodrone.core.character.StarterCatalog.Model region,
                 float x,
@@ -184,6 +189,43 @@ public final class SceneWeapons {
                         spec.collisionMask(), spec.collisionShape(), fromX, fromY, toX, toY, rotation, disabledSources);
     }
 
+    /** Native laser endpoint: the beam stops at the first solid terrain or scene entity. */
+    private float reach(FireCatalog.ActorSpec spec, float fromX, float fromY, float rotation, float length) {
+        if (!Float.isFinite(length) || length <= 0) return 0;
+        if (spec.collisionMask() == 0 || spec.collisionShape() == null) return length;
+        float reach = length;
+        if (!staticCollision.isEmpty()) reach = staticReach(spec, fromX, fromY, rotation, reach);
+        if (targets != null)
+            reach = Math.min(
+                    reach, targets.reach(fromX, fromY, rotation, spec.collisionShape(), spec.collisionMask(), reach));
+        return Math.max(0, reach);
+    }
+
+    /** Samples static terrain, then closes on the first blocked sample to keep the beam tip exact. */
+    private float staticReach(FireCatalog.ActorSpec spec, float x, float y, float rotation, float length) {
+        int mask = spec.collisionMask();
+        Object shape = spec.collisionShape();
+        if (!staticCollision.clear(mask, shape, x, y, rotation, disabledSources)) return 0;
+        float c = (float) Math.cos(rotation), s = (float) Math.sin(rotation);
+        int steps = Math.max(1, (int) Math.ceil(length / .1f));
+        float clear = 0;
+        for (int i = 1; i <= steps; i++) {
+            float distance = length * i / steps;
+            if (!staticCollision.clear(mask, shape, x + c * distance, y + s * distance, rotation, disabledSources)) {
+                float low = clear, high = distance;
+                for (int n = 0; n < 10; n++) {
+                    float middle = (low + high) / 2;
+                    if (staticCollision.clear(mask, shape, x + c * middle, y + s * middle, rotation, disabledSources))
+                        low = middle;
+                    else high = middle;
+                }
+                return high;
+            }
+            clear = distance;
+        }
+        return length;
+    }
+
     private final Map<Integer, List<Run>> runs = new HashMap<>();
     private final SceneShots shots;
     private final ArrayDeque<SceneEffect> effects = new ArrayDeque<>();
@@ -208,6 +250,11 @@ public final class SceneWeapons {
             public boolean clear(
                     FireCatalog.ActorSpec spec, float fromX, float fromY, float toX, float toY, float rotation) {
                 return SceneWeapons.this.clear(spec, fromX, fromY, toX, toY, rotation);
+            }
+
+            @Override
+            public float reach(FireCatalog.ActorSpec spec, float fromX, float fromY, float rotation, float length) {
+                return SceneWeapons.this.reach(spec, fromX, fromY, rotation, length);
             }
         });
     }
