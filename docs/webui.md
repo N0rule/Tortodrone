@@ -1,9 +1,9 @@
 # WebUI
 
-The shared HTTP listener (`webui/content_url-port`, default `8080`) serves two framework-free ES-module applications from `webui/` (copied verbatim from `frontend/` by `./gradlew buildWebui`), with no build step and no external network requests:
+The shared HTTP listener (`webui/content_url-port`, default `8080`) serves two framework-free ES-module applications from the deployment's `webui/` directory (the repository's `webui/` sources copied verbatim by `./gradlew buildWebui`), with no build step and no external network requests:
 
-- **Player portal (`/`)** — `frontend/index.html` and `frontend/assets/portal/` (plus shared `/assets/`). Players register game accounts, sign in, inspect their knights, change passwords, and delete knights.
-- **Administration panel (`/admin/<secret>/`)** — `frontend/admin/app/` with admin-only modules under `/admin/<secret>/assets/`. `/admin`, `/admin/`, and wrong secrets return a plain `404` without redirecting. The per-installation 192-bit URL-safe secret is stored in the deployment schema (`settings` table) and printed **only** on the local server console (at startup while setup is pending, and via bare `webui` thereafter) — never in log files, log streams, audit trails, or unauthenticated responses.
+- **Player portal (`/`)** — `webui/index.html` and `webui/assets/portal/` (plus shared `/assets/`). Players register game accounts, sign in, inspect their knights, change passwords, and delete knights.
+- **Administration panel (`/admin/<secret>/`)** — `webui/admin/app/` with admin-only modules under `/admin/<secret>/assets/`. `/admin`, `/admin/`, and wrong secrets return a plain `404` without redirecting. The per-installation 192-bit URL-safe secret is stored in the deployment schema (`settings` table) and printed **only** on the local server console (at startup while setup is pending, and via bare `webui` thereafter) — never in log files, log streams, audit trails, or unauthenticated responses.
 
 ### Roles and transport
 
@@ -130,7 +130,7 @@ All record lists share `DataTable` (`assets/components/table.js`):
 
 | Path | Responsibility |
 | --- | --- |
-| `frontend/index.html`, `assets/portal/{app,characters,api}.js`, `assets/css/portal.css` | Player portal shell, auth, character cards, read-only detail |
+| `webui/index.html`, `assets/portal/{app,characters,api}.js`, `assets/css/portal.css` | Player portal shell, auth, character cards, read-only detail |
 | `assets/{prefs,preferences}.js`, `assets/components/{artwork,symbols,toast}.js`, `assets/css/{tokens,base}.css`, `assets/{fonts,game}/` | Shared preferences, design tokens, icons/artwork, shared components (`/assets/`) |
 | `admin/app/index.html`, `admin/app/assets/{app,router,api}.js` | Admin shell, hash routing, typed API/CSRF/abort layer (`/admin/<secret>/`) |
 | `admin/app/assets/pages/*.js` | Page controllers (`mount(ctx)` → `{node, refresh, dispose, navigate, interval}`) |
@@ -143,7 +143,7 @@ Conventions: pages mount once and update nodes in place during `refresh()`; DOM 
 
 ## Endpoint coverage
 
-`src/test/webui/routes-test.mjs` parses `AdminService.java`, `AdminHandler.java`, and `AdminConsole.java` and fails if any server admin route is unreferenced by the frontend:
+`src/test/webui/routes-test.mjs` parses `AdminService.java`, `AdminHandler.java`, and `AdminConsole.java` and fails if any server admin route is unreferenced by the WebUI:
 
 | Route group | Pages / components |
 | --- | --- |
@@ -170,7 +170,7 @@ Client icons and UI glyphs are prepared automatically on first start ([Operation
 ```sh
 node --test src/test/webui/*-test.mjs
 node src/test/webui/assets-check.mjs dist/webui
-node --check frontend/assets/portal/app.js
+node --check webui/assets/portal/app.js
 ./gradlew testUnit -PunitTests=WebUiTest,WebAdminServiceTest,WebIdentityStoreTest
 ./gradlew integrationWebUi integrationConsole
 ```

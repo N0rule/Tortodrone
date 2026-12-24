@@ -7,7 +7,7 @@ name: Standalone tests
 #
 # Two jobs, because they answer different questions at very different costs:
 #
-#  - `webui` reads the frontend modules and stylesheets directly. 45 assertions over
+#  - `webui` reads the repository webui modules and stylesheets directly. 45 assertions over
 #    1,400 lines of CSS/JS contracts run in about one second, and until this job
 #    existed nothing in CI ever executed them.
 #  - `unit` runs 268 standalone Java programs. They share one JVM and one process at a
@@ -57,17 +57,17 @@ jobs:
       - name: Run WebUI contract tests
         shell: bash
         run: |
-          # The suite reads frontend/ by relative path, so it needs no
+          # The suite reads webui/ by relative path, so it needs no
           # build step and no game installation.
           node --test src/test/webui/*-test.mjs
 
-      - name: Check the frontend modules parse
+      - name: Check the WebUI modules parse
         shell: bash
         run: |
-          for module in frontend/assets/*.js frontend/assets/components/*.js \
-                        frontend/assets/portal/*.js \
-                        frontend/admin/app/assets/*.js frontend/admin/app/assets/components/*.js \
-                        frontend/admin/app/assets/pages/*.js; do
+          for module in webui/assets/*.js webui/assets/components/*.js \
+                        webui/assets/portal/*.js \
+                        webui/admin/app/assets/*.js webui/admin/app/assets/components/*.js \
+                        webui/admin/app/assets/pages/*.js; do
             node --check "$module"
           done
 

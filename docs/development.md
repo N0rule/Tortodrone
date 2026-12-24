@@ -58,7 +58,7 @@ java --enable-native-access=ALL-UNNAMED \
 
 ### Build and CI details
 
-- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one WebUI job (`node --test src/test/webui/*-test.mjs` + `node --check` on frontend modules) and four `testUnit` shards, each with a `postgres:17` service container and `TORTODRONE_STORAGE_*` environment. Release tags (`v<VERSION>`) run `.github/workflows/release.yml` with `testIntegration` and portable ZIP verification against the same service.
+- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one WebUI job (`node --test src/test/webui/*-test.mjs` + `node --check` on the WebUI modules) and four `testUnit` shards, each with a `postgres:17` service container and `TORTODRONE_STORAGE_*` environment. Release tags (`v<VERSION>`) run `.github/workflows/release.yml` with `testIntegration` and portable ZIP verification against the same service.
 - **Module and bytecode checks:** `buildServer` runs `checkModuleGraph` and `checkBytecodeDependencies` (`jdeps` over the packaged JAR), enforcing declared module edges (including no `server -> web` dependency).
 - **Incremental tasks:** `validateContent`, `prepareContent`, and `checkContentDuplication` track inputs/outputs and stay `UP-TO-DATE` on unchanged trees.
 - **Deployment redirection:** override `dist/` with `-PdeploymentOutput=<path>` or `TORTODRONE_DEPLOYMENT=<path>`. Test JVMs set `java.io.tmpdir` to `build/test-tmp`, and a shared build-service slot serializes regression runs.
@@ -151,16 +151,16 @@ Every run logs `WINDOW: windowed=... window=... pos=... framebuffer=...`; trust 
 
 ## WebUI verification
 
-Fast frontend and backend checks:
+Fast WebUI and backend checks:
 
 ```sh
 node --test src/test/webui/*-test.mjs
-node --check frontend/assets/portal/app.js
+node --check webui/assets/portal/app.js
 ./gradlew testUnit -PunitTests=WebIdentityStoreTest,WebUiTest,WebAdminServiceTest,ServerSettingsTest,MonitoringTest,CompanionInspectionTest,MetricHistoryTest
 ./gradlew integrationWebUi integrationConsole
 ```
 
-- `src/test/webui/*-test.mjs` imports `frontend/` modules directly (no build step) and verifies News serialization, chart inspection, stable table sorting, mail windows, search/filter logic, command-palette ranking, CSV/JSON export quoting/formula neutralization, preference coercion, backend-to-frontend route coverage (`routes-test.mjs`), and narrow-screen/touch-target CSS rules (`responsive-test.mjs`).
+- `src/test/webui/*-test.mjs` imports `webui/` modules directly (no build step) and verifies News serialization, chart inspection, stable table sorting, mail windows, search/filter logic, command-palette ranking, CSV/JSON export quoting/formula neutralization, preference coercion, backend-to-WebUI route coverage (`routes-test.mjs`), and narrow-screen/touch-target CSS rules (`responsive-test.mjs`).
 - **Client artwork tests:** `./gradlew testUnit -PunitTests=ClientArtworkSetupTest,ClientArtworkStartupTest,MonitoringTest,WebUiTest` (uses owned synthetic PNG fixtures; Windows path logic is unit-tested on the host, not executed on Windows). `scripts/compat/WebUiAssetsCompatibility.java` checks the stock client exporter API without loading installed resources.
 - **Equipment, companion, and News rules:** WebUI equipment writes require the account to be offline (`WebGearTest`, `NamedLoadoutsTest`, `InventoryExpiryTest`); live companion state comes from scene-owned state with strict ownership/session guards (`PetCombatTest`, `CompanionInspectionTest`); News uploads enforce PNG/JPEG, 1 MiB per file, 128 images, 32 MiB total.
 - **Disposable browser regressions:** copy `src/test/webui/{acceptance,refinements,shell,icons}.js` into a disposable deployment's `webui/admin/app/assets/` (never package them or run against live data) and invoke their `run({disposable: true, ...})` entrypoints from a signed-in browser session.

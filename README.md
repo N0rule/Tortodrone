@@ -245,7 +245,7 @@ Durable state lives in **PostgreSQL**; **`data/` beside the JAR** keeps local ru
 | `data/keys/` | Persistent server RSA key pair (preserve across updates; never share). |
 | `data/logs/` | Rotated server logs (`latest.log`, `postgres.log`). |
 | `data/backups/` | `pg_dump` snapshots written by the console `backup` command. |
-| `webui/assets/game/` | Regenerable client artwork (preserved across frontend rebuilds). |
+| `webui/assets/game/` | Regenerable client artwork (preserved across WebUI rebuilds). |
 
 To back up a **local** deployment, stop the server and copy `data/postgres/`, `config/`, `content/`, and `data/keys/`; the cluster must not be copied while running. For an **external** deployment, use console `backup` for a live custom-format `pg_dump` snapshot under `data/backups/` (install the PostgreSQL client tools or set `TORTODRONE_PG_DUMP`), and keep scheduled database backups.
 
@@ -336,7 +336,7 @@ Logs live in `data/logs/latest.log` (set `log-mode: debug` while stopped for det
 
 ```text
 modules/              server implementation (six dependency-checked subprojects)
-frontend/             player portal and admin WebUI, copied to webui/ beside the JAR
+webui/                player portal and admin WebUI sources, copied into the deployment's webui/
 content/              maintained YAML/JSON definitions and bundled maps
 config/               default server configuration template
 scripts/              import, inspection, and compatibility tools

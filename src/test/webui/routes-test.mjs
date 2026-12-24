@@ -37,13 +37,13 @@ export function routes(java) {
 
 const java = serverSources.map((path) => readFileSync(join(root, path), 'utf8')).join('\n');
 const vocabulary = routes(java);
-const frontend = walk(join(root, 'frontend/admin/app/assets'))
+const frontend = walk(join(root, 'webui/admin/app/assets'))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
 const playerVocabulary = routes(
     readFileSync(join(root, 'modules/server/src/main/java/org/tortodrone/web/PlayerApi.java'), 'utf8')
 );
-const portalFrontend = walk(join(root, 'frontend/assets/portal'))
+const portalFrontend = walk(join(root, 'webui/assets/portal'))
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
 
@@ -79,6 +79,6 @@ test('every player portal route is named by the portal frontend', () => {
 test('the confirmation argument matches the route for every write', () => {
     // The server repeats the browser confirmation server-side, so every write
     // helper must post the route it names.
-    const writes = readFileSync(join(root, 'frontend/admin/app/assets/api.js'), 'utf8');
+    const writes = readFileSync(join(root, 'webui/admin/app/assets/api.js'), 'utf8');
     assert.match(writes, /confirmation/, 'api.js must send a confirmation field');
 });

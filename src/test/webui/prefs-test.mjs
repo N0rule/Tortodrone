@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { read, schema, write } from '../../../frontend/assets/prefs.js';
+import { read, schema, write } from '../../../webui/assets/prefs.js';
 
 test('unknown stored values fall back to the documented default', () => {
     for (const [key, values] of Object.entries(schema)) {
@@ -54,7 +54,7 @@ test('a preference written by another tab is applied and announced here', async 
         }
     });
     try {
-        const url = new URL('../../../frontend/assets/prefs.js', import.meta.url);
+        const url = new URL('../../../webui/assets/prefs.js', import.meta.url);
         url.searchParams.set('storage', 'test');
         const isolated = await import(url.href);
         const seen = [];

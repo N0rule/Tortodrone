@@ -8,14 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../../../', import.meta.url).pathname;
-const components = readFileSync(`${root}frontend/assets/css/components.css`, 'utf8');
-const base = readFileSync(`${root}frontend/assets/css/base.css`, 'utf8');
-const layout = readFileSync(`${root}frontend/assets/css/layout.css`, 'utf8');
-const table = readFileSync(`${root}frontend/admin/app/assets/components/table.js`, 'utf8');
-const pages = readFileSync(`${root}frontend/assets/css/pages.css`, 'utf8');
-const portalCss = readFileSync(`${root}frontend/assets/css/portal.css`, 'utf8');
-const html = readFileSync(`${root}frontend/admin/app/index.html`, 'utf8');
-const portalHtml = readFileSync(`${root}frontend/index.html`, 'utf8');
+const components = readFileSync(`${root}webui/assets/css/components.css`, 'utf8');
+const base = readFileSync(`${root}webui/assets/css/base.css`, 'utf8');
+const layout = readFileSync(`${root}webui/assets/css/layout.css`, 'utf8');
+const table = readFileSync(`${root}webui/admin/app/assets/components/table.js`, 'utf8');
+const pages = readFileSync(`${root}webui/assets/css/pages.css`, 'utf8');
+const portalCss = readFileSync(`${root}webui/assets/css/portal.css`, 'utf8');
+const html = readFileSync(`${root}webui/admin/app/index.html`, 'utf8');
+const portalHtml = readFileSync(`${root}webui/index.html`, 'utf8');
 
 /**
  * The declarations inside the card-mode breakpoint. It is 900px, not 760px: at 844x390
@@ -57,7 +57,7 @@ test('touch targets stay large enough on a phone', () => {
     const mobile = mobileBlock(components);
     assert.match(mobile, /min-block-size:\s*36px/, 'card actions need a 36px touch target');
     // Control heights come from tokens; the small step is the floor.
-    const tokens = readFileSync(`${root}frontend/assets/css/tokens.css`, 'utf8');
+    const tokens = readFileSync(`${root}webui/assets/css/tokens.css`, 'utf8');
     assert.match(tokens, /--control:\s*(?:36|4[0-9])px/, 'the default control height is at least 36px');
     assert.match(tokens, /--control-sm:\s*3[2-9]px/, 'the small control step stays above 32px');
     assert.match(base, /min-block-size:\s*var\(--control\)/, 'buttons take their height from the control token');
@@ -123,7 +123,7 @@ test('every touch target the coarse-pointer block sizes covers the drawer too', 
     // and the one selector the coarse-pointer list did not name.
     const coarse = pages.slice(pages.indexOf('@media (pointer: coarse)'));
     assert.match(coarse, /#navigation a\s*\{[^}]*min-block-size:\s*var\(--control-lg\)/);
-    const tokens = readFileSync(`${root}frontend/assets/css/tokens.css`, 'utf8');
+    const tokens = readFileSync(`${root}webui/assets/css/tokens.css`, 'utf8');
     assert.match(tokens, /--control-lg:\s*4[4-9]px/, 'the coarse-pointer step must clear 44px');
 });
 

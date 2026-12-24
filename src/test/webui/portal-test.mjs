@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../../../', import.meta.url).pathname;
-const html = readFileSync(`${root}frontend/index.html`, 'utf8');
-const script = readFileSync(`${root}frontend/assets/portal/characters.js`, 'utf8');
-const app = readFileSync(`${root}frontend/assets/portal/app.js`, 'utf8');
-const css = readFileSync(`${root}frontend/assets/css/portal.css`, 'utf8');
+const html = readFileSync(`${root}webui/index.html`, 'utf8');
+const script = readFileSync(`${root}webui/assets/portal/characters.js`, 'utf8');
+const app = readFileSync(`${root}webui/assets/portal/app.js`, 'utf8');
+const css = readFileSync(`${root}webui/assets/css/portal.css`, 'utf8');
 
 test('the sign-in card carries no theme switch or client-login note', () => {
     const signIn = html.slice(html.indexOf('id="auth-view"'), html.indexOf('id="portal-shell"'));
@@ -85,9 +85,9 @@ test('the equipped Sprite card shows the client appetite bar, pet gear and one u
     );
     assert.match(script, /root\.append\(eqPanel, spriteLoadout\(detail\)\)/, 'the card sits below gear');
 
-    const admin = readFileSync(`${root}frontend/admin/app/assets/pages/knights.js`, 'utf8');
+    const admin = readFileSync(`${root}webui/admin/app/assets/pages/knights.js`, 'utf8');
     const component = readFileSync(
-        `${root}frontend/admin/app/assets/components/sprite-loadout.js`,
+        `${root}webui/admin/app/assets/components/sprite-loadout.js`,
         'utf8'
     );
     assert.match(admin, /spriteLoadout\(equipped \|\| null\)/, 'the console draws the same card');

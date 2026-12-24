@@ -69,7 +69,7 @@ When WebUI is enabled, startup prepares missing game artwork **before opening HT
 - Matches client artwork APIs by checked signatures rather than obfuscated names; missing or ambiguous matches stop extraction and keep existing artwork or built-in fallbacks.
 - Artwork extraction never modifies `content/` or adds playable items/maps.
 
-The sole persistent artwork directory is `webui/assets/game/` (preserved across frontend rebuilds; regenerable if deleted; no duplicate cache in `data/`). Old `data/client-artwork/` directories are unused and can be deleted while stopped. Extracted artwork is original game content and must not be committed or redistributed without rights. Map `.dat` files are not client artwork; see [Crash Site playtest](content.md#local-crash-site-playtest).
+The sole persistent artwork directory is `webui/assets/game/` (preserved across WebUI rebuilds; regenerable if deleted; no duplicate cache in `data/`). Old `data/client-artwork/` directories are unused and can be deleted while stopped. Extracted artwork is original game content and must not be committed or redistributed without rights. Map `.dat` files are not client artwork; see [Crash Site playtest](content.md#local-crash-site-playtest).
 
 ## Secure WebUI setup
 

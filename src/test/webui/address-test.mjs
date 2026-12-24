@@ -17,16 +17,16 @@ import { readFileSync } from 'node:fs';
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (path) => readFileSync(`${root}${path}`, 'utf8');
 
-const table = read('frontend/admin/app/assets/components/table.js');
-const app = read('frontend/admin/app/assets/app.js');
-const layout = read('frontend/assets/css/layout.css');
-const base = read('frontend/assets/css/base.css');
-const components = read('frontend/assets/css/components.css');
-const html = read('frontend/admin/app/index.html');
-const content = read('frontend/admin/app/assets/pages/content.js');
-const logs = read('frontend/admin/app/assets/pages/logs.js');
-const consolePage = read('frontend/admin/app/assets/pages/console.js');
-const stream = read('frontend/admin/app/assets/components/log-stream.js');
+const table = read('webui/admin/app/assets/components/table.js');
+const app = read('webui/admin/app/assets/app.js');
+const layout = read('webui/assets/css/layout.css');
+const base = read('webui/assets/css/base.css');
+const components = read('webui/assets/css/components.css');
+const html = read('webui/admin/app/index.html');
+const content = read('webui/admin/app/assets/pages/content.js');
+const logs = read('webui/admin/app/assets/pages/logs.js');
+const consolePage = read('webui/admin/app/assets/pages/console.js');
+const stream = read('webui/admin/app/assets/components/log-stream.js');
 
 test('a search in the address survives a cold load', () => {
     // The option is read before `this.address` is assigned: reading the field there
@@ -140,7 +140,7 @@ test('an empty console prints a banner, and the banner names the keys', () => {
  * log. A shell prints the prompt and the output, and nothing beside it.
  */
 test('a console row is printed, not tabulated', () => {
-    const pages = read('frontend/assets/css/pages.css');
+    const pages = read('webui/assets/css/pages.css');
     assert.match(stream, /line\.classList\.add\('printed'\)/, 'an answer is a printed row');
     assert.match(
         pages,
@@ -183,7 +183,7 @@ test('the console keeps its state in the bar, not in a strip', () => {
     assert.match(consolePage, /stream\.barMeta\.append\(feedback/, 'the state is in the bar');
     assert.match(consolePage, /keys: \[\]/, 'the console binds no permanent key legend');
     assert.match(stream, /footer\.hidden =/, 'an empty strip is not drawn');
-    assert.match(read('frontend/assets/css/pages.css'), /\.terminal-status\[hidden\] \{\s*display: none;/, 'a hidden strip is hidden');
+    assert.match(read('webui/assets/css/pages.css'), /\.terminal-status\[hidden\] \{\s*display: none;/, 'a hidden strip is hidden');
 });
 
 /**
@@ -208,7 +208,7 @@ test('the console keeps its prompt at the end of the buffer', () => {
     assert.match(stream, /findBar && event\.key === 'Escape'/, 'Escape closes the find bar from its own field');
 });
 test('the console prints from the top of the screen', () => {
-    const pages = read('frontend/assets/css/pages.css');
+    const pages = read('webui/assets/css/pages.css');
     assert.match(
         pages,
         /\.console-workspace \.terminal-body::before \{[^}]*display: none;/,
@@ -221,12 +221,12 @@ test('an in-app link moves the box, not only a reloaded document', () => {
     // `navigate` by re-rendering rows leaves the search box where the last visit put
     // it: the address says one thing, the list another.
     for (const [file, call] of [
-        ['frontend/admin/app/assets/pages/accounts.js', "table.setQuery(params.get('search')"],
-        ['frontend/admin/app/assets/pages/knights.js', "roster.setQuery(next.get('search')"],
-        ['frontend/admin/app/assets/pages/mailing.js', "table.setQuery(params.get('search')"],
-        ['frontend/admin/app/assets/pages/content.js', "stationTable.setQuery(params.get('merchant')"],
-        ['frontend/admin/app/assets/pages/depot.js', 'offers.setQuery('],
-        ['frontend/admin/app/assets/pages/players.js', 'players.setQuery(']
+        ['webui/admin/app/assets/pages/accounts.js', "table.setQuery(params.get('search')"],
+        ['webui/admin/app/assets/pages/knights.js', "roster.setQuery(next.get('search')"],
+        ['webui/admin/app/assets/pages/mailing.js', "table.setQuery(params.get('search')"],
+        ['webui/admin/app/assets/pages/content.js', "stationTable.setQuery(params.get('merchant')"],
+        ['webui/admin/app/assets/pages/depot.js', 'offers.setQuery('],
+        ['webui/admin/app/assets/pages/players.js', 'players.setQuery(']
     ]) {
         assert.ok(read(file).includes(call), `${file} drives its own address parameter`);
     }

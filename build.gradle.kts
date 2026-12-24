@@ -287,10 +287,10 @@ val generateCollision = tasks.register<JavaExec>("generateCollision") {
 // Rebuild modern packs only from local hash-verified captured binaries. Publication is
 // explicit; neither a normal build nor a failed export may restore historical scenes.
 val buildWebui = tasks.register<Sync>("buildWebui") {
-    // Locally extracted artwork is not a build input and must survive frontend updates.
+    // Locally extracted artwork is not a build input and must survive WebUI source updates.
     preserve { include("assets/game/**", "client-artwork.skipped") }
     val installedManifest = publicOutput.file("webui/assets/game/manifest.json").asFile
-    from("frontend") {
+    from("webui") {
         eachFile {
             if (path.startsWith("assets/game/") && installedManifest.isFile) exclude()
         }
@@ -309,7 +309,7 @@ val buildWebui = tasks.register<Sync>("buildWebui") {
 val installLaunchers = tasks.register("installLaunchers") {
     group = "build"
     description = "Install the tortodrone.sh/tortodrone.cmd launchers beside the JAR."
-    val source = layout.projectDirectory.dir("packaging")
+    val source = layout.projectDirectory.dir("launchers")
     val destination = publicOutput
     inputs.dir(source)
     outputs.file(destination.file("tortodrone.sh"))
@@ -574,11 +574,11 @@ val portableZip = tasks.register<Zip>("portableZip") {
     archiveFileName.set("Tortodrone-v${project.version}.zip")
     destinationDirectory.set(layout.buildDirectory.dir("distributions"))
     from(serverJar.flatMap { it.archiveFile })
-    from("frontend") { into("webui") }
+    from("webui") { into("webui") }
     from("config") { into("config") }
     from("content") { into("content") }
     from("plugins") { into("plugins") }
-    from("packaging") { filePermissions { unix("rwxr-xr-x") } }
+    from("launchers") { filePermissions { unix("rwxr-xr-x") } }
     from("VERSION")
     from("README.md") {
         filter { line: String -> line.replace("](LICENSE)", "](docs/LICENSE)").replace("href=\"LICENSE\"", "href=\"docs/LICENSE\"")
@@ -616,7 +616,7 @@ val integrationPackaging = standalone("integrationPackaging", "org.tortodrone.in
 testIntegration.configure { dependsOn(integrationPackaging) }
 
 // One Java style for modules, tests and repository tools; palantir-java-format is javac-based, so
-// it cannot change program meaning. Frontend assets keep their hand-written style.
+// it cannot change program meaning. WebUI assets keep their hand-written style.
 spotless {
     java {
         target("modules/*/src/main/java/**/*.java", "src/test/java/**/*.java", "scripts/**/*.java")

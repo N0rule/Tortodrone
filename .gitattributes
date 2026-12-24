@@ -1,7 +1,7 @@
 /gradlew text eol=lf
 /gradlew.bat text eol=crlf
-/packaging/*.sh text eol=lf
-/packaging/*.cmd text eol=crlf
+/launchers/*.sh text eol=lf
+/launchers/*.cmd text eol=crlf
 
 # Manifests hash the exact on-disk bytes. Keep all default text resources at LF
 # regardless of core.autocrlf (including Windows checkouts).

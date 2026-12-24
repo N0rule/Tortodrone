@@ -106,7 +106,7 @@ public final class PackagingIntegrationTest {
             check(((Map<?, ?>) manifest.get("items")).isEmpty(), "Portable release has source-owned fallback artwork");
             check(
                     Files.mismatch(
-                                    Path.of("frontend/assets/game/manifest.json"),
+                                    Path.of("webui/assets/game/manifest.json"),
                                     root.resolve("webui/assets/game/manifest.json"))
                             == -1,
                     "Fallback manifest matches source");

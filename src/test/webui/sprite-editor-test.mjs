@@ -10,12 +10,12 @@ import { readFileSync } from 'node:fs';
 
 const root = new URL('../../../', import.meta.url).pathname;
 const editor = readFileSync(
-    `${root}frontend/admin/app/assets/components/sprite-editor.js`,
+    `${root}webui/admin/app/assets/components/sprite-editor.js`,
     'utf8'
 );
-const card = readFileSync(`${root}frontend/admin/app/assets/components/sprite-card.js`, 'utf8');
-const page = readFileSync(`${root}frontend/admin/app/assets/pages/knights.js`, 'utf8');
-const css = readFileSync(`${root}frontend/assets/css/pages.css`, 'utf8');
+const card = readFileSync(`${root}webui/admin/app/assets/components/sprite-card.js`, 'utf8');
+const page = readFileSync(`${root}webui/admin/app/assets/pages/knights.js`, 'utf8');
+const css = readFileSync(`${root}webui/assets/css/pages.css`, 'utf8');
 
 test('the Battle Sprite editor stages every field the client reads', () => {
     assert.match(editor, /for \(let rank = 0; rank < 3; rank\+\+\)/, 'each skill has three ranks');
