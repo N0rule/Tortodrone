@@ -573,7 +573,8 @@ public final class SceneWeapons {
         var locations = new HashSet<Long>();
         for (int n = 0; n < count && shots.size() < MAX_ACTORS; n++) {
             float rotation = (action.relative() || aimsFromSource(action) ? source.rotation : 0) + action.rotation();
-            if (action.rotationVariance() != 0) rotation += (float) (Math.random() - .5) * action.rotationVariance();
+            float variance = variance(action, source);
+            if (variance != 0) rotation += (float) (Math.random() - .5) * variance;
             float c = (float) Math.cos(source.rotation), s = (float) Math.sin(source.rotation);
             float x = source.x + action.x() * c - action.y() * s, y = source.y + action.x() * s + action.y() * c;
             if (action.count() > 0) {
@@ -690,6 +691,22 @@ public final class SceneWeapons {
                 && !action.relative()
                 && action.rotation() == 0
                 && action.rotationVariance() == 0;
+    }
+
+    /** Retail quill volleys fan out. The 2026-12-22 capture's Maskeraith bursts span 0.207-0.368
+     *  rad of per-quill heading around the aim (a Virulent volley's eleven quills at 100 ms slots
+     *  run -2.486..-2.118, the Caustic five run 1.283..1.490), yet every quill spawner graph authors
+     *  rotation 0 with no variance. The spread therefore belongs to the quill spawner's own emit,
+     *  drawn afresh for each quill exactly like an authored {@code rotationVariance} total span. */
+    private static final float QUILL_SPREAD = .4f;
+
+    /** The angular variance to apply to this emit: authored first, then the quill spawner's fan. */
+    private float variance(FireCatalog.Action action, Pose source) {
+        if (action.rotationVariance() != 0) return action.rotationVariance();
+        if (!"Source".equals(action.targetType())) return 0;
+        var spawner = shots.get(source.actorId);
+        if (spawner == null || !spawner.spec.config().name().endsWith("/Quill Spawner")) return 0;
+        return QUILL_SPREAD;
     }
 
     private static boolean nonTargetAction(String type) {

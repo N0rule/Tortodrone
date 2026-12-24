@@ -271,7 +271,8 @@ public final class SceneStatus {
     }
 
     public void breakCloak() {
-        active.remove("Cloak");
+        var cloak = active.remove("Cloak");
+        if (cloak != null) queueAction(cloak, "finished-action");
     }
 
     public void apply(Object damage, int stamp) {

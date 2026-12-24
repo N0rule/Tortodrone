@@ -88,6 +88,13 @@ public final class PetMaskeraithCombatTest {
             check(shots.get(i).created() == stamp + 100 * (i + 1), key + " quill " + i + " left at its 100 ms slot");
         for (int i = 1; i < shots.size(); i++)
             check(shots.get(i).created() - shots.get(i - 1).created() == 100, key + " keeps a 100 ms cadence");
+        // Retail quills fan around the aim (captured spans 0.207-0.368 rad) instead of one heading.
+        var headings = new HashSet<Float>();
+        for (var shot : shots) {
+            check(Math.abs(shot.rotation()) <= .2f + 1e-4f, key + " quill stays inside the captured half-span");
+            headings.add(shot.rotation());
+        }
+        check(headings.size() > 1, key + " fans its quills across headings, got " + headings);
     }
 
     private static void hexingHaze(FireCatalog fires, SceneContent prepared, int scene, String key, String scaleSuffix)
@@ -146,6 +153,15 @@ public final class PetMaskeraithCombatTest {
         check(!has(content, world.actor(target), "Expires"), key + " status clears at expiry");
     }
 
+    private static List<FireCatalog.Action> flatten(List<FireCatalog.Action> actions) {
+        var flat = new ArrayList<FireCatalog.Action>();
+        for (var action : actions) {
+            flat.add(action);
+            flat.addAll(flatten(action.children()));
+        }
+        return flat;
+    }
+
     private static void cloak(FireCatalog fires, SceneContent content) throws Exception {
         var attack = fires.find("Sprite/Maskeraith/Shadow Cloak|0|0|NORMAL", KnightCombat.NORMAL);
         check(attack != null && attack.fireRefs().size() == 2, "Shadow Cloak applies a cloak and a buff");
@@ -170,6 +186,43 @@ public final class PetMaskeraithCombatTest {
                         .anyMatch(action -> action.kind() == FireCatalog.Kind.CLEAR_STATUS
                                 && ((Number) action.config().arguments().get("mask")).intValue() == 16384),
                 "its expiry clears mask 16384 instead of dropping an unsupported action");
+        // Deadly Shadow Cloak (ultimate A) adds 30% damage and 20% attack speed for its duration,
+        // then 40%/20% for three seconds when the cloak ends -- the wiki's "bonus lasts for a short
+        // duration after shadow cloak expires". Breaking the cloak early still starts that bonus.
+        var deadly = fires.find("Sprite/Maskeraith/Shadow Cloak, Ultimate A|0|0|NORMAL", KnightCombat.NORMAL);
+        check(deadly != null && deadly.fireRefs().size() == 4, "Deadly Shadow Cloak applies its cloak and buffs");
+        var dead = new SceneHealth(content);
+        for (var ref : deadly.fireRefs()) {
+            var arguments = ref.action().config().arguments();
+            dead.condition((StarterCatalog.Model) arguments.get("reference"), arguments.get("data"), stamp);
+        }
+        check(dead.cloaked(), "Deadly Shadow Cloak cloaks");
+        check(
+                Math.abs(dead.status().modifiers().attackDamage() - 1.3f) < 1e-4f,
+                "Deadly buffs gun damage by 30%: " + dead.status().modifiers().attackDamage());
+        check(
+                Math.abs(dead.status().modifiers().attackSpeed() - 1.2f) < 1e-4f,
+                "Deadly buffs attack speed by 20%: " + dead.status().modifiers().attackSpeed());
+        dead.breakCloak();
+        check(!dead.cloaked(), "an attack breaks the cloak");
+        check(
+                Math.abs(dead.status().modifiers().attackDamage() - 1.3f) < 1e-4f,
+                "breaking the cloak keeps the cast buff");
+        var afterBreak = flatten(dead.takeActions());
+        check(
+                afterBreak.stream().anyMatch(action -> action.kind() == FireCatalog.Kind.APPLY_STATUS),
+                "breaking the cloak runs its native finish action");
+        for (var action : afterBreak) {
+            if (action.kind() != FireCatalog.Kind.APPLY_STATUS) continue;
+            var arguments = action.config().arguments();
+            // The finish buff shares its Source with the cast buff, whose native cooloff holds it
+            // to one application per second; breaking after that second lands the 40% bonus.
+            dead.condition((StarterCatalog.Model) arguments.get("reference"), arguments.get("data"), stamp + 1000);
+        }
+        check(
+                Math.abs(dead.status().modifiers().attackDamage() - 1.4f) < 1e-4f,
+                "the broken cloak's finish action raises gun damage to 40%: "
+                        + dead.status().modifiers().attackDamage());
     }
 
     /** Native quills stick to their bearer: the hit that lands them applies Poison (Scaled), every
