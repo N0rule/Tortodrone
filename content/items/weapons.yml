@@ -496,9 +496,9 @@ items:
               nextAttackAfterMs: 433
               actionEndsAfterMs: 766
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 1.75
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
           third_swing:
             step: 3
             timing:
@@ -506,9 +506,9 @@ items:
               nextAttackAfterMs: 877
               actionEndsAfterMs: 877
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 2.5
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2.0
       charge:
         fullChargeAfterMs: 2500
         fullChargeAction:
@@ -15353,9 +15353,9 @@ items:
               nextAttackAfterMs: 433
               actionEndsAfterMs: 766
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 1.75
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
           third_swing:
             step: 3
             timing:
@@ -15363,9 +15363,9 @@ items:
               nextAttackAfterMs: 877
               actionEndsAfterMs: 877
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 2.5
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2.0
       charge:
         fullChargeAfterMs: 2500
         fullChargeAction:
@@ -17661,9 +17661,9 @@ items:
               nextAttackAfterMs: 433
               actionEndsAfterMs: 1100
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 1.75
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
           third_swing:
             step: 3
             timing:
@@ -17671,9 +17671,9 @@ items:
               nextAttackAfterMs: 1100
               actionEndsAfterMs: 1101
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 2.5
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2.0
       charge:
         fullChargeAfterMs: 2500
         fullChargeAction:
@@ -19579,9 +19579,9 @@ items:
               nextAttackAfterMs: 433
               actionEndsAfterMs: 1100
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 1.75
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 1.25
           third_swing:
             step: 3
             timing:
@@ -19589,9 +19589,9 @@ items:
               nextAttackAfterMs: 1100
               actionEndsAfterMs: 1101
             movement:
-              startsAfterMs: 50
-              durationMs: 200
-              forwardImpulse: 2.5
+              startsAfterMs: 100
+              durationMs: 150
+              forwardImpulse: 2.0
       charge:
         fullChargeAfterMs: 2500
         fullChargeAction:
