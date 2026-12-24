@@ -129,9 +129,13 @@ final class ScenePublisher {
     void publish(SessionPublications.Publication publication) throws IOException {
         synchronized (session) {
             var scene = session.currentScene();
+            var datagrams = session.datagram();
+            // A scene delta can bypass the TCP byte budget only once its first delta has gone
+            // reliably and the client has negotiated its datagram stream.
+            boolean datagramDelta = datagrams != null && datagrams.enabled() && session.datagramDeltaReady();
             // Optional scene work is skipped before encoding when this reader is behind its byte
             // budget; the next publication re-encodes from the last snapshot actually sent.
-            if (session.responder().optionalOverBudget()) return;
+            if (!datagramDelta && session.responder().optionalOverBudget()) return;
             var current = publication.snapshot();
             int stamp = current.timestamp();
             if (session.isClosed()
@@ -181,7 +185,24 @@ final class ScenePublisher {
             // The first frame for a connection registers the symbols; later ones reuse the shared body.
             // This is an optional update: when the session is already over budget it is skipped before
             // encoding, so no unseen symbol mapping can be introduced.
-            if (!session.responder().sendOptional(() -> {
+            if (datagramDelta
+                    && datagrams.send(codec -> codec.sceneDeltaBody(
+                            session.connectionOid(),
+                            scene.oid(),
+                            session.acknowledgeValue(),
+                            session.pingValue(),
+                            session.referenceValue(),
+                            stamp,
+                            elapsed,
+                            delta.added(),
+                            delta.updated(),
+                            delta.removed(),
+                            delta.baseline(),
+                            interior,
+                            encoded.effects(),
+                            encoded.combat()))) {
+                // Unreliable delivery: a lost delta is corrected by the next tick's actor state.
+            } else if (!session.responder().sendOptional(() -> {
                 var shared = session.responder()
                         .codec()
                         .materialize(
@@ -211,6 +232,8 @@ final class ScenePublisher {
                                         encoded.effects(),
                                         encoded.combat());
             })) return;
+            // The next delta of this subscription may use the datagram stream.
+            session.datagramDeltaSent();
             var currentOwn = current.player(session.connectionOid());
             var health = currentOwn == null ? null : current.health(currentOwn.id());
             var previousOwn = session.lastSnapshotValue() == null

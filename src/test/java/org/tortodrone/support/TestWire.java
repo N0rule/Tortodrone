@@ -76,6 +76,12 @@ public final class TestWire {
     }
 
     public int bootstrap(DataInputStream in, int port, String expectedHost) throws IOException {
+        return bootstrap(in, port, expectedHost, new int[0]);
+    }
+
+    /** Also asserts the exact datagram endpoints advertised in the bootstrap. */
+    public int bootstrap(DataInputStream in, int port, String expectedHost, int[] expectedDatagramPorts)
+            throws IOException {
         check(type(in).equals(NET + "BootstrapNotification") && in.readShort() == -1, "bootstrap notification");
         check(type(in).equals("com.threerings.projectx.data.ProjectXBootstrapData"), "current bootstrap type");
         check(in.readInt() > 0, "connection identity");
@@ -108,7 +114,8 @@ public final class TestWire {
                 "bootstrap uses a concrete server address");
         if (expectedHost != null) check(host.equals(expectedHost), "bootstrap host matches connected server interface");
         check(in.readBoolean() && in.readInt() == 1 && in.readInt() == port, "advertised TCP port");
-        check(in.readBoolean() && in.readInt() == 0, "no UDP endpoints");
+        check(in.readBoolean() && in.readInt() == expectedDatagramPorts.length, "advertised datagram endpoint count");
+        for (int datagramPort : expectedDatagramPorts) check(in.readInt() == datagramPort, "advertised datagram port");
         check(in.readInt() == 1, "server object identity");
         check(in.readInt() == 4, "Energy Exchange object identity");
         check(in.readInt() == 0 && in.readInt() == 0, "unavailable PvP objects");

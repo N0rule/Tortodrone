@@ -39,6 +39,14 @@ public final class BootstrapTest {
         check(
                 wire.bootstrap(input(outgoing.bootstrap(101, 201, "192.0.2.10", 47624)), 47624) == 201,
                 "bootstrap identity");
+        check(
+                wire.bootstrap(
+                                input(outgoing.bootstrap(102, 202, "192.0.2.10", 47624, new int[] {47625})),
+                                47624,
+                                null,
+                                new int[] {47625})
+                        == 202,
+                "bootstrap advertises its datagram endpoint");
         long received = System.currentTimeMillis() - 10;
         DataInputStream pong = input(outgoing.pong((short) 9, received));
         check(wire.type(pong).equals(PREFIX + "PongResponse"), "first pong mapping");
@@ -160,6 +168,9 @@ public final class BootstrapTest {
                         "staff tokens stay independent of the notification HUD");
             }
         expectFailure(() -> new SessionCodec().bootstrap(0, 1, "127.0.0.1", 47624));
+        expectFailure(() -> new SessionCodec().bootstrap(1, 1, "127.0.0.1", 47624, new int[] {0}));
+        expectFailure(
+                () -> new SessionCodec().bootstrap(1, 1, "127.0.0.1", 47624, new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9}));
         System.out.println(
                 "PASS: bootstrap services, complete player/server/configuration schemas, persistent mappings, ping/pong, malformed messages");
     }

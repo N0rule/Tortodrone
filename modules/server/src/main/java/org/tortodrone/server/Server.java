@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.concurrent.Semaphore;
 import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.config.ServerSettings;
+import org.tortodrone.server.network.DatagramEndpoint;
 import org.tortodrone.server.network.SecureHandshake;
 import org.tortodrone.server.network.SessionLog;
 import org.tortodrone.server.security.HandshakeKeys;
@@ -284,20 +285,32 @@ public final class Server {
                 listener.bind(new InetSocketAddress(address, settings.port()));
                 log.debug("Public key: " + keys.resolve("public.txt"));
                 log.debug("Account database: " + accounts.database().describe());
+                DatagramEndpoint bound;
+                try {
+                    bound = DatagramEndpoint.bind(address, listener.getLocalPort(), message -> log.warn(message));
+                } catch (IOException unavailable) {
+                    bound = null;
+                    log.warn("UDP datagram transport unavailable; scene updates stay on TCP: "
+                            + unavailable.getMessage());
+                }
+                final DatagramEndpoint datagrams = bound;
                 control.resources(scenes, catalog.entries().size());
-                accept(
-                        listener,
-                        key,
-                        log,
-                        accounts,
-                        settings.maxClients(),
-                        settings.welcomeMessage(),
-                        settings.loginFocusIcon(),
-                        control,
-                        console,
-                        startup,
-                        webReady,
-                        setupNotice);
+                try (datagrams) {
+                    accept(
+                            listener,
+                            key,
+                            log,
+                            accounts,
+                            settings.maxClients(),
+                            settings.welcomeMessage(),
+                            settings.loginFocusIcon(),
+                            control,
+                            console,
+                            startup,
+                            webReady,
+                            setupNotice,
+                            datagrams);
+                }
             }
         }
     }
@@ -314,7 +327,8 @@ public final class Server {
             ServerConsole console,
             long startup,
             Runnable webReady,
-            Runnable setupNotice)
+            Runnable setupNotice,
+            DatagramEndpoint datagrams)
             throws IOException {
         ClientConnections clients = new ClientConnections();
         Semaphore slots = new Semaphore(maxClients);
@@ -348,7 +362,7 @@ public final class Server {
             log.debug("Limits: " + maxClients
                     + " clients; 64 KiB upstream / 1 MiB downstream frame; 15 s handshake / 60 s session idle timeout");
             log.info("Done! Listening on " + listener.getInetAddress().getHostAddress() + ":" + listener.getLocalPort()
-                    + " (TCP)");
+                    + (datagrams == null ? " (TCP)" : " (TCP/UDP)"));
             webReady.run();
             log.info("Server ready ("
                     + String.format(java.util.Locale.ROOT, "%.3fs", (System.nanoTime() - startup) / 1e9) + ")");
@@ -380,7 +394,8 @@ public final class Server {
                                 accounts,
                                 control.sessions(),
                                 welcomeMessage,
-                                loginFocusIcon);
+                                loginFocusIcon,
+                                datagrams);
                     } finally {
                         control.disconnected(id);
                         slots.release();
@@ -420,7 +435,8 @@ public final class Server {
             AccountStore accounts,
             SessionRegistry sessions,
             String welcomeMessage,
-            String loginFocusIcon) {
+            String loginFocusIcon,
+            DatagramEndpoint datagrams) {
         long connected = System.nanoTime();
         String reason = "remote closed";
         sessions.connected(id, client.getRemoteSocketAddress());
@@ -462,7 +478,8 @@ public final class Server {
                     port,
                     accounts,
                     welcomeMessage,
-                    loginFocusIcon);
+                    loginFocusIcon,
+                    datagrams);
         } catch (SocketTimeoutException e) {
             reason = "idle timeout";
             log.debug("Client idle timeout | session=" + id);

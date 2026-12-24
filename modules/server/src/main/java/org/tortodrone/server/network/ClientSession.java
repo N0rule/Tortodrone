@@ -96,6 +96,37 @@ final class ClientSession {
             String welcomeMessage,
             String loginFocusIcon)
             throws Exception {
+        run(
+                socket,
+                incoming,
+                connectionId,
+                host,
+                port,
+                log,
+                characters,
+                authRevision,
+                session,
+                welcomeMessage,
+                loginFocusIcon,
+                null,
+                null);
+    }
+
+    static void run(
+            Socket socket,
+            HandshakeCodec incoming,
+            int connectionId,
+            String host,
+            int port,
+            SessionLog log,
+            CharacterStore characters,
+            long authRevision,
+            AccountStore.Session session,
+            String welcomeMessage,
+            String loginFocusIcon,
+            DatagramEndpoint datagrams,
+            byte[] datagramSecret)
+            throws Exception {
         if (!session.current()) throw new IOException("Session replaced during login");
         try (SessionOutput output = new SessionOutput(socket)) {
             run(
@@ -110,7 +141,9 @@ final class ClientSession {
                     authRevision,
                     session,
                     welcomeMessage,
-                    loginFocusIcon);
+                    loginFocusIcon,
+                    datagrams,
+                    datagramSecret);
         }
     }
 
@@ -126,12 +159,28 @@ final class ClientSession {
             long authRevision,
             AccountStore.Session session,
             String welcomeMessage,
-            String loginFocusIcon)
+            String loginFocusIcon,
+            DatagramEndpoint datagrams,
+            byte[] datagramSecret)
             throws Exception {
         SessionCodec outgoing = new SessionCodec(characters.catalog());
         int clientOid = Math.addExact(1000, Math.multiplyExact(2, connectionId));
-        output.send(() -> outgoing.bootstrap(connectionId, clientOid, host, port));
-        log.debug("BootstrapNotification sent; clientOid=" + clientOid + "; services=" + SessionCodec.SERVICES.size());
+        DatagramPeer peer = datagrams == null || datagramSecret == null
+                ? null
+                : new DatagramPeer(datagrams, connectionId, datagramSecret, characters, log);
+        int[] datagramPorts = peer == null ? new int[0] : new int[] {datagrams.port()};
+        if (peer != null) datagrams.register(peer);
+        try {
+            output.send(() -> outgoing.bootstrap(connectionId, clientOid, host, port, datagramPorts));
+        } catch (Exception | Error failure) {
+            if (peer != null) {
+                datagrams.unregister(peer);
+                peer.close();
+            }
+            throw failure;
+        }
+        log.debug("BootstrapNotification sent; clientOid=" + clientOid + "; services=" + SessionCodec.SERVICES.size()
+                + (peer == null ? "; datagrams=unavailable" : "; datagramPort=" + datagramPorts[0]));
         socket.setSoTimeout(60000); // Current client heartbeat period exceeds the handshake timeout.
         Map<String, Short> receivers = new HashMap<>();
         boolean firstPing = true;
@@ -148,6 +197,10 @@ final class ClientSession {
                 session::gameMaster,
                 welcomeMessage,
                 loginFocusIcon);
+        if (peer != null) {
+            world.datagram(peer);
+            peer.attach(world::input);
+        }
         SessionInvocationRouter router = new SessionInvocationRouter(world, world.responder(), log);
         session.onInvalidated(world::close);
         try {
@@ -256,6 +309,10 @@ final class ClientSession {
                             log.debug("Client logged off");
                             return;
                         }
+                        case "TransmitDatagramsRequest" -> {
+                            if (peer != null) peer.enable();
+                            else log.debug("Client requested datagrams, but no UDP endpoint is advertised");
+                        }
                         case "ForwardEventRequest" ->
                             handleEvent(
                                     output,
@@ -276,6 +333,10 @@ final class ClientSession {
         } finally {
             world.close();
             if (subscription != null) subscription.close();
+            if (peer != null) {
+                datagrams.unregister(peer);
+                peer.close();
+            }
         }
     }
 

@@ -37,10 +37,10 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 | **Database** | None to install. The server runs its own PostgreSQL 17 under `data/postgres/`; point `storage-mode` at an existing server only if you prefer one. |
 | **Spiral Knights** | Your own official installation (client and launcher are not included). |
 | **Launcher** | [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom) (recommended) or any launcher that overrides server address, port, and public key. |
-| **Network** | TCP `47624` (game) and HTTP `8080` (player portal, WebUI, public News). |
+| **Network** | TCP and UDP `47624` (game) and HTTP `8080` (player portal, WebUI, public News). |
 | **Source builds** | Git and JDK 25 only (no system Gradle, Node.js, Python, or PostgreSQL required). |
 
-Defaults: game TCP `47624`, HTTP `8080`, settings in `config/server.yml`, an automatically provisioned PostgreSQL in `data/postgres/` with schema `tortodrone`, and local keys/logs in `data/` beside the JAR.
+Defaults: game TCP/UDP `47624`, HTTP `8080`, settings in `config/server.yml`, an automatically provisioned PostgreSQL in `data/postgres/` with schema `tortodrone`, and local keys/logs in `data/` beside the JAR.
 
 ## Quick start
 
@@ -161,7 +161,7 @@ Administration lives at `/admin/<secret>/` (any wrong path returns a plain 404).
 ## Playing with others
 
 1. Keep `server-ip: 0.0.0.0` in `config/server.yml`.
-2. Allow TCP `47624` through your firewall (and forward it on your router for internet play). Allow TCP `8080` only if the portal, WebUI, or News must be reachable remotely.
+2. Allow TCP and UDP `47624` through your firewall (and forward both on your router for internet play). The client sends movement and receives scene updates over UDP on the same port number; if UDP is blocked, the game stays playable over TCP. Allow TCP `8080` only if the portal, WebUI, or News must be reachable remotely.
 3. Create accounts via `account create <name>`, the player portal, or the WebUI.
 4. Share your reachable server address and `data/keys/public.txt` (never `data/keys/`), and have players follow [Option A](#option-a-knightlaunchercustom-recommended).
 5. Restart the server after configuration edits.
@@ -212,7 +212,7 @@ log-retention: 5
 | `storage-schema` | `tortodrone` | Schema owned by this deployment (`[a-z][a-z0-9_]{0,62}`); `TORTODRONE_STORAGE_SCHEMA` overrides. |
 | `storage-connections` | `8` | Maximum pooled JDBC connections (`2–64`). |
 | `server-ip` | `0.0.0.0` | Listener bind address (`0.0.0.0` accepts local and LAN connections). |
-| `server-port` | `47624` | Game TCP port. |
+| `server-port` | `47624` | Game TCP port; the server also listens on the same number over UDP for movement and scene updates. |
 | `max-clients` | `16` | Maximum simultaneous game clients (`1–1024`). |
 | `party-max-players` | `4` | Maximum knights per party (`1–64`; server admission policy). |
 | `scene-tick-millis` | `50` | Scene lane publication cadence (`10–1000`). |

@@ -102,6 +102,23 @@ public final class SecureHandshake {
             String welcomeMessage,
             String loginFocusIcon)
             throws Exception {
+        run(socket, key, log, authenticate, connectionId, host, port, accounts, welcomeMessage, loginFocusIcon, null);
+    }
+
+    /** @param datagrams the shared UDP listener, or null when datagram transport is unavailable */
+    public static void run(
+            Socket socket,
+            PrivateKey key,
+            SessionLog log,
+            boolean authenticate,
+            int connectionId,
+            String host,
+            int port,
+            AccountStore accounts,
+            String welcomeMessage,
+            String loginFocusIcon,
+            DatagramEndpoint datagrams)
+            throws Exception {
         long started = System.nanoTime();
         HandshakeCodec codec = new HandshakeCodec();
         byte[] body = HandshakeCodec.readFrame(socket.getInputStream());
@@ -113,6 +130,7 @@ public final class SecureHandshake {
         rsa.init(Cipher.DECRYPT_MODE, key);
         byte[] plain = rsa.doFinal(request.encryptedSecret());
         byte[] secret = new byte[16];
+        byte[] datagramSecret = null;
         try {
             if (plain.length != 20 || !MessageDigest.isEqual(Arrays.copyOfRange(plain, 16, 20), request.salt())) {
                 throw new IOException("Invalid secret/salt");
@@ -164,6 +182,7 @@ public final class SecureHandshake {
                             : result.failure() == AccountStore.LoginFailure.NO_SUCH_USER
                                     ? "m.no_such_user"
                                     : "m.invalid_password";
+                    if (account != null && datagrams != null) datagramSecret = utf8(decoded.passwordHash());
                 }
             } catch (HandshakeCodec.TicketLogin ticket) {
                 // Steam account/ticket authentication stays unsupported, but the attempt is a valid
@@ -225,11 +244,23 @@ public final class SecureHandshake {
                         account.authRevision(),
                         session,
                         welcomeMessage,
-                        loginFocusIcon);
+                        loginFocusIcon,
+                        datagrams,
+                        datagramSecret);
             }
         } finally {
             Arrays.fill(plain, (byte) 0);
             Arrays.fill(secret, (byte) 0);
+            if (datagramSecret != null) Arrays.fill(datagramSecret, (byte) 0);
         }
+    }
+
+    /** The stock datagram digest key is the UTF-8 credential password hash, not the raw password. */
+    private static byte[] utf8(char[] value) {
+        var encoded = java.nio.charset.StandardCharsets.UTF_8.encode(java.nio.CharBuffer.wrap(value));
+        byte[] bytes = new byte[encoded.remaining()];
+        encoded.get(bytes);
+        if (encoded.hasArray()) Arrays.fill(encoded.array(), (byte) 0);
+        return bytes;
     }
 }

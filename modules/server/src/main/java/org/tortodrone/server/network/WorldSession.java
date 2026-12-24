@@ -100,6 +100,8 @@ final class WorldSession implements AutoCloseable {
     private final KnightCommandHandler knightCommands;
     private final ScenePublisher publisher;
     private final WorldStateHandler worldState;
+    private volatile DatagramPeer datagram;
+    private int datagramDeltaGeneration = Integer.MIN_VALUE;
 
     int partyOid() throws IOException {
         return parties.oid();
@@ -837,6 +839,25 @@ final class WorldSession implements AutoCloseable {
 
     int connectionOid() {
         return oid;
+    }
+
+    /** The connection's unreliable stream, or null when UDP is unavailable or not negotiated. */
+    void datagram(DatagramPeer peer) {
+        datagram = peer;
+    }
+
+    DatagramPeer datagram() {
+        return datagram;
+    }
+
+    /** The first delta of a scene subscription stays on TCP: a datagram may overtake the
+     *  subscription response and the client would drop it as belonging to an unknown scene. */
+    boolean datagramDeltaReady() {
+        return datagramDeltaGeneration == runtime.sceneGeneration();
+    }
+
+    void datagramDeltaSent() {
+        datagramDeltaGeneration = runtime.sceneGeneration();
     }
 
     int acknowledgeValue() {

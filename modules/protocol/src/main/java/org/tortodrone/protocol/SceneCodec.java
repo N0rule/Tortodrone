@@ -445,4 +445,27 @@ public final class SceneCodec extends WireWriter {
             actorWire.sceneDeltaActors(out, oid, added, updated, removed, baseline, interior, effects, combat);
         });
     }
+
+    /** One scene delta as a datagram payload: the same message bytes without the TCP prefix. */
+    public byte[] sceneDeltaBody(
+            int oid,
+            int sceneOid,
+            int acknowledge,
+            short ping,
+            int reference,
+            int timestamp,
+            short elapsed,
+            List<ActorState> added,
+            List<ActorState> updated,
+            int[] removed,
+            Map<Integer, ActorState> baseline,
+            boolean interior,
+            List<SceneEffect> effects,
+            List<SceneCombatEvent> combat)
+            throws IOException {
+        return body(out -> {
+            actorWire.sceneDeltaHeader(out, oid, sceneOid, acknowledge, ping, reference, timestamp, elapsed);
+            actorWire.sceneDeltaActors(out, oid, added, updated, removed, baseline, interior, effects, combat);
+        });
+    }
 }

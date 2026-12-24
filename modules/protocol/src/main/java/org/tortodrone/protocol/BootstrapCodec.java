@@ -26,9 +26,19 @@ public final class BootstrapCodec extends WireWriter {
     }
 
     public byte[] bootstrap(int connectionId, int clientOid, String host, int port) throws IOException {
+        return bootstrap(connectionId, clientOid, host, port, new int[0]);
+    }
+
+    public byte[] bootstrap(int connectionId, int clientOid, String host, int port, int[] datagramPorts)
+            throws IOException {
         if (connectionId <= 0 || clientOid <= 0 || port < 1 || port > 65535 || host == null || host.isBlank()) {
             throw new IOException("Invalid bootstrap endpoint or identity");
         }
+        if (datagramPorts == null) datagramPorts = new int[0];
+        if (datagramPorts.length > 8) throw new IOException("Too many datagram endpoints");
+        for (int datagramPort : datagramPorts)
+            if (datagramPort < 1 || datagramPort > 65535) throw new IOException("Invalid datagram endpoint");
+        int[] endpoints = datagramPorts;
         return frame(out -> {
             type(out, PREFIX + "BootstrapNotification");
             out.writeShort(-1); // Unsolicited downstream notification.
@@ -49,7 +59,8 @@ public final class BootstrapCodec extends WireWriter {
             out.writeInt(1);
             out.writeInt(port);
             out.writeBoolean(true);
-            out.writeInt(0); // No datagram endpoints advertised.
+            out.writeInt(endpoints.length);
+            for (int datagramPort : endpoints) out.writeInt(datagramPort);
             // Current build: server, exchange, PvP, PvP info, love test, mission,
             // open hall, admin, status, place browser, client timings.
             out.writeInt(SERVER_OID);

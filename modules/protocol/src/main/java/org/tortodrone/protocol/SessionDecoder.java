@@ -73,7 +73,50 @@ public final class SessionDecoder {
         this.interns = interns;
     }
 
+    /**
+     * Independent mapping tables for the unreliable datagram stream. The stock client keeps
+     * separate class and string tables for TCP and datagrams, so each datagram decoder gets its
+     * own. Unlike the reliable stream, a mapping may first appear at a code above one that a lost
+     * datagram introduced; the client re-sends unacknowledged names, so gaps are valid here.
+     */
+    public static SessionDecoder datagram() {
+        var classes = new java.util.HashMap<Integer, String>();
+        var interns = new java.util.HashMap<Integer, String>();
+        return new SessionDecoder(
+                in -> datagramMapping(in, classes, "class"), in -> datagramMapping(in, interns, "string"));
+    }
+
+    private static String datagramMapping(DataInputStream in, java.util.Map<Integer, String> table, String kind)
+            throws IOException {
+        int code = in.readShort();
+        if (code == 0) return null;
+        if (code > 0) {
+            String value = table.get(code);
+            check(value != null, "Unknown datagram " + kind + " mapping");
+            return value;
+        }
+        int index = -code;
+        check(index <= 1024 && table.size() < 1024, "Too many datagram " + kind + " mappings");
+        String value = in.readUTF();
+        check(!value.isEmpty() && value.length() <= 256, "Invalid datagram " + kind + " mapping");
+        String existing = table.putIfAbsent(index, value);
+        check(existing == null || existing.equals(value), "Conflicting datagram " + kind + " mapping");
+        return value;
+    }
+
+    /** Decode the single message carried by one datagram. */
+    public List<HandshakeCodec.SessionRequest> decodeDatagram(byte[] body) throws IOException {
+        // The element budget is per message; symbol tables persist, but this counter must not.
+        nodes = 0;
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(body));
+        List<HandshakeCodec.SessionRequest> requests = new ArrayList<>();
+        request(in, requests, 0);
+        check(in.available() == 0, "Unexpected datagram fields");
+        return List.copyOf(requests);
+    }
+
     List<HandshakeCodec.SessionRequest> decode(byte[] body) throws IOException {
+        nodes = 0;
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(body));
         List<HandshakeCodec.SessionRequest> requests = new ArrayList<>();
         request(in, requests, 0);
@@ -105,6 +148,8 @@ public final class SessionDecoder {
             case "ForwardEventRequest" -> event = event(in, depth + 1);
             // Stock Client.cC sends the no-argument ACK constructor, whose int is zero.
             case "ThrottleUpdatedMessage" -> check(in.readInt() == 0, "Invalid throttle acknowledgement");
+            // The datagram probe succeeded on the client and the UDP writer is starting.
+            case "TransmitDatagramsRequest" -> {}
             case "PingRequest", "LogoffRequest" -> {}
             default -> throw new Rejected("Unsupported upstream message");
         }

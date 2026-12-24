@@ -102,7 +102,12 @@ public final class SessionCodec extends WireWriter {
     private final GuildCodec guildCodec;
 
     public SessionCodec(ItemCatalog catalog) {
-        super(new WireContext(), catalog);
+        this(catalog, new WireContext());
+    }
+
+    /** Secondary stream (unreliable datagrams) with its own independent symbol tables. */
+    public SessionCodec(ItemCatalog catalog, WireContext context) {
+        super(context, catalog);
         bootstrapCodec = new BootstrapCodec(context, itemCatalog);
         socialCodec = new SocialCodec(context, itemCatalog);
         missionCodec = new MissionCodec(context, itemCatalog);
@@ -216,6 +221,11 @@ public final class SessionCodec extends WireWriter {
         return bootstrapCodec.bootstrap(connectionId, clientOid, host, port);
     }
 
+    public byte[] bootstrap(int connectionId, int clientOid, String host, int port, int[] datagramPorts)
+            throws IOException {
+        return bootstrapCodec.bootstrap(connectionId, clientOid, host, port, datagramPorts);
+    }
+
     public byte[] player(short messageId, int oid, int playerId, String username) throws IOException {
         return bootstrapCodec.player(messageId, oid, playerId, username);
     }
@@ -312,6 +322,11 @@ public final class SessionCodec extends WireWriter {
 
     public byte[] pong(short messageId, long receivedAt) throws IOException {
         return socialCodec.pong(messageId, receivedAt);
+    }
+
+    /** One PongResponse as a datagram payload, used for the client's datagram probe. */
+    public byte[] pongBody(short messageId, long receivedAt) throws IOException {
+        return socialCodec.pongBody(messageId, receivedAt);
     }
 
     public byte[] inputThrottle() throws IOException {
@@ -834,6 +849,58 @@ public final class SessionCodec extends WireWriter {
                 interior,
                 effects,
                 combat);
+    }
+
+    /** One scene delta as a datagram payload; requires {@link #beginDatagram(int)} first. */
+    public byte[] sceneDeltaBody(
+            int oid,
+            int sceneOid,
+            int acknowledge,
+            short ping,
+            int reference,
+            int timestamp,
+            short elapsed,
+            List<ActorState> added,
+            List<ActorState> updated,
+            int[] removed,
+            Map<Integer, ActorState> baseline,
+            boolean interior,
+            List<SceneEffect> effects,
+            List<SceneCombatEvent> combat)
+            throws IOException {
+        return sceneCodec.sceneDeltaBody(
+                oid,
+                sceneOid,
+                acknowledge,
+                ping,
+                reference,
+                timestamp,
+                elapsed,
+                added,
+                updated,
+                removed,
+                baseline,
+                interior,
+                effects,
+                combat);
+    }
+
+    // ---- unreliable datagram stream symbol bookkeeping
+
+    public void beginDatagram(int sequence) {
+        context.beginDatagram(sequence);
+    }
+
+    public void endDatagram() {
+        context.endDatagram();
+    }
+
+    public void abortDatagram() {
+        context.abortDatagram();
+    }
+
+    public void acknowledgeDatagram(int sequence) {
+        context.acknowledge(sequence);
     }
 
     public byte[] loadouts(int oid, WorldProfile profile) throws IOException {

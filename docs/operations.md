@@ -159,6 +159,8 @@ Follow the [KnightLauncherCustom setup](../README.md#step-5-connect-the-game-cli
 
 Set the launcher's **Content URL** to `http://<server host>:8080/` (matching `webui/content_url-port`) for Uplink News. Preserve `data/keys/` across upgrades, restart the client after launcher edits, and log in with a normal Tortodrone username/password.
 
+The server also listens on the same `server-port` number over UDP. No launcher change is needed: the unmodified client learns the datagram port from the login bootstrap and moves its movement input and scene updates there. If UDP cannot bind or is blocked by a firewall, the server logs a warning, advertises no datagram endpoint, and keeps the game playable over TCP.
+
 ## Local administration
 
 Run `help` or `help <command>` in the server console (see [Commands](commands.md#local-server-console) for the full table). Console commands do not require a GM login; restrict host access.
@@ -189,11 +191,13 @@ Set `log-mode: debug` while stopped to inspect resource paths, protocol/scene ch
 
 In debug mode:
 - `Client joined` logs session/account IDs, username, GM role, remote IP/port, client build, timezone, language, client-reported region (advisory preference, not GeoIP — country is `unavailable`), transport, and login duration.
+- `BootstrapNotification sent; ... datagramPort=` and `Datagram transport enabled; connectionId=` confirm the UDP stream negotiated; a startup warning `UDP datagram transport unavailable` means the port was taken and the session stays on TCP.
 - `Client hardware;` logs the client's advisory hardware report (OS, CPU, Java version/arch, window/desktop resolution, UI scale; GPU/RAM are not sent and show `unavailable`).
 
 | Symptom | First check |
 | --- | --- |
 | No TCP connection | Listener running, `game.endpoint`/port, firewall |
+| Movement stutters or `UDP datagram transport unavailable` | Allow UDP on the game port; stop any other process using that UDP port (TCP and UDP are separate, so TCP may still work) |
 | Secure exchange rejected | Exact deployed `data/keys/public.txt` value in launcher |
 | Login refused | Game account exists and password verified in console/WebUI |
 | Knight/world load refused | Content validation and native scene bindings ([Content](content.md)) |

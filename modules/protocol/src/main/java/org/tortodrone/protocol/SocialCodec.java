@@ -15,14 +15,24 @@ public final class SocialCodec extends WireWriter {
     }
 
     public byte[] pong(short messageId, long receivedAt) throws IOException {
+        return pong(messageId, receivedAt, true);
+    }
+
+    /** The same PongResponse as one datagram payload (no length prefix). */
+    public byte[] pongBody(short messageId, long receivedAt) throws IOException {
+        return pong(messageId, receivedAt, false);
+    }
+
+    private byte[] pong(short messageId, long receivedAt, boolean prefixed) throws IOException {
         long now = System.currentTimeMillis();
         int delay = (int) Math.min(Integer.MAX_VALUE, Math.max(0, now - receivedAt));
-        return frame(out -> {
+        Writer write = out -> {
             type(out, PREFIX + "PongResponse");
             out.writeShort(messageId);
             out.writeLong(now);
             out.writeInt(delay);
-        });
+        };
+        return prefixed ? frame(write) : body(write);
     }
 
     public byte[] inputThrottle() throws IOException {

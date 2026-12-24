@@ -419,9 +419,19 @@ public abstract class WireWriter {
     }
 
     protected static byte[] frame(Writer writer) throws IOException {
+        return assemble(writer, true);
+    }
+
+    /** The same message bytes without the reliable-stream length prefix, for one datagram. */
+    protected static byte[] body(Writer writer) throws IOException {
+        return assemble(writer, false);
+    }
+
+    private static byte[] assemble(Writer writer, boolean prefixed) throws IOException {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         writer.write(new DataOutputStream(body));
         if (body.size() + 4 > MAX_DOWNSTREAM_FRAME) throw new IOException("Session frame too large");
+        if (!prefixed) return body.toByteArray();
         ByteArrayOutputStream frame = new ByteArrayOutputStream();
         DataOutputStream out = new DataOutputStream(frame);
         out.writeInt(body.size() + 4);
