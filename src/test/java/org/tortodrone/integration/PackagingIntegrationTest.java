@@ -47,10 +47,21 @@ public final class PackagingIntegrationTest {
             }
             check(
                     roots.equals(Set.of(
-                            "webui", "plugins", "docs", "content", "config", "VERSION", "tortodrone.jar", "README.md")),
-                    "Exactly the eight requested release root entries: " + roots);
+                            "webui",
+                            "plugins",
+                            "docs",
+                            "content",
+                            "config",
+                            "VERSION",
+                            "tortodrone.jar",
+                            "tortodrone.sh",
+                            "tortodrone.cmd",
+                            "README.md")),
+                    "Exactly the ten requested release root entries: " + roots);
             for (String name : List.of(
                     "tortodrone.jar",
+                    "tortodrone.sh",
+                    "tortodrone.cmd",
                     "VERSION",
                     "README.md",
                     "docs/LICENSE",
@@ -65,6 +76,10 @@ public final class PackagingIntegrationTest {
                     "webui/assets/game/manifest.json",
                     "config/server.yml",
                     "content/items/weapons.yml")) check(names.contains(name), "Required release file: " + name);
+            for (String launcher : List.of("tortodrone.sh", "tortodrone.cmd"))
+                check(
+                        Files.readString(root.resolve(launcher)).contains("-XX:+UseZGC"),
+                        "Launcher keeps the low-pause collector: " + launcher);
             for (String name : List.of("LICENSE", "NOTICE", "CONTRIBUTING.md"))
                 check(
                         (name.equals("CONTRIBUTING.md")

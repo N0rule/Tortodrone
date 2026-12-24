@@ -195,7 +195,7 @@ public final class Server {
     /**
      * Name the running collector so an operator can connect a brief tick stall to a GC pause.
      * The default G1 mixed collections can pause every scene for 80-300 ms; ZGC and Shenandoah
-     * keep those pauses low, and the packaged startup command documents ZGC.
+     * keep those pauses low, and the packaged launchers select ZGC.
      */
     private static void logCollector(ServerLog log) {
         var names = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream()
@@ -209,7 +209,7 @@ public final class Server {
         else
             log.warn(
                     "Garbage collector: " + collectors
-                            + "; mixed collections can pause scene ticks for 80-300 ms. Start with -XX:+UseZGC for low pauses.");
+                            + "; mixed collections can pause scene ticks for 80-300 ms. Start with tortodrone.sh/tortodrone.cmd or add -XX:+UseZGC for low pauses.");
     }
 
     private static String testedClientVersion() throws IOException {

@@ -82,11 +82,13 @@ License, attribution, and dependency notices live under `docs/` in release archi
 
 Tortodrone keeps all durable state (accounts, knights, inventory, economy, WebUI identities) in PostgreSQL, and it provisions that database itself. There is nothing to install or create first: the server starts a private PostgreSQL 17 under `data/postgres/` on a loopback port and creates its schema on first start. It does not import or migrate pre-PostgreSQL SQLite files (old data is unsupported).
 
-Start the server:
+Start the server with the bundled launcher, which selects ZGC, Java's low-pause collector:
 
 ```sh
-java -XX:+UseZGC -jar tortodrone.jar
+./tortodrone.sh
 ```
+
+On Windows, run `tortodrone.cmd` beside the JAR instead. If you start `tortodrone.jar` directly, add the same flag: `java -XX:+UseZGC -jar tortodrone.jar`.
 
 > [!TIP]
 > Keep ZGC on. The default G1 collector can pause every scene for 80 to 300 ms during mixed collections, which the client shows as brief rubber-banding. The server warns at startup when it is not running a low-pause collector.
@@ -260,10 +262,10 @@ Requires **Git** and **JDK 25** (no system Gradle needed):
 git clone https://github.com/N0rule/Tortodrone.git
 cd Tortodrone
 ./gradlew build
-java -XX:+UseZGC -jar dist/tortodrone.jar
+./dist/tortodrone.sh
 ```
 
-On Windows, use `.\gradlew.bat build`. Later builds support `--offline` once dependencies are cached. `./gradlew build` assembles `dist/` (`tortodrone.jar`, `config/`, `content/`, `webui/`, `plugins/`) without running the test suite.
+On Windows, use `.\gradlew.bat build` and then `dist\tortodrone.cmd`. Later builds support `--offline` once dependencies are cached. `./gradlew build` assembles `dist/` (`tortodrone.jar`, `tortodrone.sh`, `tortodrone.cmd`, `config/`, `content/`, `webui/`, `plugins/`) without running the test suite.
 
 Optional opening-content preflight (validates Crash Site 398, Rescue Camp 217, and route prerequisites; see the [Crash Site playtest](docs/content.md#local-crash-site-playtest) for manual gameplay acceptance):
 

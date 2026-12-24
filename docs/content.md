@@ -329,7 +329,7 @@ java -cp dist/tortodrone.jar scripts/build/CheckOpeningDeployment.java dist
 Expected output includes `PASS: verified opening content`, scene 398 at entrance `2659` / `(-21, -69.5)`, and Haven 1 at `(1, -30.5)`.
 
 **Manual playthrough (disposable test account):**
-1. Start the server (`java -XX:+UseZGC -jar dist/tortodrone.jar --nogui`) and run `account create CrashTester` in the console.
+1. Start the server (`./dist/tortodrone.sh --nogui`) and run `account create CrashTester` in the console.
 2. Log in with the unmodified client and create a **new knight** (must enter private Crash Site automatically).
 3. Play through Rhendon's conversations, mechanisms, ambush, and Ironwood Giant; wait ~5 s for both final doors, take the exit, and confirm arrival in Haven 1.
 4. Log out and reselect the knight: Ready Room → Return to Game must land in Haven without replaying the tutorial or double-granting rewards. (An incomplete Crash Site run restarts at its entrance.)

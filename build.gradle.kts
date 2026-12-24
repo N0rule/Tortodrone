@@ -5,6 +5,7 @@ import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 plugins {
     java
@@ -302,10 +303,30 @@ val buildWebui = tasks.register<Sync>("buildWebui") {
     }
     into(publicOutput.dir("webui"))
 }
+// Documented start command: the launcher selects ZGC, so scene ticks do not wait on
+// stop-the-world collections. Outputs are the two files only, so the shared deployment
+// directory does not overlap the JAR's own outputs.
+val installLaunchers = tasks.register("installLaunchers") {
+    group = "build"
+    description = "Install the tortodrone.sh/tortodrone.cmd launchers beside the JAR."
+    val source = layout.projectDirectory.dir("packaging")
+    val destination = publicOutput
+    inputs.dir(source)
+    outputs.file(destination.file("tortodrone.sh"))
+    outputs.file(destination.file("tortodrone.cmd"))
+    doLast {
+        for (name in listOf("tortodrone.sh", "tortodrone.cmd"))
+            Files.copy(
+                source.file(name).asFile.toPath(),
+                destination.file(name).asFile.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.COPY_ATTRIBUTES)
+    }
+}
 val buildServer = tasks.register("buildServer") {
     group = "build"
     description = "Build the executable server JAR and prepare unified content."
-    dependsOn(checkModuleGraph, serverJar, prepareContent, buildWebui)
+    dependsOn(checkModuleGraph, serverJar, prepareContent, buildWebui, installLaunchers)
 }
 tasks.assemble { dependsOn(buildServer) }
 // Keep the conventional build task focused on deliverables. Regression programs are
@@ -557,6 +578,7 @@ val portableZip = tasks.register<Zip>("portableZip") {
     from("config") { into("config") }
     from("content") { into("content") }
     from("plugins") { into("plugins") }
+    from("packaging") { filePermissions { unix("rwxr-xr-x") } }
     from("VERSION")
     from("README.md") {
         filter { line: String -> line.replace("](LICENSE)", "](docs/LICENSE)").replace("href=\"LICENSE\"", "href=\"docs/LICENSE\"")
