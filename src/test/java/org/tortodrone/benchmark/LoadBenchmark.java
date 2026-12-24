@@ -123,6 +123,9 @@ public final class LoadBenchmark {
 
     private static boolean run(Path home, int count, int seconds, boolean town, int instances, Path report)
             throws Exception {
+        // PostgreSQL keeps no local database file, so the scratch data directory the server
+        // expects is not created by account preparation the way SQLite's file used to be.
+        Files.createDirectories(home.resolve("data"));
         Files.writeString(
                 home.resolve("data/server.properties"),
                 "server-ip=127.0.0.1\nserver-port=0\nlog-mode=normal\nmax-clients=" + count + "\n");
@@ -131,6 +134,11 @@ public final class LoadBenchmark {
                         Path.of(System.getProperty("java.home"), "bin/java").toString(),
                         "-Xmx" + heap,
                         "-Xss256k",
+                        // The packaged server reads its target from config/server.yml; the accounts
+                        // prepared above live in this data directory's derived schema.
+                        "-Dtortodrone.storage.schema="
+                                + org.tortodrone.storage.StorageConfig.forDirectory(home.resolve("data"))
+                                        .schema(),
                         "-jar",
                         home.resolve("tortodrone.jar").toString(),
                         "--nogui",

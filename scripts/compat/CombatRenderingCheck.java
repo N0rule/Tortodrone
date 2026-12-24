@@ -3586,10 +3586,9 @@ public final class CombatRenderingCheck {
                 }
                 if (now - vialQuickbarSettled < 1_000_000_000L) return;
                 Object hud = view.value().getClass().getMethod("JX").invoke(view.value());
-                Object quickbarContainer = field(hud, "aEK").get(hud);
-                Object panel = quickbarContainer == null
-                        ? null
-                        : field(quickbarContainer, "aVF").get(quickbarContainer);
+                // The dungeon HUD keeps its QuickbarPanel directly; the container field it is
+                // parented to no longer exposes it on the 2026-12-22 client.
+                Object panel = field(hud, "aVG").get(hud);
                 var party = (com.threerings.projectx.dungeon.data.PartyObject)
                         app.Hq().Ds();
                 System.out.println("QUICKBAR: hud=" + hud.getClass().getName() + " panel=" + panel + " member="
@@ -6094,7 +6093,7 @@ public final class CombatRenderingCheck {
                 facePickRay =
                         camera.getClass().getMethod("getPickRay", int.class, int.class, com.threerings.math.c.class);
             Object placeView = field(controller, "chb").get(controller);
-            Object handler = placeView.getClass().getMethod("alm").invoke(placeView);
+            Object handler = placeView.getClass().getMethod("ali").invoke(placeView);
             var target = (com.threerings.math.Vector3f)
                     handler.getClass().getMethod("getTarget").invoke(handler);
             var plane = (com.threerings.math.Plane) field(controller, "chv").get(controller);
