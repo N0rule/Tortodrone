@@ -74,9 +74,13 @@ final class PetCompanion {
             lastInput = 0;
             return;
         }
-        if (input == lastInput || skill != 0 || !member.health.alive()) return;
+        if (input == lastInput || !member.health.alive()) return;
         lastInput = input;
         int selected = input - 1;
+        // A lower-recharge harness (Dev/Ultimate Harness, 0.2x) serves a deadline shorter than the
+        // skill's own pose. The client's ring reads that deadline, so it is the only gate: a press
+        // at the refreshed deadline must start the new pose even while the old one is still
+        // clearing, otherwise the ring says ready and the press does nothing.
         if (!org.tortodrone.core.town.SpriteRules.unlocked(sprite.level(), selected)
                 || SceneClock.before(stamp, nextSkill[selected])) return;
         var def = simulation.town.sprite(sprite.config());
