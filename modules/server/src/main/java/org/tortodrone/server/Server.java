@@ -453,14 +453,18 @@ public final class Server {
             reason = "secure exchange rejected";
             log.warn("Secure exchange failed; check the launcher's public key");
         } catch (IOException e) {
-            reason = client.isClosed() ? "server closed or session invalidated" : "protocol/I/O rejected";
+            boolean closed = client.isClosed();
+            reason = closed ? "server closed or session invalidated" : "protocol/I/O rejected";
             log.debug("Protocol/I/O rejected: "
                     + (e instanceof org.tortodrone.protocol.SessionDecoder.Rejected
                             ? e.getMessage()
-                            : e.getClass().getSimpleName()));
+                            : e.getClass().getSimpleName() + (closed ? "" : ServerLog.frames(e))));
         } catch (Exception e) {
-            reason = "handshake rejected";
-            log.warn("Handshake rejected: " + e.getClass().getSimpleName());
+            // The session loop outlives the handshake, so an unhandled bug here can surface
+            // minutes after login. Keep the frame list: the class name alone has no origin.
+            reason = "session failed";
+            log.warn("Session failed: " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + ServerLog.frames(e));
         } finally {
             var identity = sessions.find(id);
             log.info("Disconnected | session=" + id + " | account="

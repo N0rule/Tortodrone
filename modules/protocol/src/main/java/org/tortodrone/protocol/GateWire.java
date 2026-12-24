@@ -13,6 +13,41 @@ final class GateWire extends WireWriter {
         super(context, catalog);
     }
 
+    /** The empty gate a peaceful town party points at. Stock {@code ElevatorProp} dereferences
+     *  the party's gate even in a SUBTOWN, and the social panel builds every member row icon
+     *  through {@code LevelPartyObject.b}, which reads {@code wheels[actualFloor].wedges[0]};
+     *  an empty wheel array is an ArrayIndexOutOfBoundsException in the client. */
+    void transportGate(DataOutputStream out, int zone) throws IOException {
+        type(out, "com.threerings.projectx.dungeon.data.GateSummary");
+        out.writeBoolean(true);
+        out.writeInt(0);
+        string(out, "");
+        string(out, "pawn");
+        emptyObjectArray(out, WireTypes.COLORIZATION, false);
+        string(out, "");
+        out.writeInt(zone);
+        for (int i = 0; i < 5; i++) out.writeInt(0); // dest/priority/tokens/owner/flags
+        type(out, "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wheel;");
+        out.writeInt(1);
+        type(out, "com.threerings.projectx.dungeon.data.GateSummary$Constant");
+        out.writeByte(0);
+        type(out, "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wedge;");
+        out.writeInt(1);
+        type(out, "com.threerings.projectx.dungeon.data.GateSummary$Level");
+        string(out, "~"); // no level name; the party row never shows one
+        string(out, "town"); // ui/icon/map/town.png, the peaceful-scene map icon
+        emptyObjectArray(out, WireTypes.COLORIZATION, false);
+        string(out, "~");
+        type(out, "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType");
+        out.writeByte(3); // SUBTOWN, the level type the town party object streams
+        out.writeBoolean(false);
+        out.writeFloat(0);
+        out.writeBoolean(true);
+        out.writeInt(1);
+        out.writeFloat((float) (2 * Math.PI));
+        out.writeLong(0);
+    }
+
     void tutorialGate(DataOutputStream out) throws IOException {
         type(out, "com.threerings.projectx.dungeon.data.GateSummary");
         out.writeBoolean(true);

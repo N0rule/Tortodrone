@@ -84,11 +84,14 @@ public final class BootstrapTest {
         // A dobj DSet is binary-searched, so entries arrive sorted by gate id;
         // assert by id instead of by position.
         var gate = gateById(gates, 0);
+        var transportWheels = gate == null ? null : (java.util.List<?>) gate.get("_wheels");
         check(
                 gate != null
-                        && gate.get("_wheels").equals(java.util.List.of())
-                        && gate.get("_destId").equals(0),
-                "interior transport exposes no dungeon floors or destination");
+                        && transportWheels != null
+                        && transportWheels.size() == 1
+                        && gate.get("_destId").equals(0)
+                        && !gate.get("_icon").equals(""),
+                "interior transport exposes no dungeon destination but a town wedge the party row can draw");
         if (tutorial != null) {
             var tutorialGate = gateById(gates, org.tortodrone.core.mission.TutorialRoute.GATE);
             check(

@@ -562,9 +562,14 @@ final class SessionRuntime {
     /** A scene tick failed; return this knight to character selection rather than a frozen world. */
     void sceneFailed() {
         if (session.isClosed()) return;
+        var failed = scene;
         session.sessionLog()
                 .warn("Scene tick failed; closing session for a safe return; scene="
-                        + (scene == null ? 0 : scene.oid()));
+                        + (failed == null ? 0 : failed.oid())
+                        + (failed == null
+                                ? ""
+                                : org.tortodrone.server.ServerLog.frames(
+                                        failed.simulation().failure())));
         closeSession();
         session.responder().disconnect();
     }

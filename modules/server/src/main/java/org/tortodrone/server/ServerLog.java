@@ -210,6 +210,26 @@ public final class ServerLog implements AutoCloseable {
                 format(LocalDateTime.now(), "ERROR", Thread.currentThread().getName(), safe(message)));
     }
 
+    /** A log line is single-line, so frames follow the message in one bounded line. */
+    public static String frames(Throwable failure) {
+        if (failure == null) return "";
+        StringBuilder trace = new StringBuilder();
+        for (var cause = failure; cause != null; cause = cause.getCause()) {
+            trace.append(" [")
+                    .append(cause.getClass().getSimpleName())
+                    .append(':')
+                    .append(cause.getMessage())
+                    .append(']');
+            for (var frame : cause.getStackTrace()) {
+                String text = " <- " + frame;
+                if (trace.length() + text.length() > 4096)
+                    return trace.append(" <- ...").toString();
+                trace.append(text);
+            }
+        }
+        return trace.toString();
+    }
+
     private static String safe(String message) {
         message = String.valueOf(message).replace('\r', ' ').replace('\n', ' ').replace('\u001b', ' ');
         return message.length() > 8192 ? message.substring(0, 8192) + " [truncated]" : message;

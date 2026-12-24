@@ -286,6 +286,9 @@ public final class CheckCombatRendering {
                 serverCommand.add(outputDir.toString());
                 serverCommand.add(scratch.resolve("data").toString());
             } else {
+                serverCommand.add("-Dtortodrone.storage.schema="
+                        + org.tortodrone.storage.StorageConfig.forDirectory(scratch.resolve("data"))
+                                .schema());
                 serverCommand.add("-jar");
                 serverCommand.add(scratch.resolve("tortodrone.jar").toString());
                 serverCommand.add("--nogui");

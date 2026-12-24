@@ -47,6 +47,9 @@ final class SceneEntity {
             claim;
     boolean claimTaken, ignited, scriptDestroyed, suction;
     int doorIncrements;
+    /** Native ThresholdIntersectionCount re-arms only on a fresh intersection crossing. */
+    boolean switchOccupied;
+
     String scriptSource = "";
     final SceneMovementScript script;
     final SceneScript program;

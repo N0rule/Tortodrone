@@ -242,20 +242,14 @@ public final class BootstrapCodec extends WireWriter {
                 // entries hides every imported gate from DSet.f().
                 var gateWriters = new java.util.TreeMap<Integer, GateWriter>();
                 // Stock ElevatorProp dereferences the party's gate even in a
-                // peaceful SUBTOWN. This empty transport entry has no floors,
-                // missions or destination; no dungeon gate service is exposed.
-                gateWriters.put(0, o -> {
-                    type(o, "com.threerings.projectx.dungeon.data.GateSummary");
-                    o.writeBoolean(true);
-                    o.writeInt(0);
-                    string(o, "");
-                    string(o, "");
-                    emptyObjectArray(o, WireTypes.COLORIZATION, false);
-                    string(o, "");
-                    o.writeInt(SceneSources.current().entry().map().zone());
-                    for (int i = 0; i < 5; i++) o.writeInt(0);
-                    emptyObjectArray(o, "com.threerings.projectx.dungeon.data.GateSummary$Wheel", false);
-                });
+                // peaceful SUBTOWN. This transport entry has no destination and no
+                // dungeon gate service, but it still needs one town wedge: the social
+                // panel draws every party row through LevelPartyObject.b, which reads
+                // wheels[actualFloor].wedges[0].
+                gateWriters.put(
+                        0,
+                        o -> gates.transportGate(
+                                o, SceneSources.current().entry().map().zone()));
                 if (tutorial) gateWriters.put(org.tortodrone.core.mission.TutorialRoute.GATE, gates::tutorialGate);
                 if (openingGate != 0) gateWriters.put(openingGate, o -> gates.openingGate(o, openingGate));
                 for (var gate : missionGates) gateWriters.put(gate.gateId(), o -> gates.missionGate(o, gate));

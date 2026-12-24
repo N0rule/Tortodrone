@@ -99,14 +99,17 @@ final class SceneLogic {
                 setSwitch(e, 1, stamp);
         } else if (mode.equals("button") || mode.equals("damage-timed")) {
             if (e.state != 0 && SceneClock.reached(stamp, e.nextSwitch)) setSwitch(e, 0, stamp);
-            if (mode.equals("button")
-                    && e.state == 0
-                    && SceneClock.reached(stamp, e.nextSwitch)
-                    && scene.occupants().stream()
-                            .anyMatch(p ->
-                                    e.spec.contains(e.x, e.y, e.rotation, p.x(), p.y(), ScenePortals.PAWN_RADIUS))) {
-                setSwitch(e, 1, stamp);
-                e.nextSwitch = stamp + e.spec.integer("switch-delay", 0);
+            if (mode.equals("button")) {
+                // Native ThresholdIntersectionCount fires on the crossing into its threshold, so a
+                // pawn that keeps standing on the button cannot press it again after the reset.
+                boolean occupied = scene.occupants().stream()
+                        .anyMatch(p -> e.spec.contains(e.x, e.y, e.rotation, p.x(), p.y(), ScenePortals.PAWN_RADIUS));
+                boolean crossed = occupied && !e.switchOccupied;
+                e.switchOccupied = occupied;
+                if (e.state == 0 && crossed && SceneClock.reached(stamp, e.nextSwitch)) {
+                    setSwitch(e, 1, stamp);
+                    e.nextSwitch = stamp + e.spec.integer("switch-delay", 0);
+                }
             }
         }
     }
@@ -559,8 +562,12 @@ final class SceneLogic {
             }
         }
         if (target.kind.equals("Door") && Set.of("open", "close", "toggle").contains(name)) {
-            boolean open = name.equals("open") || name.equals("toggle") && (target.flags & 4) == 0;
-            target.flags = (open ? 4 : 0) | 8;
+            // Native DoorLogic.signal ignores "open" on an open door and "close" on a closed one;
+            // re-running the animation would make the stock client replay it from the other end.
+            boolean open = (target.flags & 4) != 0;
+            boolean want = name.equals("toggle") ? !open : name.equals("open");
+            if (want == open) return;
+            target.flags = (want ? 4 : 0) | 8;
             target.stateEntered = stamp;
             for (var mover : scene.entityValues())
                 if (mover.kind.equals("Monster")) {
