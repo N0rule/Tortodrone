@@ -28,6 +28,7 @@ public final class HazardLifetimeTest {
                         Map.of("hazard-active-lifetime", Integer.toString(active)),
                         map.spawnX(),
                         map.spawnY(),
+                        0,
                         1000);
                 var hazard = world.actors().getFirst();
                 var player = new ActorState(

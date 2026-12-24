@@ -22,8 +22,12 @@ final class PotSystem {
      *  ScorcherTorch, Damage {flags 2, Fire 1.0/100, ULTRA/MODERATE}, toggled by its Lifetime
      *  argument's served choice to a 6 Second cleanup fuse while the streamed Lifetime argument
      *  renders the flame for its authored 4 seconds; Oil Pot nine Oil Slick patches).
-     *  Damage stops at 4 seconds conservatively: stripped handler conditions do not establish
-     *  the native damage cutoff. Cleanup must never extend the active damage region.
+     *  Damage stops at the flame's Lifetime (4 seconds for the Fire Pot, 2 for an ignited
+     *  slick): stripped handler conditions do not establish the native damage cutoff.
+     *  Cleanup must never extend the active damage region.
+     *  The live capture shows the Oil Pot writes all nine slick bombs at the pot's own pose
+     *  (identical translation, rotation and created stamp) rather than spreading them around
+     *  it, and lighting them replaces each slick with a ScorcherTorch at that same pose.
      *  Pots without an entry below stay inert. */
     record Pot(
             float blast,
@@ -48,11 +52,13 @@ final class PotSystem {
                         new FireCatalog.EnumValue(org.tortodrone.core.WireTypes.STATUS_POWER, "MODERATE", 2)));
     }
 
+    /** {@code Blast Radius} is {@code Pot (Base)}'s 0.5 for every variant: the kit measured
+     *  the Clay Pot's resolved region at ±.95 around the pot's own .45 body. */
     private static final Map<String, Pot> POTS = Map.of(
             "Dynamic/Lift Objects/Clay Pot", new Pot(.5f, null, null, null, 0, 0),
             "Dynamic/Lift Objects/Fire Pot",
                     new Pot(
-                            1f,
+                            .5f,
                             fireStatus(80),
                             new FireCatalog.DataValue(
                                     org.tortodrone.core.WireTypes.DAMAGE_STATUS,
@@ -60,7 +66,7 @@ final class PotSystem {
                             "Bomb/Monster/ScorcherTorch",
                             1f,
                             6000),
-            "Dynamic/Lift Objects/Oil Pot", new Pot(1f, null, null, "Bomb/Monster/Oil Slick", .45f, 15000));
+            "Dynamic/Lift Objects/Oil Pot", new Pot(.5f, null, null, "Bomb/Monster/Oil Slick", .45f, 15000));
 
     /** Native {@code Pot (Base)} land handler: smash region, then per-variant Extra Action. */
     void land(SceneEntity e, int stamp) {
@@ -99,84 +105,68 @@ final class PotSystem {
         var prepared = e.spec.model("source-shape");
         if (prepared != null) args.put("shape", prepared.arguments().get("value"));
         scene.damageRegion(new StarterCatalog.Model("DamageRegionFromPoint", args), e.x, e.y, e.rotation, stamp, e.id);
-        if (pot.hazardConfig() != null) ignite(pot, e.x, e.y, stamp, e.owner, e.id);
+        if (pot.hazardConfig() != null) ignite(pot, e.x, e.y, e.rotation, stamp, e.owner);
     }
-    /** Extra Action ground hazard: a native Bomb patch whose hazard applies native status
-     *  damage on the Floor trap cadence (hazard-refractory 500), expiring at its Lifetime. */
-    private void ignite(Pot pot, float x, float y, int stamp, int owner, int source) {
+    /** Extra Action ground hazard. A Fire Pot writes one ScorcherTorch; an Oil Pot writes nine
+     *  Oil Slick bombs at the pot's own pose, as the capture shows. */
+    private void ignite(Pot pot, float x, float y, float rotation, int stamp, int owner) {
         if (pot.hazardDamage() == null) {
-            for (int i = 0; i < 9; i++) {
-                float[] position = oilSpawn(x, y, pot.hazardRadius(), source);
-                if (position != null)
-                    scene.hazard(
-                                    pot.hazardConfig(),
-                                    null,
-                                    pot.hazardRadius(),
-                                    pot.hazardLifetime(),
-                                    Map.of(),
-                                    position[0],
-                                    position[1],
-                                    stamp)
-                            .owner = owner;
-            }
+            for (int i = 0; i < 9; i++)
+                scene.hazard(
+                                pot.hazardConfig(),
+                                null,
+                                pot.hazardRadius(),
+                                pot.hazardLifetime(),
+                                Map.of(),
+                                x,
+                                y,
+                                rotation,
+                                stamp)
+                        .owner = owner;
             return;
         }
-        // The Fire Pot spawns its torch with served arguments: the Lifetime argument selects
-        // the "4 Seconds" choice, whose Creation Life renders the client flame for 4 seconds.
+        // The Fire Pot spawns its torch with the capture's served arguments: the Lifetime
+        // argument selects the "4 Seconds" choice, whose Creation Life renders the client
+        // flame for 4 seconds while the actor keeps the 6 Second cleanup fuse.
         scene.hazard(
                         pot.hazardConfig(),
                         pot.hazardDamage(),
                         pot.hazardRadius(),
                         pot.hazardLifetime(),
-                        Map.of("config.argument.Lifetime", "string|4 Seconds", "hazard-active-lifetime", "4000"),
+                        Map.of(
+                                "config.argument.Lifetime",
+                                "string|4 Seconds",
+                                "config.argument.Nature",
+                                "string|Neutral",
+                                "config.argument.Tag",
+                                "string|ScorcherTorch",
+                                "hazard-active-lifetime",
+                                "4000"),
                         x,
                         y,
+                        rotation,
                         stamp)
                 .owner = owner;
-    }
-    /** Clyde's bounded perimeter search, using the slick diameter plus its .01 clearance.
-     * Unlike an unadjusted SpawnActor, each patch must occupy a separate supported pose. */
-    private float[] oilSpawn(float x, float y, float radius, int source) {
-        if (oilSpawnClear(x, y, radius, source)) return new float[] {x, y};
-        float step = radius * 2 + .01f;
-        for (int distance = 1; distance <= 4; distance++) {
-            for (int dx = -distance; dx <= distance; dx++)
-                if (oilSpawnClear(x + dx * step, y - distance * step, radius, source))
-                    return new float[] {x + dx * step, y - distance * step};
-            for (int dy = 1 - distance; dy < distance; dy++)
-                if (oilSpawnClear(x + distance * step, y + dy * step, radius, source))
-                    return new float[] {x + distance * step, y + dy * step};
-            for (int dx = distance; dx >= -distance; dx--)
-                if (oilSpawnClear(x + dx * step, y + distance * step, radius, source))
-                    return new float[] {x + dx * step, y + distance * step};
-            for (int dy = distance - 1; dy > -distance; dy--)
-                if (oilSpawnClear(x - distance * step, y + dy * step, radius, source))
-                    return new float[] {x - distance * step, y + dy * step};
-        }
-        return null;
-    }
-
-    private boolean oilSpawnClear(float x, float y, float radius, int source) {
-        var circle = new FireCatalog.DataValue(org.tortodrone.core.WireTypes.SHAPE_CIRCLE, Map.of("radius", radius));
-        if (scene.staticCollision().isEmpty()
-                ? !scene.terrain().walkable(x, y)
-                : !scene.staticCollision().floorSupported(x, y)
-                        || !scene.staticCollision().clear(3, circle, x, y, 0, scene.disabledCollisionSources()))
-            return false;
-        for (var e : scene.entityValues())
-            if (e.id != source
-                    && e.destroyed == Integer.MAX_VALUE
-                    && e.carrier == 0
-                    && (e.config.name().equals("Bomb/Monster/Oil Slick") || (e.collisionFlags & 3) != 0)
-                    && e.spec.contains(e.x, e.y, e.rotation, x, y, radius)) return false;
-        return true;
     }
 
     void lightOil(SceneEntity oil, int stamp) {
         if (oil.ignited) return;
         oil.ignited = true;
-        // Capture: oil-ignited torches use Fire (Scaled), flags 1, Chance 0.0 / Power 0.
-        var fire = new StarterCatalog.Model("Fire (Scaled)", Map.of("Chance", 0f, "Power", 0));
+        // Capture: oil-ignited torches use Fire (Scaled), flags 1, Chance 0.0 / Power 0,
+        // Lifetime "2 Seconds", Nature "Neutral" and Tag "ScorcherTorch", and the actor keeps
+        // a 4 Second cleanup fuse. The ignition consumes the patch: the capture removes all
+        // nine slicks at the same stamp the torches appear.
+        var fire = new StarterCatalog.Model(
+                "Fire (Scaled)",
+                Map.of(
+                        "Chance",
+                        0f,
+                        "Power",
+                        0,
+                        "Status Chance",
+                        new FireCatalog.EnumValue(org.tortodrone.core.WireTypes.STATUS_CHANCE, "ULTRA", 5),
+                        "Status Power",
+                        new FireCatalog.EnumValue(org.tortodrone.core.WireTypes.STATUS_POWER, "MODERATE", 2)));
         var damage = new FireCatalog.DataValue(
                 org.tortodrone.core.WireTypes.DAMAGE_STATUS, Map.of("statusCondition", fire, "flags", 1));
         scene.hazard(
@@ -189,12 +179,16 @@ final class PotSystem {
                                 "string|2 Seconds",
                                 "config.argument.Nature",
                                 "string|Neutral",
+                                "config.argument.Tag",
+                                "string|ScorcherTorch",
                                 "hazard-active-lifetime",
                                 "2000"),
                         oil.x,
                         oil.y,
+                        oil.rotation,
                         stamp)
                 .owner = oil.owner;
+        oil.destroyed = stamp;
     }
 
     boolean lightsOil(Object damage) {

@@ -263,8 +263,8 @@ public final class SceneEntitiesTest {
     /** The served gym pot chain: thrown fire pots smash with their Blast Radius depth damage and
      *  Fire ailment (ULTRA status chance, so ignition repeats across spare pots), flip a
      *  damage-toggle lever, and leave a ScorcherTorch hazard retained past its 4 second
-     *  damage/flame limit until the served 6 Second cleanup fuse expires; oil pots leave nine separate
-     *  slick patches; closed Lift Barriers, native lift-collision bit included, catch
+     *  damage/flame limit until the served 6 Second cleanup fuse expires; oil pots leave nine
+     *  slick patches stacked on the pot's own pose; closed Lift Barriers, native lift-collision bit included, catch
      *  thrown pots before they cross. */
     private static void pots(org.tortodrone.core.world.MapScene map) throws java.io.IOException {
         int stamp = SceneClock.now() + 600;
@@ -397,6 +397,7 @@ public final class SceneEntitiesTest {
         check(
                 world.actor(torch.id()) != null,
                 "the torch outlives its 4 second flame (the served Lifetime choice keeps a 6 Second cleanup fuse)");
+        check(world.actor(cube.id()).entity().health() < .96f, "the torch's Fire ailment ticks damage on the cube");
         world.advance(stamp + 6200, players);
         check(world.actor(torch.id()) == null, "ScorcherTorch patch expires at the served 6 Second cleanup fuse");
         check(world.carry(oil.id(), players.getLast(), stamp + 7000), "knight grabs the gym oil pot");

@@ -22,7 +22,7 @@ public final class SharedGameplayTest {
         barrier(map);
         oil(map);
         System.out.println(
-                "PASS: revive knockback, knight collision, thin barrier occlusion, oil spread/ignition/expiry and instance isolation");
+                "PASS: revive knockback, knight collision, thin barrier occlusion, oil stacking/ignition/expiry and instance isolation");
     }
 
     private static SceneContent.Spec monster() {
@@ -172,9 +172,9 @@ public final class SharedGameplayTest {
                 .toList();
         check(slicks.size() == 9, "oil smash creates nine patches in open supported space");
         for (var a : slicks)
-            for (var b : slicks)
-                if (a.id() != b.id())
-                    check(Math.hypot(a.x() - b.x(), a.y() - b.y()) >= .9f, "slicks occupy separate locations");
+            check(
+                    Math.abs(a.x() - 5.5f) < 1e-4f && Math.abs(a.y() + 12.5f) < 1e-4f,
+                    "every slick stacks on the pot's own pose, as the live capture shows");
         var oil = slicks.getFirst();
         world.damage(hit(0, normal()), oil.x(), oil.y(), 0, 1100, 7);
         check(torches(world) == 0, "ordinary damage cannot light oil");

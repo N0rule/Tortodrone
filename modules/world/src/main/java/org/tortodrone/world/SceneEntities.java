@@ -1418,6 +1418,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
             Map<String, String> arguments,
             float x,
             float y,
+            float rotation,
             int stamp) {
         var fields = new TreeMap<String, String>();
         fields.put("config", config);
@@ -1428,7 +1429,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
         fields.put("hazard-lifetime", Integer.toString(lifetime));
         fields.putAll(arguments);
         var spec = new SceneContent.Spec(fields);
-        var binding = new SceneContent.Entry("hazard:" + nextId, x, y, 0, spec);
+        var binding = new SceneContent.Entry("hazard:" + nextId, x, y, rotation, spec);
         var entity = new SceneEntity(nextId++, stamp, binding, spec, null, content);
         entity.hazardStatus = hazard;
         insert(entity);
