@@ -28,9 +28,10 @@ ACTION = "com.threerings.projectx.config.ProjectXActionConfig$"
 PLAIN_ACTION = "com.threerings.tudey.config.ActionConfig$"
 BASE = "Mission/Base/Simple Images"
 SKIP = {"securing_camp"}  # scene-bound Rescue Camp briefing, not a comlink
-# Hand-pinned from a materialized export by import_rank_npc_comlinks.py; never rewritten
+# Hand-pinned from a materialized export by import_pinned_mission_comlinks.py; never rewritten
 # or deleted here because this importer cannot reproduce their reconstructed jumps.
 PINNED = {
+    "shopping_again",
     "reporting_duty",
     "minerals_rock",
     "alchemy_beginners",

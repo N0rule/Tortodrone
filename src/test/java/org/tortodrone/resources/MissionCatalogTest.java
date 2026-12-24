@@ -32,7 +32,27 @@ public final class MissionCatalogTest {
                 "prestige/crown properties are retained");
 
         var comlinks = baseline.comlinks();
-        check(comlinks.size() == 33, "every rank conversation mission has comlink dialogue");
+        check(comlinks.size() == 34, "every rank conversation mission has comlink dialogue");
+        var shoppingAgain = comlinks.get("shopping_again");
+        check(
+                shoppingAgain != null
+                        && shoppingAgain.name().equals("Mission/Rank/Lets Go Shopping Again A")
+                        && shoppingAgain.initial().equals("part 1a")
+                        && shoppingAgain.nodes().size() == 2
+                        && shoppingAgain
+                                .nodes()
+                                .get("part 1a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 2a")
+                        && shoppingAgain
+                                .nodes()
+                                .get("part 2a")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the armorsmith card dialogue keeps its two-screen stock chain");
         var trace = comlinks.get("another_trace");
         check(
                 trace != null

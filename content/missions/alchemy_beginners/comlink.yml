@@ -1,5 +1,5 @@
-# Pinned rank conversation comlink; regenerate with scripts/content/import_rank_npc_comlinks.py.
-# Stock walks to the NPC instead; the mission card delivers the same dialogue.
+# Pinned rank NPC comlink; regenerate with scripts/content/import_pinned_mission_comlinks.py.
+# Stock starts this mission by walking to the NPC; the mission card delivers the dialogue.
 
 comlinks:
   alchemy_beginners:

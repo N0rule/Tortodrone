@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Pin the rank conversation comlinks whose stock opening dialogue cannot be served.
-
-Five rank missions reference an NPC "A" conversation that does nothing on the card:
-`Mission/Rank/Reporting for Duty A`, `Minerals Rock A`, `Alchemy for Beginners A`,
-`Alchemy Mastery A` and `Advanced Alchemy A` are either empty or launch a town
-interaction, so the stock client opens the "B" conversation from the NPC instead.
-Tortodrone serves those missions from the mission card, which needs a comlink graph.
+"""Pin mission comlinks whose dialogue the materialized client export still supports.
 
 The current client build exports conversations already materialized: response
-actions are reduced to their default close, so the explicit jumps are gone.  The
-dialogue for these five is still complete (message keys, response keys, interfaces
-and the closing `Compound`), so this importer rebuilds the chains from the stock
-shapes: `Mission/Base/Simple` numbers its screens `node_1 ... node_(N-1), node_end`
-and closes at the last one, while the authored `part 1a` conversation follows its
-own node names and branches once at `part 9a` (a "yes/no" pair that both lead to the
-same closing screen).
+actions are reduced to their default close, so the explicit jumps are gone.  Most
+checked-in comlinks predate that and stay untouched by
+`import_mission_comlinks.py`, which reads the older `Derived`/`Original` shape.
+
+Two groups still need graphs here:
+
+* Card dialogues the export keeps whole: `shopping_again` (and any later case) has
+  authored nodes, message keys, response keys and interfaces, but no preserved
+  jumps.  Its chains are rebuilt from the authored node order.
+* Five rank missions whose stock "A" conversation is empty or launches a town
+  interaction (`reporting_duty`, `minerals_rock`, `alchemy_beginners`,
+  `alchemy_mastery`, `advanced_alchemy`).  The stock client starts those by
+  walking to the NPC, so the mission card delivers the matching "B" dialogue
+  instead.  `Mission/Base/Simple` numbers its screens `node_1 ... node_(N-1),
+  node_end` and closes at the last one; the authored `part 1a` conversation
+  follows its own node names and branches once at `part 9a` (a "yes/no" pair that
+  both lead to the same closing screen).
 
 These files are pinned: `import_mission_comlinks.py` refuses to write or delete
-them, because it reads the older `Derived`/`Original` export shape.
+them, because it cannot reproduce their reconstructed jumps.
 """
 import argparse
 import pathlib
@@ -29,24 +33,35 @@ import yaml
 import mission_layout
 
 PLAIN_ACTION = "com.threerings.tudey.config.ActionConfig$"
-HEADER = """# Pinned rank conversation comlink; regenerate with scripts/content/import_rank_npc_comlinks.py.
-# Stock walks to the NPC instead; the mission card delivers the same dialogue."""
+CARD_HEADER = """# Pinned mission comlink from the current client export; regenerate with
+# scripts/content/import_pinned_mission_comlinks.py."""
+NPC_HEADER = """# Pinned rank NPC comlink; regenerate with scripts/content/import_pinned_mission_comlinks.py.
+# Stock starts this mission by walking to the NPC; the mission card delivers the dialogue."""
 
 # `links` lists the destination of each response in order, `None` marks the closing
 # response.  Missions without `links` are a plain chain: every node jumps to the
-# next one and the last node closes.
+# next one and the last node closes.  `stock_npc` marks the heart-of-haven missions
+# whose card serves the NPC "B" dialogue because stock "A" is empty or a town launch.
 MISSIONS = {
+    "shopping_again": {
+        "conversation": "Mission/Rank/Lets Go Shopping Again A",
+        "model": "character/npc/crew/model_armorstylist.dat",
+        "nodes": ["part 1a", "part 2a"],
+    },
     "reporting_duty": {
+        "stock_npc": True,
         "conversation": "Mission/Rank/Reporting for Duty B",
         "model": "character/npc/crew/model_feron.dat",
         "nodes": ["node_1", "node_2", "node_3", "node_4", "node_end"],
     },
     "minerals_rock": {
+        "stock_npc": True,
         "conversation": "Mission/Rank/Minerals Rock B",
         "model": "character/npc/crew/model_geo.dat",
         "nodes": ["part 1a", "part 2a", "part 3a", "part 4a", "part 5a", "part 6a"],
     },
     "alchemy_beginners": {
+        "stock_npc": True,
         "conversation": "Mission/Rank/Alchemy for Beginners B",
         "model": "character/npc/crew/model_bosco.dat",
         "nodes": [
@@ -65,11 +80,13 @@ MISSIONS = {
         "links": {"part 9a": ["part 10a", "part 10b"], "part 10b": [None]},
     },
     "alchemy_mastery": {
+        "stock_npc": True,
         "conversation": "Mission/Rank/Alchemy Mastery B",
         "model": "character/npc/crew/model_bosco.dat",
         "nodes": ["node_1", "node_2", "node_3", "node_end"],
     },
     "advanced_alchemy": {
+        "stock_npc": True,
         "conversation": "Mission/Rank/Advanced Alchemy B",
         "model": "character/npc/crew/model_bosco.dat",
         "nodes": ["node_1", "node_2", "node_end"],
@@ -168,8 +185,8 @@ def comlink(mission_id, spec, conversations):
     if entry is None:
         fail(mission_id, f"missing conversation {name!r}")
     where = name
-    # Two of the five authored conversations lost their initial jump in this build;
-    # their dialogue starts at the first authored screen either way.
+    # Some authored conversations lost their initial jump in this build; their
+    # dialogue starts at the first authored screen either way.
     initial = (entry.findtext("initialAction/node") or "").strip() or spec["nodes"][0]
     if initial != spec["nodes"][0]:
         fail(where, f"initial jump is {initial!r}, pinned chain starts at {spec['nodes'][0]!r}")
@@ -271,7 +288,9 @@ def main():
         outputs.append(
             (
                 args.content / "missions" / mission_id / "comlink.yml",
-                mission_layout.yaml_text("comlinks", {mission_id: row}, HEADER, sort_keys=False),
+                mission_layout.yaml_text(
+                    "comlinks", {mission_id: row}, NPC_HEADER if spec.get("stock_npc") else CARD_HEADER, sort_keys=False
+                ),
             )
         )
     if not mission_layout.compare(outputs, args.check):
