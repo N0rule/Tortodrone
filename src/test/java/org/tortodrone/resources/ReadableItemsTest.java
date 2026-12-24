@@ -38,6 +38,31 @@ public final class ReadableItemsTest {
                     items.resolveConfig("sw:wrench-wand").equals(items.resolveConfig("wrench_wand")),
                     "historic aliases still resolve");
             check(items.inspect("wrench_wand").stockId() == 420056402, "original stock ID retained");
+            var techAzure = items.require("ice_axe_tech_azure");
+            check(
+                    techAzure.grantable()
+                            && ((org.tortodrone.core.character.StarterCatalog.Model)
+                                            techAzure.arguments(263).get("Weapon"))
+                                    .arguments()
+                                    .get("Skin")
+                                    .equals("wtz"),
+                    "the Tech Azure sword streams its native wtz skin, not the default skin");
+            for (String costume : List.of(
+                    "shrouded_crest",
+                    "obsidian_obstacle",
+                    "obsidian_obstacle_amber",
+                    "love_puppy_disguise",
+                    "paper_frankenzom_mask",
+                    "paper_zombie_mask",
+                    "replica_howlitzer_mask",
+                    "super_brawl_crown")) {
+                var entry = items.require(costume);
+                check(
+                        entry.grantable()
+                                && Set.of(WorldProfile.Slot.HELM_COSTUME, WorldProfile.Slot.SHIELD_COSTUME)
+                                        .contains(entry.slot()),
+                        "stock costume variant is bound and grantable: " + costume);
+            }
             check(
                     items.require("wrench_wand")
                             .config()
