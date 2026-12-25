@@ -68,6 +68,9 @@ public final class CheckCombatRendering {
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean gftestOnly = Arrays.asList(args).contains("--gftest-only");
         boolean gftestFull = Arrays.asList(args).contains("--full");
+        // Skipped-charge mode: keep the shipped authored charge times so the run can compare the
+        // client's configs with content and hold a real stock-timing charge.
+        boolean gftestAuthoredCharge = Arrays.asList(args).contains("--gftest-authored-charge");
         String gftestOnlyCase = null;
         for (String arg : args) if (arg.startsWith("--only=")) gftestOnlyCase = arg.substring("--only=".length());
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
@@ -169,7 +172,7 @@ public final class CheckCombatRendering {
                 Yaml.write(npc, yaml);
             }
             requireMaps(maps);
-            if (gftestOnly) chargeFixture(maps);
+            if (gftestOnly && !gftestAuthoredCharge) chargeFixture(maps);
             if (arsenalBlinkOnly) arsenalBlinkFixture(maps);
             if (healthOnly) healthFixture(maps);
             if (rapidOnly) rapidFixture(maps);
@@ -405,10 +408,11 @@ public final class CheckCombatRendering {
             if (gftestOnly) {
                 graphical.clear();
                 graphical.addAll(base);
-                graphical.add("-Dtortodrone.gftest.charge-ms=" + GFTEST_CHARGE_MS);
+                if (!gftestAuthoredCharge) graphical.add("-Dtortodrone.gftest.charge-ms=" + GFTEST_CHARGE_MS);
                 graphical.addAll(List.of(
                         "GfTestProbe", endpoint, publicKey.toString(), outputDir.toString(), gftestControl.toString()));
                 graphical.add("--content=" + defaults.toAbsolutePath());
+                if (gftestAuthoredCharge) graphical.add("--authored-charge");
                 if (gftestFull) graphical.add("--full");
                 if (gftestOnlyCase != null) graphical.add("--only=" + gftestOnlyCase);
             } else if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));

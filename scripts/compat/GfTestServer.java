@@ -78,6 +78,8 @@ public final class GfTestServer {
             case "prompt" -> prompt(request);
             case "heal" -> heal(request);
             case "wound" -> wound(request);
+            case "apply-status" -> status(request);
+            case "impulse" -> impulse(request);
             case "pet" -> pet(request);
             case "goods" -> goods(request, data);
             case "profile" -> profile(data);
@@ -221,6 +223,9 @@ public final class GfTestServer {
         fields.putIfAbsent("attack-interval", "2500");
         fields.putIfAbsent("turn-rate", "3600");
         if (health > 0) fields.put("health", Float.toString(health));
+        // The mask probe needs two bodies that differ only in the authored damage mask.
+        if (request.get("damage-mask") instanceof Number mask)
+            fields.put("damage-mask", Integer.toString(mask.intValue()));
         // A placement also names the attack beat it starts with. The stock default is the first
         // authored slot; a case may name another one exactly like a map placement would.
         fields.put("attack", Integer.toString(integer(request, "attack", 0)));
@@ -330,6 +335,9 @@ public final class GfTestServer {
             var member = instance.simulation().members.get(integer(request, "world", 0));
             if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
             healed = member.heal(integer(request, "amount", 100000));
+            // A harness reset also drops every banked condition, or a curse/burn case could
+            // poison the next weapon case. This is not normal-server behavior.
+            member.health.clearStatus(-1);
             if (!member.health.alive()) {
                 int stamp = org.tortodrone.core.world.SceneClock.now();
                 member.health.revive(stamp);
@@ -369,6 +377,92 @@ public final class GfTestServer {
             hp = member.health.state().current();
         }
         return text("\"ok\":true,\"wounded\":" + wounded + ",\"hp\":" + hp);
+    }
+
+    /**
+     * Apply one authored status condition to the fixture knight. The curse and player-status
+     * cases read the client's own health response to a condition the server really applies;
+     * this is a harness shortcut, not a normal-server command.
+     */
+    private static String status(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        String name = String.valueOf(request.getOrDefault("status", ""));
+        var spec = instance.map().content().statuses().get(name);
+        if (spec == null || spec.model("data") == null)
+            return text("\"ok\":false,\"error\":\"no such authored status\"");
+        var model = new org.tortodrone.core.character.StarterCatalog.Model(
+                name,
+                Map.of(
+                        "Chance",
+                        1f,
+                        "Power",
+                        integer(request, "power", 100),
+                        "Duration",
+                        integer(request, "duration", 20000)));
+        Object data = spec.model("data").arguments().get("data");
+        List<String> conditions;
+        List<String> cursed;
+        synchronized (instance.simulation()) {
+            var member = instance.simulation().members.get(integer(request, "world", 0));
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            member.health.condition(model, data, SceneClock.now());
+            conditions = member.health.status().conditions().stream()
+                    .map(condition -> condition.name())
+                    .toList();
+            // The native curse marks which carried items trigger it; report them so a case can
+            // prove the mark landed on the weapon it really equipped.
+            cursed = member.health.status().cursedItems().stream()
+                    .map(String::valueOf)
+                    .toList();
+        }
+        return text("\"ok\":true,\"status\":" + Json.stringify(conditions) + ",\"cursed\":" + Json.stringify(cursed));
+    }
+
+    /**
+     * Apply one native damage impulse to a fixture actor. The lane case needs a deterministic
+     * push so it can prove the body reflects off static geometry; the region is the same
+     * {@code ImpartImpulse} model the stock bombs use.
+     */
+    private static String impulse(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        int target = integer(request, "target", 0);
+        float x = number(request, "x", 0f), y = number(request, "y", 0f);
+        synchronized (instance.simulation()) {
+            var entity = instance.simulation().entities.entityValues().stream()
+                    .filter(e -> e.id == target)
+                    .findFirst()
+                    .orElse(null);
+            if (entity == null) return text("\"ok\":false,\"error\":\"no such actor\"");
+            var region = new org.tortodrone.core.world.FireCatalog.DataValue(
+                    org.tortodrone.core.WireTypes.REGION_DEFAULT,
+                    Map.of(
+                            "shape",
+                            new org.tortodrone.core.world.FireCatalog.DataValue(
+                                    org.tortodrone.core.WireTypes.SHAPE_CIRCLE, Map.of("radius", 0.5f))));
+            var value = new org.tortodrone.core.world.FireCatalog.DataValue(
+                    "com.threerings.projectx.dungeon.config.ImpulseConfig$DamageImpulse",
+                    Map.of(
+                            "level",
+                            13,
+                            "duration",
+                            integer(request, "duration", 400),
+                            "translation",
+                            new org.tortodrone.core.world.FireCatalog.DataValue(
+                                    org.tortodrone.core.WireTypes.VECTOR2F, Map.of("x", x, "y", y))));
+            var model = new org.tortodrone.core.character.StarterCatalog.Model(
+                    "ImpartImpulse",
+                    Map.of(
+                            "region",
+                            region,
+                            "impulse",
+                            value,
+                            "flags",
+                            integer(request, "flags", 3)));
+            instance.simulation().entities.impulse(model, entity.x, entity.y, 0, SceneClock.now(), 0);
+        }
+        return text("\"ok\":true");
     }
 
     /** The live shop's served goods, so a case can buy an offer the open dialog really shows. */

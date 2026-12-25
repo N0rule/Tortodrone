@@ -65,12 +65,18 @@ public final class GfTestProbe {
     private boolean listening, started, finished, passed;
     private long deadline, lastStatus;
     private int world;
+    private final boolean authoredCharge;
 
     private List<GfTestPlan.Case> cases = List.of();
     private int caseIndex = -1;
     private GfTestPlan.Case active;
     private int phase;
     private long caseAt, phaseAt, pressAt, chargeStartedAt;
+    private long caseStartedAt, chargeHeldMs, swingStartAt, swingMs;
+    private int swingFrames;
+    private boolean swingBound;
+    private String lastCapture;
+    private final Map<String, Long> caseDurations = new LinkedHashMap<>();
     private long readyRoomSince;
     private boolean readyRoomReturned;
     private boolean directTravelRequested;
@@ -106,6 +112,7 @@ public final class GfTestProbe {
     private boolean sawActivity, sawAnimation, sawNewActor, sawMonsterReaction;
     private boolean sawHurt, sawServerHurt;
     private float monsterX, monsterY;
+    private double maskMatchingHealth, maskOtherHealth, maskMatchingAfter;
     private int expectedActivity;
     private final List<CaseResult> results = new ArrayList<>();
     private Throwable fatal;
@@ -129,6 +136,8 @@ public final class GfTestProbe {
      * knockback and status are read from the authoritative scene.
      */
     private static final String DUMMY_MONSTER = "Monster/Slime/Boss/Royal Jelly";
+    /** Authored body radius of {@link #DUMMY_MONSTER}; the impulse lane stops one radius short. */
+    private static final float LANE_BODY_RADIUS = 1.5f;
 
     private static final float DUMMY_HEALTH = 5000f;
 
@@ -145,6 +154,7 @@ public final class GfTestProbe {
             throw new IllegalArgumentException(
                     "Usage: GfTestProbe <server-port> <public-key-file> <capture-dir> <control-port-file> [--full] [--only=<text>]");
         boolean full = Arrays.asList(args).contains("--full");
+        boolean authoredCharge = Arrays.asList(args).contains("--authored-charge");
         String only = null;
         for (String arg : args) if (arg.startsWith("--only=")) only = arg.substring("--only=".length());
         Path output = Path.of(args[2]).toAbsolutePath().normalize();
@@ -181,7 +191,7 @@ public final class GfTestProbe {
         com.threerings.projectx.client.ProjectXPrefs.b(
                 new com.threerings.projectx.client.ProjectXPrefs.d(windowedMode, false));
         app.setDisplayMode(windowedMode);
-        var probe = new GfTestProbe(app, output, planContent, full, only, port);
+        var probe = new GfTestProbe(app, output, planContent, full, only, authoredCharge, port);
         var timer = new Timer(true);
         var pending = new AtomicBoolean();
         timer.scheduleAtFixedRate(
@@ -208,13 +218,21 @@ public final class GfTestProbe {
         if (!probe.passed) throw new AssertionError("gftest cases failed; see report.json");
     }
 
-    private GfTestProbe(ProjectXApp app, Path output, Path content, boolean full, String only, int controlPort)
+    private GfTestProbe(
+            ProjectXApp app,
+            Path output,
+            Path content,
+            boolean full,
+            String only,
+            boolean authoredCharge,
+            int controlPort)
             throws IOException {
         this.app = app;
         this.output = output;
         this.content = content;
         this.full = full;
         this.only = only;
+        this.authoredCharge = authoredCharge;
         this.images = Executors.newSingleThreadExecutor();
         this.deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(full ? 40 : 12);
         this.control = new Socket(InetAddress.getLoopbackAddress(), controlPort);
@@ -333,7 +351,7 @@ public final class GfTestProbe {
         var reply = control(Map.of("cmd", "stations", "id", TEST_SCENE));
         if (reply.get("stations") instanceof List<?> list)
             for (Object raw : list) if (raw instanceof Map<?, ?> map) stations.add(stringMap(map));
-        cases = GfTestPlan.all(content, stations, full);
+        cases = GfTestPlan.all(content, stations, full, authoredCharge);
         cases = GfTestPlan.only(cases, only);
         // The sandbox compresses the authored charge time on both sides; the plan's stock
         // value would just hold a fully charged pose longer than the client needs.
@@ -358,6 +376,14 @@ public final class GfTestProbe {
         active = cases.get(caseIndex);
         phase = 0;
         caseAt = phaseAt = now;
+        caseStartedAt = System.nanoTime();
+        damageAt = 0;
+        lastCapture = null;
+        chargeHeldMs = 0;
+        swingStartAt = 0;
+        swingMs = 0;
+        swingFrames = 0;
+        swingBound = false;
         pressAt = 0;
         confirm = null;
         stationTry = 0;
@@ -398,6 +424,11 @@ public final class GfTestProbe {
             case "damage" -> damageCase(now);
             case "death" -> deathCase(now);
             case "heal-pad" -> healPadCase(now);
+            case "charge-config" -> chargeConfigCase(now);
+            case "masks" -> masksCase(now);
+            case "curse" -> curseCase(now);
+            case "player-status" -> playerStatusCase(now);
+            case "impulse" -> impulseCase(now);
             case "sprite" -> spriteCase(now);
             default -> throw new AssertionError("Unknown case kind " + active.kind());
         }
@@ -417,6 +448,11 @@ public final class GfTestProbe {
             case "death" -> 45;
             case "sprite" -> 50;
             case "heal-pad" -> 30;
+            case "charge-config" -> 20;
+            case "masks" -> 45;
+            case "curse" -> 40;
+            case "player-status" -> 40;
+            case "impulse" -> 30;
             default -> 40;
         };
     }
@@ -426,17 +462,26 @@ public final class GfTestProbe {
             if (!ensureScene(TEST_SCENE, now)) return;
             var own = own();
             if (own == null) return;
-            startX = lastX = own.tQ().x;
-            startY = lastY = own.tQ().y;
             var player = serverPlayer();
             if (player == null) return;
+            // The loaded scene can still be finishing its entry pose; a walk pressed during it is
+            // dropped. Start the measured window only once both sides report idle.
+            if (own.amN() != 0 || integer(player, "activity", 0) != 0) {
+                if (now - caseAt > 8_000_000_000L)
+                    throw new AssertionError("The knight never settled before the movement case");
+                return;
+            }
             serverStartX = number(player, "x");
             serverStartY = number(player, "y");
+            startX = lastX = own.tQ().x;
+            startY = lastY = own.tQ().y;
             phase = 1;
             phaseAt = now;
             return;
         }
         if (phase == 1) {
+            // Re-assert the walk intent every tick; a single poke can be lost to a republished
+            // client input frame.
             moveNorth(true);
             if (now - phaseAt < 800_000_000L) return;
             moveNorth(false);
@@ -950,6 +995,360 @@ public final class GfTestProbe {
             throw new AssertionError("The heal pad did not heal a wounded knight standing at " + x + "," + y);
     }
 
+    /**
+     * Client and content must agree on every authored full-charge time. The compressed sandbox
+     * overrides both sides, so this only runs in the authored-charge mode where a drift would
+     * otherwise turn into a silent timing mismatch.
+     */
+    private void chargeConfigCase(long now) throws Exception {
+        if (phase != 0) return;
+        if (!ensureScene(TEST_SCENE, now)) return;
+        var authored = GfTestPlan.authoredCharges(content);
+        int checked = 0;
+        var mismatches = new ArrayList<String>();
+        for (var group : app.getConfigManager().bd(ItemConfig.class))
+            for (ItemConfig config : group.kT())
+                if (config instanceof ItemConfig.Weapon weapon) {
+                    Integer expected = authored.get(config.getName());
+                    if (expected == null) continue;
+                    checked++;
+                    if (weapon.chargeTime != expected)
+                        mismatches.add(config.getName() + ": client " + weapon.chargeTime + " ms, content " + expected
+                                + " ms");
+                }
+        if (checked == 0) throw new AssertionError("No client weapon config carries an authored charge time");
+        if (!mismatches.isEmpty())
+            throw new AssertionError("Authored charge times drifted (" + mismatches.size() + " of " + checked + "): "
+                    + String.join("; ", mismatches.subList(0, Math.min(5, mismatches.size())))
+                    + (mismatches.size() > 5 ? " (+" + (mismatches.size() - 5) + " more)" : ""));
+        passCase("the stock client and shipped content agree on the authored charge time of all " + checked
+                + " weapons");
+    }
+
+    /**
+     * One stock hit into a body whose authored damage mask accepts it, then the same hit into a
+     * body whose mask does not. Both bodies stand at the same measured point, so the only
+     * difference is the exported damage flags: the matching mask must lose health, the other
+     * must not.
+     */
+    private void masksCase(long now) throws Exception {
+        var data = active.data();
+        String config = String.valueOf(data.get("item"));
+        String category = String.valueOf(data.get("category"));
+        int matchingMask = integer(data.get("matching"), 1);
+        int otherMask = integer(data.get("other"), 8);
+        if (phase == 0) {
+            if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            if (!anchorKnight(now)) return;
+            beginWeaponEquip(config, now);
+            return;
+        }
+        if (phase == 1) {
+            if (!equipSettled(now, config)) return;
+            spawnMaskDummy(category, matchingMask);
+            phase = 2;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 2 || phase == 5) {
+            var target = serverActor(spawnIds[0]);
+            if (target == null || view().gk(spawnIds[0]) == null) {
+                if (now - phaseAt > 6_000_000_000L)
+                    throw new AssertionError("The mask dummy never reached both sides");
+                return;
+            }
+            if (own().amN() != 0) return;
+            if (phase == 2) {
+                maskMatchingHealth = healthValue(target);
+                phase = 3;
+            } else {
+                maskOtherHealth = healthValue(target);
+                phase = 6;
+            }
+            moveNorth(false);
+            flags(InputBits.ACTION);
+            phaseAt = now;
+            return;
+        }
+        if (phase == 3) {
+            // Release the press so the swing ends, then read the authoritative result.
+            if (now - phaseAt > 160_000_000L) flags(0);
+            var target = serverActor(spawnIds[0]);
+            double value = target == null ? 0 : healthValue(target);
+            if (target != null && value >= maskMatchingHealth - 1e-9) {
+                if (now - phaseAt > 5_000_000_000L)
+                    throw new AssertionError("The mask-" + matchingMask + " dummy took no damage from the exported "
+                            + "flags " + integer(data.get("flags"), 0) + " (health " + maskMatchingHealth + ")");
+                return;
+            }
+            maskMatchingAfter = value;
+            if (own().amN() != 0) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            phase = 4;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 4) {
+            // The second body stands where the first one did, so both swings have the same reach.
+            if (now - phaseAt < 400_000_000L || own().amN() != 0) return;
+            spawnMaskDummy(category, otherMask);
+            phase = 5;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 6) {
+            if (now - phaseAt > 160_000_000L) flags(0);
+            if (now - phaseAt < 1_500_000_000L) return;
+            var target = serverActor(spawnIds[0]);
+            if (target == null) throw new AssertionError("The mask-" + otherMask + " dummy left the scene");
+            double value = healthValue(target);
+            if (value < maskOtherHealth - 1e-9)
+                throw new AssertionError("The mask-" + otherMask + " dummy took damage from a non-matching mask ("
+                        + maskOtherHealth + " to " + value + ")");
+            capture("system-damage-masks");
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            passCase("stock " + config + " damaged the mask-" + matchingMask + " dummy (health "
+                    + String.format(Locale.ROOT, "%.3f", maskMatchingHealth) + " to "
+                    + String.format(Locale.ROOT, "%.3f", maskMatchingAfter) + ") and left the mask-" + otherMask
+                    + " dummy unchanged at " + String.format(Locale.ROOT, "%.3f", value));
+        }
+    }
+
+    /** Place one mask dummy at the measured attack point in front of the server's knight. */
+    private void spawnMaskDummy(String category, int mask) throws Exception {
+        var player = serverPlayer();
+        float x = player == null ? own().tQ().x : (float) number(player, "x");
+        float y = (player == null ? own().tQ().y : (float) number(player, "y")) + weaponReach(category);
+        spawnIds = spawnMonster(DUMMY_MONSTER, x, y, DUMMY_HEALTH, true, mask);
+    }
+
+    /** A cursed knight takes the authored self damage when it uses its own marked weapon. */
+    private void curseCase(long now) throws Exception {
+        var data = active.data();
+        String config = String.valueOf(data.get("item"));
+        if (phase == 0) {
+            if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            if (!anchorKnight(now)) return;
+            beginWeaponEquip(config, now);
+            return;
+        }
+        if (phase == 1) {
+            if (!equipSettled(now, config)) return;
+            var ready = serverPlayer();
+            if (ready == null || integer(ready, "activity", 0) != 0) {
+                if (now - phaseAt > 6_000_000_000L)
+                    throw new AssertionError("The knight never became idle for the curse case");
+                return;
+            }
+            var reply = control(Map.of(
+                    "cmd",
+                    "apply-status",
+                    "id",
+                    TEST_SCENE,
+                    "world",
+                    world,
+                    "status",
+                    data.get("status"),
+                    "power",
+                    data.get("power"),
+                    "duration",
+                    data.get("duration")));
+            long item = findItemId(config);
+            var cursed = reply.get("cursed") instanceof List<?> list
+                    ? list.stream().map(String::valueOf).toList()
+                    : List.<String>of();
+            // The native curse marks carried weapons; the equipped one must be among them or an
+            // attack would never injure its bearer.
+            if (!cursed.contains(String.valueOf(item)))
+                throw new AssertionError("The stock curse marked " + cursed + ", not the equipped " + config + " (#"
+                        + item + ")");
+            hpBefore = (long) number(ready, "hp");
+            moveNorth(false);
+            flags(InputBits.ACTION);
+            phase = 2;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 2) {
+            // The curse resolves when the attack starts; release the press so the pose ends too.
+            if (now - phaseAt > 160_000_000L) flags(0);
+            var player = serverPlayer();
+            if (player == null) return;
+            long hp = (long) number(player, "hp");
+            if (hp < hpBefore) {
+                if (own().amN() != 0) return;
+                capture("system-curse-use");
+                control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+                passCase("the stock curse on " + config + " damaged its bearer on use (health " + hpBefore + " to "
+                        + hp + ")");
+                return;
+            }
+            if (now - phaseAt > 5_000_000_000L)
+                throw new AssertionError("Using the cursed " + config + " never damaged the knight (health " + hp
+                        + ", activity " + player.get("activity") + ", flags " + player.get("flags") + ")");
+        }
+    }
+
+    /** An authored damage-over-time condition burns the knight on its own native cadence. */
+    private void playerStatusCase(long now) throws Exception {
+        var data = active.data();
+        if (phase == 0) {
+            if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            if (!anchorKnight(now)) return;
+            var reply = control(Map.of(
+                    "cmd",
+                    "apply-status",
+                    "id",
+                    TEST_SCENE,
+                    "world",
+                    world,
+                    "status",
+                    data.get("status"),
+                    "power",
+                    data.get("power"),
+                    "duration",
+                    data.get("duration")));
+            if (!Boolean.TRUE.equals(reply.get("ok")))
+                throw new AssertionError("Fixture refused the authored status: " + reply.get("error"));
+            if (!conditions(reply).contains(String.valueOf(data.get("status"))))
+                throw new AssertionError("The authored " + data.get("status") + " did not land: " + reply.get("status"));
+            var player = serverPlayer();
+            if (player == null) return;
+            hpBefore = (long) number(player, "hp");
+            phase = 1;
+            phaseAt = now;
+            return;
+        }
+        var player = serverPlayer();
+        if (player == null) return;
+        long hp = (long) number(player, "hp");
+        if (hp < hpBefore) {
+            capture("system-player-status");
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            passCase("the authored " + data.get("status") + " burned the knight on its own cadence (health "
+                    + hpBefore + " to " + hp + ")");
+            return;
+        }
+        if (now - phaseAt > 5_000_000_000L)
+            throw new AssertionError("The authored " + data.get("status") + " never damaged the knight (health " + hp
+                    + ")");
+    }
+
+    /**
+     * One native impulse down the authored lane must move the dummy and stop it at the static
+     * wall. This is the behavior a blast and a vortex rely on: impulses reflect off terrain.
+     */
+    private void impulseCase(long now) throws Exception {
+        var data = active.data();
+        if (phase == 0) {
+            if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            if (!anchorKnight(now)) return;
+            spawnIds = spawnMonster(
+                    DUMMY_MONSTER,
+                    (float) number(data, "from-x"),
+                    (float) number(data, "from-y"),
+                    2000,
+                    true);
+            phase = 1;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 1) {
+            var monster = serverActor(spawnIds[0]);
+            if (monster == null || view().gk(spawnIds[0]) == null) {
+                if (now - phaseAt > 6_000_000_000L)
+                    throw new AssertionError("The impulse lane dummy never reached both sides");
+                return;
+            }
+            startX = (float) number(monster, "x");
+            startY = (float) number(monster, "y");
+            control(Map.of(
+                    "cmd",
+                    "impulse",
+                    "id",
+                    TEST_SCENE,
+                    "target",
+                    spawnIds[0],
+                    "x",
+                    data.get("push-x"),
+                    "y",
+                    data.get("push-y"),
+                    "duration",
+                    data.get("push-ms")));
+            phase = 2;
+            phaseAt = now;
+            return;
+        }
+        if (now - phaseAt < 900_000_000L) return;
+        var after = serverActor(spawnIds[0]);
+        if (after == null) throw new AssertionError("The impulse removed the lane dummy");
+        float x = (float) number(after, "x");
+        float moved = (float) Math.hypot(x - startX, number(after, "y") - startY);
+        float wallFace = (float) number(data, "wall-x") - (float) number(data, "wall-width") / 2f;
+        if (moved < 1f)
+            throw new AssertionError("The native impulse moved the lane dummy only "
+                    + String.format(Locale.ROOT, "%.2f", moved) + " units");
+        if (x > wallFace)
+            throw new AssertionError("The native impulse carried the lane dummy through the static wall (x="
+                    + String.format(Locale.ROOT, "%.2f", x) + ", wall face " + String.format(Locale.ROOT, "%.2f", wallFace)
+                    + ")");
+        // The Royal Jelly dummy's authored body radius keeps its center one body width from the
+        // face, so a genuine stop sits at the face minus that radius, not merely short of it.
+        float contact = wallFace - LANE_BODY_RADIUS;
+        if (x < contact - 0.4f)
+            throw new AssertionError("The lane dummy stopped short of the static wall (x="
+                    + String.format(Locale.ROOT, "%.2f", x) + ", body contact " + String.format(Locale.ROOT, "%.2f", contact)
+                    + ")");
+        capture("system-impulse");
+        control(Map.of("cmd", "clear", "id", TEST_SCENE));
+        passCase("the native impulse moved the lane dummy " + String.format(Locale.ROOT, "%.2f", moved)
+                + " units from " + String.format(Locale.ROOT, "%.2f", startX) + " and the authored wall stopped it at "
+                + String.format(Locale.ROOT, "%.2f", x) + " (face "
+                + String.format(Locale.ROOT, "%.2f", wallFace) + ")");
+    }
+
+    /** Start equipping a seeded weapon through the stock item service. */
+    private void beginWeaponEquip(String config, long now) throws Exception {
+        long id = findItemId(config);
+        if (id == 0) throw new AssertionError("Seeded weapon " + config + " is missing");
+        confirm = new Confirm();
+        app.Hb().bY(com.threerings.projectx.item.client.N.class).a(id, WEAPON_SLOT, confirm);
+        phase = 1;
+        phaseAt = now;
+    }
+
+    /** True once the native equip answered and the client shows the requested weapon. */
+    private boolean equipSettled(long now, String config) throws Exception {
+        if (confirm == null || !confirm.done) {
+            if (now - phaseAt > 6_000_000_000L) throw new AssertionError("Native weapon equip did not answer");
+            return false;
+        }
+        if (confirm.reason != null) throw new AssertionError("Weapon equip refused: " + confirm.reason);
+        var own = own();
+        if (own == null) throw new AssertionError("The case lost the knight");
+        if (own.amN() != 0) return false;
+        var weapon = own instanceof Dungeoneer dungeoneer
+                ? field(dungeoneer, "_weapon").get(dungeoneer)
+                : null;
+        return weapon == null
+                || config.equals(((com.threerings.projectx.item.data.Item) weapon).c(app).getName());
+    }
+
+    private static List<String> conditions(Map<String, Object> reply) {
+        return reply.get("status") instanceof List<?> list
+                ? list.stream().map(String::valueOf).toList()
+                : List.of();
+    }
+
     private void weaponCase(long now) throws Exception {
         if (phase == 0) {
             if (!ensureScene(TEST_SCENE, now)) return;
@@ -1036,7 +1435,10 @@ public final class GfTestProbe {
                 }
                 long required = 1_000_000L * integer(active.data().get("chargeMs"), 2000);
                 if (now - chargeStartedAt < required + 100_000_000L) return;
+                chargeHeldMs = (now - chargeStartedAt) / 1_000_000L;
             } else if (now - pressAt < 700_000_000L) return;
+            swingStartAt = now;
+            swingFrames = 0;
             flags(0);
             phase = 4;
             phaseAt = now;
@@ -1044,6 +1446,7 @@ public final class GfTestProbe {
         }
         if (phase == 4) {
             noteActivity(own);
+            if (swingStartAt > 0 && own.amN() != 0) swingFrames++;
             if (authoritative.get(spawnIds[0])
                             instanceof com.threerings.projectx.dungeon.data.actor.Monster clientMonster
                     && (clientMonster.amN() == 1 || clientMonster.amN() == 2)) sawMonsterReaction = true;
@@ -1066,10 +1469,19 @@ public final class GfTestProbe {
                 // case on that frame cuts the only visible charged swing. Let the stock client
                 // finish its own charged attack before the next case resets the arena; the bound
                 // keeps a stuck pose from stalling the run.
-                if (Boolean.TRUE.equals(active.data().get("charge")) && own.amN() != 0) {
+                if (charge && own.amN() != 0) {
                     if (settledAt == 0) settledAt = now;
                     if (now - settledAt < 2_000_000_000L) return;
+                    swingBound = true;
                 }
+                if (swingStartAt > 0) swingMs = (now - swingStartAt) / 1_000_000L;
+                if (charge
+                        && !"Bomb".equalsIgnoreCase(String.valueOf(active.data().get("category")))
+                        && swingFrames < 2)
+                    throw new AssertionError("Charged " + active.target() + " resolved but the client showed the "
+                            + "swing for only " + swingFrames + " activity sample(s) after release");
+                if (swingBound)
+                    System.out.println("CHARGE: " + active.id() + " was still swinging at the 2 s capture bound");
                 double damage = after == null ? hpBeforeValue : hpBeforeValue - afterValue;
                 float moved = after == null
                         ? 0
@@ -1084,7 +1496,12 @@ public final class GfTestProbe {
                         + (moved > 0.05f ? ", knockback " + String.format(Locale.ROOT, "%.2f", moved) : "")
                         + (conditions.isEmpty() ? "" : ", status " + conditions)
                         + (sawMonsterReaction ? ", hurt animation" : "")
-                        + (sawAnimation || sawNewActor ? ", rendered attack" : ""));
+                        + (sawAnimation || sawNewActor ? ", rendered attack" : "")
+                        + (charge
+                                ? ", charge held " + chargeHeldMs + " ms, swing " + swingMs + " ms over "
+                                        + swingFrames + " activity sample(s)"
+                                        + (swingBound ? " (2 s bound)" : "")
+                                : ""));
                 return;
             }
             // Native bombs detonate on their own fuse and bullets keep flying after the animation.
@@ -1178,11 +1595,15 @@ public final class GfTestProbe {
         if (own.amN() == HURT) sawHurt = true;
         if ((int) number(player, "activity") == HURT) sawServerHurt = true;
         if (hp >= hpBefore) return;
-        // The client may render the hurt pose a frame after the authoritative hp delta.
-        if (!sawHurt && now - phaseAt < 1_500_000_000L) return;
-        if (!sawHurt)
+        // The client renders the hurt pose a frame or two after the authoritative hp delta. Count
+        // that window from the delta itself: the monster may land its first hit long after the
+        // case entered the wait phase.
+        if (!sawHurt) {
+            if (damageAt == 0) damageAt = now;
+            if (now - damageAt < 1_500_000_000L) return;
             throw new AssertionError(
                     "Server hp fell from " + hpBefore + " to " + hp + " but the client never showed HURT");
+        }
         if (captureCase()) capture("knight-damage");
         control(Map.of("cmd", "clear", "id", TEST_SCENE));
         control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
@@ -1645,7 +2066,8 @@ public final class GfTestProbe {
     }
 
     private void passCase(String detail) throws Exception {
-        results.add(new CaseResult(active.id(), active.group(), "PASS", detail, null));
+        caseDurations.put(active.id(), (System.nanoTime() - caseStartedAt) / 1_000_000L);
+        results.add(new CaseResult(active.id(), active.group(), "PASS", detail, lastCapture));
         System.out.println("CASE PASS " + active.id() + " :: " + detail);
         active = null;
         flags(0);
@@ -1653,6 +2075,7 @@ public final class GfTestProbe {
     }
 
     private void skipCase(String reason) throws Exception {
+        caseDurations.put(active.id(), (System.nanoTime() - caseStartedAt) / 1_000_000L);
         results.add(new CaseResult(active.id(), active.group(), "SKIP", reason, null));
         System.out.println("CASE SKIP " + active.id() + " :: " + reason);
         active = null;
@@ -1672,6 +2095,7 @@ public final class GfTestProbe {
             } catch (Throwable ignored) {
             }
             String detail = failure.getMessage() == null ? failure.toString() : failure.getMessage();
+            caseDurations.put(active.id(), (System.nanoTime() - caseStartedAt) / 1_000_000L);
             results.add(new CaseResult(active.id(), active.group(), "FAIL", detail, name + ".png"));
             System.out.println("CASE FAIL " + active.id() + " :: " + detail);
             logContext(active);
@@ -1719,6 +2143,15 @@ public final class GfTestProbe {
         long skip = results.stream().filter(r -> r.status().equals("SKIP")).count();
         long fail = results.stream().filter(r -> r.status().equals("FAIL")).count();
         System.out.println("SUMMARY: pass=" + pass + " fail=" + fail + " skip=" + skip + " total=" + results.size());
+        for (var result : results)
+            if (result.status().equals("SKIP")) System.out.println("SKIPPED: " + result.id() + " :: " + result.detail());
+        results.stream()
+                .sorted(Comparator.comparingLong(
+                                (CaseResult r) -> caseDurations.getOrDefault(r.id(), 0L))
+                        .reversed())
+                .limit(5)
+                .forEach(r -> System.out.println(
+                        "SLOWEST: " + r.id() + " " + caseDurations.getOrDefault(r.id(), 0L) + " ms"));
         System.out.println("REPORT: " + output.resolve("report.json"));
         if (fail > 0) {
             passed = false;
@@ -1726,8 +2159,12 @@ public final class GfTestProbe {
             app.shutdown();
             return;
         }
+        long captured = results.stream()
+                .filter(r -> r.screenshot() != null && !r.screenshot().isEmpty())
+                .count();
         passed = true;
         System.out.println("PASS: stock client gftest drove " + pass + " cases through real input and native services"
+                + (captured == 0 ? "" : ", " + captured + " captured screenshot(s)")
                 + (skip == 0 ? "" : " with " + skip + " documented skip(s)"));
         app.shutdown();
     }
@@ -1761,10 +2198,18 @@ public final class GfTestProbe {
         var rows = new ArrayList<Map<String, Object>>();
         for (var result : results) {
             var row = new LinkedHashMap<String, Object>();
+            var plan = cases.stream().filter(c -> c.id().equals(result.id())).findFirst().orElse(null);
             row.put("id", result.id());
             row.put("group", result.group());
+            if (plan != null) {
+                row.put("kind", plan.kind());
+                row.put("target", plan.target());
+                row.put("data", plan.data());
+                if (plan.skipped()) row.put("skip", plan.skip());
+            }
             row.put("status", result.status());
             row.put("detail", result.detail());
+            row.put("durationMs", caseDurations.getOrDefault(result.id(), 0L));
             row.put("screenshot", result.screenshot() == null ? "" : result.screenshot());
             rows.add(row);
         }
@@ -1955,6 +2400,11 @@ public final class GfTestProbe {
 
     /** Spawn one fixture monster at a world point with an optional harness health override. */
     private int[] spawnMonster(String config, float x, float y, float health, boolean passive) throws Exception {
+        return spawnMonster(config, x, y, health, passive, 0);
+    }
+
+    private int[] spawnMonster(String config, float x, float y, float health, boolean passive, int mask)
+            throws Exception {
         var command = new java.util.HashMap<String, Object>();
         command.put("cmd", "spawn");
         command.put("id", TEST_SCENE);
@@ -1965,9 +2415,16 @@ public final class GfTestProbe {
         command.put("count", 1);
         command.put("health", health);
         command.put("passive", passive);
+        if (mask != 0) command.put("damage-mask", mask);
         if (active != null && active.data().get("attack-distance") instanceof Number distance)
             command.put("attack-distance", distance.floatValue());
-        var reply = control(command);
+        Map<String, Object> reply;
+        try {
+            reply = control(command);
+        } catch (IOException refused) {
+            throw new AssertionError(
+                    "Fixture refused " + config + " at " + x + "," + y + ": " + refused.getMessage());
+        }
         if (!(reply.get("ids") instanceof List<?> list) || list.isEmpty())
             throw new AssertionError("Fixture spawned no actor for " + config);
         return list.stream().mapToInt(v -> ((Number) v).intValue()).toArray();
@@ -2320,7 +2777,7 @@ public final class GfTestProbe {
         return plane.getIntersection(pick, FACE_POINT);
     }
 
-    private void capture(String name) throws Exception {
+    private String capture(String name) throws Exception {
         int w = app.getWindowWidth(), h = app.getWindowHeight();
         var pixels = BufferUtils.createByteBuffer(w * h * 3);
         GL11.glReadPixels(0, 0, w, h, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, pixels);
@@ -2337,6 +2794,8 @@ public final class GfTestProbe {
             ImageIO.write(image, "png", output.resolve(name + ".png").toFile());
             return null;
         }));
+        lastCapture = name + ".png";
+        return lastCapture;
     }
 
     private void flushImages() throws Exception {

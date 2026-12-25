@@ -40,13 +40,30 @@ public final class GfTestPlan {
 
     /** Every case in execution order. */
     public static List<Case> all(Path content, List<Map<String, Object>> liveStations, boolean full) {
+        return all(content, liveStations, full, false);
+    }
+
+    /**
+     * Every case in execution order. {@code authoredCharge} runs without the disposable sandbox's
+     * compressed charge times, so the value comparison and the stock-timing hold are meaningful.
+     */
+    public static List<Case> all(
+            Path content, List<Map<String, Object>> liveStations, boolean full, boolean authoredCharge) {
         var cases = new ArrayList<Case>();
         // Everything runs in the authored test scene: the weapons, monster and sprite cases use
         // its open floor, and the station layout on the same map supplies the live service checks.
-        cases.addAll(weapons(content, full));
+        var weapons = weapons(content, full);
+        // One sword owns the mask probe: its exported graph supplies the authored damage flags,
+        // so the case proves the matching mask takes damage while a different mask does not.
+        var maskSource = weapons.stream()
+                .filter(c -> "weapon".equals(c.kind())
+                        && "Sword".equalsIgnoreCase(String.valueOf(c.data().get("category"))))
+                .findFirst()
+                .orElse(null);
+        cases.addAll(weapons);
         cases.addAll(monsters(content, full));
         cases.addAll(sprites(content, full));
-        cases.addAll(systems(content, full));
+        cases.addAll(systems(content, full, authoredCharge, maskSource == null ? null : maskSource.data()));
         cases.addAll(stations(liveStations, full));
         return cases;
     }
@@ -64,7 +81,8 @@ public final class GfTestPlan {
     }
 
     /** Movement and native item-service systems that are not tied to a town station. */
-    public static List<Case> systems(Path content, boolean full) {
+    public static List<Case> systems(
+            Path content, boolean full, boolean authoredCharge, Map<String, Object> maskSource) {
         var cases = new ArrayList<Case>();
         cases.add(new Case(
                 "system-movement",
@@ -104,7 +122,99 @@ public final class GfTestPlan {
                 "test/combat_lab heal pad",
                 healPad == null ? new LinkedHashMap<>() : healPad,
                 healPad == null ? "The test map authors no heal pad" : null));
+        // Only the uncompressed run can compare the client's weapon timings with the shipped
+        // content: the disposable sandbox deliberately shortens both sides.
+        if (authoredCharge)
+            cases.add(new Case(
+                    "system-charge-config",
+                    "system",
+                    "charge-config",
+                    "authored weapon charge times",
+                    new LinkedHashMap<>(),
+                    null));
+        var masks = masks(maskSource);
+        cases.add(new Case(
+                "system-damage-masks",
+                "system",
+                "masks",
+                "exported damage masks",
+                masks == null ? new LinkedHashMap<>() : masks,
+                masks == null ? "No exported sword damage flags to probe the masks with" : null));
+        var curseItem = maskSource == null ? "Weapon/Sword/Proto Sword" : String.valueOf(maskSource.get("item"));
+        cases.add(new Case(
+                "system-curse-use",
+                "system",
+                "curse",
+                curseItem,
+                new LinkedHashMap<>(Map.of(
+                        "item", curseItem, "status", "Curse", "power", 100, "duration", 20000)),
+                null));
+        cases.add(new Case(
+                "system-player-status",
+                "system",
+                "player-status",
+                "Fire",
+                new LinkedHashMap<>(Map.of("status", "Fire", "power", 100, "duration", 5000)),
+                null));
+        var lane = lane(content);
+        cases.add(new Case(
+                "system-impulse",
+                "system",
+                "impulse",
+                "test/combat_lab impulse lane",
+                lane == null ? new LinkedHashMap<>() : lane,
+                lane == null ? "The test map authors no impulse lane" : null));
         return cases;
+    }
+
+    /**
+     * The mask probe's weapon and two masks: one bit the exported damage flags carry and one bit
+     * they do not. A hit must reach only the matching dummy.
+     */
+    private static Map<String, Object> masks(Map<String, Object> source) {
+        if (source == null) return null;
+        int flags = integer(source.get("flags"), 0);
+        if (flags == 0) return null;
+        int matching = flags & -flags;
+        int other = 1;
+        while ((other & flags) != 0) other <<= 1;
+        var data = new LinkedHashMap<String, Object>();
+        data.put("item", source.get("item"));
+        data.put("category", source.get("category"));
+        data.put("flags", flags);
+        data.put("matching", matching);
+        data.put("other", other);
+        return data;
+    }
+
+    /**
+     * The impulse lane: the closed iron gate in the mechanics corner is the retaining wall. The
+     * probe starts a body 4.2 units west of its face and pushes it east with one native impulse;
+     * a static wall must stop it, because impulses only reflect off terrain and static geometry.
+     */
+    private static Map<String, Object> lane(Path content) {
+        try {
+            var actors = map(
+                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml")).get("actors"), "actors");
+            for (var entry : actors.entrySet()) {
+                var actor = map(entry.getValue(), "actor");
+                if (!Boolean.FALSE.equals(actor.get("start-open"))) continue;
+                float wallX = number(actor, "x");
+                float wallY = number(actor, "y");
+                var data = new LinkedHashMap<String, Object>();
+                data.put("wall-x", wallX);
+                data.put("wall-width", number(actor, "width"));
+                data.put("from-x", wallX - 4.2f);
+                data.put("from-y", wallY);
+                data.put("push-x", 6f);
+                data.put("push-y", 0f);
+                data.put("push-ms", 400);
+                return data;
+            }
+            return null;
+        } catch (IOException invalid) {
+            return null;
+        }
     }
 
     /** The authored heal pad's own placement and native heal amount. */
@@ -257,7 +367,7 @@ public final class GfTestPlan {
                             "No equippable stock item with an exported fire graph owns this combat signature"));
                     continue;
                 }
-                cases.add(weaponCase(id, chosen, items, bindings, group.size(), mainCharged));
+                cases.add(weaponCase(id, chosen, items, bindings, group.size(), mainCharged, fires));
                 // The default plan drives every weapon's unique charge graph, not only bombs.
                 // A group keeps its normal case and gains a second, charged case when a
                 // sibling owns an exported CHARGED graph; --full already charges the main one.
@@ -271,7 +381,8 @@ public final class GfTestPlan {
                                 items,
                                 bindings,
                                 group.size(),
-                                true));
+                                true,
+                                fires));
                 }
             }
             cases.sort(Comparator.comparing(c -> text(c.data(), "category") + "/" + c.id()));
@@ -318,7 +429,8 @@ public final class GfTestPlan {
             Map<String, Object> items,
             Map<String, Object> bindings,
             int siblings,
-            boolean charge)
+            boolean charge,
+            FireCatalog fires)
             throws IOException {
         var item = map(items.get(key), "weapon " + key);
         var binding = map(bindings.get(key), "binding " + key);
@@ -328,8 +440,89 @@ public final class GfTestPlan {
         data.put("category", item.get("category"));
         data.put("charge", charge);
         if (charge) data.put("chargeMs", chargeMilliseconds(item));
+        // The exported graph supplies the hit expectations: its damage flags let the mask probe
+        // exist and its largest impulse records the authored shove. A weapon-level pull is not
+        // asserted here: the bomb implosions are point-blank and their own Shock spasm makes the
+        // stock engine drop the impulse, so the deterministic pull proof is the impulse case.
+        var scan = scanWeapon(fires, String.valueOf(binding.get("config")), charge ? KnightCombat.CHARGED : KnightCombat.NORMAL);
+        if (scan.flags != 0) data.put("flags", scan.flags);
+        if (scan.impulse > 0) data.put("impulse", scan.impulse);
         data.put("siblings", siblings);
         return new Case(id, "weapons", "weapon", String.valueOf(binding.get("config")), data, null);
+    }
+
+    /** What one exported attack graph does that the probe can check beyond the health delta. */
+    private record WeaponScan(int flags, float impulse) {}
+
+    private static WeaponScan scanWeapon(FireCatalog fires, String config, int activity) {
+        var fire = fires.find(config, activity);
+        if (fire == null) return new WeaponScan(0, 0);
+        var scan = new WeaponScanBuilder();
+        for (var ref : fire.fireRefs()) scan.walk(ref.action());
+        return new WeaponScan(scan.flags, scan.impulse);
+    }
+
+    /** Walks every action, including projectiles and their detonations, for flags and impulses. */
+    private static final class WeaponScanBuilder {
+        int flags;
+        float impulse;
+
+        void walk(FireCatalog.Action action) {
+            if (action == null) return;
+            var config = action.config();
+            if (config != null) {
+                if (action.kind() == FireCatalog.Kind.DAMAGE_REGION
+                        || action.kind() == FireCatalog.Kind.DAMAGE_TARGET) flags |= damageFlags(config.arguments().get("damage"));
+                Object raw = config.arguments().get("impulse");
+                if (raw instanceof FireCatalog.DataValue impulse) {
+                    Object translation = org.tortodrone.core.world.SceneDamage.field(impulse, "translation");
+                    float x = org.tortodrone.core.world.SceneDamage.number(translation, "x", 0);
+                    float y = org.tortodrone.core.world.SceneDamage.number(translation, "y", 0);
+                    float magnitude = (float) Math.hypot(x, y);
+                    if (magnitude > this.impulse) this.impulse = magnitude;
+                }
+            }
+            for (var child : action.children()) walk(child);
+            var actor = action.actor();
+            if (actor != null) {
+                walk(actor.detonation());
+                for (var timer : actor.timers()) walk(timer.action());
+            }
+        }
+    }
+
+    private static int damageFlags(Object damage) {
+        if (!(damage instanceof FireCatalog.DataValue value)) return 0;
+        if (value.type().endsWith("$Compound")) {
+            Object raw = org.tortodrone.core.world.SceneDamage.field(value, "damages");
+            if (raw instanceof FireCatalog.ListValue list) {
+                int flags = 0;
+                for (Object child : list.values()) flags |= damageFlags(child);
+                return flags;
+            }
+            return 0;
+        }
+        return Math.round(org.tortodrone.core.world.SceneDamage.number(value, "flags", 0));
+    }
+
+    /** The client config name to its authored full-charge time, for the authored-timing probe. */
+    public static Map<String, Integer> authoredCharges(Path content) throws IOException {
+        var items = map(Yaml.read(content.resolve("items/weapons.yml")).get("items"), "weapons");
+        var bindings = map(
+                map(Json.parseCatalog(Files.readString(content.resolve("_internal/item-bindings.json"))), "bindings")
+                        .get("items"),
+                "item bindings");
+        var times = new LinkedHashMap<String, Integer>();
+        for (var entry : items.entrySet()) {
+            var item = map(entry.getValue(), "weapon " + entry.getKey());
+            Object combat = item.get("combat");
+            Object charge = combat instanceof Map<?, ?> raw ? raw.get("charge") : null;
+            if (charge == null) continue;
+            var binding = map(bindings.get(entry.getKey()), "binding " + entry.getKey());
+            if (binding.get("config") == null) continue;
+            times.put(String.valueOf(binding.get("config")), chargeMilliseconds(item));
+        }
+        return times;
     }
 
     /** The item's own required hold time; the stock client weapon default is 2000 ms. */
