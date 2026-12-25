@@ -118,14 +118,22 @@ public final class OpeningComlinkSessionTest {
                     check(
                             node(world).equals(OpeningComlinks.get(mission).initial()),
                             "unknown mission never replaces the arrival comlink with arbitrary content");
-                    world.townInvocation(start(
-                            mission == OpeningMission.FIRST_CONTACT
-                                    ? OpeningMission.WELCOME_HAVEN.id()
-                                    : OpeningMission.FIRST_CONTACT.id(),
-                            12));
-                    check(
-                            node(world).equals(OpeningComlinks.get(mission).initial()),
-                            "wrong location/ineligible mission refused");
+                    if (mission == OpeningMission.FIRST_CONTACT) {
+                        world.townInvocation(start(OpeningMission.WELCOME_HAVEN.id(), 12));
+                        check(
+                                node(world).equals(OpeningComlinks.get(mission).initial()),
+                                "an opening card beyond this checkpoint is refused");
+                    } else {
+                        // The Haven knight holds the First Contact receipt, so the earlier
+                        // conversation card is a stock replay rather than an out-of-stage card.
+                        world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 12));
+                        check(
+                                OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
+                                        .initial()
+                                        .equals(node(world)),
+                                "a completed earlier opening card opens from Haven");
+                        world.townInvocation(start(mission.id(), 33));
+                    }
                     world.townInvocation(start(mission.id(), 13));
                     check(
                             node(world).equals(OpeningComlinks.get(mission).initial()),
@@ -211,6 +219,18 @@ public final class OpeningComlinkSessionTest {
                                     + mission.id() + " eligible=" + replay + " node=" + node(world));
                     await(() -> socket.contains("com.threerings.projectx.mission.data.MissionCompleteDialogInfo")
                             && socket.contains(mission.id()));
+                    if (mission == OpeningMission.WELCOME_HAVEN) {
+                        // A Haven knight keeps the whole Crash Site chain in the completed list.
+                        // The opening checkpoint no longer applies to a completed card, so the
+                        // earlier First Contact conversation reopens from here without paying.
+                        world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 32));
+                        check(
+                                OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
+                                                .initial()
+                                                .equals(node(world))
+                                        && owner.worldProfile(knight.name(), 1).equals(settled),
+                                "a Haven knight reopens the earlier First Contact comlink without paying again");
+                    }
                 }
                 var persisted = owner.worldProfile(knight.name(), 1);
                 var reopened = new CharacterStore(new Database(home, false), ownerId, "ComlinkOwner", content.items());
@@ -379,7 +399,7 @@ public final class OpeningComlinkSessionTest {
             }
         }
         System.out.println(
-                "PASS: native First Contact B and Welcome to Haven attempts, delivered-comlink reconnect skip, pinned rank NPC comlink open/settle, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards and completion publication (post-floor checkpoints; synthetic Camp geometry)");
+                "PASS: native First Contact B and Welcome to Haven attempts, earlier opening replay from Haven, delivered-comlink reconnect skip, pinned rank NPC comlink open/settle, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards and completion publication (post-floor checkpoints; synthetic Camp geometry)");
     }
 
     private static WorldProfile checkpoint(

@@ -255,6 +255,15 @@ public final class MissionCatalogTest {
                         new org.tortodrone.core.character.KnightProgress(2, 2, 0),
                         Set.of("monstrous_research")),
                 "a completed rank exchange is not replayable");
+        // The opening checkpoint pins only a first attempt. Once completed, the stock replay
+        // rule alone decides, so a Haven knight can reopen an earlier conversation card.
+        var campRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 2);
+        var havenRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 3);
+        check(
+                missions.eligible("first_contact_b", campRank, Set.of())
+                        && !missions.eligible("first_contact_b", havenRank, Set.of())
+                        && missions.eligible("first_contact_b", havenRank, Set.of("first_contact_b")),
+                "a completed opening card replays from Haven while its first attempt stays at its stage");
 
         // Every rank pair, not only 2.2: board order and prerequisite gating stay uniform.
         var pairs = new TreeSet<String>();

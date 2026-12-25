@@ -382,8 +382,10 @@ public final class MissionCatalog {
         return rank != otherRank ? Integer.compare(rank, otherRank) : Integer.compare(subrank, otherSubrank);
     }
     /** Catalogue start rule: drawn card, reached rank, completed needMission, and the same
-     * opening-route checkpoint the verified Rescue Camp chain requires. A completed card may
-     * start again only under the stock replay rule; rewards still pay once. */
+     * opening-route checkpoint the verified Rescue Camp chain requires. The checkpoint pins a
+     * first attempt to its authored opening stage; once completed, only the stock replay rule
+     * decides, so a Haven knight may reopen an earlier conversation card. Rewards still pay
+     * once. */
     public boolean eligible(String id, KnightProgress progress, Set<String> completed) {
         Entry entry = missions.get(id);
         if (entry == null || !drawnByClient(entry)) return false;
@@ -391,7 +393,7 @@ public final class MissionCatalog {
         if (comparison(entry.rank(), entry.subrank(), progress.rank(), progress.subrank()) > 0) return false;
         if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission())) return false;
         var opening = OpeningMission.byId(id);
-        return opening == null || progress.openingStage() == opening.stage();
+        return opening == null || completed.contains(id) || progress.openingStage() == opening.stage();
     }
 
     /** Stock {@code MissionConfig.Rank.a}'s completed-card escape: {@code repeatable &&
