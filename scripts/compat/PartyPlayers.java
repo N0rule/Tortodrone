@@ -57,6 +57,9 @@ public final class PartyPlayers {
         int count = Integer.parseInt(args[0]);
         Path captures = Path.of(args[1]).toAbsolutePath().normalize();
         Path data = Path.of(args[2]).toAbsolutePath().normalize();
+        // A shared party mission moves every member itself, so the bots must stay put instead of
+        // starting their own training ride and leaving the party start with a pending portal move.
+        boolean followTraining = !Arrays.asList(args).contains("--party-mission");
         if (count < 1 || count > NAMES.length) throw new IllegalArgumentException("Unsupported player count " + count);
         Files.createDirectories(captures);
         // The seeded accounts and the in-process server share this directory's private schema;
@@ -79,7 +82,8 @@ public final class PartyPlayers {
         var scenes = SceneRegistry.system();
         try (var accounts = new AccountStore(data)) {
             var players = new ArrayList<Player>();
-            for (int i = 1; i <= count; i++) players.add(new Player(accounts, scenes, captures, i, count));
+            for (int i = 1; i <= count; i++)
+                players.add(new Player(accounts, scenes, captures, i, count, followTraining));
             for (var player : players) player.start();
             System.out.println("HEADLESS: " + players.size() + " players are idling in Haven");
             server.join();
@@ -96,6 +100,7 @@ public final class PartyPlayers {
         private final Path captures;
         private final int index;
         private final int expectedParty;
+        private final boolean followTraining;
         private final Thread thread;
         private volatile boolean ready;
         private volatile boolean joined;
@@ -104,10 +109,18 @@ public final class PartyPlayers {
         private long travelAt;
         private long nextMove;
 
-        Player(AccountStore accounts, SceneRegistry scenes, Path captures, int index, int players) throws Exception {
+        Player(
+                AccountStore accounts,
+                SceneRegistry scenes,
+                Path captures,
+                int index,
+                int players,
+                boolean followTraining)
+                throws Exception {
             this.captures = captures;
             this.index = index;
             this.expectedParty = players + 1;
+            this.followTraining = followTraining;
             var password = AccountStore.transform(PASSWORD.toCharArray());
             AccountStore.Account account;
             try {
@@ -184,6 +197,13 @@ public final class PartyPlayers {
                     partyFull = true;
                     travelAt = System.nanoTime() + 2_500_000_000L;
                     System.out.println("HEADLESS: " + NAMES[index - 1] + " sees the full party");
+                    return;
+                }
+                if (!followTraining) {
+                    // The party mission start moves this session into the shared lobby; a local
+                    // training ride here would race the server's forced move.
+                    travelled = true;
+                    System.out.println("HEADLESS: " + NAMES[index - 1] + " waits in Haven for the party mission");
                     return;
                 }
                 if (System.nanoTime() < travelAt) return;

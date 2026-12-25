@@ -157,6 +157,7 @@ public final class CombatRenderingCheck {
     private Confirm partyCapConfirm, partyMissionConfirm;
     private boolean partyMissionStarted;
     private boolean partyMissionPrivate;
+    private long partyLobbyRenderedAt;
     private long partyNextInviteAt;
     private final Map<String, Long> partyInvites = new HashMap<>();
     private boolean partyHudPassed;
@@ -703,28 +704,43 @@ public final class CombatRenderingCheck {
 
     private static void seed(Path data) throws Exception {
         try (var store = new AccountStore(data)) {
+            int leaderWorld = 0;
             for (String user : List.of("LanPlayer", "PeerPlayer")) {
                 store.create(user, "lan-test-password".toCharArray());
                 char[] password = AccountStore.transform("lan-test-password".toCharArray());
                 try {
-                    store.authenticate(user, password)
-                            .characters()
-                            .create(new Knight(
-                                    0,
-                                    user.equals("LanPlayer") ? "Town-Knight" : "Peer-Knight",
-                                    "Gear/Helm/Spiral Sallet (Blue)",
-                                    "Gear/Armor/Spiral Culet (Blue)",
-                                    null,
-                                    null,
-                                    "Blue",
-                                    1,
-                                    2,
-                                    0,
-                                    0));
+                    var characters = store.authenticate(user, password).characters();
+                    var knight = characters.create(new Knight(
+                            0,
+                            user.equals("LanPlayer") ? "Town-Knight" : "Peer-Knight",
+                            "Gear/Helm/Spiral Sallet (Blue)",
+                            "Gear/Armor/Spiral Culet (Blue)",
+                            null,
+                            null,
+                            "Blue",
+                            1,
+                            2,
+                            0,
+                            0));
+                    if (user.equals("LanPlayer"))
+                        leaderWorld = characters.worldProfile(knight.name(), 1).worldId();
                 } finally {
                     Arrays.fill(password, '\0');
                 }
             }
+            // Shadow Beast is the one fully imported mission route, and the mission service checks
+            // the knight's own rank before it reserves the shared instance. Start the party fixture
+            // at that card's rank (3.2) so a private start exercises the route instead of failing
+            // eligibility; the progress row stores rank*10 + subrank, like every saved profile.
+            int leader = leaderWorld;
+            new org.tortodrone.storage.Database(data, false).write(c -> {
+                try (var s = c.prepareStatement(
+                        "INSERT INTO metadata(key,value) VALUES(?,32) ON CONFLICT(key) DO UPDATE SET value=32")) {
+                    s.setString(1, "knight.progress." + leader + ".rank");
+                    s.executeUpdate();
+                }
+                return null;
+            });
             store.grantItems("LanPlayer", "Town-Knight", "Gear/Shield/Grey Owlite Shield", 1, -1, -1);
             store.grantItems("LanPlayer", "Town-Knight", "Rarity/Spark of Life", 2, -1, -1);
             store.grantItems("LanPlayer", "Town-Knight", "Weapon/Bomb/Graviton Vortex", 1, -1, -1);
@@ -5171,6 +5187,22 @@ public final class CombatRenderingCheck {
                 throw new AssertionError("The shared party lobby did not load; current scene=" + view.sceneId());
             return;
         }
+        // The scene object arrives before the stock client finishes loading the lobby; capture the
+        // rendered lobby instead of the loading gear, and fail if the client dies while loading.
+        if (app.Hf().mS()
+                || app.GU()
+                || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                || view.PO() == null) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The shared party lobby never finished rendering; scene=" + view.sceneId()
+                        + " loading=" + (app.Hf().mS() || app.GU()));
+            return;
+        }
+        if (partyLobbyRenderedAt == 0) {
+            partyLobbyRenderedAt = now;
+            return;
+        }
+        if (now - partyLobbyRenderedAt < 1_500_000_000L) return;
         var shared = app.Hq().Ds();
         if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission))
             throw new AssertionError("The shared party scene did not serve MissionPartyObject: "
