@@ -92,7 +92,7 @@ public final class SceneContentExport {
         actorTemplateIds.clear();
         actorTemplates.clear();
         levelContext =
-                scene.aev() instanceof com.threerings.projectx.dungeon.data.LevelSceneConfig level ? level : null;
+                scene.amw() instanceof com.threerings.projectx.dungeon.data.LevelSceneConfig level ? level : null;
         TreeMap<String, String> values = new TreeMap<>();
         rules = new Properties();
         try (var in = Files.newInputStream(Path.of("content/_internal/provenance/actor-rules.properties"))) {
@@ -193,7 +193,7 @@ public final class SceneContentExport {
         String id = "spawn_" + slot;
         actorTemplateIds.put(key, id);
         var copy = new ConfigReference<ActorConfig>(actor.getName());
-        copy.ld().putAll(actor.ld());
+        copy.lh().putAll(actor.lh());
         actorTemplates.add(copy);
         // Reserve the identity before expansion so a cycle stays finite, then prove the whole
         // graph is executable. A template the runtime refuses must not fail an entire scene:
@@ -252,7 +252,7 @@ public final class SceneContentExport {
 
     private static List<Binding> collectBindings(ConfigManager cm, TudeySceneModel scene) throws Exception {
         List<Binding> result = new ArrayList<>();
-        for (Object raw : scene.aez()) {
+        for (Object raw : scene.amA()) {
             HandlerConfig[] handlers;
             String sourceKey;
             float x, y, rotation;
@@ -261,16 +261,16 @@ public final class SceneContentExport {
             if (raw instanceof TudeySceneModel.PlaceableEntry entry) {
                 sourceKey = key(entry.getKey());
                 if (entry.placeable == null) throw new IOException("Placeable reference missing at " + sourceKey);
-                sourceArgs = entry.placeable.ld();
+                sourceArgs = entry.placeable.lh();
                 PlaceableConfig config = entry.placeable.a(cm, PlaceableConfig.class);
                 if (config == null) throw new IOException("Unresolved placeable at " + sourceKey);
-                Object implementation = config.q(cm);
+                Object implementation = config.r(cm);
                 Object rawHandlers = field(implementation, "handlers");
                 handlers = rawHandlers == null ? null : (HandlerConfig[]) rawHandlers;
-                var point = entry.ax(cm);
+                var point = entry.at(cm);
                 x = finite(point.x, "x at " + sourceKey);
                 y = finite(point.y, "y at " + sourceKey);
-                var q = entry.transform.tL();
+                var q = entry.transform.tV();
                 rotation = (float) Math.IEEEremainder(
                         Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2,
                         2 * Math.PI);
@@ -280,13 +280,13 @@ public final class SceneContentExport {
                             sourceKey, -1, x, y, rotation, bindArguments(prop.actor, sourceArgs), placedCommand));
             } else if (raw instanceof TudeySceneModel.TileEntry entry) {
                 sourceKey = key(entry.getKey());
-                sourceArgs = entry.tile.ld();
+                sourceArgs = entry.tile.lh();
                 if (entry.tile == null) throw new IOException("Tile reference missing at " + sourceKey);
-                var config = entry.tile.a(cm, TileConfig.class).aq(cm);
+                var config = entry.tile.a(cm, TileConfig.class).am(cm);
                 if (config == null) throw new IOException("Unresolved tile at " + sourceKey);
                 Object rawHandlers = field(config, "handlers");
                 handlers = rawHandlers == null ? null : (HandlerConfig[]) rawHandlers;
-                var point = entry.ax(cm);
+                var point = entry.at(cm);
                 x = finite(point.x, "x at " + sourceKey);
                 y = finite(point.y, "y at " + sourceKey);
                 rotation = (float) Math.IEEEremainder((entry.rotation - 1) * Math.PI / 2, 2 * Math.PI);
@@ -455,18 +455,18 @@ public final class SceneContentExport {
     private static void collectTriggers(
             ConfigManager cm, TudeySceneModel scene, Map<String, String> values, List<String> indexes)
             throws Exception {
-        for (Object raw : scene.aez())
+        for (Object raw : scene.amA())
             if (raw instanceof TudeySceneModel.PlaceableEntry entry) {
                 var reference = resolvedPlaceable(cm, entry.placeable);
                 var config = reference.a(cm, PlaceableConfig.class);
-                var original = config.q(cm);
+                var original = config.r(cm);
                 if (original.handlers == null) continue;
                 if (reference.getName().equals("Trigger/Actor Removed (2 Tags)")) {
                     String source = key(entry.getKey());
                     try {
                         var group = twoTagRemoval(cm, reference, config, original);
-                        var point = entry.ax(cm);
-                        var q = entry.transform.tL();
+                        var point = entry.at(cm);
+                        var q = entry.transform.tV();
                         float rotation = (float) Math.IEEEremainder(
                                 Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2,
                                 2 * Math.PI);
@@ -555,10 +555,10 @@ public final class SceneContentExport {
                         fields.put("source-key", key(entry.getKey()));
                         fields.put("handler-index", Integer.toString(hi));
                         fields.put("state-key", key(entry.getKey()) + ":" + hi);
-                        var point = entry.ax(cm);
+                        var point = entry.at(cm);
                         fields.put("x", Float.toString(finite(point.x, "trigger x")));
                         fields.put("y", Float.toString(finite(point.y, "trigger y")));
-                        var q = entry.transform.tL();
+                        var q = entry.transform.tV();
                         fields.put("rotation", Float.toString((float) Math.IEEEremainder(
                                 Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2,
                                 2 * Math.PI)));
@@ -576,7 +576,7 @@ public final class SceneContentExport {
                             tags = List.of("startup:" + key(entry.getKey()) + ":" + hi);
                         } else {
                             fields.putAll(sceneSignal(handler));
-                            tags = sceneTags(config, reference.ld(), original.tags);
+                            tags = sceneTags(config, reference.lh(), original.tags);
                             if (tags.isEmpty()) throw new IOException("Signal handler has no resolved tags");
                         }
                         var graph = counterGraph == null
@@ -664,8 +664,8 @@ public final class SceneContentExport {
             throw new IOException("Unsupported native intersection damage");
         String source = key(entry.getKey());
         if (!source.matches("[0-9]+")) throw new IOException("Hazard entry key is not a native identity");
-        var point = entry.ax(cm);
-        var q = entry.transform.tL();
+        var point = entry.at(cm);
+        var q = entry.transform.tV();
         var fields = new TreeMap<String, String>();
         fields.put("kind", "SceneHazard");
         // A thicket variant derives its base config; the placement's own name is the one the
@@ -743,8 +743,8 @@ public final class SceneContentExport {
         String command = forceClientCommand(interaction.action);
         var graph = command == null ? sceneAction(interaction.action, 0, cm, true) : null;
         if (graph != null) org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
-        var point = entry.ax(cm);
-        var q = entry.transform.tL();
+        var point = entry.at(cm);
+        var q = entry.transform.tV();
         var fields = new TreeMap<String, String>();
         String source = key(entry.getKey());
         if (!source.matches("[0-9]+")) throw new IOException("Interaction entry key is not a native identity");
@@ -815,16 +815,16 @@ public final class SceneContentExport {
                 "Triggers",
                 "implementation.handlers[0].action.actions[1].condition.expression.second_operand.value",
                 "implementation.handlers[1].action.actions[1].condition.expression.second_operand.value");
-        if (!(reference.ld().get("Action") instanceof ActionConfig action))
+        if (!(reference.lh().get("Action") instanceof ActionConfig action))
             throw new IOException("Missing authored counter action");
-        Object reverse = reference.ld().get("Reverse Action");
+        Object reverse = reference.lh().get("Reverse Action");
         if (reverse != null && (!(reverse instanceof ActionConfig reverseAction) || !noAction(reverseAction)))
             throw new IOException("Multi-trigger reverse policy is not recovered");
         return Map.of(
                 "kind",
                 "count",
                 "threshold",
-                counterThreshold(reference.ld().get("Triggers")),
+                counterThreshold(reference.lh().get("Triggers")),
                 "action",
                 sceneAction(action, 0, cm));
     }
@@ -913,7 +913,7 @@ public final class SceneContentExport {
             tags.add(target.tag);
         }
         var action = ((ActionConfig.Conditional) changed.action).action;
-        if (!(reference.ld().get("Action") instanceof ActionConfig supplied) || !Objects.equals(supplied, action))
+        if (!(reference.lh().get("Action") instanceof ActionConfig supplied) || !Objects.equals(supplied, action))
             throw new IOException("Two-tag removal action binding changed");
         var graph = sceneAction(action, 0, cm);
         org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
@@ -951,7 +951,7 @@ public final class SceneContentExport {
     private static void collectAreaTriggers(
             ConfigManager cm, TudeySceneModel scene, Map<String, String> values, List<String> indexes)
             throws Exception {
-        for (var entry : scene.ci(TudeySceneModel.AreaEntry.class)) {
+        for (var entry : scene.cm(TudeySceneModel.AreaEntry.class)) {
             var reference = entry.area;
             for (int depth = 0; depth < 16; depth++) {
                 var config = reference.a(cm, com.threerings.tudey.config.AreaConfig.class);
@@ -959,15 +959,15 @@ public final class SceneContentExport {
                 if (!(config.implementation instanceof com.threerings.tudey.config.AreaConfig.Derived derived)) break;
                 if (derived.area == null) throw new IOException("Missing derived native area");
                 var next = new ConfigReference<com.threerings.tudey.config.AreaConfig>(derived.area.getName());
-                next.ld().putAll(derived.area.ld());
+                next.lh().putAll(derived.area.lh());
                 for (var parameter : config.parameters)
                     if (parameter instanceof com.threerings.config.Parameter.Direct direct
-                            && reference.ld().containsKey(parameter.name))
+                            && reference.lh().containsKey(parameter.name))
                         for (String path : direct.paths) {
                             var match = java.util.regex.Pattern.compile("implementation\\.area\\[\"([^\"]+)\"\\]")
                                     .matcher(path);
                             if (match.matches())
-                                next.ld().put(match.group(1), reference.ld().get(parameter.name));
+                                next.lh().put(match.group(1), reference.lh().get(parameter.name));
                         }
                 reference = next;
                 if (depth == 15) throw new IOException("Area derivation exceeds limit");
@@ -1012,7 +1012,7 @@ public final class SceneContentExport {
                             && tagged.tag.isEmpty()
                             && !tagged.all
                             && tagged.target instanceof com.threerings.tudey.config.TargetConfig.Source) {
-                        Object extra = reference.ld().get("Trigger Condition");
+                        Object extra = reference.lh().get("Trigger Condition");
                         if (extra != null
                                 && (!(extra instanceof com.threerings.tudey.config.ConditionConfig[] conditions)
                                         || conditions.length != 0))
@@ -1020,7 +1020,7 @@ public final class SceneContentExport {
                         action = conditional.action;
                         importReport.add("Restored archived PawnLogic area guard at " + entry.getKey() + " / " + hi);
                     }
-                    var point = entry.ax(cm);
+                    var point = entry.at(cm);
                     var polygon = new com.threerings.tudey.shape.config.ShapeConfig.Polygon();
                     if (entry.vertices == null || entry.vertices.length < 3 || entry.vertices.length > 256)
                         throw new IOException("Invalid native area vertices");
@@ -1100,17 +1100,17 @@ public final class SceneContentExport {
     private static void collectAnchors(
             ConfigManager cm, TudeySceneModel scene, Map<String, String> values, List<String> indexes)
             throws Exception {
-        for (var entry : scene.ci(TudeySceneModel.PlaceableEntry.class)) {
+        for (var entry : scene.cm(TudeySceneModel.PlaceableEntry.class)) {
             var reference = resolvedPlaceable(cm, entry.placeable);
             var config = reference.a(cm, PlaceableConfig.class);
-            var original = config.q(cm);
+            var original = config.r(cm);
             if (original.tags == null) continue;
-            var tags = sceneTags(config, reference.ld(), original.tags);
+            var tags = sceneTags(config, reference.lh(), original.tags);
             if (tags.isEmpty()) continue;
             String index = Integer.toString(indexes.size()), prefix = "entry." + index + ".";
             indexes.add(index);
-            var point = entry.ax(cm);
-            var q = entry.transform.tL();
+            var point = entry.at(cm);
+            var q = entry.transform.tV();
             put(values, prefix + "kind", "SceneAnchor");
             put(values, prefix + "config", entry.placeable.getName());
             put(values, prefix + "source-key", key(entry.getKey()));
@@ -1132,16 +1132,16 @@ public final class SceneContentExport {
             if (!(config.implementation instanceof PlaceableConfig.Derived derived)) return reference;
             if (derived.placeable == null) throw new IOException("Missing derived scene placeable");
             var next = new ConfigReference<PlaceableConfig>(derived.placeable.getName());
-            next.ld().putAll(derived.placeable.ld());
+            next.lh().putAll(derived.placeable.lh());
             // Recover preserved argument-to-argument paths without mutating the native reference.
             for (var parameter : config.parameters)
                 if (parameter instanceof com.threerings.config.Parameter.Direct direct
-                        && reference.ld().containsKey(parameter.name))
+                        && reference.lh().containsKey(parameter.name))
                     for (String path : direct.paths) {
                         var match = java.util.regex.Pattern.compile("implementation\\.placeable\\[\"([^\"]+)\"\\]")
                                 .matcher(path);
                         if (match.matches())
-                            next.ld().put(match.group(1), reference.ld().get(parameter.name));
+                            next.lh().put(match.group(1), reference.lh().get(parameter.name));
                     }
             reference = next;
         }
@@ -1415,7 +1415,7 @@ public final class SceneContentExport {
                 throw new IOException("Unsupported monster activation table or transform");
             var table = spawn.spawnTable.a(cm, com.threerings.projectx.dungeon.config.SpawnTableConfig.class);
             if (table == null) throw new IOException("Missing monster activation table");
-            return activatedMonster(cm, table, spawn.spawnTable.ld());
+            return activatedMonster(cm, table, spawn.spawnTable.lh());
         }
         if (action != null
                 && action.getClass() == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn.class) {
@@ -1465,7 +1465,7 @@ public final class SceneContentExport {
             for (String id : rules.getProperty("dialogues", "").split(","))
                 if (start.conversation.getName().equals(rules.getProperty("dialogue." + id + ".reference"))
                         && rules.getProperty("dialogue." + id + ".actor", "").startsWith("@conversation/")) {
-                    if (!start.conversation.ld().isEmpty())
+                    if (!start.conversation.lh().isEmpty())
                         throw new IOException("Parameterized scripted conversation is not implemented");
                     var previous = scriptedConversations.putIfAbsent(id, start);
                     if (previous != null
@@ -1765,7 +1765,7 @@ public final class SceneContentExport {
                     fields.put("damage-action", "destroy");
                 }
             }
-            if (tags != null) fields.put("tags", String.join(",", sceneTags(config, resolved.ld(), tags)));
+            if (tags != null) fields.put("tags", String.join(",", sceneTags(config, resolved.lh(), tags)));
             new org.tortodrone.core.world.SceneActions.Spawn(fields, activate);
         } catch (Exception invalid) {
             throw new IOException(
@@ -1836,7 +1836,7 @@ public final class SceneContentExport {
             var nested = reference.a(cm, SpawnTableConfig.class);
             if (!(nested instanceof SpawnTableConfig.Original inner) || inner.root == null)
                 throw new IOException("Unsupported nested spawn table");
-            var rebound = new java.util.LinkedHashMap<String, Object>(reference.ld());
+            var rebound = new java.util.LinkedHashMap<String, Object>(reference.lh());
             var slot = java.util.regex.Pattern.compile(
                     java.util.regex.Pattern.quote(prefix) + "spawn_table\\[\\x22([^\\x22]+)\\x22\\]");
             for (var parameter : table.parameters)
@@ -2003,7 +2003,7 @@ public final class SceneContentExport {
         var actor = ((SpawnTableConfig.ActorEntry) entry).actor;
         if (actor == null) throw new IOException("Unsupported monster activation actor");
         var result = new ConfigReference<ActorConfig>(actor.getName());
-        result.ld().putAll(actor.ld());
+        result.lh().putAll(actor.lh());
         var slot = java.util.regex.Pattern.compile(
                 java.util.regex.Pattern.quote(prefix) + "actor\\[\\x22([^\\x22]+)\\x22\\]");
         for (var parameter : table.parameters) {
@@ -2022,7 +2022,7 @@ public final class SceneContentExport {
             for (String raw : direct.paths) {
                 String path = raw.startsWith("implementation.") ? raw.substring("implementation.".length()) : raw;
                 var match = slot.matcher(path);
-                if (match.matches()) result.ld().put(match.group(1), arguments.get(parameter.name));
+                if (match.matches()) result.lh().put(match.group(1), arguments.get(parameter.name));
             }
         }
         return result;
@@ -2039,7 +2039,7 @@ public final class SceneContentExport {
             throw new IOException("Unsupported monster activation table root");
         var actor = ((com.threerings.projectx.dungeon.config.SpawnTableConfig.ActorEntry) original.root).actor;
         var result = new ConfigReference<ActorConfig>(actor.getName());
-        result.ld().putAll(actor.ld());
+        result.lh().putAll(actor.lh());
         for (var parameter : table.parameters)
             if (arguments.containsKey(parameter.name)) {
                 if (!(parameter instanceof com.threerings.config.Parameter.Direct direct)
@@ -2051,13 +2051,13 @@ public final class SceneContentExport {
                         if (!(value instanceof ConfigReference<?> reference) || reference.getName() == null)
                             throw new IOException("Invalid actor table reference");
                         result = new ConfigReference<>(reference.getName());
-                        result.ld().putAll(reference.ld());
+                        result.lh().putAll(reference.lh());
                     } else {
                         var match = java.util.regex.Pattern.compile(
                                         "(?:implementation\\.)?root\\.actor\\[\"([^\"]+)\"\\]")
                                 .matcher(path);
                         if (!match.matches()) throw new IOException("Unsupported actor table parameter path");
-                        result.ld().put(match.group(1), arguments.get(parameter.name));
+                        result.lh().put(match.group(1), arguments.get(parameter.name));
                     }
                 }
             }
@@ -2085,7 +2085,7 @@ public final class SceneContentExport {
                 throw new IOException("Unsupported prefab root");
             var reference = prefab.root.spawnTable;
             var next = reference.a(cm, com.threerings.projectx.dungeon.config.SpawnTableConfig.class);
-            return singleSceneTableActor(cm, next, reference.ld(), depth + 1);
+            return singleSceneTableActor(cm, next, reference.lh(), depth + 1);
         }
         return singleTableActor(table, arguments);
     }
@@ -2099,14 +2099,14 @@ public final class SceneContentExport {
         if (table == null) throw new IOException("Missing referenced scene table");
         if (table instanceof SpawnTableConfig.Original original
                 && original.root instanceof SpawnTableConfig.RandomEntry random) {
-            if (!reference.ld().isEmpty() || table.parameters.length != 0)
+            if (!reference.lh().isEmpty() || table.parameters.length != 0)
                 throw new IOException("Unimplemented random table parameters");
             return sceneTableEntry(cm, random, depth + 1);
         }
         if (reference.getName().equals("Treasure/Heat/Scaled Ember")) {
             if (!(table instanceof SpawnTableConfig.Original original)
                     || !(original.root instanceof SpawnTableConfig.DepthListEntry list)
-                    || !reference.ld().isEmpty()
+                    || !reference.lh().isEmpty()
                     || table.parameters.length != 0
                     || list.offset != 0
                     || list.bottomLimit != .25f
@@ -2119,7 +2119,7 @@ public final class SceneContentExport {
                         || !(list.entries[i].entry instanceof SpawnTableConfig.TableEntry child)
                         || child.getClass() != SpawnTableConfig.TableEntry.class
                         || child.spawnTable == null
-                        || !child.spawnTable.ld().isEmpty()
+                        || !child.spawnTable.lh().isEmpty()
                         || !child.spawnTable.getName().equals("Treasure/Heat/Random Heat/Random Heat " + (i + 1)))
                     throw new IOException("Scaled Ember depth bands changed");
             // A depth list picks the last band whose depth the floor has reached, which is
@@ -2132,7 +2132,7 @@ public final class SceneContentExport {
             return sceneTableEntry(cm, list.entries[band].entry, depth + 1);
         }
         var prepared = new TreeMap<String, Object>(
-                preparedSpawn(cm, singleSceneTableActor(cm, table, reference.ld(), depth + 1), false));
+                preparedSpawn(cm, singleSceneTableActor(cm, table, reference.lh(), depth + 1), false));
         prepared.put("activator", true);
         return prepared;
     }
@@ -2180,15 +2180,15 @@ public final class SceneContentExport {
             if (!(config.implementation instanceof ActorConfig.Derived derived)) return reference;
             if (derived.actor == null) throw new IOException("Missing derived scene actor");
             var next = new ConfigReference<ActorConfig>(derived.actor.getName());
-            next.ld().putAll(derived.actor.ld());
+            next.lh().putAll(derived.actor.lh());
             for (var parameter : config.parameters)
                 if (parameter instanceof com.threerings.config.Parameter.Direct direct
-                        && reference.ld().containsKey(parameter.name))
+                        && reference.lh().containsKey(parameter.name))
                     for (String path : direct.paths) {
                         var match = java.util.regex.Pattern.compile("implementation\\.actor\\[\"([^\"]+)\"\\]")
                                 .matcher(path);
                         if (match.matches())
-                            next.ld().put(match.group(1), reference.ld().get(parameter.name));
+                            next.lh().put(match.group(1), reference.lh().get(parameter.name));
                     }
             reference = next;
         }
@@ -2203,7 +2203,7 @@ public final class SceneContentExport {
             if (derived.actor == null) throw new IOException("Missing derived door counter");
             if (reference.getName().equals("Door/Multi Trigger Base")) {
                 if (!derived.actor.getName().equals("Door/Base")
-                        || !(derived.actor.ld().get("Handlers") instanceof HandlerConfig[] handlers))
+                        || !(derived.actor.lh().get("Handlers") instanceof HandlerConfig[] handlers))
                     throw new IOException("Door counter base changed");
                 counterFootprint(handlers);
                 requirePaths(
@@ -2211,18 +2211,18 @@ public final class SceneContentExport {
                         "Triggers",
                         "implementation.actor[\"Handlers\"][0].action.actions[1].condition.expression.second_operand.value",
                         "implementation.actor[\"Handlers\"][1].action.actions[1].condition.expression.second_operand.value");
-                return counterThreshold(reference.ld().get("Triggers"));
+                return counterThreshold(reference.lh().get("Triggers"));
             }
             var next = new ConfigReference<ActorConfig>(derived.actor.getName());
-            next.ld().putAll(derived.actor.ld());
+            next.lh().putAll(derived.actor.lh());
             for (var parameter : config.parameters)
                 if (parameter instanceof com.threerings.config.Parameter.Direct direct
-                        && reference.ld().containsKey(parameter.name))
+                        && reference.lh().containsKey(parameter.name))
                     for (String path : direct.paths) {
                         var match = java.util.regex.Pattern.compile("implementation\\.actor\\[\"([^\"]+)\"\\]")
                                 .matcher(path);
                         if (match.matches())
-                            next.ld().put(match.group(1), reference.ld().get(parameter.name));
+                            next.lh().put(match.group(1), reference.lh().get(parameter.name));
                     }
             reference = next;
         }
@@ -2231,11 +2231,11 @@ public final class SceneContentExport {
 
     static boolean goldDoor(ConfigManager cm, ConfigReference<ActorConfig> reference) throws IOException {
         var resolved = resolvedActor(cm, reference);
-        if (!(resolved.ld().get("Action Desc") instanceof com.threerings.projectx.config.ActionDesc.UnlockGold))
+        if (!(resolved.lh().get("Action Desc") instanceof com.threerings.projectx.config.ActionDesc.UnlockGold))
             return false;
         if (!resolved.getName().equals("Door/Base")
-                || !"gold_unlock".equals(resolved.ld().get("Actionable Signal"))
-                || !(resolved.ld().get("Handlers") instanceof HandlerConfig[] handlers)
+                || !"gold_unlock".equals(resolved.lh().get("Actionable Signal"))
+                || !(resolved.lh().get("Handlers") instanceof HandlerConfig[] handlers)
                 || handlers.length != 2
                 || !(handlers[0] instanceof HandlerConfig.SignalStart start)
                 || !start.name.isEmpty()
@@ -2345,15 +2345,15 @@ public final class SceneContentExport {
     private static ConfigReference<ActorConfig> bindArguments(
             ConfigReference<ActorConfig> actor, Map<String, Object> source) {
         var result = new ConfigReference<ActorConfig>(actor.getName());
-        result.ld().putAll(actor.ld());
+        result.lh().putAll(actor.lh());
         // Stripped startup parameter paths leave their authored placeholder defaults
         // intact. Bind preserved scene arguments without changing native asset data.
-        for (var argument : actor.ld().entrySet())
+        for (var argument : actor.lh().entrySet())
             if (argument.getValue() instanceof String value && value.startsWith("(") && value.endsWith(")")) {
                 String label = value.substring(1, value.length() - 1);
                 Object bound = source.get(label);
                 if (bound == null) bound = source.get(argument.getKey());
-                if (bound != null) result.ld().put(argument.getKey(), bound);
+                if (bound != null) result.lh().put(argument.getKey(), bound);
             }
         return result;
     }
@@ -2406,13 +2406,13 @@ public final class SceneContentExport {
         if (original instanceof com.threerings.projectx.config.ProjectXActorConfig.Stranger) {
             var knight = (com.threerings.projectx.config.ProjectXActorConfig.Knight)
                     cm.d(ActorConfig.class, "Character/PC/Default").al(cm);
-            var bounds = knight.interactionShape.adH().afo();
+            var bounds = knight.interactionShape.adH().ann();
             putFloat(
                     out,
                     prefix + "interaction-radius",
-                    Math.min(bounds.tB().x - bounds.tA().x, bounds.tB().y - bounds.tA().y) / 2);
-            putFloat(out, prefix + "interaction-offset-x", (bounds.tB().x + bounds.tA().x) / 2);
-            putFloat(out, prefix + "interaction-offset-y", (bounds.tB().y + bounds.tA().y) / 2);
+                    Math.min(bounds.tL().x - bounds.tK().x, bounds.tL().y - bounds.tK().y) / 2);
+            putFloat(out, prefix + "interaction-offset-x", (bounds.tL().x + bounds.tK().x) / 2);
+            putFloat(out, prefix + "interaction-offset-y", (bounds.tL().y + bounds.tK().y) / 2);
         }
         if (field(sprite, "tooltipItem") instanceof ConfigReference<?> item) {
             put(out, prefix + "pickup-item", item.getName());
@@ -2423,7 +2423,7 @@ public final class SceneContentExport {
             put(out, prefix + "pickup-transient", Boolean.toString(nativeItem.QU()));
         }
         if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Pickup
-                && reference.ld().get("Dungeon Item") instanceof ConfigReference<?> item) {
+                && reference.lh().get("Dungeon Item") instanceof ConfigReference<?> item) {
             out.put(prefix + "pickup-item", item.getName());
             @SuppressWarnings("unchecked")
             var nativeItem = ((ConfigReference<com.threerings.projectx.item.config.ItemConfig>) item)
@@ -2439,7 +2439,7 @@ public final class SceneContentExport {
         if (field(original, "tags") instanceof com.threerings.tudey.config.TagConfig tags) {
             var resolved = resolvedActor(cm, reference);
             var resolvedConfig = resolved.a(cm, ActorConfig.class);
-            out.put(prefix + "tags", String.join(",", sceneTags(resolvedConfig, resolved.ld(), tags)));
+            out.put(prefix + "tags", String.join(",", sceneTags(resolvedConfig, resolved.lh(), tags)));
         }
         if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Monster monster) {
             String shutdownMode = rules.getProperty("actor." + reference.getName() + ".script.shutdown-mode", "scene");
@@ -2483,7 +2483,7 @@ public final class SceneContentExport {
         }
         if (field(original, "handlers") instanceof HandlerConfig[] actorHandlers)
             writeActorInteractions(cm, out, prefix, reference, actorHandlers, controllerCommand);
-        if (reference.ld().get("Tag") instanceof String tag && !tag.isBlank() && !tag.startsWith("("))
+        if (reference.lh().get("Tag") instanceof String tag && !tag.isBlank() && !tag.startsWith("("))
             out.put(prefix + "tags", tag);
         writeArguments(out, prefix + "config.argument.", reference);
 
@@ -2667,7 +2667,7 @@ public final class SceneContentExport {
             throws IOException {
         if (!(original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Monster)
                 || !(config.implementation instanceof ActorConfig.Derived derived)
-                || !(derived.actor.ld().get("Behavior Script")
+                || !(derived.actor.lh().get("Behavior Script")
                         instanceof com.threerings.tudey.config.ScriptConfig[] nativeSteps))
             throw new IOException("Native script footprint changed");
         String rp = "actor." + reference.getName() + ".script.";
@@ -2748,12 +2748,12 @@ public final class SceneContentExport {
         String start = "implementation.actor[\"Shutdown Action\"].actor[\"";
         for (var parameter : config.parameters)
             if (parameter instanceof com.threerings.config.Parameter.Direct direct
-                    && reference.ld().containsKey(parameter.name))
+                    && reference.lh().containsKey(parameter.name))
                 for (String path : direct.paths) {
                     if (!path.startsWith(start) || !path.endsWith("\"]")) continue;
                     if (direct.paths.length != 1) throw new IOException("Unsupported shutdown parameter siblings");
                     String argument = path.substring(start.length(), path.length() - 2);
-                    Object value = reference.ld().get(parameter.name);
+                    Object value = reference.lh().get(parameter.name);
                     if (argument.isBlank()
                             || argument.length() > 256
                             || value == null
@@ -2778,8 +2778,8 @@ public final class SceneContentExport {
                     var spawn = (ActionConfig.SpawnActor) action;
                     var restored = (ActionConfig.SpawnActor) spawn.clone();
                     var actor = new ConfigReference<ActorConfig>(spawn.actor.getName());
-                    actor.ld().putAll(spawn.actor.ld());
-                    actor.ld().putAll(bindings);
+                    actor.lh().putAll(spawn.actor.lh());
+                    actor.lh().putAll(bindings);
                     restored.actor = actor;
                     action = restored;
                 }
@@ -2801,7 +2801,7 @@ public final class SceneContentExport {
             throws IOException {
         if (!(original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Monster monster)
                 || !(config.implementation instanceof ActorConfig.Derived derived)
-                || !(derived.actor.ld().get("Behavior Script")
+                || !(derived.actor.lh().get("Behavior Script")
                         instanceof com.threerings.tudey.config.ScriptConfig[] steps)
                 || !scriptParameter(config, "Goal", "implementation.actor[\"Behavior Script\"][2].target.tag")) return;
         if (steps.length != 4
@@ -2820,17 +2820,17 @@ public final class SceneContentExport {
                                 config, "End Orientation", "implementation.actor[\"Behavior Script\"][3].direction"))
             throw new IOException("Unsupported complete native movement script: " + reference.getName());
         Object goal = reference
-                .ld()
+                .lh()
                 .getOrDefault(
                         "Goal",
                         move.target instanceof com.threerings.tudey.config.TargetConfig.Tagged tagged
                                 ? tagged.tag
                                 : "");
-        Object delay = reference.ld().getOrDefault("Wait", wait.wait),
+        Object delay = reference.lh().getOrDefault("Wait", wait.wait),
                 direction =
                         config.getParameter("End Orientation") == null
                                 ? rotate.direction
-                                : reference.ld().getOrDefault("End Orientation", rotate.direction);
+                                : reference.lh().getOrDefault("End Orientation", rotate.direction);
         if (!(goal instanceof String tag)
                 || !(delay instanceof Number millis)
                 || millis.doubleValue() != millis.intValue()
@@ -3008,8 +3008,8 @@ public final class SceneContentExport {
         requirePaths(reference.a(cm, ActorConfig.class), "(Activate Signal)", "implementation.state_actions[1].name");
         requirePaths(
                 reference.a(cm, ActorConfig.class), "(Activate Tag)", "implementation.state_actions[1].target.tag");
-        if (!(reference.ld().get("(Activate Signal)") instanceof String name)
-                || !(reference.ld().get("(Activate Tag)") instanceof String tag))
+        if (!(reference.lh().get("(Activate Signal)") instanceof String name)
+                || !(reference.lh().get("(Activate Tag)") instanceof String tag))
             throw new IOException("Missing authored lever target");
         try {
             return new org.tortodrone.core.world.SceneActions.Signal(tag, name);
@@ -3025,7 +3025,7 @@ public final class SceneContentExport {
             ConfigReference<ActorConfig> reference,
             Object original)
             throws Exception {
-        var args = reference.ld();
+        var args = reference.lh();
         String mode = out.get(prefix + "switch-mode");
         if (ONE_TIME_BUTTONS.containsKey(reference.getName())) {
             // The whole One-Time button family presses once on pawn entry and signals
@@ -3116,8 +3116,8 @@ public final class SceneContentExport {
             if (guard.action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.FireAction retained
                     && retained.fireAction != null
                     && retained.fireAction.getName().equals("Base/Warp (with Poof Cloud)")
-                    && retained.fireAction.ld().size() == 1
-                    && "White".equals(retained.fireAction.ld().get("Cloud FX Variant"))) {
+                    && retained.fireAction.lh().size() == 1
+                    && "White".equals(retained.fireAction.lh().get("Cloud FX Variant"))) {
                 inner = new ActionConfig.Compound();
                 var next = new ActionConfig.Signal();
                 next.name = "next";
@@ -3376,11 +3376,11 @@ public final class SceneContentExport {
         addOptionalNumber(out, prefix + "width", field(shape, "width"));
         addOptionalNumber(out, prefix + "height", field(shape, "height"));
         if (shape instanceof com.threerings.tudey.shape.config.ShapeConfig config) {
-            var bounds = config.adH().afo();
-            putFloat(out, prefix + "bounds-min-x", bounds.tA().x);
-            putFloat(out, prefix + "bounds-min-y", bounds.tA().y);
-            putFloat(out, prefix + "bounds-max-x", bounds.tB().x);
-            putFloat(out, prefix + "bounds-max-y", bounds.tB().y);
+            var bounds = config.adH().ann();
+            putFloat(out, prefix + "bounds-min-x", bounds.tK().x);
+            putFloat(out, prefix + "bounds-min-y", bounds.tK().y);
+            putFloat(out, prefix + "bounds-max-x", bounds.tL().x);
+            putFloat(out, prefix + "bounds-max-y", bounds.tL().y);
         }
     }
 

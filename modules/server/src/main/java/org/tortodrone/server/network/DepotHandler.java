@@ -49,7 +49,7 @@ final class DepotHandler {
                         || !session.selected()
                         || !session.sceneEntered()
                         || !session.sceneSubscribed()
-                        || !map.town() && !map.kind().equals("training")) throw new IOException("Enter a town first");
+                        || !map.town() && !map.training()) throw new IOException("Enter a town first");
                 if (purchase) {
                     if (a.size() != 3
                             || !(a.get(0) instanceof Integer id)

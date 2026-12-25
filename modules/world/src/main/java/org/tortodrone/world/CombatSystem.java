@@ -114,7 +114,7 @@ final class CombatSystem {
         if (e.returning) {
             if (SceneClock.before(stamp, e.engagedUntil)) e.returning = false;
             else {
-                scene.returnHome(e, stamp, elapsed);
+                if (!held(e)) scene.returnHome(e, stamp, elapsed);
                 return;
             }
         }
@@ -139,7 +139,7 @@ final class CombatSystem {
             e.activity = 0;
             e.fired.clear();
             e.path = List.of();
-            scene.returnHome(e, stamp, elapsed);
+            if (!held(e)) scene.returnHome(e, stamp, elapsed);
             return;
         }
         // A dormant monster still watches for an approaching player every tick; the
@@ -176,7 +176,7 @@ final class CombatSystem {
         if (e.band == SceneMonsterBand.DORMANT) {
             // Authored idle wandering still runs while asleep, at the dormant cadence, so a
             // far monster patrols instead of freezing and the ladder keeps its meaning.
-            if (e.wander != null) scene.wander(e, stamp, elapsed);
+            if (e.wander != null && !held(e)) scene.wander(e, stamp, elapsed);
             return;
         }
         // Alert only reacquires on its think cadence; an owned attack or an engaged
@@ -301,11 +301,11 @@ final class CombatSystem {
             return;
         }
         if (target == null && e.follow != null) {
-            scene.follow(e, stamp, elapsed, occupants);
+            if (!held(e)) scene.follow(e, stamp, elapsed, occupants);
             return;
         }
         if (target == null && e.wander != null) {
-            scene.wander(e, stamp, elapsed);
+            if (!held(e)) scene.wander(e, stamp, elapsed);
             return;
         }
         if (target != null) e.wanderPhase = 0;
@@ -349,8 +349,15 @@ final class CombatSystem {
         float stop = stopDistance(e, attackRange);
         if (e.targeting != null && (e.targetMode == null || attackDistance <= stop && sight(e, target.x(), target.y())))
             return;
-        if (target == null || e.activity != 0) return;
+        if (target == null || e.activity != 0 || held(e)) return;
         pursue(e, stamp, elapsed, target, stop);
+    }
+
+    /** A damage impulse (vortex suction, blast knockback) carries the monster: its own
+     *  pursuit, patrol and leash return yield until the impulse ends, while attacks,
+     *  rotations and attack-authored movement keep running. */
+    private static boolean held(SceneEntity e) {
+        return e.impulse != null;
     }
 
     /** Resolve a running attack activity: its native impulse, fire deadlines, chain and clear.

@@ -24,6 +24,11 @@ public record MapScene(
         MonsterCatalog monsters,
         LootCatalog loot,
         int depth) {
+    /** True for training halls and the deployed test scenes, which share practice rules. */
+    public boolean training() {
+        return kind.equals("training") || kind.equals("test");
+    }
+
     public MapScene(
             int id,
             int zone,

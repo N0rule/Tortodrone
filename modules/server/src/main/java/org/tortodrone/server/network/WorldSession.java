@@ -158,8 +158,8 @@ final class WorldSession implements AutoCloseable {
                     runtime.scene().map().zone(),
                     runtime.scene().oid());
         // Only Training rooms are party-shared; Laboratory and Hall of Heroes stay per-world.
-        boolean shared = runtime.scene().map().kind().equals("training")
-                && scenes.parties().owner(partyMember, profile.worldId()) != 0;
+        boolean shared =
+                runtime.scene().map().training() && scenes.parties().owner(partyMember, profile.worldId()) != 0;
         boolean joinable = shared && (view.automatic() || !view.inviteOnly() || view.allowFriends());
         return new SessionPresence.FriendPresence(
                 runtime.scene().map().name(),

@@ -578,7 +578,7 @@ final class SessionRuntime {
     void attach() {
         var scenes = session.sceneRegistry();
         session.floorsHandler().reset();
-        if (!scene.map().kind().equals("training") && session.partyMember() != null)
+        if (!scene.map().training() && session.partyMember() != null)
             try {
                 scenes.parties().leaveTraining(session.partyMember());
             } catch (IOException invalid) {

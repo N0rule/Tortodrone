@@ -1,0 +1,372 @@
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+import org.tortodrone.core.Json;
+import org.tortodrone.core.Yaml;
+import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.core.world.KnightCombat;
+
+/**
+ * Case expansion for the {@code gftest} graphical scenario.
+ *
+ * <p>The plan is derived from committed content, never from a hand-maintained list: one
+ * representative per weapon combat graph, one monster per catalogue family (all catalogue types
+ * with {@code --full}), the deployed battle sprites, the live town stations and the harness
+ * system cases. Every case carries enough data for {@link GfTestProbe} to drive it and for
+ * {@code report.json} to explain a skip without guessing.
+ */
+public final class GfTestPlan {
+    private GfTestPlan() {}
+
+    /** One matchable case. {@code data} is a JSON-friendly snapshot of what to drive. */
+    public record Case(String id, String group, String kind, String target, Map<String, Object> data, String skip) {
+        public boolean skipped() {
+            return skip != null && !skip.isEmpty();
+        }
+
+        public Map<String, Object> toJson(String status, String detail) {
+            var value = new LinkedHashMap<String, Object>();
+            value.put("id", id);
+            value.put("group", group);
+            value.put("kind", kind);
+            value.put("target", target);
+            value.put("status", status);
+            value.put("detail", detail == null ? "" : detail);
+            if (skipped()) value.put("skip", skip);
+            value.put("data", data);
+            return value;
+        }
+    }
+
+    /** Every case in execution order. */
+    public static List<Case> all(Path content, List<Map<String, Object>> liveStations, boolean full) {
+        var cases = new ArrayList<Case>();
+        // Everything runs in the authored test scene: the weapons, monster and sprite cases use
+        // its open floor, and the station row on the same map supplies the live service checks.
+        cases.addAll(weapons(content, full));
+        cases.addAll(monsters(content, full));
+        cases.addAll(sprites(content, full));
+        cases.addAll(systems(content, full));
+        cases.addAll(stations(liveStations, full));
+        return cases;
+    }
+
+    /** Keep only cases whose id, group, kind or target contains {@code only}. */
+    public static List<Case> only(List<Case> cases, String only) {
+        if (only == null || only.isBlank()) return cases;
+        String needle = only.toLowerCase(Locale.ROOT);
+        return cases.stream()
+                .filter(c -> c.id().toLowerCase(Locale.ROOT).contains(needle)
+                        || c.group().toLowerCase(Locale.ROOT).contains(needle)
+                        || c.kind().toLowerCase(Locale.ROOT).contains(needle)
+                        || c.target().toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
+    }
+
+    /** Movement and native item-service systems that are not tied to a town station. */
+    public static List<Case> systems(Path content, boolean full) {
+        var cases = new ArrayList<Case>();
+        cases.add(new Case(
+                "system-movement",
+                "system",
+                "movement",
+                "movement",
+                new LinkedHashMap<>(Map.of("seconds", full ? 2.0 : 1.0)),
+                null));
+        cases.add(new Case(
+                "system-heating",
+                "system",
+                "heating",
+                "Weapon/Sword/Proto Sword",
+                new LinkedHashMap<>(Map.of("item", "Weapon/Sword/Proto Sword", "crystals", 1, "level", 0)),
+                null));
+        cases.add(new Case(
+                "system-knight-damage",
+                "system",
+                "damage",
+                "Monster/Undead/Soldier of Almire",
+                new LinkedHashMap<>(Map.of("config", "Monster/Undead/Soldier of Almire")),
+                null));
+        // The Rocket Puppy's stock rocket is a straight projectile with typed damage. Its own
+        // blast must not hurt it, so the case uses the stock placement defaults.
+        cases.add(new Case(
+                "system-knight-death",
+                "system",
+                "death",
+                "Monster/Construct/Gun Puppy/Rocket Puppy",
+                new LinkedHashMap<>(Map.of("config", "Monster/Construct/Gun Puppy/Rocket Puppy")),
+                null));
+        return cases;
+    }
+
+    /**
+     * One live station per kind by default, every deployed station with {@code --full}. The
+     * fixture reads the authored station row in the test scene, so coordinates are real scene
+     * placements and no Haven trip is needed.
+     */
+    public static List<Case> stations(List<Map<String, Object>> live, boolean full) {
+        var cases = new ArrayList<Case>();
+        var seen = new LinkedHashSet<String>();
+        var sorted = new ArrayList<>(live);
+        sorted.sort(
+                Comparator.comparing((Map<String, Object> s) -> text(s, "kind")).thenComparing(s -> text(s, "key")));
+        for (var station : sorted) {
+            String kind = text(station, "kind");
+            if (kind.isEmpty()) continue;
+            if (!full && !seen.add(kind)) continue;
+            var data = new LinkedHashMap<String, Object>(station);
+            data.remove("name");
+            data.remove("title");
+            String id = "station-" + slug(kind) + "-" + slug(text(station, "key"));
+            cases.add(new Case(
+                    id,
+                    "town",
+                    "station",
+                    kind,
+                    data,
+                    expectedDialog(kind) == null && !kind.equals("OpenArsenal")
+                            ? "No native dialog class is mapped for " + kind
+                            : null));
+        }
+        return cases;
+    }
+
+    /** The native dialog class the stock client opens for a station kind, or null for a client window. */
+    public static String expectedDialog(String kind) {
+        return switch (kind) {
+            case "OpenShop" -> "com.threerings.projectx.shop.data.ShopDialogInfo";
+            case "OpenHarnessInstaller" -> "com.threerings.projectx.sprites.data.HarnessDialogInfo";
+            case "OpenDepot" -> "com.threerings.projectx.exchange.data.DepotDialogInfo";
+            case "OpenUnbinder" -> "com.threerings.projectx.craft.data.UnbindDialogInfo";
+            case "OpenAccessorizer" -> "com.threerings.projectx.craft.data.AccessoryDialogInfo";
+            case "OpenVariantMaker" -> "com.threerings.projectx.craft.data.VariantMakerDialogInfo";
+            case "OpenCrafter", "OpenCatalogCrafter", "OpenGuildCatalogCrafter" ->
+                "com.threerings.projectx.craft.data.CrafterDialogInfo";
+            // The server answers this with a native controller action, not TownDialogInfo.
+            case "OpenArsenal" -> null;
+            // The stock client derives this dialog itself from the forced auction command.
+            case "OpenAuction" -> "com.threerings.projectx.auction.data.AuctionDialogInfo";
+            default -> "";
+        };
+    }
+
+    /** One representative per distinct combat graph; a graph no equippable item owns is a skip. */
+    public static List<Case> weapons(Path content, boolean full) throws UncheckedIOException {
+        try {
+            var items = map(Yaml.read(content.resolve("items/weapons.yml")).get("items"), "weapons");
+            var bindings = map(
+                    map(
+                                    Json.parseCatalog(
+                                            Files.readString(content.resolve("_internal/item-bindings.json"))),
+                                    "bindings")
+                            .get("items"),
+                    "item bindings");
+            var legacy = legacyConfigs(content);
+            var fires = FireCatalog.load(content.resolve("_internal/fires.json.gz"));
+            var fireActivities = new HashSet<String>();
+            for (var fire : fires.entries()) fireActivities.add(fire.weaponConfig() + "/" + fire.activity());
+            var groups = new LinkedHashMap<String, List<String>>();
+            for (String key : items.keySet())
+                groups.computeIfAbsent(
+                                signature(map(items.get(key), "weapon " + key).get("combat")), k -> new ArrayList<>())
+                        .add(key);
+            var cases = new ArrayList<Case>();
+            for (var group : groups.values()) {
+                String chosen = null;
+                int rarity = Integer.MAX_VALUE;
+                for (String key : group) {
+                    var binding = map(bindings.get(key), "binding " + key);
+                    if (!Boolean.TRUE.equals(binding.get("equipment"))
+                            || binding.get("config") == null
+                            || legacy.contains(String.valueOf(binding.get("config")))) continue;
+                    var item = map(items.get(key), "weapon " + key);
+                    // A stock item only reaches the live server through an exported fire graph.
+                    // Requiring the exact activity the case drives keeps the plan content-derived
+                    // and turns a genuinely unexported developer variant into an explicit skip.
+                    int activity = caseCharge(item, full) ? KnightCombat.CHARGED : KnightCombat.NORMAL;
+                    if (!fireActivities.contains(binding.get("config") + "/" + activity)) continue;
+                    int value = integer(item.get("rarity"), 0);
+                    if (value < rarity || value == rarity && (chosen == null || key.compareTo(chosen) < 0)) {
+                        chosen = key;
+                        rarity = value;
+                    }
+                }
+                String id = "weapon-" + slug(chosen == null ? group.getFirst() : chosen);
+                if (chosen == null) {
+                    cases.add(new Case(
+                            id,
+                            "weapons",
+                            "weapon",
+                            group.getFirst(),
+                            new LinkedHashMap<>(Map.of("items", group.size())),
+                            "No equippable stock item with an exported fire graph owns this combat signature"));
+                    continue;
+                }
+                var item = map(items.get(chosen), "weapon " + chosen);
+                var binding = map(bindings.get(chosen), "binding " + chosen);
+                var data = new LinkedHashMap<String, Object>();
+                data.put("item", binding.get("config"));
+                data.put("name", item.get("name"));
+                data.put("category", item.get("category"));
+                // Bombs have no quick attacks: a tap resolves to INCOMPLETE, so their only
+                // stock action is a held charge. Even the default plan charges them.
+                data.put("charge", caseCharge(item, full));
+                data.put("siblings", group.size());
+                cases.add(new Case(id, "weapons", "weapon", String.valueOf(binding.get("config")), data, null));
+            }
+            cases.sort(Comparator.comparing(c -> text(c.data(), "category") + "/" + c.id()));
+            return cases;
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
+    /** Bombs only have a held charge; {@code --full} also drives every other weapon's charge. */
+    private static boolean caseCharge(Map<String, Object> item, boolean full) {
+        return full || "Bomb".equalsIgnoreCase(String.valueOf(item.get("category")));
+    }
+
+    /** One monster per catalogue family by default; every supported type with {@code --full}. */
+    public static List<Case> monsters(Path content, boolean full) throws UncheckedIOException {
+        try {
+            var types = map(
+                    map(Json.parseCatalog(Files.readString(content.resolve("monsters/catalog.json"))), "catalog")
+                            .get("types"),
+                    "monster types");
+            var keys = new ArrayList<>(types.keySet());
+            Collections.sort(keys);
+            var cases = new ArrayList<Case>();
+            var families = new LinkedHashSet<String>();
+            for (String id : keys) {
+                var type = map(types.get(id), "monster " + id);
+                // The catalogue lists every observed stock type; the unsupported ones carry a
+                // reason (an unhandled action config) and the server refuses to spawn them.
+                if (!Boolean.TRUE.equals(type.get("supported"))) continue;
+                String family = String.valueOf(type.getOrDefault("family", "No Family"));
+                if (!full && !families.add(family)) continue;
+                var data = new LinkedHashMap<String, Object>();
+                data.put("id", id);
+                data.put("display", type.get("display"));
+                data.put("family", family);
+                data.put("config", type.get("config"));
+                data.put("actor", type.get("actor"));
+                cases.add(new Case("monster-" + slug(id), "monsters", "monster", id, data, null));
+            }
+            return cases;
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
+    /** Three base battle sprites by default; every deployed sprite config with {@code --full}. */
+    public static List<Case> sprites(Path content, boolean full) throws UncheckedIOException {
+        try {
+            var all = list(Yaml.read(content.resolve("town/sprites.yml")).get("sprites"), "sprites");
+            var configs = new ArrayList<String>();
+            for (Object raw : all) {
+                String config = String.valueOf(map(raw, "sprite").get("config"));
+                boolean base = !config.contains(",");
+                if (base || full) configs.add(config);
+            }
+            var cases = new ArrayList<Case>();
+            for (String config : configs)
+                for (int skill = 1; skill <= 3; skill++) {
+                    String id = "sprite-" + slug(config) + "-skill-" + skill;
+                    var data = new LinkedHashMap<String, Object>();
+                    data.put("config", config);
+                    data.put("skill", skill);
+                    cases.add(new Case(id, "sprites", "sprite", config + " skill " + skill, data, null));
+                }
+            return cases;
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
+    /** A deterministic canonical representation of a combat block: maps sorted by key. */
+    private static String signature(Object value) {
+        var out = new StringBuilder();
+        canonical(value, out);
+        return out.toString();
+    }
+
+    private static void canonical(Object value, StringBuilder out) {
+        if (value instanceof Map<?, ?> map) {
+            out.append('{');
+            var keys = new ArrayList<String>();
+            for (Object key : map.keySet()) keys.add(String.valueOf(key));
+            Collections.sort(keys);
+            for (String key : keys) {
+                out.append(quote(key)).append(':');
+                canonical(map.get(key), out);
+                out.append(',');
+            }
+            out.append('}');
+        } else if (value instanceof List<?> list) {
+            out.append('[');
+            for (Object element : list) {
+                canonical(element, out);
+                out.append(',');
+            }
+            out.append(']');
+        } else if (value instanceof Number number) out.append(number);
+        else if (value instanceof Boolean bool) out.append(bool);
+        else out.append(quote(String.valueOf(value)));
+    }
+
+    private static String quote(String value) {
+        try {
+            return Json.stringify(value);
+        } catch (IOException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private static String slug(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+    }
+
+    private static String text(Map<String, Object> map, String key) {
+        return String.valueOf(map.getOrDefault(key, ""));
+    }
+
+    private static int integer(Object value, int fallback) {
+        return value instanceof Number number ? number.intValue() : fallback;
+    }
+
+    /**
+     * Configs the installed client cannot resolve. They stay in the pinned catalogue (so item
+     * hashes hold) but the server refuses to grant them, so a case must never pick one.
+     */
+    private static Set<String> legacyConfigs(Path content) throws IOException {
+        Path file = content.resolve("_internal/provenance/legacy-items.txt");
+        var legacy = new LinkedHashSet<String>();
+        for (String line : Files.readAllLines(file)) {
+            String value = line.strip();
+            if (!value.isEmpty() && !value.startsWith("#")) legacy.add(value);
+        }
+        return legacy;
+    }
+
+    private static Map<String, Object> map(Object value, String where) throws IOException {
+        if (!(value instanceof Map<?, ?> raw)) throw new IOException(where + " must be a mapping");
+        var result = new LinkedHashMap<String, Object>();
+        for (var entry : raw.entrySet())
+            if (entry.getKey() instanceof String key) result.put(key, entry.getValue());
+            else throw new IOException(where + " has a non-string key");
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Object> list(Object value, String where) throws IOException {
+        if (!(value instanceof List<?> raw)) throw new IOException(where + " must be a list");
+        return new ArrayList<>(raw);
+    }
+
+    /** Thrown when committed content cannot be read; the probe turns it into a failed run. */
+    public static final class UncheckedIOException extends RuntimeException {
+        public UncheckedIOException(IOException cause) {
+            super(cause);
+        }
+    }
+}

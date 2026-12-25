@@ -124,7 +124,7 @@ public final class PartyCodec extends WireWriter {
             boolean reporting)
             throws IOException {
         return frame(out -> {
-            boolean training = scene.map().kind().equals("training");
+            boolean training = scene.map().training();
             boolean tutorial = scene.hasTutorial();
             boolean mission = scene.hasMission();
             objectHeader(

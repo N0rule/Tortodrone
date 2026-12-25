@@ -461,6 +461,17 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         return entry;
     }
 
+    /** The live instance of a template that currently holds at least one player, or null.
+     *  Fixtures use it to observe a scene without guessing an owner or creating a copy. */
+    public synchronized Instance active(int templateId) {
+        for (var instance : interiors.values())
+            if (instance.map().id() == templateId && instance.simulation().playerCount() > 0) return instance;
+        for (var copies : instances.values())
+            for (var instance : copies)
+                if (instance.map().id() == templateId && instance.simulation().playerCount() > 0) return instance;
+        return null;
+    }
+
     public Instance instance(int scene, int index) throws IOException {
         var copies = ensure(scene);
         if (index < 0 || index >= copies.size()) throw new IOException("Scene instance is not available");
@@ -483,10 +494,9 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
                         throw new IOException("Interior capacity is full; try again later");
                     parties.enterTutorial(member);
                 }
-                boolean assigned =
-                        map.kind().equals("training") && member != null && parties.owner(member, worldId) == 0;
-                if (map.kind().equals("training") && member != null) parties.enterTraining(member);
-                int owner = map.kind().equals("training") && member != null ? parties.owner(member, worldId) : 0;
+                boolean assigned = map.training() && member != null && parties.owner(member, worldId) == 0;
+                if (map.training() && member != null) parties.enterTraining(member);
+                int owner = map.training() && member != null ? parties.owner(member, worldId) : 0;
                 var key = new InteriorKey(scene, owner == 0 ? worldId : -owner);
                 var existing = interiors.get(key);
                 if (existing != null) {

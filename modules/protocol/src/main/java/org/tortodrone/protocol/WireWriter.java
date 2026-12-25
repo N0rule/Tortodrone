@@ -195,7 +195,11 @@ public abstract class WireWriter {
             out.writeByte(enumeration.ordinal());
         } else if (value instanceof FireCatalog.DataValue object) {
             type(out, object.type());
-            for (var field : object.fields()) streamField(out, field);
+            for (var field : object.fields())
+                // Server-only resolution metadata: SceneStatus resolves the stock status condition
+                // from this snapshot, but the client's DamageConfig$Status streams only its declared
+                // fields (flags, statusCondition). Writing the extra field desynchronizes the reader.
+                if (!field.name().equals("statusData")) streamField(out, field);
         } else if (value instanceof FireCatalog.ListValue array) {
             if (array.componentType().startsWith("java.util."))
                 throw new IOException("Unsupported streamed collection");

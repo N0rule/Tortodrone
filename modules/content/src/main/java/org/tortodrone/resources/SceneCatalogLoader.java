@@ -95,7 +95,7 @@ final class SceneCatalogLoader {
             if (id != registered.getKey())
                 throw new IOException("Registered scene ID differs from descriptor: " + registered.getKey());
             String kind = required(p, "kind");
-            if (!Set.of("town", "training", "level").contains(kind)) throw new IOException("Unsupported scene kind");
+            if (!MapYaml.CATEGORIES.contains(kind)) throw new IOException("Unsupported scene kind");
             byte[] layout = checked(folder, "scene.dat", required(p, "scene-sha256"), 900_000);
             if (layout.length < 16
                     || layout[0] != (byte) 0xfa

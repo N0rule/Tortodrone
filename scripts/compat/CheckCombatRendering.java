@@ -63,6 +63,10 @@ public final class CheckCombatRendering {
         boolean exploreShell = Arrays.asList(args).contains("--explore-shell");
         boolean missionOnly = Arrays.asList(args).contains("--mission-only");
         boolean manual = Arrays.asList(args).contains("--manual");
+        boolean gftestOnly = Arrays.asList(args).contains("--gftest-only");
+        boolean gftestFull = Arrays.asList(args).contains("--full");
+        String gftestOnlyCase = null;
+        for (String arg : args) if (arg.startsWith("--only=")) gftestOnlyCase = arg.substring("--only=".length());
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         boolean partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
         int partyBots = 5;
@@ -83,7 +87,8 @@ public final class CheckCombatRendering {
         // PartyPlayers carries twenty seeded knights; the stock client draws eight portraits.
         if (partyBots < 1 || partyBots > 19) throw new IllegalArgumentException("--party-bots must be 1 to 19");
         if (exploreOnly && exploreScene <= 0) throw new IllegalArgumentException("--explore-only needs --scene=<id>");
-        boolean trainingOnly = playabilityOnly
+        boolean trainingOnly = gftestOnly
+                || playabilityOnly
                 || rapidOnly
                 || exploreOnly
                 || missionOnly
@@ -178,20 +183,26 @@ public final class CheckCombatRendering {
                     + File.separator + "*" + File.pathSeparator + scratch.resolve("tortodrone.jar");
             Path source = project.resolve("scripts/compat/CombatRenderingCheck.java");
             if (!Files.isRegularFile(source)) throw new IOException("Missing child probe: " + source);
-            ClientCheckHarness.runQuiet(
-                    scratch,
-                    List.of(
-                            ClientCheckHarness.executable("javac"),
-                            "--release",
-                            "25",
-                            "-cp",
-                            cp,
-                            "-d",
-                            scratch.toString(),
-                            source.toString()),
-                    "compile",
-                    60,
-                    null);
+            var sources = new ArrayList<Path>();
+            sources.add(source);
+            // The gftest seed reads the catalogue plan even in other scenarios, so the plan
+            // always compiles alongside the probe.
+            var shared = List.of("GfTestPlan.java");
+            var probeSources = gftestOnly ? List.of("GfTestProbe.java", "GfTestServer.java") : List.<String>of();
+            for (String name : shared) {
+                Path extra = project.resolve("scripts/compat").resolve(name);
+                if (!Files.isRegularFile(extra)) throw new IOException("Missing gftest source: " + extra);
+                sources.add(extra);
+            }
+            for (String name : probeSources) {
+                Path extra = project.resolve("scripts/compat").resolve(name);
+                if (!Files.isRegularFile(extra)) throw new IOException("Missing gftest source: " + extra);
+                sources.add(extra);
+            }
+            var compile = new ArrayList<>(List.of(
+                    ClientCheckHarness.executable("javac"), "--release", "25", "-cp", cp, "-d", scratch.toString()));
+            sources.forEach(path -> compile.add(path.toString()));
+            ClientCheckHarness.runQuiet(scratch, compile, "compile", gftestOnly ? 120 : 60, null);
 
             Path config = scratch.resolve("data/server.properties");
             String settings = "server-ip=127.0.0.1\nserver-port=0\nnews-port=0\nlog-mode=debug\n";
@@ -222,36 +233,39 @@ public final class CheckCombatRendering {
             var seed = new ArrayList<>(base);
             seed.addAll(List.of(
                     "CombatRenderingCheck",
-                    partyHudOnly || partyMissionOnly
-                            ? "--seed-party-hud"
-                            : mailCampaignOnly
-                                    ? "--seed-mail"
-                                    : campStory
-                                            ? "--seed-camp"
-                                            : freshOpening
-                                                    ? "--seed-opening"
-                                                    : equipmentGroups
-                                                            ? "--seed-equipment"
-                                                            : itemsOnly
-                                                                    ? "--seed-items"
-                                                                    : multiplayerOnly
-                                                                            ? "--seed-multiplayer"
-                                                                            : boxesOnly
-                                                                                    ? "--seed-boxes"
-                                                                                    : depotOnly
-                                                                                            ? "--seed-depot"
-                                                                                            : readyRoomForgeOnly
-                                                                                                    ? "--seed-forge"
-                                                                                                    : missionOnly
-                                                                                                            ? "--seed-mission"
-                                                                                                            : rapidOnly
-                                                                                                                    ? "--seed-rapid"
-                                                                                                                    : adminToolsOnly
-                                                                                                                            ? "--seed-admin"
-                                                                                                                            : "--seed",
+                    gftestOnly
+                            ? "--seed-gftest"
+                            : partyHudOnly || partyMissionOnly
+                                    ? "--seed-party-hud"
+                                    : mailCampaignOnly
+                                            ? "--seed-mail"
+                                            : campStory
+                                                    ? "--seed-camp"
+                                                    : freshOpening
+                                                            ? "--seed-opening"
+                                                            : equipmentGroups
+                                                                    ? "--seed-equipment"
+                                                                    : itemsOnly
+                                                                            ? "--seed-items"
+                                                                            : multiplayerOnly
+                                                                                    ? "--seed-multiplayer"
+                                                                                    : boxesOnly
+                                                                                            ? "--seed-boxes"
+                                                                                            : depotOnly
+                                                                                                    ? "--seed-depot"
+                                                                                                    : readyRoomForgeOnly
+                                                                                                            ? "--seed-forge"
+                                                                                                            : missionOnly
+                                                                                                                    ? "--seed-mission"
+                                                                                                                    : rapidOnly
+                                                                                                                            ? "--seed-rapid"
+                                                                                                                            : adminToolsOnly
+                                                                                                                                    ? "--seed-admin"
+                                                                                                                                    : "--seed",
                     scratch.resolve("data").toString()));
             if (manual) seed.set(seed.size() - 2, "--seed-manual");
-            ClientCheckHarness.runQuiet(scratch, seed, "seed", manual ? 120 : partyHudOnly ? 240 : 45, scratch);
+            ClientCheckHarness.runQuiet(
+                    scratch, seed, "seed", gftestOnly ? 240 : manual ? 120 : partyHudOnly ? 240 : 45, scratch);
             if (manual) writeManualPrefs(scratch);
 
             // Log GC stops beside the session: a multi-hundred-millisecond pause shows up as a
@@ -281,7 +295,18 @@ public final class CheckCombatRendering {
             // Run the documented low-pause startup so client-visible tests do not measure G1
             // mixed pauses instead of gameplay.
             serverCommand.add("-XX:+UseZGC");
-            if (partyHudOnly || partyMissionOnly) {
+            Path gftestControl = scratch.resolve("gftest.port");
+            if (gftestOnly) {
+                Files.deleteIfExists(gftestControl);
+                serverCommand.add("-Dtortodrone.storage.schema="
+                        + org.tortodrone.storage.StorageConfig.forDirectory(scratch.resolve("data"))
+                                .schema());
+                serverCommand.add("-cp");
+                serverCommand.add(scratch.resolve("tortodrone.jar") + File.pathSeparator + scratch);
+                serverCommand.add("org.tortodrone.world.GfTestServer");
+                serverCommand.add(scratch.resolve("data").toString());
+                serverCommand.add(gftestControl.toString());
+            } else if (partyHudOnly || partyMissionOnly) {
                 serverCommand.add("-cp");
                 serverCommand.add(scratch.resolve("tortodrone.jar") + File.pathSeparator + partyFixture);
                 serverCommand.add("org.tortodrone.server.network.PartyPlayers");
@@ -333,28 +358,30 @@ public final class CheckCombatRendering {
             if (multiplayerOnly) peerCommand.add(sharedWorldOnly ? "--multiplayer-world-only" : "--multiplayer-only");
             if (equipmentGroups) peerCommand.add("--equipment-groups");
             Path peerLog = output.resolve("peer-client.log");
-            Process peer = tutorialEntryOnly
-                            || readyRoomOnly
-                            || itemsOnly
-                            || arsenalBlinkOnly
-                            || boxesOnly
-                            || townDialogsOnly
-                            || dialogueOnly
-                            || vortexShieldOnly
-                            || hazardsOnly
-                            || depotOnly
-                            || healthOnly
-                            || movementOnly
-                            || playabilityOnly
-                            || rapidOnly
-                            || adminToolsOnly
-                            || exploreOnly
-                            || missionOnly
-                            || partyHudOnly
-                            || partyMissionOnly
-                            || manual
+            Process peer = gftestOnly
                     ? null
-                    : ClientCheckHarness.start(scratch, peerCommand, peerLog, scratch);
+                    : tutorialEntryOnly
+                                    || readyRoomOnly
+                                    || itemsOnly
+                                    || arsenalBlinkOnly
+                                    || boxesOnly
+                                    || townDialogsOnly
+                                    || dialogueOnly
+                                    || vortexShieldOnly
+                                    || hazardsOnly
+                                    || depotOnly
+                                    || healthOnly
+                                    || movementOnly
+                                    || playabilityOnly
+                                    || rapidOnly
+                                    || adminToolsOnly
+                                    || exploreOnly
+                                    || missionOnly
+                                    || partyHudOnly
+                                    || partyMissionOnly
+                                    || manual
+                            ? null
+                            : ClientCheckHarness.start(scratch, peerCommand, peerLog, scratch);
             long peerDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90);
             while (peer != null
                     && peer.isAlive()
@@ -365,8 +392,17 @@ public final class CheckCombatRendering {
 
             var graphical = new ArrayList<>(base);
             graphical.addAll(List.of("CombatRenderingCheck", endpoint, publicKey.toString(), outputDir.toString()));
-            if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
-            if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
+            if (gftestOnly) {
+                graphical.clear();
+                graphical.addAll(base);
+                graphical.addAll(List.of(
+                        "GfTestProbe", endpoint, publicKey.toString(), outputDir.toString(), gftestControl.toString()));
+                if (gftestFull) graphical.add("--full");
+                if (gftestOnlyCase != null) graphical.add("--only=" + gftestOnlyCase);
+            } else if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
+            if (gftestOnly) {
+                // The probe receives its own arguments above; never append a stock scenario flag.
+            } else if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");
@@ -470,21 +506,23 @@ public final class CheckCombatRendering {
                 return;
             }
             if (!client.waitFor(
-                    partyHudOnly
-                            ? 1500
-                            : exploreOnly
-                                    ? (exploreInteract || exploreExit
-                                            ? 300
-                                            : exploreBreak || exploreRocket || exploreShell ? 180 : 120)
-                                    : playabilityOnly
-                                            ? 240
-                                            : rapidOnly
-                                                    ? 180
-                                                    : tutorialOnly
-                                                            ? 1500
-                                                            : tutorialEntryOnly || readyRoomOnly
-                                                                    ? 100
-                                                                    : trainingOnly ? 440 : 400,
+                    gftestOnly
+                            ? (gftestFull ? 2600 : 1000)
+                            : partyHudOnly
+                                    ? 1500
+                                    : exploreOnly
+                                            ? (exploreInteract || exploreExit
+                                                    ? 300
+                                                    : exploreBreak || exploreRocket || exploreShell ? 180 : 120)
+                                            : playabilityOnly
+                                                    ? 240
+                                                    : rapidOnly
+                                                            ? 180
+                                                            : tutorialOnly
+                                                                    ? 1500
+                                                                    : tutorialEntryOnly || readyRoomOnly
+                                                                            ? 100
+                                                                            : trainingOnly ? 440 : 400,
                     TimeUnit.SECONDS)) {
                 throw new IOException("Graphical combat probe timed out:\n" + ClientCheckHarness.tail(clientLog)
                         + "\nServer:\n" + ClientCheckHarness.tail(serverLog));
@@ -498,7 +536,7 @@ public final class CheckCombatRendering {
                         + ClientCheckHarness.tail(clientLog) + "\nServer:\n" + ClientCheckHarness.tail(serverLog));
             }
             // A playability run also proves the server survives the whole loop, not just login.
-            if ((playabilityOnly || rapidOnly) && !server.isAlive())
+            if ((playabilityOnly || rapidOnly || gftestOnly) && !server.isAlive())
                 throw new IOException(
                         "Disposable server exited during the playability run:\n" + ClientCheckHarness.tail(serverLog));
             if (readyRoomMailOnly
@@ -546,6 +584,8 @@ public final class CheckCombatRendering {
                         throw new IOException(
                                 "Native multiplayer HUD/controller error: " + ClientCheckHarness.tail(nativeLog));
                 }
+            if (gftestOnly && !Files.isRegularFile(outputDir.resolve("report.json")))
+                throw new IOException("gftest did not write report.json: " + ClientCheckHarness.tail(clientLog));
             System.out.println(log.lines()
                     .filter(line -> line.startsWith("PASS:"))
                     .findFirst()
@@ -653,6 +693,7 @@ public final class CheckCombatRendering {
                 "town/bazaar",
                 "town/garrison",
                 "training/advanced_training",
+                "test/combat_lab",
                 "level/laboratory",
                 "level/hall_of_heroes")) {
             if (!Files.isDirectory(maps.resolve("maps").resolve(path)))
@@ -860,8 +901,10 @@ public final class CheckCombatRendering {
         var fixedActors = Yaml.map(bindings.get("actors"), "actors");
         var fields = Yaml.map(bindings.get("actorFields"), "actor fields");
         var types = Yaml.map(bindings.get("actorTypes"), "actor types");
-        float x = Float.parseFloat(prepared.descriptor().getProperty("spawn-x")),
-                y = Float.parseFloat(prepared.descriptor().getProperty("spawn-y")) + 3;
+        // The authored entrance pad sits inside a monster-blocked collision zone (static
+        // flag 64), so a pull staged there can never move a monster and false-fails. Stage
+        // the fixture on the open arena floor south of the platform, where trainers stand.
+        float x = -17, y = 0;
         for (int i = 0; i < (multiplayer ? 1 : 2); i++) {
             String id = "vortex_shield_" + i;
             var fixed = new LinkedHashMap<String, Object>();
@@ -912,8 +955,9 @@ public final class CheckCombatRendering {
         Path portals = map.resolve("portals.yml");
         var p = Yaml.read(portals);
         String spawn = Yaml.text(Yaml.read(map.resolve("map.yml")).get("defaultSpawn"), "default spawn");
-        Yaml.map(Yaml.map(p.get("entrances"), "entrances").get(spawn), "entrance")
-                .put("y", y);
+        var entrance = Yaml.map(Yaml.map(p.get("entrances"), "entrances").get(spawn), "entrance");
+        entrance.put("x", x);
+        entrance.put("y", y);
         Files.delete(portals);
         Yaml.write(portals, p);
     }

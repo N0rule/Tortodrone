@@ -178,10 +178,12 @@ final class SceneTick {
                     // Idle wander and party follow are authored motion, not combat pursuit,
                     // and keep their every-tick integration without players. A monster that
                     // also carries native targeting still runs the ladder, so its activation
-                    // radius and think cadence apply; a party follower never does.
+                    // radius and think cadence apply; a party follower never does. Either way a
+                    // damage impulse carries the body, so authored locomotion yields to it the
+                    // same way the combat ladder does.
                     if (e.follow != null || e.wander != null && e.targeting == null) {
                         e.band = SceneMonsterBand.ENGAGED;
-                        scene.move(e, stamp, elapsed, players);
+                        if (e.impulse == null) scene.move(e, stamp, elapsed, players);
                     } else scene.think(e, stamp, elapsed, players);
                 }
             }

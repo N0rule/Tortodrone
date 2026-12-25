@@ -1,0 +1,433 @@
+package org.tortodrone.world;
+
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import org.tortodrone.account.AccountStore;
+import org.tortodrone.core.Json;
+import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.core.world.SceneClock;
+import org.tortodrone.core.world.SceneContent;
+import org.tortodrone.core.world.SceneHealth;
+import org.tortodrone.server.Server;
+
+/**
+ * In-process fixture server for the {@code gftest} graphical scenario.
+ *
+ * <p>The disposable server stays the real {@link Server}; this class only adds a loopback control
+ * channel the client probe uses to observe authoritative state and to apply the harness
+ * shortcuts (spawn, teleport, heal, cleanup). It is compiled into the scratch
+ * sandbox and never shipped. Commands are one JSON object per line, replies are one JSON object
+ * per line; only numbers, strings, booleans and their containers cross the channel.
+ */
+public final class GfTestServer {
+    private static final String USER = "LanPlayer", KNIGHT = "Town-Knight";
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) throw new IllegalArgumentException("Usage: GfTestServer data-directory control-file");
+        Path data = Path.of(args[0]).toAbsolutePath().normalize();
+        Path control = Path.of(args[1]).toAbsolutePath().normalize();
+        Thread server = new Thread(() -> Server.main(new String[] {"--nogui", "--skip-client-assets"}), "gf-server");
+        server.setDaemon(false);
+        server.start();
+        Path publicKey = data.resolve("keys/public.txt");
+        long deadline = System.nanoTime() + 180_000_000_000L;
+        while (!Files.isRegularFile(publicKey) && System.nanoTime() < deadline) Thread.sleep(50);
+        if (!Files.isRegularFile(publicKey))
+            throw new IllegalStateException("Disposable server never generated its key");
+        SceneRegistry.system(); // installs and proves the live world is ready
+        try (var socket = new ServerSocket(0, 16, InetAddress.getLoopbackAddress())) {
+            Files.writeString(control, Integer.toString(socket.getLocalPort()));
+            System.out.println("GFTEST: fixture control on 127.0.0.1:" + socket.getLocalPort());
+            while (true) {
+                try (var client = socket.accept();
+                        var in = new BufferedReader(
+                                new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+                        var out = new BufferedWriter(
+                                new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = in.readLine()) != null) {
+                        String reply;
+                        try {
+                            reply = handle(line, data);
+                        } catch (RuntimeException | IOException failure) {
+                            reply = error(failure);
+                        }
+                        out.write(reply);
+                        out.write('\n');
+                        out.flush();
+                    }
+                }
+            }
+        }
+    }
+
+    private static String handle(String line, Path data) throws Exception {
+        var request = map(Json.parse(line), "request");
+        String command = String.valueOf(request.getOrDefault("cmd", ""));
+        return switch (command) {
+            case "status" -> ok("statuses", statuses());
+            case "scene" -> scene(request);
+            case "snapshot" -> snapshot(request);
+            case "stations" -> stations(request);
+            case "spawn" -> spawn(request);
+            case "clear" -> clear(request);
+            case "teleport" -> teleport(request);
+            case "prompt" -> prompt(request);
+            case "heal" -> heal(request);
+            case "pet" -> pet(request);
+            case "profile" -> profile(data);
+            case "stop" -> {
+                System.out.println("GFTEST: fixture stop requested");
+                Runtime.getRuntime().halt(0);
+                yield ok();
+            }
+            default -> text("\"ok\":false,\"error\":\"unknown command\"");
+        };
+    }
+
+    private static String scene(Map<String, Object> request) throws Exception {
+        int id = integer(request, "id", 0);
+        var instance = id > 0 ? SceneRegistry.system().active(id) : null;
+        if (instance == null) return text("\"ok\":true,\"scene\":0");
+        return text("\"ok\":true,\"scene\":" + id + ",\"oid\":" + instance.oid() + ",\"players\":"
+                + instance.simulation().playerCount() + ",\"tick\":"
+                + instance.simulation().tickCount());
+    }
+
+    private static String snapshot(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":true,\"scene\":0,\"actors\":[],\"players\":[]");
+        // The reply reads live entity fields, so it takes the tick's monitor like the mutations do.
+        synchronized (instance.simulation()) {
+            return snapshot(instance);
+        }
+    }
+
+    private static String snapshot(SceneRegistry.Instance instance) throws Exception {
+        var snapshot = instance.simulation().snapshot();
+        var actors = new ArrayList<Map<String, Object>>();
+        for (var actor : snapshot.actors()) {
+            var a = new LinkedHashMap<String, Object>();
+            a.put("id", actor.id());
+            a.put("client", actor.clientOid());
+            a.put("name", actor.name());
+            a.put("x", actor.x());
+            a.put("y", actor.y());
+            a.put("activity", actor.activity());
+            a.put("player", actor.player());
+            a.put("config", actor.config() == null ? "" : actor.config().name());
+            var entity = actor.entity();
+            if (entity != null) {
+                a.put("kind", entity.kind());
+                a.put("health", entity.health());
+                a.put("destroyed", entity.destroyed());
+                var conditions = new ArrayList<String>();
+                for (var condition : entity.status().conditions()) conditions.add(condition.name());
+                a.put("status", conditions);
+            }
+            if (actor.projectile() != null) a.put("projectile", true);
+            var health = snapshot.health(actor.id());
+            if (health != null) {
+                a.put("hp", health.current());
+                a.put("maxHp", health.maximum());
+            }
+            actors.add(a);
+        }
+        var players = new ArrayList<Map<String, Object>>();
+        for (var actor : snapshot.players()) {
+            SceneHealth.State health = snapshot.health(actor.id());
+            var p = new LinkedHashMap<String, Object>();
+            p.put("id", actor.id());
+            p.put("name", actor.name());
+            p.put("activity", actor.activity());
+            p.put("hp", health == null ? 0 : health.current());
+            p.put("maxHp", health == null ? 0 : health.maximum());
+            p.put("x", actor.x());
+            p.put("y", actor.y());
+            players.add(p);
+        }
+        var out = new LinkedHashMap<String, Object>();
+        out.put("ok", true);
+        out.put("scene", instance.map().id());
+        out.put("tick", snapshot.timestamp());
+        out.put("actors", actors);
+        out.put("players", players);
+        return Json.stringify(out);
+    }
+
+    private static String stations(Map<String, Object> request) throws Exception {
+        // Read the catalogue map, not a live instance: the probe asks before the test scene starts.
+        var map = SceneRegistry.system().catalog().scene(integer(request, "id", 1500));
+        if (map == null) return text("\"ok\":true,\"stations\":[]");
+        var stations = new ArrayList<Map<String, Object>>();
+        for (var entry : map.content().entries()) {
+            String kind = entry.spec().text("town-kind", "");
+            if (kind.isEmpty()) continue;
+            var s = new LinkedHashMap<String, Object>();
+            s.put("key", entry.key());
+            s.put("kind", kind);
+            s.put("config", entry.spec().text("config", ""));
+            s.put("name", entry.spec().text("name", ""));
+            s.put("title", entry.spec().text("title", ""));
+            s.put("x", entry.x());
+            s.put("y", entry.y());
+            s.put("rotation", entry.rotation());
+            stations.add(s);
+        }
+        return ok("stations", stations);
+    }
+
+    private static String spawn(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        String reference = String.valueOf(request.getOrDefault("ref", ""));
+        int count = integer(request, "count", 1);
+        float x = number(request, "x", 0f);
+        float y = number(request, "y", 0f);
+        float rotation = number(request, "rotation", 0f);
+        float radius = number(request, "radius", 0f);
+        float health = number(request, "health", 0f);
+        boolean passive = Boolean.TRUE.equals(request.get("passive"));
+        var simulation = instance.simulation();
+        var type = instance.map().monsters().resolveSpawnable(reference);
+        var fields = new TreeMap<String, String>(instance.map().monsters().fields(type));
+        // A map placement inherits the native pursuit fields from its scene actor; a catalogue
+        // type alone only carries the attack graph. An administrative fixture spawn has no
+        // placement, so the harness supplies the few engine fields that decide pursuit and the
+        // attack beat. A passive target (the weapon dummy) keeps its distance at zero, which the
+        // engine already treats as "never acquire". Only the disposable test scene sees this.
+        fields.put("acquire-distance", passive ? "0" : "12");
+        fields.putIfAbsent("acquisition-interval", "0");
+        // A turret has no walk speed, so a case may ask for a longer standoff to keep the
+        // monster outside its own projectile blast.
+        fields.put("attack-distance", Float.toString(number(request, "attack-distance", 1.6f)));
+        fields.putIfAbsent("attack-interval", "2500");
+        fields.putIfAbsent("turn-rate", "3600");
+        if (health > 0) fields.put("health", Float.toString(health));
+        // A placement also names the attack beat it starts with. The stock default is the first
+        // authored slot; a case may name another one exactly like a map placement would.
+        fields.put("attack", Integer.toString(integer(request, "attack", 0)));
+        var spec = new SceneContent.Spec(fields);
+        var added = new ArrayList<Integer>();
+        // The live tick owns the simulation monitor, so a fixture mutation from this control thread
+        // takes the same lock. Without it the tick can observe a half-applied change (an entity
+        // whose impulse was already cleared by a despawn) and stop the scene for every player.
+        synchronized (simulation) {
+            int stamp = SceneClock.now();
+            for (int index = 0; index < count; index++) {
+                float angle = (float) (Math.PI * 2 * index / count);
+                float px = x + (count == 1 ? 0 : radius * (float) Math.cos(angle));
+                float py = y + (count == 1 ? 0 : radius * (float) Math.sin(angle));
+                if (!simulation.placement(px, py))
+                    return text("\"ok\":false,\"error\":\"spawn position is not walkable\"");
+                var binding =
+                        new SceneContent.Entry("admin:" + simulation.entities.nextEntityId(), px, py, rotation, spec);
+                var entity = simulation.entities.spawn(binding, spec, null, stamp);
+                entity.monsterType = type.id();
+                added.add(entity.id);
+            }
+        }
+        var out = new LinkedHashMap<String, Object>();
+        out.put("ok", true);
+        out.put("ids", added);
+        return Json.stringify(out);
+    }
+
+    private static String clear(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        int removed = 0;
+        var simulation = instance.simulation();
+        synchronized (simulation) {
+            for (var entity : List.copyOf(simulation.entities.entityValues()))
+                if (entity.kind.equals("Monster") || entity.kind.equals("Bomb") || entity.kind.equals("Bullet")) {
+                    simulation.entities.despawn(entity);
+                    removed++;
+                }
+        }
+        return text("\"ok\":true,\"removed\":" + removed);
+    }
+
+    private static String teleport(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        synchronized (instance.simulation()) {
+            int world = integer(request, "world", 0);
+            var member = instance.simulation().members.get(world);
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            boolean moved = member.teleport(
+                    number(request, "x", 0f), number(request, "y", 0f), number(request, "rotation", 0f));
+            if (!moved) return text("\"ok\":false,\"error\":\"" + refusal(member) + "\"");
+        }
+        return text("\"ok\":true");
+    }
+
+    /** Why the membership refused a warp, for harness diagnostics only. */
+    private static String refusal(SceneMembership member) {
+        if (!member.entered) return "scene not entered";
+        if (!member.portalOpen()) return "portal not open";
+        if (member.lift != 0) return "carrying an object";
+        if (member.loadout.busy()) return "loadout busy";
+        if (!member.health.alive()) return "knight is dead";
+        return "collision at the destination";
+    }
+
+    /** The authoritative interaction prompt the server publishes for the fixture knight. */
+    private static String prompt(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        org.tortodrone.core.world.InteractionState interaction;
+        synchronized (instance.simulation()) {
+            var member = instance.simulation().members.get(integer(request, "world", 0));
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            interaction = member.actor().interaction();
+        }
+        if (interaction == null) return ok("prompt", null);
+        var value = new LinkedHashMap<String, Object>();
+        value.put("actor", interaction.actorId());
+        value.put("entry", interaction.entryKey() == null ? "" : interaction.entryKey());
+        value.put("action", interaction.action());
+        value.put(
+                "description",
+                interaction.description() == null
+                        ? ""
+                        : interaction.description().name());
+        return ok("prompt", value);
+    }
+
+    private static String heal(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        // A knight already at full health is a successful reset, not a refusal. A case that let a
+        // monster land its hit must never leave the disposable knight dead for the next case, so
+        // the reset also revives: this is a harness reset, not a normal-server feature.
+        boolean healed;
+        synchronized (instance.simulation()) {
+            var member = instance.simulation().members.get(integer(request, "world", 0));
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            healed = member.heal(integer(request, "amount", 100000));
+            if (!member.health.alive()) {
+                int stamp = org.tortodrone.core.world.SceneClock.now();
+                member.health.revive(stamp);
+                member.movement.resurrect(stamp);
+                healed = true;
+            }
+        }
+        return text("\"ok\":true,\"healed\":" + healed);
+    }
+
+    /**
+     * Clear the battle-sprite recharge deadlines for the harness. A deployed sprite shares one
+     * cooldown across all three skills, so a sweep that presses skills 1..3 in sequence would
+     * otherwise wait the stock recharge; the pose, server validation and client prediction stay
+     * real. The client's own {@code _nextSkill} is reset by the probe before it presses.
+     */
+    private static String pet(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        synchronized (instance.simulation()) {
+            var member = instance.simulation().members.get(integer(request, "world", 0));
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            java.util.Arrays.fill(member.pet.nextSkill, 0);
+            member.pet.skill = 0;
+            member.pet.lastInput = 0;
+        }
+        return text("\"ok\":true");
+    }
+
+    private static String profile(Path data) throws Exception {
+        var open = store(data);
+        WorldProfile profile = open.worldProfile(USER, KNIGHT);
+        var items = new ArrayList<Map<String, Object>>();
+        for (var item : profile.items()) {
+            var value = new LinkedHashMap<String, Object>();
+            value.put("id", item.id());
+            value.put("config", item.config());
+            value.put("count", item.count());
+            value.put("slot", item.equippedSlot());
+            value.put("level", item.level());
+            value.put("heat", item.heat());
+            items.add(value);
+        }
+        var out = new LinkedHashMap<String, Object>();
+        out.put("ok", true);
+        out.put("world", profile.worldId());
+        out.put("crowns", profile.crowns());
+        out.put("energy", profile.energy());
+        out.put("items", items);
+        return Json.stringify(out);
+    }
+
+    private static AccountStore store;
+
+    /**
+     * The fixture's own read-only view of the same storage the server owns. Building an
+     * {@link AccountStore} loads the item catalogue and opens a pool, so the probe's frequent
+     * profile reads share one instance instead of paying that cost on every command.
+     */
+    private static synchronized AccountStore store(Path data) throws IOException {
+        if (store == null) store = new AccountStore(data);
+        return store;
+    }
+
+    private static List<Map<String, Object>> statuses() throws Exception {
+        var result = new ArrayList<Map<String, Object>>();
+        for (var status : SceneRegistry.system().statuses()) {
+            var value = new LinkedHashMap<String, Object>();
+            value.put("template", status.templateId());
+            value.put("instance", status.instanceId());
+            value.put("name", status.name());
+            value.put("players", status.players());
+            result.add(value);
+        }
+        return result;
+    }
+
+    private static SceneRegistry.Instance active(int id) throws IOException {
+        return SceneRegistry.system().active(id);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> map(Object value, String where) throws IOException {
+        if (!(value instanceof Map<?, ?> raw)) throw new IOException(where + " must be a JSON object");
+        var result = new LinkedHashMap<String, Object>();
+        for (var entry : raw.entrySet()) {
+            if (!(entry.getKey() instanceof String key)) throw new IOException(where + " has a non-string key");
+            result.put(key, entry.getValue());
+        }
+        return result;
+    }
+
+    private static int integer(Map<String, Object> request, String key, int fallback) {
+        Object value = request.get(key);
+        return value instanceof Number number ? number.intValue() : fallback;
+    }
+
+    private static float number(Map<String, Object> request, String key, float fallback) {
+        Object value = request.get(key);
+        return value instanceof Number number ? number.floatValue() : fallback;
+    }
+
+    private static String ok() throws IOException {
+        return text("\"ok\":true");
+    }
+
+    private static String ok(String key, Object value) throws IOException {
+        return text("\"ok\":true," + Json.stringify(key) + ":" + Json.stringify(value));
+    }
+
+    private static String text(String body) {
+        return "{" + body + "}";
+    }
+
+    private static String error(Throwable failure) {
+        try {
+            return "{\"ok\":false,\"error\":" + Json.stringify(failure.toString()) + "}";
+        } catch (IOException ignored) {
+            return "{\"ok\":false,\"error\":\"fixture failure\"}";
+        }
+    }
+}

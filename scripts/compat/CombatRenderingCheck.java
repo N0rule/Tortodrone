@@ -382,6 +382,10 @@ public final class CombatRenderingCheck {
             }
             return;
         }
+        if (args.length == 2 && args[0].equals("--seed-gftest")) {
+            gftestSeed(Path.of(args[1]));
+            return;
+        }
         if (args.length == 2 && args[0].equals("--seed-manual")) {
             seed(Path.of(args[1]));
             System.exit(0);
@@ -731,6 +735,79 @@ public final class CombatRenderingCheck {
                 store.grantItems("LanPlayer", "Town-Knight", item, 1, -1, -1);
         }
     }
+    /**
+     * Seed the {@code gftest} knight: one representative of every distinct weapon combat graph,
+     * rank 32, a full-heat Proto Sword with three Cracked crystals, and every deployed battle
+     * sprite at level 99 so all three skills are unlocked. The probe equips each case through the
+     * native item and sprite services; nothing here is a normal-server feature.
+     */
+    private static void gftestSeed(Path data) throws Exception {
+        seed(data);
+        Path content = data.toAbsolutePath().normalize().getParent().resolve("content");
+        var grants = new ArrayList<String>();
+        for (var weapon : GfTestPlan.weapons(content, false))
+            if (!weapon.skipped()) grants.add(String.valueOf(weapon.data().get("item")));
+        grants.addAll(List.of("Gear/Armor/Spiral Culet (Blue)", "Gear/Shield/Proto Shield", "Gear/Shield/Defender"));
+        var spriteConfigs = new ArrayList<String>();
+        for (var sprite : GfTestPlan.sprites(content, true)) {
+            String config = String.valueOf(sprite.data().get("config"));
+            if (!spriteConfigs.contains(config)) spriteConfigs.add(config);
+        }
+        char[] password = AccountStore.transform("lan-test-password".toCharArray());
+        try (var store = new AccountStore(data)) {
+            store.setGameMaster("LanPlayer", true);
+            for (String config : grants) store.grantItems("LanPlayer", "Town-Knight", config, 1, -1, -1);
+            var profile = store.worldProfile("LanPlayer", "Town-Knight");
+            var sword = profile.items().stream()
+                    .filter(i -> i.config().equals("Weapon/Sword/Proto Sword"))
+                    .findFirst()
+                    .orElseThrow();
+            store.itemModifiers(
+                    "LanPlayer",
+                    "Town-Knight",
+                    sword.id(),
+                    new org.tortodrone.character.ItemModifiers(0, 1f, List.of()),
+                    -1,
+                    -1,
+                    profile.revision());
+            store.grantItems("LanPlayer", "Town-Knight", "Rarity/Fire Crystal/Cracked", 3, -1, -1);
+            new org.tortodrone.storage.Database(data, false).write(c -> {
+                try (var s = c.prepareStatement(
+                        "INSERT INTO metadata(key,value) VALUES(?,32) ON CONFLICT(key) DO UPDATE SET value=32")) {
+                    s.setString(1, "knight.progress." + profile.worldId() + ".rank");
+                    s.executeUpdate();
+                }
+                return null;
+            });
+        }
+        try (var store = new AccountStore(data)) {
+            try {
+                var account = store.authenticate("LanPlayer", password);
+                var town = account.characters().services().town(store.townRules());
+                int knight = account.characters().roster().getFirst().id();
+                for (String config : spriteConfigs) {
+                    // Stock create-sprite tool, then equip it so the GM level setter addresses it.
+                    var created = town.adminSprite(
+                                    account.id(),
+                                    knight,
+                                    account.authRevision(),
+                                    7,
+                                    List.of(new org.tortodrone.core.wire.ConfigReference(config, Map.of())))
+                            .profile();
+                    int sprite = created.town().sprites().stream()
+                            .filter(s -> s.config().equals(config))
+                            .findFirst()
+                            .orElseThrow()
+                            .id();
+                    town.sprite(account.id(), knight, account.authRevision(), 4, List.of(sprite), true);
+                    town.adminSprite(account.id(), knight, account.authRevision(), 45, List.of(99));
+                }
+            } finally {
+                Arrays.fill(password, '\0');
+            }
+        }
+    }
+
     /** The Ready Room forge scenario needs one fully heated weapon and spare fire crystals. */
     private static void forgeSeed(Path data) throws Exception {
         var content = org.tortodrone.resources.ContentManager.load(

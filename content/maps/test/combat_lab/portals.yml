@@ -1,0 +1,7 @@
+entrances:
+  level_start:
+    id: 8
+    facing: 90
+    x: 0.5
+    y: -0.5
+portals: {}

@@ -188,6 +188,10 @@ final class DamageSystem {
         for (var e : List.copyOf(scene.entityValues())) {
             if (e.destroyed != Integer.MAX_VALUE) continue;
             if (only != null && e.id != only) continue;
+            // A region fire never damages the actor that owns it: a melee monster's body-centred
+            // region covers its own pawn, and native DungeonLogic excludes the source before the
+            // react/impulse pass. An explicit DamageTarget (only != null) still resolves its actor.
+            if (only == null && e.id == owner) continue;
             // Native BlockLogic.wasDamaged returns false without a damageAction. A
             // global music block has no physical body or damage reaction to evaluate.
             if (e.kind.equals("Block")

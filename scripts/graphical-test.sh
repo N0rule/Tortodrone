@@ -43,6 +43,13 @@
 #                   and require its own cycle to launch a rocket into the client
 #   explore-shell <id>  same, then throw the floor's Bomb Shell and require its
 #                   authored landing to spawn the shell's Bullet part
+#   vortex          stock knight stages a Graviton Vortex on the training arena floor
+#                   and requires native implode/explode stages plus a real monster
+#                   pull on the client (no fixture shortcut)
+#   gftest          fast graphical regression: disposable knight drives stations in
+#                   the committed test scene and Haven, reporting per-case
+#                   PASS/FAIL/SKIP to report.json (--full for every monster, attack
+#                   tier, weapon charge and service; --only=<text> reruns matches)
 #   party-mission   headless party knights join the real client until the party is
 #                   full (--party-bots, seven by default), a further invitation must
 #                   hit the admission cap, and a mission start with that party must
@@ -98,7 +105,7 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|camp|preview|mission|playability|rapid|admin-tools|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|vortex|camp|preview|mission|playability|rapid|admin-tools|gftest|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
             scenario=$arg
             ;;
         --*)
@@ -132,12 +139,14 @@ case $scenario in
     forge) scenario_flags=(--ready-room-forge-only) ;;
     haven) scenario_flags=(--town-dialogs-only) ;;
     training) scenario_flags=(--training-only) ;;
+    vortex) scenario_flags=(--vortex-shield-only) ;;
     camp) scenario_flags=(--camp-story-only) ;;
     preview) scenario_flags=(--tutorial-only) ;;
     mission) scenario_flags=(--mission-only) ;;
     playability) scenario_flags=(--playability-only) ;;
     rapid) scenario_flags=(--rapid-only) ;;
     admin-tools) scenario_flags=(--admin-tools-only) ;;
+    gftest) scenario_flags=(--gftest-only) ;;
     party-hud) scenario_flags=(--party-hud-only --party-bots=7) ;;
     explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell)
         if [ -z "$scene" ]; then

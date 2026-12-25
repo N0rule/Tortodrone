@@ -14,7 +14,7 @@ public final class StockTools {
     public static void main(String[] args) throws Exception {
         if (args.length < 2)
             throw new IllegalArgumentException(
-                    "Usage: java scripts/build/StockTools.java previews|items|weapons|fires|fire-compact|equipment|item-use|scene|monster-roster|monster-catalog|haven|town|town-check|recipes|craft-check|probes-compile game-directory [arguments]");
+                    "Usage: java scripts/build/StockTools.java previews|items|weapons|fires|fire-compact|equipment|item-use|scene|test-arena|monster-roster|monster-catalog|monster-bodies|haven|town|town-check|recipes|craft-check|probes-compile game-directory [arguments]");
         Path project = Path.of("").toAbsolutePath();
         if (args[0].equals("fire-compact")) {
             if (args.length != 3)
@@ -472,7 +472,7 @@ public final class StockTools {
                 sources.add(project.resolve("scripts/compat/TownSceneExport.java"));
             }
             case "collision" -> {
-                if (args.length < 4)
+                if (args.length != 3 && args.length != 4)
                     throw new IllegalArgumentException("collision expects game-directory maps-root [--force]");
                 fixture = "SceneCollisionTool";
                 fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
@@ -510,17 +510,33 @@ public final class StockTools {
                         "SceneItemExport",
                         "ScenePlayerStatsExport")) sources.add(project.resolve("scripts/compat/" + source + ".java"));
             }
+            case "monster-bodies" -> {
+                if (args.length != 3)
+                    throw new IllegalArgumentException(
+                            "monster-bodies expects game-directory content-monsters-directory");
+                fixture = "MonsterBodyExport";
+                fixtureArgs.add(Path.of(args[2]).toAbsolutePath().toString());
+                sources.add(project.resolve("scripts/compat/MonsterBodyExport.java"));
+            }
+            case "test-arena" -> {
+                if (args.length != 4)
+                    throw new IllegalArgumentException(
+                            "test-arena expects game-directory map-folder stock-training-scene.dat");
+                fixture = "TestArenaScene";
+                fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
+                sources.add(project.resolve("scripts/compat/TestArenaScene.java"));
+            }
             case "scene" -> {
                 // Positional count, ignoring the flags a map source may add.
                 int count = 0;
                 for (int i = 0; i < args.length; i++)
                     if (args[i].equals("--content")) continue;
-                    else if (args[i].equals("--depth")) i++;
+                    else if (args[i].equals("--depth") || args[i].equals("--kind") || args[i].equals("--id")) i++;
                     else count++;
                 if (count != 6 && count != 8)
                     throw new IllegalArgumentException(
                             "scene expects game-directory scene-source output-directory zone-id zone-name"
-                                    + " [spawn-x spawn-y] [--depth N] [--content]");
+                                    + " [spawn-x spawn-y] [--depth N] [--content] [--kind K] [--id N]");
                 fixture = "ScenePackExport";
                 fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
                 sources.add(project.resolve("scripts/compat/ScenePackExport.java"));

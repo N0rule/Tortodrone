@@ -1,0 +1,6 @@
+id: 1500
+name: GFTEST Combat Lab
+type: test
+zone: haven
+defaultSpawn: level_start
+instances: 1

@@ -302,7 +302,7 @@ final class TownHandler {
             store.worldProfile(knight.name(), session.authRevision(), profile);
             boolean staff = session.gameMasterRole();
             var map = session.currentScene().map();
-            if (!map.town() && !map.kind().equals("training") && !lobby() && !staff)
+            if (!map.town() && !map.training() && !lobby() && !staff)
                 throw new IOException("This operation requires a town");
             var town = store.services().town(rules);
             TownStore.Result result;

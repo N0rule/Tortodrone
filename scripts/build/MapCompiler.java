@@ -77,8 +77,8 @@ public final class MapCompiler {
                     zoneId = text(map, "zone-id"),
                     zoneName = text(map, "zone-name");
             if (!id.matches("[1-9][0-9]{0,9}")) throw new IOException(name + ": id must be a positive scene id");
-            if (!Set.of("town", "training", "level").contains(type))
-                throw new IOException(name + ": type must be town, training or level");
+            if (!org.tortodrone.resources.MapYaml.CATEGORIES.contains(type))
+                throw new IOException(name + ": type must be town, training, level or test");
             if (!zoneId.matches("[1-9][0-9]{0,9}")) throw new IOException(name + ": zone-id is required");
             if (!zoneName.startsWith("%"))
                 throw new IOException(name + ": zone-name must be a bundle key such as %town:m.haven");
@@ -95,7 +95,11 @@ public final class MapCompiler {
                     deploymentRoot.toString(),
                     name,
                     zoneId,
-                    zoneName));
+                    zoneName,
+                    "--kind",
+                    type,
+                    "--id",
+                    id));
             if (map.get("spawn-x") != null && map.get("spawn-y") != null) {
                 command.add(text(map, "spawn-x"));
                 command.add(text(map, "spawn-y"));

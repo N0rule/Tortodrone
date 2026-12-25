@@ -86,7 +86,7 @@ final class ExchangeHandler {
                         || !session.sceneEntered()
                         || !session.sceneSubscribed()
                         || !subscribed
-                        || !scene.town() && !scene.kind().equals("training"))
+                        || !scene.town() && !scene.training())
                     throw new IOException("Open the Energy Exchange in town first");
                 if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
                 var exchange = store.services().exchange();

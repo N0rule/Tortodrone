@@ -29,38 +29,38 @@ public final class SceneCollisionExport {
         if (!Files.isRegularFile(layout)) throw new IOException("Missing scene.dat for collision metadata");
         // November client: adI returns collision flags; bSE now stores tile
         // coordinates, so retaining the old reflected field silently corrupts masks.
-        var nativeCells = scene.aex();
+        var nativeCells = scene.amy();
         if (nativeCells == null) throw new IOException("Native collision map is unavailable");
         var cells = new TreeMap<Long, Cell>();
         var floors = new TreeMap<Long, Floor>();
-        for (Coord coord : scene.aew()) {
+        for (Coord coord : scene.amx()) {
             // Native TileEntry.elevation is the layer's height in scene elevation units; the
             // client multiplies it by tudey/scene.properties elevation_scale to place z.
-            var tile = scene.aS(coord.x, coord.y);
+            var tile = scene.bn(coord.x, coord.y);
             if (tile != null) floors.put(key(coord.x, coord.y), new Floor(coord.x, coord.y, tile.elevation));
-            int flags = nativeCells.ba(coord.x, coord.y);
+            int flags = nativeCells.bv(coord.x, coord.y);
             if (flags != 0) cells.put(key(coord.x, coord.y), new Cell(coord.x, coord.y, flags));
         }
         if (cells.size() > MAX_CELLS || floors.size() > MAX_CELLS)
             throw new IOException("Too many native collision cells");
         var shapes = new LinkedHashSet<String>();
         var surfaces = new LinkedHashSet<String>();
-        for (var entry : scene.ci(TudeySceneModel.PlaceableEntry.class)) {
-            if (entry.aE(cm).floorTile) {
-                var shape = entry.ay(cm);
+        for (var entry : scene.cm(TudeySceneModel.PlaceableEntry.class)) {
+            if (entry.aA(cm).floorTile) {
+                var shape = entry.au(cm);
                 if (shape == null) throw new IOException("Native floor placeable has no shape");
                 var parts = new ArrayList<String>();
-                geometry(shape, parts, 0, shape.afo());
+                geometry(shape, parts, 0, shape.ann());
                 surfaces.addAll(parts);
                 if (surfaces.size() > MAX_SHAPES) throw new IOException("Too many native floor shapes");
             }
-            int mask = entry.aA(cm);
+            int mask = entry.aw(cm);
             if (mask == 0) continue;
-            Shape shape = entry.ay(cm);
+            Shape shape = entry.au(cm);
             if (shape == null) throw new IOException("Colliding placeable has no native shape");
             var geometries = new ArrayList<String>();
             try {
-                geometry(shape, geometries, 0, shape.afo());
+                geometry(shape, geometries, 0, shape.ann());
             } catch (IOException invalid) {
                 throw new IOException(
                         "Collision at entry " + entry.getKey() + " (" + entry.placeable.getName() + "): "
@@ -116,7 +116,7 @@ public final class SceneCollisionExport {
         if (depth > 32) throw new IOException("Native compound collision shape is too deep");
         String type = shape.getClass().getName();
         if (type.endsWith(".b")) {
-            Vector2f center = shape.tC();
+            Vector2f center = shape.tM();
             float radius = number(field(shape, "radius"));
             out.add("C;" + f(center.x) + ";" + f(center.y) + ";" + f(radius));
             return;
@@ -136,13 +136,13 @@ public final class SceneCollisionExport {
             }
             if (n == 2)
                 values.append(';')
-                        .append(f(gate.tA().x))
+                        .append(f(gate.tK().x))
                         .append(';')
-                        .append(f(gate.tA().y))
+                        .append(f(gate.tK().y))
                         .append(';')
-                        .append(f(gate.tB().x))
+                        .append(f(gate.tL().x))
                         .append(';')
-                        .append(f(gate.tB().y));
+                        .append(f(gate.tL().y));
             out.add(values.toString());
             return;
         }
@@ -162,7 +162,7 @@ public final class SceneCollisionExport {
         if (type.endsWith(".c")) {
             Shape[] children = (Shape[]) invokeAny(shape, new String[] {"aeu", "afl"});
             if (children.length > MAX_VERTICES) throw new IOException("Invalid native compound shape size");
-            for (Shape child : children) geometry(child, out, depth + 1, shape.afo());
+            for (Shape child : children) geometry(child, out, depth + 1, shape.ann());
             return;
         }
         throw new IOException("Unsupported native collision shape class: " + type);

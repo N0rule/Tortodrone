@@ -78,15 +78,6 @@ public final class SceneCollisionTool {
     }
 
     private static ConfigManager config(Path game) throws Exception {
-        Object resource =
-                Class.forName("com.threerings.b.f").getConstructor(String.class).newInstance("rsrc/");
-        resource.getClass()
-                .getMethod("gf", String.class)
-                .invoke(resource, game.resolve("rsrc").toString());
-        var manager = (ConfigManager) ConfigManager.class
-                .getConstructor(Class.forName("com.threerings.b.f"), com.threerings.util.R.class, String.class)
-                .newInstance(resource, null, "config/");
-        manager.init();
-        return manager;
+        return NativeConfig.load(game);
     }
 }

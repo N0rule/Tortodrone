@@ -15,8 +15,9 @@ public final class MapYaml {
     private MapYaml() {}
 
     public record Prepared(Properties descriptor, Properties portals, Properties content, Path nativeDirectory) {}
-    /** Scene types double as the required category folder under content/maps. */
-    public static final Set<String> CATEGORIES = Set.of("town", "training", "level");
+    /** Scene types double as the required category folder under content/maps. {@code test} is the
+     *  committed graphical-test scene kind; it runs with training-hall rules. */
+    public static final Set<String> CATEGORIES = Set.of("town", "training", "level", "test");
 
     public static Map<Integer, Path> folders(Path maps) throws IOException {
         ContentFiles.safe(maps);
@@ -112,8 +113,7 @@ public final class MapYaml {
         if (integer(map.get("id"), "id") != Integer.parseInt(p.getProperty("scene-id")))
             throw new IOException(folder + ": map ID differs from native scene; reimport required");
         String kind = text(map.get("type"), "type");
-        if (!Set.of("town", "training", "level").contains(kind))
-            throw new IOException("Unsupported native scene kind: " + kind);
+        if (!CATEGORIES.contains(kind)) throw new IOException("Unsupported native scene kind: " + kind);
         if (!kind.equals(p.getProperty("kind")))
             throw new IOException(folder + ": native scene type cannot be changed");
         text(map.get("name"), "name");
