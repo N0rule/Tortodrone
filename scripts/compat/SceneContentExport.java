@@ -1532,7 +1532,10 @@ public final class SceneContentExport {
             return fields;
         }
         if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.ApplyStatus status) {
-            if (cm == null || !pawnTarget(status.target)) throw new IOException("Unsupported scripted status target");
+            boolean activator =
+                    pawnActivator && status.target instanceof com.threerings.tudey.config.TargetConfig.Activator;
+            if (cm == null || !(pawnTarget(status.target) || activator))
+                throw new IOException("Unsupported scripted status target");
             org.tortodrone.core.world.FireCatalog.Action prepared;
             try {
                 prepared = FireCatalogExport.readAction(cm, status);
@@ -1541,18 +1544,32 @@ public final class SceneContentExport {
             }
             if (prepared.kind() != org.tortodrone.core.world.FireCatalog.Kind.APPLY_STATUS)
                 throw new IOException("Unresolved scripted status");
-            var fields = Map.<String, Object>of(
-                    "kind",
-                    "pawn-status",
-                    "config",
-                    org.tortodrone.core.world.FireCatalog.modelJson(prepared.config()));
+            var fields = new LinkedHashMap<String, Object>();
+            fields.put("kind", "pawn-status");
+            fields.put("config", org.tortodrone.core.world.FireCatalog.modelJson(prepared.config()));
+            if (activator) fields.put("activator", true);
             org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(fields));
             return fields;
         }
         if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.ClearStatus status) {
-            if (!pawnTarget(status.target) || status.mask < 0)
+            boolean activator =
+                    pawnActivator && status.target instanceof com.threerings.tudey.config.TargetConfig.Activator;
+            if (!(pawnTarget(status.target) || activator) || status.mask < 0)
                 throw new IOException("Unsupported scripted status clear target/mask");
-            return Map.of("kind", "pawn-clear", "mask", status.mask);
+            var fields = new LinkedHashMap<String, Object>();
+            fields.put("kind", "pawn-clear");
+            fields.put("mask", status.mask);
+            if (activator) fields.put("activator", true);
+            return fields;
+        }
+        if (action instanceof com.threerings.projectx.mission.config.MissionActionConfig.CompleteMission complete) {
+            if (complete.immediate
+                    || complete.quiet
+                    || complete.fireAction != null
+                    || !(complete.target instanceof com.threerings.tudey.config.TargetConfig.Activator)
+                    || complete.missionId == null
+                    || complete.missionId.isBlank()) throw new IOException("Unsupported scripted mission completion");
+            return Map.of("kind", "complete-mission", "mission", complete.missionId);
         }
         if (action instanceof ActionConfig.DestroyActor destruction) {
             if (destruction.endScene) throw new IOException("Scene-ending destruction is not implemented");
@@ -2909,14 +2926,20 @@ public final class SceneContentExport {
         if (lift.description != null) out.put(prefix + "description", lift.description.getName());
         // A landed lift signals once, so its land action rides on either a Signal or a
         // SignalStart handler; the Bomb Shell authors the SignalStart form, whose stripped name
-        // is empty. Two handlers would make the land action ambiguous, so refuse instead of
-        // picking one.
+        // is empty. Several handlers can resolve to nothing executable (build 20261222191138's
+        // Heavy Statue carries two actorless SpawnActor handlers); those are dropped, and only a
+        // genuine second executable action is refused instead of picked.
         ActionConfig land = null;
         for (var handler : lift.handlers) {
             ActionConfig action = null;
             if (handler instanceof HandlerConfig.Signal signal) action = signal.action;
             else if (handler instanceof HandlerConfig.SignalStart start) action = start.action;
             if (action == null) continue;
+            var converted = FireCatalogExport.readAction(cm, action);
+            if (converted.kind() == org.tortodrone.core.world.FireCatalog.Kind.COMPOUND
+                    && converted.children().isEmpty()
+                    && converted.config() == null
+                    && converted.actor() == null) continue;
             if (land != null) throw new IOException("Ambiguous native lift land action: " + reference.getName());
             land = action;
         }
@@ -3526,6 +3549,23 @@ public final class SceneContentExport {
                 && compound.actions.length == 0;
     }
 
+    /** The installed Pumping Up B husk replaces one authored step with a non-stopping
+     *  Compound of one zero-delay Delayed that spawns nothing from the Source. */
+    private static boolean strippedSpawnHusk(ActionConfig action, int levels) {
+        if (!(action instanceof ActionConfig.Compound compound)
+                || compound.stopOnFailure
+                || compound.actions == null
+                || compound.actions.length != 1
+                || !(compound.actions[0] instanceof ActionConfig.Delayed delay)
+                || delay.delay != 0
+                || delay.variance != 0) return false;
+        if (levels == 1)
+            return delay.action instanceof ActionConfig.SpawnActor spawn
+                    && spawn.actor == null
+                    && spawn.location instanceof com.threerings.tudey.config.TargetConfig.Source;
+        return strippedSpawnHusk(delay.action, levels - 1);
+    }
+
     private static void verifyConversationInitial(ActionConfig action, String initial) throws IOException {
         verifyConversationInitial(action, initial, "");
     }
@@ -3577,6 +3617,26 @@ public final class SceneContentExport {
                         .equals(org.tortodrone.core.world.SceneActions.parse(
                                 org.tortodrone.core.Json.stringify(sceneAction(unwrapped, 0, null, true))))) return;
             }
+            // Pumping Up B keeps its authored graph in the archive while the installed husk
+            // replaced every camera/delay step with a zero-delay SpawnActor placeholder and
+            // every plain jump with ClearDialog(Activator). Accept only those exact shapes.
+            if (footprint.equals("pumping-up-spawn-husk") && restored != null && strippedSpawnHusk(action, 1)) return;
+            if (footprint.equals("pumping-up-nested-spawn-husk") && restored != null && strippedSpawnHusk(action, 2))
+                return;
+            if (footprint.equals("pumping-up-clear-dialog-husk")
+                    && (restored != null || !destination.isEmpty())
+                    && action instanceof com.threerings.projectx.config.ProjectXActionConfig.ClearDialog clear
+                    && clear.target instanceof com.threerings.tudey.config.TargetConfig.Activator) return;
+            if (footprint.equals("pumping-up-clear-status-husk")
+                    && restored != null
+                    && action instanceof ActionConfig.Compound compound
+                    && !compound.stopOnFailure
+                    && compound.actions != null
+                    && compound.actions.length == 1
+                    && compound.actions[0]
+                            instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.ClearStatus clear
+                    && clear.mask == Integer.MAX_VALUE
+                    && clear.target instanceof com.threerings.tudey.config.TargetConfig.Activator) return;
             throw new IOException("Sourced conversation response footprint changed");
         }
         if (strippedConversationAction(action)) return;
@@ -3842,7 +3902,7 @@ public final class SceneContentExport {
     private static void addDepthScales(ConfigManager cm, Map<String, String> out) throws Exception {
         Object group = cm.be(DepthScaleConfig.class);
         if (group == null) throw new IOException("Native depth scale group is unavailable");
-        Object raw = cm.be(DepthScaleConfig.class).kR();
+        Object raw = cm.be(DepthScaleConfig.class).kT();
         Iterable<?> configs;
         if (raw instanceof Iterable<?> iterable) configs = iterable;
         else if (raw != null && raw.getClass().isArray()) configs = arrayIterable(raw);

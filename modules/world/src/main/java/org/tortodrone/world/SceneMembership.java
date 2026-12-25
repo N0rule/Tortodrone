@@ -326,6 +326,8 @@ public final class SceneMembership implements AutoCloseable {
             elevatorMembers = Set.of();
             entered = false;
             pendingConversation = null;
+            pendingJump = null;
+            pendingCompletion = null;
             pendingMemories.clear();
             pendingObjectives.clear();
             activeFloorAdvance = pendingFloorAdvance = null;
@@ -593,6 +595,9 @@ public final class SceneMembership implements AutoCloseable {
     }
 
     SceneSimulation.ConversationRequest pendingConversation;
+    SceneSimulation.ConversationJumpRequest pendingJump;
+    SceneSimulation.MissionCompletionRequest pendingCompletion;
+    boolean runBriefingTaken;
     final ArrayDeque<SceneSimulation.MemoryRequest> pendingMemories = new ArrayDeque<>();
     final ArrayDeque<SceneSimulation.ObjectiveRequest> pendingObjectives = new ArrayDeque<>();
 
@@ -782,6 +787,46 @@ public final class SceneMembership implements AutoCloseable {
         }
     }
 
+    public SceneSimulation.ConversationJumpRequest takeJump() {
+        synchronized (scene) {
+            check();
+            var request = pendingJump;
+            pendingJump = null;
+            return request;
+        }
+    }
+
+    public SceneSimulation.MissionCompletionRequest takeCompletion() {
+        synchronized (scene) {
+            check();
+            var request = pendingCompletion;
+            pendingCompletion = null;
+            return request;
+        }
+    }
+
+    /** The run's arrival briefing comlink, offered once per membership after the knight enters. */
+    public String takeRunBriefing() {
+        synchronized (scene) {
+            check();
+            if (runBriefingTaken || !entered) return null;
+            var run = scene.instance.run();
+            if (run == null || run.briefing().isEmpty()) return null;
+            runBriefingTaken = true;
+            return run.briefing();
+        }
+    }
+
+    /** A conversation-completed mission has no elevator ride to pin; the member's own scene
+     *  presence remains current through the settlement transaction. */
+    public <T> T settleConversation(SceneSimulation.RevivePayment<T> commit) throws java.io.IOException {
+        synchronized (scene) {
+            check();
+            if (!entered || !health.alive()) throw new java.io.IOException("Conversation settlement is not current");
+            return Objects.requireNonNull(commit).commit();
+        }
+    }
+
     public boolean conversationResponse(SceneConversation definition, String node, int choice, ActorState source) {
         synchronized (scene) {
             check();
@@ -825,6 +870,8 @@ public final class SceneMembership implements AutoCloseable {
             elevatorMembers = Set.of();
             detached = true;
             pendingConversation = null;
+            pendingJump = null;
+            pendingCompletion = null;
             pendingMemories.clear();
             pendingObjectives.clear();
             activeFloorAdvance = pendingFloorAdvance = null;

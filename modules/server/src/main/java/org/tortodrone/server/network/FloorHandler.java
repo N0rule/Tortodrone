@@ -3,11 +3,13 @@ package org.tortodrone.server.network;
 import java.io.IOException;
 import java.util.List;
 import org.tortodrone.core.world.FloorAdvanceRequest;
+import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.storage.OpeningMissionStore;
 import org.tortodrone.world.FloorReport;
 import org.tortodrone.world.SceneRegistry;
+import org.tortodrone.world.SceneSimulation;
 
 /** Tutorial and opening-mission floor reports for one connection.
  *
@@ -22,6 +24,9 @@ final class FloorHandler {
     private FloorAdvanceRequest openingAdvance;
     private boolean openingDropStarted, openingPayoutWarning;
     private int openingPayoutRetry;
+    private SceneSimulation.MissionCompletionRequest conversationCompletion;
+    private boolean conversationSettled, conversationWarning;
+    private int conversationRetry;
 
     FloorHandler(WorldSession session) {
         this.session = session;
@@ -41,6 +46,9 @@ final class FloorHandler {
         openingAdvance = null;
         openingDropStarted = openingPayoutWarning = false;
         openingPayoutRetry = 0;
+        conversationCompletion = null;
+        conversationSettled = conversationWarning = false;
+        conversationRetry = 0;
     }
 
     /** Open and finish the tutorial floor report; false keeps the normal scene publication. */
@@ -124,6 +132,101 @@ final class FloorHandler {
                     || session.subscribedPartyOid() != session.partyOid()) return false;
             return processOpening(stamp);
         }
+    }
+
+    /** A conversation response completed the run's mission: settle once, then ride home.
+     *  No elevator is involved, so this mirrors the final opening floor without a report. */
+    void conversation(SceneSimulation.MissionCompletionRequest request) throws IOException {
+        if (request == null || conversationSettled) return;
+        if (conversationCompletion == null) conversationCompletion = request;
+        var place = session.currentScene();
+        var scenes = session.sceneRegistry();
+        var run = place.run();
+        if (run == null || !run.missionId().equals(conversationCompletion.missionId())) {
+            conversationCompletion = null;
+            return;
+        }
+        if (conversationRetry != 0 && SceneClock.now() - conversationRetry < 0) return;
+        if (!scenes.authorized(place, session.currentProfile().worldId(), session.partyMember())) {
+            conversationCompletion = null;
+            session.forcePartyExit();
+            return;
+        }
+        session.reloadProfile();
+        var before = session.currentProfile();
+        var carriedMineral = session.membership().mineral();
+        boolean firstEver = session.firstOpeningCompletion();
+        OpeningMissionStore.Settlement settled;
+        try {
+            settled = scenes.parties()
+                    .missionGate(
+                            session.partyMember(),
+                            run.partyOid(),
+                            run.mode(),
+                            () -> session.membership()
+                                    .settleConversation(() -> session.charactersStore()
+                                            .services()
+                                            .openingMissions(scenes.town(), scenes.missions())
+                                            .completeUnderLock(
+                                                    session.charactersStore().accountId(),
+                                                    session.selectedKnight().id(),
+                                                    session.authRevision(),
+                                                    before,
+                                                    run.missionId(),
+                                                    run.difficulty(),
+                                                    session.membership().floorHeat(),
+                                                    carriedMineral)));
+        } catch (IOException failure) {
+            conversationRetry = SceneClock.now() + 1000;
+            if (!conversationWarning) {
+                conversationWarning = true;
+                session.sessionLog().warn("Conversation mission settlement failed; keeping it for retry");
+            }
+            return;
+        }
+        conversationCompletion = null;
+        conversationRetry = 0;
+        conversationWarning = false;
+        conversationSettled = true;
+        session.applyProfile(settled.profile());
+        session.clearMineral();
+        session.applySettlementStory(settled.memories(), settled.objectives());
+        var missionId = run.missionId();
+        session.recordOpeningCompletion(missionId, settled.completion());
+        if (settled.first() || settled.replaced()) {
+            session.closeConversation();
+            session.closeTownDialog();
+            boolean first = settled.first();
+            long dialog = session.noteMissionDialog();
+            var settledProfile = session.currentProfile();
+            responder.send(() -> responder
+                    .codec()
+                    .missionSettlement(
+                            responder.oid(),
+                            before,
+                            settledProfile,
+                            settled.completion(),
+                            first ? scenes.missions().grants(missionId) : List.of(),
+                            first ? scenes.missions().prestige(missionId) : 0,
+                            settled.replaced(),
+                            first,
+                            false,
+                            dialog));
+            if (first) {
+                session.membership().equipment(session.visibleProfileNow());
+                responder.send(() -> responder
+                        .codec()
+                        .itemChanges(responder.oid(), session.selectedKnight(), before, settledProfile));
+                if (firstEver)
+                    responder.send(() -> responder.codec().controllerAction(responder.oid(), "new_mission", null));
+                session.publishPartyState();
+            }
+        }
+        var next = session.destination(run.destination().id());
+        if (next.map() != run.destination()) return;
+        session.beginForcedTravel(next, run.arrival());
+        short receiver = session.forcedReceiverValue();
+        responder.send(() -> responder.codec().forceScene(responder.oid(), receiver, next));
     }
 
     /** The native 1050 ms NextFloor call pays before it opens the floor report. */
@@ -246,7 +349,8 @@ final class FloorHandler {
                 openingDropStarted = false;
                 int party = session.partyOid();
                 responder.send(() -> responder.codec().openingFloorReport(party));
-            } else session.membership().authorizeElevator(run.exitKey(), session.partyActorIds());
+            } else if (!run.current().conversation())
+                session.membership().authorizeElevator(run.exitKey(), session.partyActorIds());
         }
         return finishOpening(stamp);
     }

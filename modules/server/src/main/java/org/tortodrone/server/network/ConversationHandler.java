@@ -151,6 +151,18 @@ final class ConversationHandler {
         responder.send(() -> responder.codec().conversationDialog(responder.oid(), place, null, null, null, created));
     }
 
+    /** Deliver a native ConversationJump to the open dialog. A jump is only valid for a node
+     *  of that same conversation; the session ignores it otherwise. */
+    boolean jump(String node) throws IOException {
+        if (conversation == null || !conversation.nodes().containsKey(node)) return false;
+        this.node = node;
+        touch();
+        int place = session.currentScene().oid();
+        responder.send(() ->
+                responder.codec().conversationDialog(responder.oid(), place, conversation, node, source, created));
+        return true;
+    }
+
     /** Acknowledge a close for a mission dialog this connection already replaced.
      *  The client can still hold the previous stamp; answer idempotently instead of
      *  disconnecting or dismissing the current dialog. */
@@ -294,8 +306,12 @@ final class ConversationHandler {
             var origin = source;
             close();
             responder.send(() -> responder.codec().controllerAction(responder.oid(), response.command(), origin));
-        } else if (destination.isEmpty()) close();
-        else {
+        } else if (destination.isEmpty()) {
+            // A response whose graph jumps to another node keeps the panel open; the scene
+            // delivers that node on the tick its authored delay completes.
+            if (response.action() == null
+                    || SceneActions.jumps(response.action()).isEmpty()) close();
+        } else {
             node = destination;
             int place = session.currentScene().oid();
             responder.send(() ->

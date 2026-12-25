@@ -514,6 +514,22 @@ public final class SceneEntities implements SceneWeapons.Targets {
         callbacks.dialogClears(sink);
     }
 
+    public void conversationJumps(SceneCallbacks.ConversationJumpSink sink) {
+        callbacks.conversationJumps(sink);
+    }
+
+    public void missionCompletions(SceneCallbacks.MissionCompleteSink sink) {
+        callbacks.missionCompletions(sink);
+    }
+
+    boolean requestConversationJump(ActorState player, String node, int stamp) {
+        return callbacks.jumpConversation(player, node, stamp);
+    }
+
+    boolean requestMissionCompletion(ActorState player, String missionId, int stamp) {
+        return callbacks.completeMission(player, missionId, stamp);
+    }
+
     public void effects(SceneCallbacks.EffectSink sink) {
         callbacks.effects(sink);
     }
@@ -693,6 +709,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
             }
             return callbacks.clearDialog(target, time);
         });
+        actions.conversationJumps(logic::conversationJump);
+        actions.missionCompletions(logic::completeMission);
         actions.gameplayEffects(logic::gameplayEffect);
         actions.chats(logic::actorChat);
         actions.impulses((operation, time, source) -> {

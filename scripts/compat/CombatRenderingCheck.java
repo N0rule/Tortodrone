@@ -5270,8 +5270,8 @@ public final class CombatRenderingCheck {
                     || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
                     || view.PO() == null) {
                 if (now - started > 30_000_000_000L)
-                    throw new AssertionError("The public party lobby never finished rendering; scene="
-                            + view.sceneId() + " loading=" + (app.Hf().mS() || app.GU()));
+                    throw new AssertionError("The public party lobby never finished rendering; scene=" + view.sceneId()
+                            + " loading=" + (app.Hf().mS() || app.GU()));
                 return;
             }
             if (partyLobbyRenderedAt == 0) {
@@ -5325,8 +5325,8 @@ public final class CombatRenderingCheck {
         }
         if (mission.members.size() < 2 || mission.E(new com.threerings.util.Name(partyKnight(1))) == null) {
             if (now - started > 30_000_000_000L)
-                throw new AssertionError("The invited knight never joined the lobby party: "
-                        + mission.members.size() + " members");
+                throw new AssertionError(
+                        "The invited knight never joined the lobby party: " + mission.members.size() + " members");
             return;
         }
         if (view == null || view.sceneId() != 351) {

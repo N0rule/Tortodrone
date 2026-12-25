@@ -1,0 +1,340 @@
+Prepared native identity and default entrance retained. Supported extracted bindings were validated.
+Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
+Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
+Supported actors=454, NPC conversations=2, portal triggers=0
+Supported extracted actor bindings: 234
+Unsupported complete startup at 2282 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2282 / 1: Missing startup spawn table at 2282
+Unsupported complete startup at 2285 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2285 / 1: Missing startup spawn table at 2285
+Unsupported complete startup at 2313 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2313 / 1: Missing startup spawn table at 2313
+Unsupported complete startup at 2314 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2314 / 1: Missing startup spawn table at 2314
+Unsupported complete startup at 2315 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2315 / 1: Missing startup spawn table at 2315
+Unsupported complete startup at 2316 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2316 / 1: Missing startup spawn table at 2316
+Native null startup actor (no spawn) at 2384
+Native null startup actor (no spawn) at 2385
+Native null startup actor (no spawn) at 2400
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2432 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2434 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2437 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2441 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2442 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2444 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Prepared Scaled Ember band 0 for the floor's depth 1; the engine has no depth-banded scene action, so the band is resolved here, not at run time
+Unsupported complete startup at 2496 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2496 / 1: Missing startup spawn table at 2496
+Unsupported complete startup at 2497 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2497 / 1: Missing startup spawn table at 2497
+Unsupported complete startup at 2498 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2498 / 1: Missing startup spawn table at 2498
+Unsupported complete startup at 2499 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2499 / 1: Missing startup spawn table at 2499
+Unsupported complete startup at 2502 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2502 / 1: Missing startup spawn table at 2502
+Unsupported complete startup at 2503 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2503 / 1: Missing startup spawn table at 2503
+Unsupported complete startup at 2504 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2504 / 1: Missing startup spawn table at 2504
+Unsupported complete startup at 2506 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2506 / 1: Missing startup spawn table at 2506
+Unsupported complete startup at 2507 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2507 / 1: Missing startup spawn table at 2507
+Unsupported complete startup at 2509 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2509 / 1: Missing startup spawn table at 2509
+Unsupported complete startup at 2510 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2510 / 1: Missing startup spawn table at 2510
+Unsupported complete startup at 2511 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2511 / 1: Missing startup spawn table at 2511
+Unsupported complete startup at 2512 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2512 / 1: Missing startup spawn table at 2512
+Unsupported complete startup at 2513 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2513 / 1: Missing startup spawn table at 2513
+Unsupported complete startup at 2515 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2515 / 1: Missing startup spawn table at 2515
+Unsupported complete startup at 2516 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2516 / 1: Missing startup spawn table at 2516
+Unsupported complete startup at 2538 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2538 / 1: Missing startup spawn table at 2538
+Unsupported complete startup at 2539 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2539 / 1: Missing startup spawn table at 2539
+Unsupported complete startup at 2547 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2547 / 1: Missing startup spawn table at 2547
+Unsupported complete startup at 2584 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2584 / 1: Missing startup spawn table at 2584
+Unsupported complete startup at 2585 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2585 / 1: Missing startup spawn table at 2585
+Unsupported complete startup at 2682 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2682 / 1: Missing startup spawn table at 2682
+Unsupported complete startup at 2689 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2689 / 1: Missing startup spawn table at 2689
+Unsupported complete startup at 2695 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2695 / 1: Missing startup spawn table at 2695
+Unsupported complete startup at 2714 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2714 / 1: Missing startup spawn table at 2714
+Unsupported complete startup at 2716 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2716 / 1: Missing startup spawn table at 2716
+Unsupported complete startup at 2717 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2717 / 1: Missing startup spawn table at 2717
+Unsupported complete startup at 2718 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2718 / 1: Missing startup spawn table at 2718
+Unsupported complete startup at 2719 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2719 / 1: Missing startup spawn table at 2719
+Unsupported complete startup at 2720 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2720 / 1: Missing startup spawn table at 2720
+Unsupported complete startup at 2721 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2721 / 1: Missing startup spawn table at 2721
+Unsupported complete startup at 2722 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2722 / 1: Missing startup spawn table at 2722
+Unsupported complete startup at 2723 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2723 / 1: Missing startup spawn table at 2723
+Unsupported complete startup at 2724 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2724 / 1: Missing startup spawn table at 2724
+Unsupported complete startup at 2725 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2725 / 1: Missing startup spawn table at 2725
+Unsupported complete startup at 2728 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2728 / 1: Missing startup spawn table at 2728
+Unsupported complete startup at 2729 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2729 / 1: Missing startup spawn table at 2729
+Unsupported complete startup at 2730 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2730 / 1: Missing startup spawn table at 2730
+Unsupported complete startup at 2731 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2731 / 1: Missing startup spawn table at 2731
+Unsupported complete startup at 2732 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2732 / 1: Missing startup spawn table at 2732
+Unsupported complete startup at 2733 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2733 / 1: Missing startup spawn table at 2733
+Unsupported complete startup at 2734 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2734 / 1: Missing startup spawn table at 2734
+Unsupported complete startup at 2735 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2735 / 1: Missing startup spawn table at 2735
+Unsupported complete startup at 2738 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2738 / 1: Missing startup spawn table at 2738
+Unsupported complete startup at 2739 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2739 / 1: Missing startup spawn table at 2739
+Unsupported complete startup at 2741 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2741 / 1: Missing startup spawn table at 2741
+Unsupported complete startup at 2742 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2742 / 1: Missing startup spawn table at 2742
+Unsupported complete startup at 2743 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2743 / 1: Missing startup spawn table at 2743
+Unsupported complete startup at 2744 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2744 / 1: Missing startup spawn table at 2744
+Unsupported complete startup at 2745 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2745 / 1: Missing startup spawn table at 2745
+Unsupported complete startup at 2746 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2746 / 1: Missing startup spawn table at 2746
+Unsupported complete startup at 2747 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2747 / 1: Missing startup spawn table at 2747
+Unsupported complete startup at 2748 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2748 / 1: Missing startup spawn table at 2748
+Unsupported complete startup at 2749 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2749 / 1: Missing startup spawn table at 2749
+Unsupported complete startup at 2750 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2750 / 1: Missing startup spawn table at 2750
+Unsupported complete startup at 2753 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2753 / 1: Missing startup spawn table at 2753
+Unsupported complete startup at 2757 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2757 / 1: Missing startup spawn table at 2757
+Unsupported complete startup at 2760 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2760 / 1: Missing startup spawn table at 2760
+Unsupported complete startup at 2763 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 2763 / 1: Missing startup spawn table at 2763
+Sampled startup spawn table Props/Clockworks/Valves - red wheel, 1unit at 2806 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Unsupported complete startup at 762 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 762 / 1: Missing startup spawn table at 762
+Unsupported complete startup at 763 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 763 / 1: Missing startup spawn table at 763
+Unsupported complete startup at 764 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 764 / 1: Missing startup spawn table at 764
+Unsupported complete startup at 765 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 765 / 1: Missing startup spawn table at 765
+Unsupported complete startup at 766 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 766 / 1: Missing startup spawn table at 766
+Unsupported complete startup at 767 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 767 / 1: Missing startup spawn table at 767
+Unsupported complete startup at 788 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 788 / 1: Missing startup spawn table at 788
+Unsupported complete startup at 789 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 789 / 1: Missing startup spawn table at 789
+Unsupported complete startup at 790 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 790 / 1: Missing startup spawn table at 790
+Unsupported complete startup at 791 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 791 / 1: Missing startup spawn table at 791
+Native null startup actor (no spawn) at 2944
+Sampled startup spawn table Props/Clockworks/Valves - red wheel, 1.5unit at 2946 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Props/Clockworks/Valves - red wheel, 1.5unit at 2947 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Native null startup actor (no spawn) at 2996
+Native null startup actor (no spawn) at 2999
+Native null startup actor (no spawn) at 3004
+Unsupported complete startup at 3023 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3023 / 1: Missing startup spawn table at 3023
+Unsupported complete startup at 3025 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3025 / 1: Missing startup spawn table at 3025
+Unsupported complete startup at 3026 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3026 / 1: Missing startup spawn table at 3026
+Unsupported complete startup at 3143 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3143 / 1: Missing startup spawn table at 3143
+Unsupported complete startup at 3144 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3144 / 1: Missing startup spawn table at 3144
+Unsupported complete startup at 3145 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3145 / 1: Missing startup spawn table at 3145
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1307 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1308 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1309 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Unsupported complete startup at 3455 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3455 / 1: Missing startup spawn table at 3455
+Unsupported complete startup at 1487 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1487 / 1: Missing startup spawn table at 1487
+Unsupported complete startup at 1488 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1488 / 1: Missing startup spawn table at 1488
+Unsupported complete startup at 1489 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1489 / 1: Missing startup spawn table at 1489
+Unsupported complete startup at 3691 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 3691 / 1: Missing startup spawn table at 3691
+Unsupported complete startup at 1885 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1885 / 1: Missing startup spawn table at 1885
+Unsupported complete startup at 1886 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1886 / 1: Missing startup spawn table at 1886
+Unsupported complete startup at 1887 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1887 / 1: Missing startup spawn table at 1887
+Unsupported complete startup at 1888 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1888 / 1: Missing startup spawn table at 1888
+Unsupported complete startup at 1889 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1889 / 1: Missing startup spawn table at 1889
+Unsupported complete startup at 1890 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1890 / 1: Missing startup spawn table at 1890
+Unsupported complete startup at 1891 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1891 / 1: Missing startup spawn table at 1891
+Unsupported complete startup at 1922 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1922 / 1: Missing startup spawn table at 1922
+Unsupported complete startup at 1923 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1923 / 1: Missing startup spawn table at 1923
+Unsupported complete startup at 1924 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$SpawnRotatedActor
+Unsupported complete startup at 1924 / 1: Missing startup spawn table at 1924
+Gold door Door/Iron Gate/Gold 5: physical key/drop handling restored; native ClearMinimap icon removal is not implemented
+Bound native actor interaction Interact on Character/NPC/Companions/Knights/Unique/Parts/Downed Knight
+Bound native actor interaction Interact on Character/NPC/Companions/Knights/Unique/Parts/Downed Knight
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Restored archived Trigger/One Time Action handler at 2522 / 0
+Unsupported complete scene handler at 2522 / 0: Unsupported scene spawn actor Environment/Particle FX/Frustrum %SLASH% Global/Rain, sparse raindrops: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 703 / 0
+Restored archived Trigger/One Time Action handler at 709 / 0
+Restored archived Trigger/One Time Action handler at 710 / 0
+Restored archived Trigger/Multi Trigger Action handler at 714 / 0
+Restored archived Trigger/One Time Action handler at 2966 / 0
+Unsupported complete scene handler at 2966 / 0: Unsupported scene spawn actor Environment/Particle FX/Frustrum %SLASH% Global/Rain: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3008 / 0
+Restored archived Trigger/One Time Action handler at 1149 / 0
+Restored archived Trigger/One Time Action handler at 3215 / 0
+Restored archived Trigger/One Time Action handler at 1203 / 0
+Restored archived Trigger/One Time Action handler at 3265 / 0
+Restored archived Trigger/One Time Action handler at 3266 / 0
+Restored archived Trigger/One Time Action handler at 3270 / 0
+Restored archived Trigger/One Time Action handler at 3272 / 0
+Restored archived Trigger/One Time Action handler at 3273 / 0
+Restored archived Trigger/One Time Action handler at 3274 / 0
+Restored archived Trigger/One Time Action handler at 3275 / 0
+Restored archived Trigger/One Time Action handler at 3276 / 0
+Restored archived Trigger/One Time Action handler at 3277 / 0
+Unsupported complete scene handler at 3277 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$WarpActor
+Restored archived Trigger/One Time Action handler at 3278 / 0
+Restored archived Trigger/One Time Action handler at 3279 / 0
+Unsupported complete scene handler at 3279 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3280 / 0
+Restored archived Trigger/One Time Action handler at 3281 / 0
+Restored archived Trigger/One Time Action handler at 3283 / 0
+Restored archived Trigger/One Time Action handler at 3294 / 0
+Restored archived Trigger/One Time Action handler at 3297 / 0
+Restored archived Trigger/One Time Action handler at 3306 / 0
+Restored archived Trigger/One Time Action handler at 3311 / 0
+Restored native two-tag removal counter/Limit/VariableChanged at 3352
+Unsupported deferred scene actor Character/NPC/Missions/Tutorial/Final Test/Mini Boss/Scorcher, End (spawn_7): Invalid chat speaker; death spawn left unsupported
+Restored archived Trigger/One Time Action handler at 3355 / 0
+Restored archived Trigger/One Time Action handler at 3356 / 0
+Restored archived Trigger/One Time Action handler at 3357 / 0
+Restored archived Trigger/Repeat Action handler at 3433 / 0
+Restored archived Trigger/One Time Action handler at 3557 / 0
+Restored archived Trigger/One Time Action handler at 3558 / 0
+Restored archived Trigger/One Time Action handler at 3559 / 0
+Restored archived Trigger/One Time Action handler at 3560 / 0
+Unsupported complete scene handler at 3560 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3562 / 0
+Restored archived Trigger/One Time Action handler at 3563 / 0
+Unsupported complete scene handler at 3563 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3564 / 0
+Restored archived Trigger/One Time Action handler at 3565 / 0
+Restored archived Trigger/One Time Action handler at 3566 / 0
+Unsupported complete scene handler at 3566 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$WarpActor
+Restored archived Trigger/One Time Action handler at 3567 / 0
+Unsupported complete scene handler at 3567 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3568 / 0
+Restored archived Trigger/One Time Action handler at 3648 / 0
+Unsupported complete scene handler at 3648 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/One Time Action handler at 3723 / 0
+Restored archived Trigger/Repeat Action handler at 3770 / 0
+Restored archived Trigger/Repeat Action handler at 3771 / 0
+Unsupported complete scene handler at 3771 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$WarpActor
+Restored archived Trigger/One Time Action handler at 3776 / 0
+Restored archived Trigger/One Time Action handler at 3777 / 0
+Restored archived Trigger/One Time Action handler at 3778 / 0
+Unsupported interaction at 3783 / 0: Unverified scripted conversation: Recon Module/Story/Crossing Chasm Cryptic Coder
+Restored archived Trigger/One Time Action handler at 1915 / 0
+Restored archived Trigger/One Time Action handler at 1917 / 0
+Restored archived Trigger/One Time Action handler at 1921 / 0
+Restored archived PawnLogic area guard at 2076 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 2077 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 2225 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 2521 / 0
+Restored archived PawnLogic area guard at 2654 / 0
+Restored archived PawnLogic area guard at 2655 / 0
+Restored archived PawnLogic area guard at 2707 / 0
+Restored archived PawnLogic area guard at 705 / 0
+Restored archived PawnLogic area guard at 2754 / 0
+Restored archived PawnLogic area guard at 2756 / 0
+Restored archived PawnLogic area guard at 3116 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Unsupported complete area handler at 3238 / 0: Unsupported scene action com.threerings.tudey.config.ActionConfig$Conditional
+Restored archived PawnLogic area guard at 1204 / 0
+Restored archived PawnLogic area guard at 1400 / 0
+Restored archived PawnLogic area guard at 3724 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 3730 / 0
+Restored archived PawnLogic area guard at 3731 / 0
+Restored archived PawnLogic area guard at 3732 / 0
+Restored archived PawnLogic area guard at 1863 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 1864 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 1866 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 1867 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 1870 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Restored archived PawnLogic area guard at 1875 / 0
+Native null scene effect (no fire); presentation data may be stripped
+Deferred scene actor template spawn_0: Character/NPC/Missions/Tutorial/Final Test/Mini Boss/Scorcher Mini Boss 1; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_1: Character/NPC/Missions/Tutorial/Final Test/Mini Boss/Scorcher Mini Boss 1.5; retained death graph, other actor handlers still require separate verification
+Bound native actor interaction Interact on Character/NPC/Companions/Knights/Unique/Parts/Downed Knight
+Deferred scene actor template spawn_2: Character/NPC/Companions/Knights/Unique/Parts/Downed Knight; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_3: Character/NPC/Companions/Knights/Unique/Parts/Gun Knight; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_4: Character/NPC/Monster/Construct/Parts/MechaShield; retained death graph, other actor handlers still require separate verification
+Bound native actor interaction Interact on Character/NPC/Companions/Knights/Unique/Parts/Downed Knight
+Deferred scene actor template spawn_5: Character/NPC/Companions/Knights/Unique/Parts/Downed Knight; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_6: Character/NPC/Companions/Knights/Unique/Parts/Gun Knight; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_8: Character/NPC/Missions/Tutorial/Final Test/Mini Boss/Scorcher Mini Boss 2.5; retained death graph, other actor handlers still require separate verification
+Deferred scene actor template spawn_9: Character/Scripted/Missions/Tutorial/Final Test/Mini Boss/Intro/Rendon, Intro Throw; retained death graph, other actor handlers still require separate verification
+

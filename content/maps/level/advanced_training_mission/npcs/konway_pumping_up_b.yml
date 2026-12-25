@@ -1,0 +1,61 @@
+id: pumping_up_b
+dialogue:
+  initial: part 2a
+  nodes:
+    part 2a:
+      text: "Welcome to the Advanced Training Hall, {0}.  Here you will find useful survival tips to help you on your journey through the Clockworks. \n\nWould you like a tour of the facilities?"
+      responses:
+      - text: Okay. [Follow Konway]
+        close: true
+        action: 0
+      - text: No thanks, I'll wander around on my own.
+        next: part 9b
+    part 3a:
+      text: Over here we have a collection of valuable items and objects you will likely find in the Clockworks.
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 4a:
+      text: Some items can be used to attack monsters, like these vials.  You can practice picking them up and throwing them in this target range here.
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 5a:
+      text: Along the north wall here we have all sorts of blocks, switches, doors, and buttons from the Clockworks. If you want to overcome the devious and deadly mechanisms down there I suggest you become familiar with how these work!
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 6a:
+      text: On the east side we have a couple of combat practice rooms. These Training Cubes are mostly harmless and are perfect for experimenting with your weapons and shield techniques!
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 7a:
+      text: Lastly, we have the trap and hazard rooms. You can come here to see how you can sometimes affect traps and also learn about traps that deal different kinds of damage.
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 8a:
+      text: Well, that's the end of the tour, {0}. Would you like me to go over that again or are you ready to try everything out for yourself?
+      responses:
+      - text: Let's go over that again. [Restart tour]
+        next: part 9a
+      - text: Nope, I'm ready to go.
+        next: part 9b
+    part 9a:
+      text: Okay then, let's start from the top.
+      responses:
+      - text: Continue
+        close: true
+        action: 0
+    part 9b:
+      text: "Great, then I will go ahead and give you credit for this mission. \n\nRemember, if you would like to come back for more training, The Advanced Training Hall is located in Haven Town Square.  Take care out there, {0}."
+      responses:
+      - text: Thanks! I'm off to train. [Complete mission]
+        close: true
+        action: 0

@@ -1,0 +1,67 @@
+Prepared native identity and default entrance retained. Supported extracted bindings were validated.
+Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
+Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
+Supported actors=184, NPC conversations=2, portal triggers=0
+Supported extracted actor bindings: 174
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1026 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 402 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 674 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 675 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 676 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 677 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 678 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 679 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 680 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 681 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 682 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 683 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 684 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 685 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 688 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 689 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Props/Clockworks/Valves - red wheel, 2.5unit at 841 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 844 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 845 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 846 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 847 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 848 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 849 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 850 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 851 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 852 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 853 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 854 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 855 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 856 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 867 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 868 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 869 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 870 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 871 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 872 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 873 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 874 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 875 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 876 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Props/Clockworks/Valves - red wheel, 2.5unit at 877 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Unsupported handler at 1955 / 1: com.threerings.tudey.config.HandlerConfig$IntersectionStart
+Unsupported handler at 1955 / 2: com.threerings.tudey.config.HandlerConfig$IntersectionStop
+Unsupported handler at 1955 / 3: com.threerings.tudey.config.HandlerConfig$Reference
+Sampled startup spawn table Treasure/Health/Vitapod at 939 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Treasure/Health/Vitapod at 976 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Treasure/Health/Vitapod at 989 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Treasure/Health/Vitapod at 990 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1014 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1015 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1018 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Sampled startup spawn table Block/Theme Variants {stc}/Unbreakable/Clockworks at 1020 from seed 20261127 because the runtime cannot roll it (Unsupported scene spawn actor Block/Unbreakable/Parts/Clockworks (base): Unsupported scene spawn actor)
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Clay Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Fire Pot
+Lift land action served by the engine, not exported: Dynamic/Lift Objects/Oil Pot
+Restored archived Trigger/One Time Action handler at 2041 / 0
+Unsupported complete scene handler at 2041 / 0: Unsupported scripted conversation source/target
+Unsupported complete area handler at 1526 / 0: Unsupported scene action com.threerings.projectx.dungeon.config.DungeonActionConfig$LeaveParty
+Unsupported complete area handler at 1974 / 0: Unsupported area intersection timing
+Restored archived PawnLogic area guard at 2044 / 0
+

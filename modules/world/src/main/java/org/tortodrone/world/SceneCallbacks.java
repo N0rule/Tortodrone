@@ -39,6 +39,16 @@ public final class SceneCallbacks {
     }
 
     @FunctionalInterface
+    public interface ConversationJumpSink {
+        boolean jump(ActorState player, String node, int stamp);
+    }
+
+    @FunctionalInterface
+    public interface MissionCompleteSink {
+        boolean complete(ActorState player, String missionId, int stamp);
+    }
+
+    @FunctionalInterface
     public interface EffectSink {
         void fire(StarterCatalog.Model config, ActorState source, int stamp);
     }
@@ -91,6 +101,8 @@ public final class SceneCallbacks {
     private PawnStatusSink pawnStatus = (actor, operation, stamp) -> false;
     private ConversationSink conversationSink = (conversation, source, stamp, target) -> false;
     private DialogClearSink dialogClearSink = (target, stamp) -> false;
+    private ConversationJumpSink conversationJumpSink = (player, node, stamp) -> false;
+    private MissionCompleteSink missionCompleteSink = (player, missionId, stamp) -> false;
     private EffectSink effectSink = (config, source, stamp) -> {};
     private ChatSink chatSink = (chat, config, source, stamp) -> {};
     private FloorAdvanceSink floorAdvanceSink = (player, source, stamp) -> false;
@@ -144,6 +156,14 @@ public final class SceneCallbacks {
 
     public void dialogClears(DialogClearSink sink) {
         dialogClearSink = Objects.requireNonNull(sink);
+    }
+
+    public void conversationJumps(ConversationJumpSink sink) {
+        conversationJumpSink = Objects.requireNonNull(sink);
+    }
+
+    public void missionCompletions(MissionCompleteSink sink) {
+        missionCompleteSink = Objects.requireNonNull(sink);
     }
 
     public void effects(EffectSink sink) {
@@ -208,6 +228,14 @@ public final class SceneCallbacks {
 
     boolean clearDialog(int target, int stamp) {
         return dialogClearSink.clear(target, stamp);
+    }
+
+    boolean jumpConversation(ActorState player, String node, int stamp) {
+        return conversationJumpSink.jump(player, node, stamp);
+    }
+
+    boolean completeMission(ActorState player, String missionId, int stamp) {
+        return missionCompleteSink.complete(player, missionId, stamp);
     }
 
     void fireEffect(StarterCatalog.Model config, ActorState source, int stamp) {

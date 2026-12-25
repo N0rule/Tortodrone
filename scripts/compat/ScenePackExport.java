@@ -33,7 +33,7 @@ public final class ScenePackExport {
         var manager = NativeConfig.load(Path.of(args[0]));
         var scene = (TudeySceneModel) com.threerings.export.util.b.e(layout);
         scene.init(manager);
-        String kind = sceneKind(scene.aev());
+        String kind = sceneKind(scene.amw());
         boolean explicitSpawn = args.length == 7;
         float targetX = explicitSpawn ? Float.parseFloat(args[5]) : Float.NaN;
         float targetY = explicitSpawn ? Float.parseFloat(args[6]) : Float.NaN;
@@ -51,11 +51,11 @@ public final class ScenePackExport {
         p.setProperty("zone-name", args[4]);
         p.setProperty("name", scene.name);
         p.setProperty("version", Integer.toString(scene.version));
-        if (!(scene.aev() instanceof com.threerings.projectx.data.ProjectXSceneConfig projectConfig))
+        if (!(scene.amw() instanceof com.threerings.projectx.data.ProjectXSceneConfig projectConfig))
             throw new IOException("Unsupported scene configuration");
         // Authored scenes without a loading background are served by the stock client with
         // its own default image, so exporting that fallback preserves the native behavior.
-        p.setProperty("image", projectConfig.NQ() == null ? "default.jpg" : projectConfig.NQ());
+        p.setProperty("image", projectConfig.QA() == null ? "default.jpg" : projectConfig.QA());
         p.setProperty("instances", "1");
         p.setProperty("spawn-rotation", Float.toString(entrance.rotation));
         p.setProperty("spawn-x", Float.toString(spawnX));
@@ -98,7 +98,7 @@ public final class ScenePackExport {
         var starts = new ArrayList<TudeySceneModel.PlaceableEntry>();
         var platforms = new ArrayList<TudeySceneModel.PlaceableEntry>();
         var destinations = new ArrayList<TudeySceneModel.PlaceableEntry>();
-        for (var entry : scene.ci(TudeySceneModel.PlaceableEntry.class)) {
+        for (var entry : scene.cm(TudeySceneModel.PlaceableEntry.class)) {
             // The authored arrival marker is the native level start; PlaceableEntry validity is
             // true for every placeable and cannot identify an entrance on its own. Party lobbies
             // author their arrival as the elevator's start platform, and towns use portal
@@ -116,13 +116,13 @@ public final class ScenePackExport {
             // A scene may carry many entrance markers (training halls do). The authored spawn
             // coordinate selects the one the deployment actually uses; nothing is invented.
             matches.sort(java.util.Comparator.comparingDouble(entry -> {
-                var p = entry.transform.tK();
+                var p = entry.transform.tU();
                 return (p.x - targetX) * (p.x - targetX) + (p.y - targetY) * (p.y - targetY);
             }));
         }
         var entry = matches.getFirst();
-        var position = entry.transform.tK();
-        var rotation = entry.transform.tL();
+        var position = entry.transform.tU();
+        var rotation = entry.transform.tV();
         float yaw = (float) Math.atan2(
                 2f * (rotation.w * rotation.z + rotation.x * rotation.y),
                 1f - 2f * (rotation.y * rotation.y + rotation.z * rotation.z));
@@ -140,12 +140,12 @@ public final class ScenePackExport {
         var exact = org.tortodrone.core.world.MapCollision.fromProperties(out.resolve("static-collision.properties"));
         int mask = Math.round(org.tortodrone.core.world.SceneContent.DEFAULT_PLAYER_COLLISION_MASK);
         var entrances = new TreeMap<String, Entrance>();
-        for (var entry : scene.ci(TudeySceneModel.PlaceableEntry.class)) {
+        for (var entry : scene.cm(TudeySceneModel.PlaceableEntry.class)) {
             if (!entry.placeable.getName().equals("Dynamic/Portal/Destination")) continue;
-            Object raw = entry.placeable.ld().get("Tag");
+            Object raw = entry.placeable.lh().get("Tag");
             if (!(raw instanceof String tag) || tag.isBlank()) continue;
-            var position = entry.transform.tK();
-            var rotation = entry.transform.tL();
+            var position = entry.transform.tU();
+            var rotation = entry.transform.tV();
             float yaw = (float) Math.atan2(
                     2f * (rotation.w * rotation.z + rotation.x * rotation.y),
                     1f - 2f * (rotation.y * rotation.y + rotation.z * rotation.z));
@@ -169,10 +169,10 @@ public final class ScenePackExport {
         }
         var triggers = new TreeMap<String, String>();
         var geometry = new HashMap<String, String>();
-        for (var entry : scene.ci(TudeySceneModel.AreaEntry.class)) {
+        for (var entry : scene.cm(TudeySceneModel.AreaEntry.class)) {
             if (!entry.area.getName().equals("Portals/Portal")) continue;
             int id = ((Number) entry.getKey()).intValue();
-            var args = entry.getReference().ld();
+            var args = entry.getReference().lh();
             Object sceneId = args.get("Scene ID");
             if (!(sceneId instanceof Number destination)) continue;
             Object portal = args.get("Portal");

@@ -233,6 +233,28 @@ final class SceneLogic {
         return scene.requestFloorAdvance(player, origin, stamp);
     }
 
+    /** Native ConversationJump moves the responding knight's open dialog to another node. */
+    boolean conversationJump(String node, int stamp, String source, String activator) {
+        var player = scene.occupants().stream()
+                .filter(p -> activator.equals("actor:" + p.id()) && scene.activePlayer(p.id()))
+                .findFirst()
+                .orElse(null);
+        var origin = scriptSource(source, stamp);
+        if (player == null || origin == null) return false;
+        return scene.requestConversationJump(player, node, stamp);
+    }
+
+    /** Native CompleteMission settles the mission for the knight whose response ran it. */
+    boolean completeMission(String missionId, int stamp, String source, String activator) {
+        var player = scene.occupants().stream()
+                .filter(p -> activator.equals("actor:" + p.id()) && scene.activePlayer(p.id()))
+                .findFirst()
+                .orElse(null);
+        var origin = scriptSource(source, stamp);
+        if (player == null || origin == null) return false;
+        return scene.requestMissionCompletion(player, missionId, stamp);
+    }
+
     boolean setMemory(
             org.tortodrone.core.character.KnightMemory operation, int stamp, String source, String activator) {
         var player = scene.occupants().stream()
@@ -447,11 +469,23 @@ final class SceneLogic {
         return action == null || scene.actions().perform(action, stamp, identity, "actor:" + responder);
     }
 
-    boolean applyPawnStatuses(SceneActions.PawnStatus operation, int stamp, String source) {
+    boolean applyPawnStatuses(SceneActions.PawnStatus operation, int stamp, String source, String activator) {
+        int only = 0;
+        if (operation.activatorOnly()) {
+            var player = scene.occupants().stream()
+                    .filter(p -> activator.equals("actor:" + p.id()) && scene.activePlayer(p.id()))
+                    .findFirst()
+                    .orElse(null);
+            if (player == null) return operation.clear() || operation.activatorOnly();
+            only = player.id();
+        }
         boolean applied = false;
         for (var player : scene.occupants())
-            applied = scene.applyPawnStatusSink(player.id(), operation, stamp) || applied;
-        return operation.clear() || applied; // Native ClearStatus succeeds even with no targets.
+            if (only == 0 || player.id() == only)
+                applied = scene.applyPawnStatusSink(player.id(), operation, stamp) || applied;
+        // Native ClearStatus succeeds even with no targets, and a targeted action succeeds
+        // even when its target set resolves to nothing.
+        return operation.clear() || operation.activatorOnly() || applied;
     }
 
     boolean destroyTagged(String tag, int stamp, String source) {

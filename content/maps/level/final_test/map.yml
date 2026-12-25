@@ -1,0 +1,7 @@
+id: 314
+name: The Journey to Haven
+type: level
+zone: '33554535'
+defaultSpawn: level_start
+instances: 1
+depth: 1

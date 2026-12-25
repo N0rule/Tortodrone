@@ -1,0 +1,8 @@
+id: chasm_rhendon_b
+dialogue:
+  initial: part 1a
+  nodes:
+    part 1a:
+      text: "That devil! \n\nThe whole place is coming down! We need to find a way to put this fire out now!"
+      responses: [
+        ]

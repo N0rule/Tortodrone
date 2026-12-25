@@ -710,11 +710,15 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     public MissionRun missionRoute(
             String missionId, int worldId, int partyOid, String difficulty, MissionRun.Mode mode) {
         var entry = missions.mission(missionId);
-        if (entry == null || !entry.requirement().type().equals("gate")) return null;
+        if (entry == null || !entry.gate()) return null;
         var gate = gates.gate(missionId);
-        return gate == null
-                ? null
-                : MissionRun.route(gate, catalog, worldId, partyOid, difficulty, catalog.entry(), mode);
+        if (gate == null) return null;
+        String briefing = entry.requirement().type().equals("gate_conversation")
+                        && comlinks().contains(missionId)
+                ? missionId
+                : "";
+        return MissionRun.route(
+                gate, catalog, worldId, partyOid, difficulty, catalog.entry(), mode, entry.requirement(), briefing);
     }
     /** Imported gates whose whole route is present; the opening gate keeps its pinned card. */
     public List<MissionGates.Gate> availableGates() {

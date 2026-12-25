@@ -136,7 +136,7 @@ public final class SceneItemExport {
         List<String> ids = new ArrayList<>();
         int exportId = 0;
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = (ItemConfig.Original) config;
+            if (!(config instanceof ItemConfig.Original original)) continue;
             if (!(original instanceof DungeonItemConfig.Capsule || original instanceof DungeonItemConfig.Vial))
                 continue;
             int id = exportId++;

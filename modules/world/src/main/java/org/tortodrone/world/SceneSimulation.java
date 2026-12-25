@@ -84,6 +84,12 @@ public final class SceneSimulation {
     /** A null definition is the native ClearDialog operation, delivered on the session thread. */
     public record ConversationRequest(SceneConversation definition, ActorState source, int timestamp) {}
 
+    /** Native ConversationJump for one knight's open dialog. */
+    public record ConversationJumpRequest(String node, int timestamp) {}
+
+    /** Native CompleteMission from a conversation response. */
+    public record MissionCompletionRequest(String missionId, int timestamp) {}
+
     public record MemoryRequest(
             org.tortodrone.core.character.KnightMemory operation, ActorState source, int timestamp) {}
 
@@ -305,6 +311,18 @@ public final class SceneSimulation {
             for (var member : members.values())
                 if (member.entered && (target == 0 || target == member.appearance.id()))
                     member.pendingConversation = new ConversationRequest(null, null, stamp);
+            return true;
+        });
+        entities.conversationJumps((player, node, stamp) -> {
+            var member = members.get(player.id());
+            if (member == null || !member.entered || member.detached) return false;
+            member.pendingJump = new ConversationJumpRequest(node, stamp);
+            return true;
+        });
+        entities.missionCompletions((player, missionId, stamp) -> {
+            var member = members.get(player.id());
+            if (member == null || !member.entered || member.detached) return false;
+            member.pendingCompletion = new MissionCompletionRequest(missionId, stamp);
             return true;
         });
         entities.floorAdvances((player, source, stamp) -> {

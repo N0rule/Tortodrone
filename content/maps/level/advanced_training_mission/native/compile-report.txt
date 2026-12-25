@@ -1,0 +1,9 @@
+source=map-sources/advanced_training_mission
+scene-id=28906
+type=level
+zone-id=33557610
+zone-name=%dungeon:m.advanced_training_mission
+link=none
+depth=0
+The visual scene, collision, portals and supported bindings are generated.
+Routing beyond an existing portal is a design decision and is not invented.

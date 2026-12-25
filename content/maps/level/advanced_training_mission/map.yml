@@ -1,0 +1,7 @@
+id: 28906
+name: Advanced Training Hall
+type: level
+zone: '33557610'
+defaultSpawn: level_start
+instances: 1
+depth: 0

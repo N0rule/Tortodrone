@@ -70,21 +70,46 @@ public final class OpeningGateContentTest {
                 "the pinned opening gate is not advertised twice");
         check(
                 registry.missionRoute("choose_your_sprite", 1, 1, "EASY") == null,
-                "gate-conversation missions wait for their lobby semantics");
+                "sprite-mission gate conversations stay unimplemented");
         check(
                 registry.availableGates().stream().noneMatch(g -> g.missionId().equals("choose_your_sprite")),
                 "an unimplemented gate-conversation mission is not advertised");
         check(
                 registry.missionRoute("hall_of_heroes_4", 1, 1, "EASY") == null,
                 "a lone lobby ring is not a playable mission route");
+        // Pre-sprite rank cards whose route ends in an authored conversation floor.
+        var pump = registry.missionRoute("pumping_up", 1, 1, "EASY");
         check(
-                registry.availableGates().stream()
-                        .allMatch(
-                                g -> g.wedges().stream().anyMatch(w -> !w.type().equals("LOBBY"))),
-                "every advertised gate reaches a real floor");
+                pump != null
+                        && pump.floors().size() == 1
+                        && pump.source().id() == 28906
+                        && pump.current().conversation()
+                        && pump.briefing().isEmpty(),
+                "Pumping Up completes through its own scene conversation");
+        var lab = registry.missionRoute("laboratory_visit", 1, 1, "EASY");
+        check(
+                lab != null
+                        && lab.floors().size() == 1
+                        && lab.source().id() == 30893
+                        && lab.current().conversation()
+                        && lab.briefing().equals("laboratory_visit"),
+                "Spiral Laboratory arrives with its visit briefing");
+        var chasm = registry.missionRoute("crossing_chasm_b", 1, 1, "EASY");
+        check(
+                chasm != null
+                        && chasm.floors().stream()
+                                .map(f -> f.scene().id())
+                                .toList()
+                                .equals(java.util.List.of(351, 314))
+                        && chasm.destination().town(),
+                "Crossing the Chasm B trims the trailing Haven wedge and returns home");
         for (var route : registry.availableGates()) {
             var playable = registry.missionRoute(route.missionId(), 1, 1, "EASY");
             check(playable != null && !playable.floors().isEmpty(), "every advertised route is playable");
+            check(
+                    route.wedges().stream().anyMatch(w -> !w.type().equals("LOBBY"))
+                            || playable.floors().getLast().conversation(),
+                    "every advertised route reaches a real floor or an authored conversation: " + route.missionId());
         }
         System.out.println(
                 "PASS: shipped Ancient Generator floor, generator controls, entrance and Camp arrival satisfy the pinned opening gate");

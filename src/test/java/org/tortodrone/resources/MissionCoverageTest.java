@@ -40,10 +40,13 @@ public final class MissionCoverageTest {
                 "every drawn conversation card has a comlink except the scene-bound briefing: " + missing);
         check(
                 gateConversations.equals(Set.of("choose_your_sprite", "laboratory_visit")),
-                "the only drawn lobby gate conversations are the two known unimplemented cards: " + gateConversations);
-        for (var id : gateConversations)
-            check(!comlinks.contains(id), "lobby gate conversation stays lobby-driven: " + id);
-        check(comlinks.size() == 34, "the catalogue carries 34 comlink graphs: " + comlinks.size());
+                "the only drawn lobby gate conversations are the two known cards: " + gateConversations);
+        // The Spiral Laboratory gate names no conversation, so its archived Laboratory Visit B
+        // graph is served as the arrival briefing; choose_your_sprite stays unimplemented.
+        check(
+                comlinks.contains("laboratory_visit") && !comlinks.contains("choose_your_sprite"),
+                "only the sprite-mission gate conversation stays without a comlink");
+        check(comlinks.size() == 35, "the catalogue carries 35 comlink graphs: " + comlinks.size());
 
         // The five NPC substitutes take their graph from the "B" conversation; everything else
         // must serve exactly the conversation its mission requirement names.
@@ -61,7 +64,11 @@ public final class MissionCoverageTest {
             check(
                     graph.initial() != null && graph.nodes().containsKey(graph.initial()),
                     "comlink starts on a real node: " + id);
-            if (stockNpc.contains(id)) {
+            if (id.equals("laboratory_visit")) {
+                check(
+                        required.isEmpty() && graph.name().equals("n.biotech_chief"),
+                        "stock gate conversation names no graph; the archived visit briefing speaks as Morlin");
+            } else if (stockNpc.contains(id)) {
                 check(
                         required.endsWith(" A")
                                 && graph.name().equals(required.substring(0, required.length() - 2) + " B"),
@@ -69,7 +76,7 @@ public final class MissionCoverageTest {
             } else {
                 check(graph.name().equals(required), "comlink serves its required conversation: " + id);
             }
-            if (mission.requirement().model() != null)
+            if (!mission.requirement().model().isEmpty())
                 check(
                         graph.model() != null
                                 && graph.model()

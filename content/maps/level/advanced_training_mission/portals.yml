@@ -1,0 +1,8 @@
+entrances:
+  level_start:
+    id: 1973
+    facing: -179.99995036744298
+    x: 5.5000005
+    y: -1.4999968
+portals: {
+  }

@@ -57,7 +57,7 @@ public final class ScenePlayerStatsExport {
         for (ItemConfig config : group.kT()) configs.add(config);
         configs.sort(Comparator.comparing(ItemConfig::getName));
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = (ItemConfig.Original) config;
+            if (!(config instanceof ItemConfig.Original original)) continue;
             if (!(original instanceof ItemConfig.Gear gear)) continue;
             String name = config.getName();
             var level = gear.c(cm, 0);

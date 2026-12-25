@@ -1,0 +1,45 @@
+# Spiral Laboratory arrival briefing; the stock gate conversation names no
+# conversation, so the archived Laboratory Visit B graph is served when the
+# knight arrives in the laboratory. Panels, portrait and images match the
+# witnessed live capture of this conversation.
+
+comlinks:
+  laboratory_visit:
+    initial: part 1a
+    model:
+      name: character/npc/crew/biotech/model_morlin.dat
+    name: n.biotech_chief
+    nodes:
+      part 1a:
+        message: m.laboratory_visit_1a
+        responses:
+        - destination: part 2a
+          text: r.laboratory_visit_1a
+      part 2a:
+        message: m.laboratory_visit_2a
+        responses:
+        - destination: part 3a
+          text: r.laboratory_visit_2a
+      part 3a:
+        interface:
+          arguments:
+            image: ui/conversation/images/mission_sprites/protosprite.png
+          name: ui/conversation/interface.dat
+        message: m.laboratory_visit_3a
+        responses:
+        - destination: part 4a
+          text: r.laboratory_visit_3a
+      part 4a:
+        interface:
+          arguments:
+            image: ui/conversation/images/mission_sprites/protosprite.png
+          name: ui/conversation/interface.dat
+        message: m.laboratory_visit_4a
+        responses:
+        - destination: part 5a
+          text: r.laboratory_visit_4a
+      part 5a:
+        message: m.laboratory_visit_5a
+        responses:
+        - terminal: true
+          text: r.laboratory_visit_5a
