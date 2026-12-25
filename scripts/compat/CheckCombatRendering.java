@@ -65,6 +65,7 @@ public final class CheckCombatRendering {
         boolean manual = Arrays.asList(args).contains("--manual");
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         boolean partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
+        boolean partyLobbyInvite = Arrays.asList(args).contains("--party-lobby-invite");
         int partyBots = 5;
         int exploreScene = 0;
         for (String arg : args)
@@ -369,6 +370,7 @@ public final class CheckCombatRendering {
             graphical.addAll(List.of("CombatRenderingCheck", endpoint, publicKey.toString(), outputDir.toString()));
             if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
             if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
+            if (partyLobbyInvite) graphical.add("--party-lobby-invite");
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");

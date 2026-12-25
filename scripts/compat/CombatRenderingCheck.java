@@ -154,10 +154,12 @@ public final class CombatRenderingCheck {
     private boolean partyHudOnly;
     private int partyBots;
     private boolean partyMissionOnly;
+    private boolean partyLobbyInvite;
     private Confirm partyCapConfirm, partyMissionConfirm;
     private boolean partyMissionStarted;
     private boolean partyMissionPrivate;
     private long partyLobbyRenderedAt;
+    private long partyLobbyInvitedAt;
     private long partyNextInviteAt;
     private final Map<String, Long> partyInvites = new HashMap<>();
     private boolean partyHudPassed;
@@ -581,6 +583,7 @@ public final class CombatRenderingCheck {
         probe.adminToolsOnly = Arrays.asList(args).contains("--admin-tools-only");
         probe.partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         probe.partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
+        probe.partyLobbyInvite = Arrays.asList(args).contains("--party-lobby-invite");
         for (String arg : args)
             if (arg.startsWith("--party-bots="))
                 try {
@@ -3150,6 +3153,10 @@ public final class CombatRenderingCheck {
                 partyHudTick(view, now);
                 return;
             }
+            if (partyLobbyInvite) {
+                partyLobbyInviteTick(view, now);
+                return;
+            }
             if (partyMissionOnly) {
                 partyMissionTick(view, now);
                 return;
@@ -5215,6 +5222,130 @@ public final class CombatRenderingCheck {
         System.out.println(
                 "PASS: " + (partyBots + 1) + "-knight party in the stock client, the next invitation refused, "
                         + "the solo start refused, and a private start reached the shared Shadow Beast lobby");
+        app.shutdown();
+    }
+
+    /**
+     * The real client opens a public Shadow Beast party alone, then fills its shared lobby with the
+     * native invite action: the stock {@code MissionPartyObject} must report the lobby as open
+     * ({@code memberLimit > 1}, {@code restricted} false), and {@code partyService.l} must add the
+     * headless knight without sending the leader back to town.
+     */
+    private void partyLobbyInviteTick(View view, long now) throws Exception {
+        if (stage == 0) {
+            partyMissionConfirm = new Confirm();
+            ((com.threerings.projectx.mission.client.r) app.Hb().bY(com.threerings.projectx.mission.client.r.class))
+                    .a(
+                            "shadow_beast",
+                            com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
+                            false,
+                            false,
+                            false,
+                            partyMissionConfirm);
+            started = now;
+            stage = 1;
+            System.out.println("CHECK: public mission start requested with no other party member");
+            return;
+        }
+        if (stage == 1) {
+            if (!partyMissionConfirm.done) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("A public mission start got no answer");
+                return;
+            }
+            if (partyMissionConfirm.reason != null)
+                throw new AssertionError("A public party start was refused: " + partyMissionConfirm.reason);
+            started = now;
+            stage = 2;
+            return;
+        }
+        if (stage == 2) {
+            if (view == null) return;
+            if (view.sceneId() != 351) {
+                if (now - started > 30_000_000_000L)
+                    throw new AssertionError("The public party lobby did not load; current scene=" + view.sceneId());
+                return;
+            }
+            if (app.Hf().mS()
+                    || app.GU()
+                    || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                    || view.PO() == null) {
+                if (now - started > 30_000_000_000L)
+                    throw new AssertionError("The public party lobby never finished rendering; scene="
+                            + view.sceneId() + " loading=" + (app.Hf().mS() || app.GU()));
+                return;
+            }
+            if (partyLobbyRenderedAt == 0) {
+                partyLobbyRenderedAt = now;
+                return;
+            }
+            if (now - partyLobbyRenderedAt < 1_500_000_000L) return;
+            var shared = app.Hq().Ds();
+            if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission)
+                    || mission.partyService == null)
+                throw new AssertionError("The public lobby did not serve MissionPartyObject: "
+                        + (shared == null ? "null" : shared.getClass().getName()));
+            if (!"shadow_beast".equals(mission.missionId)
+                    || mission.memberLimit <= 1
+                    || mission.restricted
+                    || mission.inviteOnly
+                    || !mission.allowFriends
+                    || !mission.allowGuild
+                    || !mission.SH()
+                    || !mission.cj(false))
+                throw new AssertionError("The public lobby does not report open party controls: limit="
+                        + mission.memberLimit + " restricted=" + mission.restricted + " inviteOnly="
+                        + mission.inviteOnly + " friends=" + mission.allowFriends + " guild=" + mission.allowGuild
+                        + " members=" + mission.members.size());
+            capture("party-lobby-open");
+            System.out.println("CHECK: the stock client reports the public lobby as an open party (limit="
+                    + mission.memberLimit + ", " + mission.Wp() + ")");
+            partyMissionConfirm = new Confirm();
+            mission.partyService.l(new com.threerings.util.Name(partyKnight(1)), partyMissionConfirm);
+            started = now;
+            stage = 3;
+            return;
+        }
+        if (stage == 3) {
+            if (!partyMissionConfirm.done) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("A lobby invitation got no answer");
+                return;
+            }
+            if (partyMissionConfirm.reason != null)
+                throw new AssertionError("A lobby invitation was refused: " + partyMissionConfirm.reason);
+            started = now;
+            stage = 4;
+            return;
+        }
+        // The invitation was accepted; the invited knight must join this party without a move out.
+        var shared = app.Hq().Ds();
+        if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission)
+                || mission.partyService == null) {
+            if (now - started > 20_000_000_000L) throw new AssertionError("The lobby party object disappeared");
+            return;
+        }
+        if (mission.members.size() < 2 || mission.E(new com.threerings.util.Name(partyKnight(1))) == null) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The invited knight never joined the lobby party: "
+                        + mission.members.size() + " members");
+            return;
+        }
+        if (view == null || view.sceneId() != 351) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The lobby invitation moved the leader out of the lobby; scene="
+                        + (view == null ? "null" : view.sceneId()));
+            return;
+        }
+        // The party object updates before the HUD redraws it; capture the drawn lobby instead.
+        if (partyLobbyInvitedAt == 0) {
+            partyLobbyInvitedAt = now;
+            return;
+        }
+        if (now - partyLobbyInvitedAt < 2_000_000_000L) return;
+        capture("party-lobby-invited");
+        finishImages();
+        passed = done = true;
+        System.out.println(
+                "PASS: the stock client opened a public Shadow Beast lobby and filled it with a native invitation");
         app.shutdown();
     }
 
