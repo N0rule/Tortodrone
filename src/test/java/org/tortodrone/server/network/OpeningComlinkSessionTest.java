@@ -193,10 +193,22 @@ public final class OpeningComlinkSessionTest {
                                 count(settled, reward.config()) - count(checkpoint, reward.config()) == reward.count(),
                                 "exact sourced reward quantity");
                     world.conversationInvocation(terminal);
-                    world.townInvocation(start(mission.id(), 31));
                     check(
                             owner.worldProfile(knight.name(), 1).equals(settled) && node(world) == null,
-                            "duplicate terminal and completed-card attempt cannot pay again");
+                            "a duplicate terminal answer neither pays nor reopens the finished comlink");
+                    world.townInvocation(start(mission.id(), 31));
+                    boolean replay = registry.missions()
+                            .eligible(
+                                    mission.id(),
+                                    owner.worldProfile(knight.name(), 1).progress(),
+                                    world.completedOpeningKeys());
+                    check(
+                            owner.worldProfile(knight.name(), 1).equals(settled),
+                            "a completed-card attempt cannot pay again: mission=" + mission.id());
+                    check(
+                            replay == (node(world) != null),
+                            "a completed card reopens its comlink only when the stock replay rule allows it: mission="
+                                    + mission.id() + " eligible=" + replay + " node=" + node(world));
                     await(() -> socket.contains("com.threerings.projectx.mission.data.MissionCompleteDialogInfo")
                             && socket.contains(mission.id()));
                 }
@@ -215,10 +227,16 @@ public final class OpeningComlinkSessionTest {
                     world.select(knight.name(), RECEIVERS, true);
                     enter(world, registry, mission);
                     world.townInvocation(start(mission.id(), 40));
+                    boolean replay = registry.missions()
+                            .eligible(
+                                    mission.id(),
+                                    reopened.worldProfile(knight.name(), 1).progress(),
+                                    world.completedOpeningKeys());
                     check(
-                            node(world) == null
+                            replay == (node(world) != null)
                                     && reopened.worldProfile(knight.name(), 1).equals(persisted),
-                            "reconnect keeps completion and inventory; cannot restart a paid card");
+                            "reconnect keeps completion and inventory; a paid card reopens only under the stock replay rule: mission="
+                                    + mission.id() + " eligible=" + replay + " node=" + node(world));
                 }
                 check(
                         registry.destination(OpeningComlinks.scene(mission), checkpoint.worldId())
@@ -273,9 +291,15 @@ public final class OpeningComlinkSessionTest {
                         count(genericAfter, "Rarity/Spark of Life") - count(genericBefore, "Rarity/Spark of Life") == 3,
                         "generic comlink pays its catalogue grant");
                 world.townInvocation(start("another_trace", 125));
+                boolean replay = registry.missions()
+                        .eligible(
+                                "another_trace",
+                                owner.worldProfile(generic.name(), 1).progress(),
+                                world.completedOpeningKeys());
                 check(
-                        owner.worldProfile(generic.name(), 1).equals(genericAfter) && node(world) == null,
-                        "a completed generic comlink cannot restart or pay twice");
+                        owner.worldProfile(generic.name(), 1).equals(genericAfter) && replay == (node(world) != null),
+                        "a completed comlink pays nothing again and reopens only under the stock replay rule: eligible="
+                                + replay + " node=" + node(world));
             }
             // Rank 1.1 is the Rescue Camp briefing: a scene conversation with Rhendon, not a
             // comlink. A knight standing in Haven who presses START on that card must get the

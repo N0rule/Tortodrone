@@ -110,6 +110,7 @@ final class ConversationHandler {
                 || !session.sceneSubscribed()
                 || session.membership() == null) throw new IOException("m.internal_error");
         session.reloadProfile();
+        session.loadOpeningCompletions();
         if (!session.openingEligible(missionId)) throw new IOException("m.internal_error");
         var own = session.selfActor();
         if (own == null
@@ -130,6 +131,7 @@ final class ConversationHandler {
                 || session.currentScene().map().id() != OpeningComlinks.scene(target))
             throw new IOException("m.internal_error");
         session.reloadProfile();
+        session.loadOpeningCompletions();
         if (!session.openingEligible(target.id())) throw new IOException("m.internal_error");
         var own = session.selfActor();
         if (own == null
