@@ -358,14 +358,17 @@ public final class PartyRegistry {
         require(sender);
         var party = sender.party;
         if (party.automatic) throw new IOException("Training groups do not allow invitations");
-        if (party.members.iterator().next() != sender) throw new IOException("Only the party leader can invite");
+        // Native PartyObject.cj: a locked party admits only its leader's invitations, while an
+        // open party lets every member invite (wiki: "If the leader allows it, any party member
+        // can invite knights").
+        if (party.inviteOnly && party.members.iterator().next() != sender)
+            throw new IOException("Only the party leader can invite");
         if (party.members.size() >= capacity) throw new IOException("The party is full");
         var target = online.values().stream()
                 .filter(m -> m.knight.name().equalsIgnoreCase(name))
                 .findFirst()
                 .orElseThrow(() -> new IOException("That knight is not online"));
         if (target.party == party) throw new IOException("That knight is already in your party");
-        if (!sender.town || !target.town) throw new IOException("Form parties in Haven before entering Training");
         if (target.party.members.size() != 1) throw new IOException("That knight is already in another party");
         var pending = invitations.computeIfAbsent(target, k -> new HashMap<>());
         if (pending.size() >= 8 && !pending.containsKey(party.oid))
@@ -379,7 +382,8 @@ public final class PartyRegistry {
                 true));
     }
 
-    public synchronized void respond(Member target, String key, int response) throws IOException {
+    /** Answer an invitation; an accepted target returns the inviter whose instance it follows. */
+    public synchronized Member respond(Member target, String key, int response) throws IOException {
         require(target);
         if (response != 0 && response != 1) throw new IOException("Invalid party invitation response");
         var pending = invitations.get(target);
@@ -392,14 +396,12 @@ public final class PartyRegistry {
         if (invite == null) throw new IOException("This party invitation is no longer available");
         pending.remove(invite.party.oid);
         target.endpoint.accept(new Invitation(invite.party.oid, List.of(), 0, false));
-        if (response == 0) return;
+        if (response == 0) return null;
         if (clock.getAsLong() >= invite.expires
                 || online.get(invite.sender.worldId) != invite.sender
                 || invite.sender.party != invite.party
-                || invite.party.members.iterator().next() != invite.sender
+                || invite.party.inviteOnly && invite.party.members.iterator().next() != invite.sender
                 || target.party.members.size() != 1
-                || !target.town
-                || !invite.sender.town
                 || invite.party.members.size() >= capacity)
             throw new IOException("This party invitation has expired or is no longer valid");
         invalidate(target);
@@ -410,6 +412,7 @@ public final class PartyRegistry {
         invite.party.shared = true;
         invite.party.revision++;
         publish(invite.party);
+        return invite.sender;
     }
 
     public synchronized void boot(Member caller, String name) throws IOException {

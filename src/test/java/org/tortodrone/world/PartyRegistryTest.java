@@ -31,7 +31,9 @@ public class PartyRegistryTest {
                     parties.owner(a, 1) == parties.owner(b, 2) && parties.owner(a, 1) != 0,
                     "accepted members share a server-owned identity");
             refused(() -> parties.boot(b, "Knight-A"));
+            parties.setInviteOnly(a, true);
             refused(() -> parties.invite(b, "Knight-C"));
+            parties.setInviteOnly(a, false);
             refused(() -> parties.respond(c, "PARTY_INV:" + party, 1));
             parties.invite(a, "Knight-C");
             c.close();
@@ -42,6 +44,33 @@ public class PartyRegistryTest {
             check(
                     parties.view(b).members().size() == 1 && parties.owner(b, 2) == party,
                     "leader disconnect preserves the remaining member's party and ownership");
+        }
+        // Native PartyObject.cj: an open party lets every member invite, a locked party only
+        // the leader.
+        var openInvites = new PartyRegistry();
+        try (var a = member(openInvites, 1);
+                var b = member(openInvites, 2);
+                var c = member(openInvites, 3)) {
+            openInvites.invite(a, "Knight-B");
+            int room = openInvites.view(a).oid();
+            openInvites.respond(b, "PARTY_INV:" + room, 1);
+            check(!openInvites.view(a).inviteOnly(), "explicit parties start open");
+            openInvites.invite(b, "Knight-C");
+            openInvites.respond(c, "PARTY_INV:" + room, 1);
+            check(openInvites.view(c).oid() == room, "an open party admits an invitation from a non-leader member");
+        }
+        var lockedInvites = new PartyRegistry();
+        try (var a = member(lockedInvites, 1);
+                var b = member(lockedInvites, 2);
+                var c = member(lockedInvites, 3)) {
+            lockedInvites.invite(a, "Knight-B");
+            int room = lockedInvites.view(a).oid();
+            lockedInvites.respond(b, "PARTY_INV:" + room, 1);
+            lockedInvites.setInviteOnly(a, true);
+            refused(() -> lockedInvites.invite(b, "Knight-C"));
+            lockedInvites.invite(a, "Knight-C");
+            lockedInvites.respond(c, "PARTY_INV:" + room, 1);
+            check(lockedInvites.view(c).oid() == room, "a locked party still admits the leader's invitation");
         }
         long[] grace = {0};
         var persistent = new PartyRegistry(() -> grace[0]);

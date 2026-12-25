@@ -328,6 +328,10 @@ final class PartyHandler {
                     throw new IOException("Finish the tutorial before changing parties");
                 if (operation && !session.sceneRegistry().parties().owns(session.partyMember(), request.oid()))
                     throw new IOException("Party membership changed");
+                // Native `restricted` hides the invite control on a mission party, so a request
+                // can only be a stale client; a late joiner would miss the run's member snapshot.
+                if (operation && request.method() == 2 && session.currentScene().hasMission())
+                    throw new IOException("m.internal_error");
                 session.charactersStore()
                         .worldProfile(
                                 session.selectedKnight().name(), session.authRevision(), session.currentProfile());
@@ -335,13 +339,16 @@ final class PartyHandler {
                 self = session.selectedKnight().name();
                 state();
             }
+            PartyRegistry.Member inviter = null;
             if (response)
-                session.sceneRegistry().parties().respond(member, (String) args.get(0), (Integer) args.get(1));
+                inviter =
+                        session.sceneRegistry().parties().respond(member, (String) args.get(0), (Integer) args.get(1));
             else if (request.method() == 2) {
                 if (!session.chatRate().allow(System.nanoTime()))
                     throw new IOException("Please slow down before inviting again");
                 session.sceneRegistry().parties().invite(member, (String) args.get(0));
             } else session.sceneRegistry().parties().boot(member, request.method() == 3 ? self : (String) args.get(0));
+            if (inviter != null) followInviter(inviter);
             synchronized (session) {
                 refreshLocked();
                 if (!response && request.method() == 3) session.forcePartyExit();
@@ -351,6 +358,40 @@ final class PartyHandler {
             responder.failure(listener.requestId(), refused.getMessage());
         }
         return true;
+    }
+
+    /** An accepted invitation follows the inviter into the party's instance, the way the stock
+     *  client's friend join does; a destination that cannot be entered rolls the new seat back. */
+    private void followInviter(PartyRegistry.Member inviter) throws IOException {
+        var peer = SessionDirectory.activeSession(inviter.worldId);
+        AdminHandler.AdminLocation location;
+        try {
+            if (peer == null || peer == session || !session.sameWorld(peer))
+                throw new IOException("That knight is no longer online");
+            location = peer.adminHandler().location();
+        } catch (IOException unavailable) {
+            abandonInvite();
+            throw new IOException("This party invitation is no longer valid", unavailable);
+        }
+        try {
+            if (location.scene().hasMission()) throw new IOException("That party is in a mission");
+            synchronized (session) {
+                if (session.currentScene() == location.scene()) return;
+                session.refreshPartyForTravel();
+            }
+            session.adminHandler().travel(location);
+        } catch (IOException | RuntimeException failed) {
+            abandonInvite();
+            if (failed instanceof IOException io) throw io;
+            throw new IOException("m.internal_error", failed);
+        }
+    }
+
+    private void abandonInvite() {
+        try {
+            session.sceneRegistry().parties().abandon(session.partyMember());
+        } catch (IOException ignored) {
+        }
     }
 
     boolean ownsInterior(int target) {
