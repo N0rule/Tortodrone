@@ -42,6 +42,10 @@ public final class MissionCodec extends WireWriter {
         }
     }
 
+    /** {@code replaced} rewrites an entry the knight already holds (a repeated rank mission or a
+     *  daily prestige repeat); the client's own {@code DSet} refuses to add a duplicate key, so it
+     *  must be an update. {@code newRank} keeps a replay from counting toward rank promotion again,
+     *  matching {@code MissionCompleteDialogInfo.newRank}. */
     public byte[] missionSettlement(
             int oid,
             WorldProfile before,
@@ -49,6 +53,8 @@ public final class MissionCodec extends WireWriter {
             org.tortodrone.core.character.OpeningCompletion receipt,
             java.util.List<org.tortodrone.core.mission.MissionCatalog.Grant> rewards,
             int prestige,
+            boolean replaced,
+            boolean newRank,
             boolean immediate,
             long created)
             throws IOException {
@@ -62,7 +68,7 @@ public final class MissionCodec extends WireWriter {
             rank(out, oid, after);
             attribute(out, oid, "prestige", o -> value(o, after.progress().prestige()));
             attribute(out, oid, "progressFlags", o -> value(o, after.progress().progressFlags()));
-            partyEntry(out, oid, "completedMissions", "EntryAddedEvent");
+            partyEntry(out, oid, "completedMissions", replaced ? "EntryUpdatedEvent" : "EntryAddedEvent");
             missionCompletion(out, receipt);
             attribute(out, oid, "sceneDialogCreated", o -> value(o, created));
             attribute(out, oid, "sceneDialog", o -> {
@@ -82,7 +88,7 @@ public final class MissionCodec extends WireWriter {
                 type(o, "com.threerings.projectx.mission.data.RankPair");
                 o.writeInt(before.progress().rank());
                 o.writeInt(before.progress().subrank());
-                o.writeBoolean(true);
+                o.writeBoolean(newRank);
                 string(
                         o,
                         "ui/icon/difficulty/"

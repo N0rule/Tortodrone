@@ -14,7 +14,9 @@ import java.util.random.RandomGenerator;
 import org.tortodrone.core.world.SceneActions.ActorChat;
 import org.tortodrone.core.world.SceneActions.Choice;
 import org.tortodrone.core.world.SceneActions.ClearDialog;
+import org.tortodrone.core.world.SceneActions.CompleteMission;
 import org.tortodrone.core.world.SceneActions.Conversation;
+import org.tortodrone.core.world.SceneActions.ConversationJump;
 import org.tortodrone.core.world.SceneActions.Count;
 import org.tortodrone.core.world.SceneActions.DefaultEntrance;
 import org.tortodrone.core.world.SceneActions.Delay;
@@ -123,6 +125,8 @@ final class SceneActionRunner {
     private SceneActions.Variables variables = (operation, stamp, source, activator) -> false;
     private SceneActions.VariableReads variableReads = (name, target, stamp, source, activator) -> false;
     private SceneActions.DialogClears dialogClears = (only, stamp, source, activator) -> false;
+    private SceneActions.ConversationJumps conversationJumps = (node, stamp, source, activator) -> false;
+    private SceneActions.MissionCompletions missionCompletions = (missionId, stamp, source, activator) -> false;
     private SceneActions.GameplayEffects gameplayEffects = (effect, stamp, source) -> false;
     private SceneActions.Chats chats = (chat, stamp, source, activator) -> false;
     private SceneActions.Impulses impulses = (impulse, stamp, source) -> false;
@@ -196,6 +200,14 @@ final class SceneActionRunner {
 
     void dialogClears(SceneActions.DialogClears sink) {
         dialogClears = Objects.requireNonNull(sink);
+    }
+
+    void conversationJumps(SceneActions.ConversationJumps sink) {
+        conversationJumps = Objects.requireNonNull(sink);
+    }
+
+    void missionCompletions(SceneActions.MissionCompletions sink) {
+        missionCompletions = Objects.requireNonNull(sink);
     }
 
     void gameplayEffects(SceneActions.GameplayEffects sink) {
@@ -375,6 +387,9 @@ final class SceneActionRunner {
                 conversations.apply(conversation, Math.toIntExact(due), source, activator);
             case ClearDialog clear ->
                 dialogClears.clear(clear.activatorOnly(), Math.toIntExact(due), source, activator);
+            case ConversationJump jump -> conversationJumps.apply(jump.node(), Math.toIntExact(due), source, activator);
+            case CompleteMission completion ->
+                missionCompletions.apply(completion.missionId(), Math.toIntExact(due), source, activator);
             case SetVariable variable -> variables.set(variable, Math.toIntExact(due), source, activator);
             case VariableCondition condition ->
                 execute(
@@ -411,7 +426,7 @@ final class SceneActionRunner {
             case GameplayEffect effect -> gameplayEffects.apply(effect, Math.toIntExact(due), source);
             case ActorChat chat -> chats.apply(chat, Math.toIntExact(due), source, activator);
             case Impulse impulse -> impulses.apply(impulse, Math.toIntExact(due), source);
-            case PawnStatus status -> pawnStatuses.apply(status, Math.toIntExact(due), source);
+            case PawnStatus status -> pawnStatuses.apply(status, Math.toIntExact(due), source, activator);
             case Spawn actor -> spawn.apply(actor, Math.toIntExact(due), source, activator);
             case ProgressEvent event -> {
                 System.getLogger(SceneActions.class.getName())

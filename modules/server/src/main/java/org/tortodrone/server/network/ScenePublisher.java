@@ -254,6 +254,20 @@ final class ScenePublisher {
                                         session.selectedKnight(),
                                         session.visibleProfile(previousCurse),
                                         session.visibleProfile(currentCurse)));
+            // A lift or a damage toss changes the native slot-5 carry, which is not a durable
+            // inventory row; publish the synthetic item and its equipment element.
+            var member = session.membership();
+            var currentMineral = member == null ? null : member.mineral();
+            if (!java.util.Objects.equals(session.mineral(), currentMineral)) {
+                var before = session.visibleProfile();
+                session.mineral(currentMineral);
+                session.updateAppearance();
+                var after = session.visibleProfile();
+                session.responder()
+                        .send(() -> session.responder()
+                                .codec()
+                                .itemChanges(session.connectionOid(), session.selectedKnight(), before, after));
+            }
             if (health != null && currentOwn.sceneKnight() != null) {
                 var status = currentOwn.sceneKnight().status();
                 if (!health.equals(session.publishedHealthValue()) || !status.equals(session.publishedStatusValue())) {
@@ -372,6 +386,9 @@ final class ScenePublisher {
                                 own,
                                 scripted.definition().initial());
             }
+            var jump = session.membership().takeJump();
+            if (jump != null && session.conversations().active())
+                session.conversations().jump(jump.node());
             if (session.arrivalComlinkValue() != null
                     && own != null
                     && !session.conversations().active()
@@ -380,8 +397,23 @@ final class ScenePublisher {
                 var pending = session.arrivalComlinkValue();
                 session.clearArrivalComlink();
                 session.conversations().openComlink(pending.id());
-                session.setDeliveredComlink(pending);
+                session.noteDeliveredComlink(pending);
             }
+            var briefing = session.membership().takeRunBriefing();
+            if (briefing != null
+                    && own != null
+                    && !session.conversations().active()
+                    && session.townHandler().dialogOpen() == false
+                    && session.missionDialogCreatedValue() == 0) {
+                try {
+                    session.conversations().openComlink(briefing);
+                } catch (IOException failure) {
+                    // A refused briefing must not turn a healthy scene stream into a disconnect.
+                    session.sessionLog().warn("Arrival briefing not opened; " + WorldSession.deliveryFailure(failure));
+                }
+            }
+            var completion = session.membership().takeCompletion();
+            if (completion != null) session.floorsHandler().conversation(completion);
             String entryTarget = session.membership().takeInteractionEntry();
             if (entryTarget != null && own != null) {
                 // A native prop interaction answers for its placeable entry: the authored graph

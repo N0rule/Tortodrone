@@ -306,10 +306,13 @@ public final class SessionCodec extends WireWriter {
             org.tortodrone.core.character.OpeningCompletion receipt,
             java.util.List<org.tortodrone.core.mission.MissionCatalog.Grant> rewards,
             int prestige,
+            boolean replaced,
+            boolean newRank,
             boolean immediate,
             long created)
             throws IOException {
-        return missionCodec.missionSettlement(oid, before, after, receipt, rewards, prestige, immediate, created);
+        return missionCodec.missionSettlement(
+                oid, before, after, receipt, rewards, prestige, replaced, newRank, immediate, created);
     }
 
     public byte[] exchange(short messageId, org.tortodrone.core.town.ExchangeState.Book book) throws IOException {
@@ -351,6 +354,12 @@ public final class SessionCodec extends WireWriter {
 
     public byte[] invocationResult(int clientOid, short requestId, Object result) throws IOException {
         return socialCodec.invocationResult(clientOid, requestId, result);
+    }
+
+    public byte[] partySuggestions(
+            int clientOid, short requestId, java.util.List<org.tortodrone.core.party.PartyView.Suggestion> rows)
+            throws IOException {
+        return socialCodec.partySuggestions(clientOid, requestId, rows);
     }
 
     public byte[] tellSucceeded(int clientOid, short requestId) throws IOException {

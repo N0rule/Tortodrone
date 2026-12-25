@@ -32,7 +32,27 @@ public final class MissionCatalogTest {
                 "prestige/crown properties are retained");
 
         var comlinks = baseline.comlinks();
-        check(comlinks.size() == 28, "imported rank comlink dialogue is available");
+        check(comlinks.size() == 34, "every rank conversation mission has comlink dialogue");
+        var shoppingAgain = comlinks.get("shopping_again");
+        check(
+                shoppingAgain != null
+                        && shoppingAgain.name().equals("Mission/Rank/Lets Go Shopping Again A")
+                        && shoppingAgain.initial().equals("part 1a")
+                        && shoppingAgain.nodes().size() == 2
+                        && shoppingAgain
+                                .nodes()
+                                .get("part 1a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 2a")
+                        && shoppingAgain
+                                .nodes()
+                                .get("part 2a")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the armorsmith card dialogue keeps its two-screen stock chain");
         var trace = comlinks.get("another_trace");
         check(
                 trace != null
@@ -62,6 +82,72 @@ public final class MissionCatalogTest {
         check(
                 comlinks.get("a_call_to_arms").initial().equals("node_end"),
                 "a one-message comlink starts on its closing screen");
+
+        var reporting = comlinks.get("reporting_duty");
+        check(
+                reporting != null
+                        && reporting.name().equals("Mission/Rank/Reporting for Duty B")
+                        && reporting.initial().equals("node_1")
+                        && reporting.nodes().size() == 5
+                        && reporting
+                                .nodes()
+                                .get("node_4")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("node_end")
+                        && reporting
+                                .nodes()
+                                .get("node_end")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the reporting-for-duty NPC conversation is delivered from the mission card");
+        var alchemyBeginners = comlinks.get("alchemy_beginners");
+        check(
+                alchemyBeginners != null
+                        && alchemyBeginners.initial().equals("part 1a")
+                        && alchemyBeginners.nodes().size() == 11
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 9a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 10a")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 9a")
+                                .responses()
+                                .get(1)
+                                .destination()
+                                .equals("part 10b")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 10a")
+                                .responses()
+                                .getFirst()
+                                .destination()
+                                .equals("part 10b")
+                        && alchemyBeginners
+                                .nodes()
+                                .get("part 10b")
+                                .responses()
+                                .getFirst()
+                                .terminal(),
+                "the alchemy tutorial keeps its two-choice branch and single closing screen");
+        check(
+                comlinks.get("minerals_rock").nodes().size() == 6
+                        && comlinks.get("minerals_rock")
+                                .nodes()
+                                .get("part 2a")
+                                .userInterface()
+                                .arguments()
+                                .get("image")
+                                .equals("ui/conversation/images/gate_construction/step1_minerals.png")
+                        && comlinks.get("alchemy_mastery").nodes().size() == 4
+                        && comlinks.get("advanced_alchemy").nodes().size() == 3,
+                "the mineral and later alchemy conversations keep their stock screens");
 
         var chasm = missions.mission("crossing_chasm");
         check(
@@ -150,6 +236,45 @@ public final class MissionCatalogTest {
                         .noneMatch("alchemy_beginners"::equals),
                 "an unmet needMission prerequisite withholds its card");
 
+        // Completed rank cards stay startable only under the stock replay rule. Rewards and
+        // prestige still pay once, so replay eligibility is separate from settlement.
+        var replayRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0);
+        check(
+                missions.eligible("shadow_beast", replayRank, Set.of())
+                        && missions.eligible("shadow_beast", replayRank, Set.of("shadow_beast")),
+                "a completed repeatable rank mission starts again");
+        check(
+                !missions.eligible(
+                        "choose_your_sprite",
+                        new org.tortodrone.core.character.KnightProgress(2, 3, 0),
+                        Set.of("mission_sprite_3", "choose_your_sprite")),
+                "a completed non-repeatable rank mission stays closed");
+        check(
+                !missions.eligible(
+                        "monstrous_research",
+                        new org.tortodrone.core.character.KnightProgress(2, 2, 0),
+                        Set.of("monstrous_research")),
+                "a completed rank exchange is not replayable");
+        // The opening checkpoint pins only a first attempt. Once completed, the stock replay
+        // rule alone decides, so a Haven knight can reopen an earlier conversation card.
+        var campRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 2);
+        var havenRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 3);
+        check(
+                missions.eligible("first_contact_b", campRank, Set.of())
+                        && !missions.eligible("first_contact_b", havenRank, Set.of())
+                        && missions.eligible("first_contact_b", havenRank, Set.of("first_contact_b")),
+                "a completed opening card replays from Haven while its first attempt stays at its stage");
+        // Promotion follows the client's visible-card branch (Rank.d). The retired 2.1 card
+        // cannot keep the pair open once every deployed card there is complete.
+        var done21 = new TreeSet<>(List.of("laboratory_visit", "pumping_up", "reporting_duty", "welcome_to_haven"));
+        check(
+                Arrays.equals(
+                                missions.promotionFor(
+                                        new org.tortodrone.core.character.KnightProgress(2, 1, 0), done21),
+                                new int[] {2, 2})
+                        && !done21.contains("go_shopping"),
+                "a retired card does not hold the 2.1 rank pair open");
+
         // Every rank pair, not only 2.2: board order and prerequisite gating stay uniform.
         var pairs = new TreeSet<String>();
         for (var card : missions.missions("rank")) {
@@ -217,8 +342,11 @@ public final class MissionCatalogTest {
                   second:
                     name: Rank/01/1.1/Second
                     type: rank
+                    deployment: PRODUCTION
                     rank: 1
                     subrank: 1
+                    repeatable: true
+                    rescueCamp: true
                 """);
             var small = MissionYaml.definitions(dir).missions();
             check(
@@ -232,6 +360,16 @@ public final class MissionCatalogTest {
                                     .toList()
                                     .equals(List.of("first")),
                     "needMission gates cards until its prerequisite is complete");
+            check(
+                    !small.eligible(
+                                    "second",
+                                    new org.tortodrone.core.character.KnightProgress(1, 1, 0, 2),
+                                    Set.of("second"))
+                            && small.eligible(
+                                    "second",
+                                    new org.tortodrone.core.character.KnightProgress(1, 1, 0, 3),
+                                    Set.of("second")),
+                    "a completed rescue-camp card replays only after Haven access");
             check(
                     MissionYaml.definitions(dir.resolve("absent")).missions().size() == 0,
                     "a deployment without missions keeps an empty catalogue");
@@ -291,7 +429,7 @@ public final class MissionCatalogTest {
             delete(dir);
         }
         System.out.println(
-                "PASS: 273 stock missions, groups, properties, board ordering, prerequisites and bounded rejection");
+                "PASS: 273 stock missions, groups, properties, board ordering, prerequisites, replay rules and bounded rejection");
     }
 
     private static void write(Path dir, String name, String text) throws Exception {

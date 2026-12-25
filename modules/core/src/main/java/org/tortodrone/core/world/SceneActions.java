@@ -36,7 +36,9 @@ public final class SceneActions {
                     Sequence,
                     Limited,
                     Count,
-                    Choice {}
+                    Choice,
+                    ConversationJump,
+                    CompleteMission {}
 
     public record SourceSignal(String name) implements Action {
         public SourceSignal {
@@ -159,6 +161,14 @@ public final class SceneActions {
 
     public void dialogClears(DialogClears sink) {
         runner.dialogClears(sink);
+    }
+
+    public void conversationJumps(ConversationJumps sink) {
+        runner.conversationJumps(sink);
+    }
+
+    public void missionCompletions(MissionCompletions sink) {
+        runner.missionCompletions(sink);
     }
     /**
      * Native {@code DungeonActionConfig$ActorChat}: the speech bubble one actor shows.
@@ -479,8 +489,13 @@ public final class SceneActions {
         }
     }
     /** Native InstanceOf(PawnLogic) status operations over this scene's entered knights. */
-    public record PawnStatus(StarterCatalog.Model condition, FireCatalog.DataValue data, int clearMask)
+    public record PawnStatus(
+            StarterCatalog.Model condition, FireCatalog.DataValue data, int clearMask, boolean activatorOnly)
             implements Action {
+        public PawnStatus(StarterCatalog.Model condition, FireCatalog.DataValue data, int clearMask) {
+            this(condition, data, clearMask, false);
+        }
+
         public PawnStatus {
             if (condition == null) {
                 if (data != null || clearMask < 0) throw new IllegalArgumentException("Invalid pawn status clear");
@@ -508,6 +523,19 @@ public final class SceneActions {
 
         public Conversation {
             text(id);
+        }
+    }
+    /** Native {@code ConversationJump}: replace the open dialog's node for the responding knight. */
+    public record ConversationJump(String node) implements Action {
+        public ConversationJump {
+            text(node);
+        }
+    }
+    /** Native {@code CompleteMission}: the response that runs it settles the named rank mission. */
+    public record CompleteMission(String missionId) implements Action {
+        public CompleteMission {
+            text(missionId);
+            if (missionId.length() > 128) throw new IllegalArgumentException("Invalid completed mission id");
         }
     }
     /** Cosmetic native effect at Source (empty tag) or authored Tagged locations. */
@@ -609,6 +637,16 @@ public final class SceneActions {
     }
 
     @FunctionalInterface
+    public interface ConversationJumps {
+        boolean apply(String node, int stamp, String source, String activator);
+    }
+
+    @FunctionalInterface
+    public interface MissionCompletions {
+        boolean apply(String missionId, int stamp, String source, String activator);
+    }
+
+    @FunctionalInterface
     public interface Effects {
         boolean apply(SourceEffect operation, int stamp, String source);
     }
@@ -625,7 +663,7 @@ public final class SceneActions {
 
     @FunctionalInterface
     public interface PawnStatuses {
-        boolean apply(PawnStatus operation, int stamp, String source);
+        boolean apply(PawnStatus operation, int stamp, String source, String activator);
     }
 
     @FunctionalInterface
@@ -712,7 +750,7 @@ public final class SceneActions {
             java.util.random.RandomGenerator random,
             DestroyActors destroy,
             SpawnActors spawn) {
-        this(rules, signals, random, destroy, spawn, (operation, stamp, source) -> false);
+        this(rules, signals, random, destroy, spawn, (operation, stamp, source, activator) -> false);
     }
 
     public SceneActions(
@@ -906,6 +944,77 @@ public final class SceneActions {
         return runner.workSources();
     }
 
+    /** Every node name a {@link ConversationJump} in the graph can reach. A dialog response
+     *  that carries one must keep its panel open until the jump delivers the next node. */
+    public static Set<String> jumps(Action action) {
+        validate(action, 0, new int[] {0});
+        var nodes = new LinkedHashSet<String>();
+        collectJumps(action, nodes);
+        return Set.copyOf(nodes);
+    }
+
+    private static void collectJumps(Action action, Set<String> nodes) {
+        switch (action) {
+            case ConversationJump jump -> nodes.add(jump.node());
+            case Delay delay -> collectJumps(delay.action(), nodes);
+            case GameplayEffect effect -> collectJumps(effect.action(), nodes);
+            case Sequence sequence -> {
+                for (var child : sequence.actions()) collectJumps(child, nodes);
+            }
+            case Choice choice -> {
+                for (var child : choice.actions()) collectJumps(child, nodes);
+            }
+            case Limited limited -> {
+                collectJumps(limited.action(), nodes);
+                collectJumps(limited.otherwise(), nodes);
+            }
+            case VariableCondition condition -> {
+                collectJumps(condition.action(), nodes);
+                collectJumps(condition.otherwise(), nodes);
+            }
+            case Timer timer -> collectJumps(timer.action(), nodes);
+            case Count counter -> collectJumps(counter.action(), nodes);
+            case Targeted targeted -> collectJumps(targeted.action(), nodes);
+            default -> {}
+        }
+    }
+
+    /** The mission id a {@link CompleteMission} node in the graph settles, or null. */
+    public static String completesMission(Action action) {
+        if (action == null) return null;
+        validate(action, 0, new int[] {0});
+        var result = new String[] {null};
+        collectCompletion(action, result);
+        return result[0];
+    }
+
+    private static void collectCompletion(Action action, String[] result) {
+        if (result[0] != null) return;
+        switch (action) {
+            case CompleteMission completion -> result[0] = completion.missionId();
+            case Delay delay -> collectCompletion(delay.action(), result);
+            case GameplayEffect effect -> collectCompletion(effect.action(), result);
+            case Sequence sequence -> {
+                for (var child : sequence.actions()) collectCompletion(child, result);
+            }
+            case Choice choice -> {
+                for (var child : choice.actions()) collectCompletion(child, result);
+            }
+            case Limited limited -> {
+                collectCompletion(limited.action(), result);
+                collectCompletion(limited.otherwise(), result);
+            }
+            case VariableCondition condition -> {
+                collectCompletion(condition.action(), result);
+                collectCompletion(condition.otherwise(), result);
+            }
+            case Timer timer -> collectCompletion(timer.action(), result);
+            case Count counter -> collectCompletion(counter.action(), result);
+            case Targeted targeted -> collectCompletion(targeted.action(), result);
+            default -> {}
+        }
+    }
+
     public void close() {
         runner.close();
     }
@@ -1050,18 +1159,28 @@ public final class SceneActions {
                 && map.keySet().equals(Set.of("kind", "id", "activator"))
                 && map.get("activator") instanceof Boolean target)
             return new Conversation(string(map.get("id")), target);
-        if ("pawn-status".equals(kind) && map.keySet().equals(Set.of("kind", "config"))) {
+        if ("conversation-jump".equals(kind) && map.keySet().equals(Set.of("kind", "node")))
+            return new ConversationJump(tag(map.get("node")));
+        if ("complete-mission".equals(kind) && map.keySet().equals(Set.of("kind", "mission")))
+            return new CompleteMission(tag(map.get("mission")));
+        if ("pawn-status".equals(kind)
+                && (map.keySet().equals(Set.of("kind", "config"))
+                        || map.keySet().equals(Set.of("kind", "config", "activator"))
+                                && Boolean.TRUE.equals(map.get("activator")))) {
             var model = FireCatalog.modelJson(string(map.get("config")));
             if (!(model.arguments().get("reference") instanceof StarterCatalog.Model reference)
                     || !(model.arguments().get("data") instanceof FireCatalog.DataValue data))
                 throw new IllegalArgumentException("Incomplete scripted pawn status");
-            return new PawnStatus(reference, data, 0);
+            return new PawnStatus(reference, data, 0, Boolean.TRUE.equals(map.get("activator")));
         }
         if ("pawn-clear".equals(kind)
-                && map.keySet().equals(Set.of("kind", "mask"))
+                && (map.keySet().equals(Set.of("kind", "mask"))
+                        || map.keySet().equals(Set.of("kind", "mask", "activator"))
+                                && Boolean.TRUE.equals(map.get("activator")))
                 && map.get("mask") instanceof Number mask) {
             if (mask.doubleValue() != mask.longValue()) throw new IllegalArgumentException("Invalid status mask");
-            return new PawnStatus(null, null, Math.toIntExact(mask.longValue()));
+            return new PawnStatus(
+                    null, null, Math.toIntExact(mask.longValue()), Boolean.TRUE.equals(map.get("activator")));
         }
         if ("spawn".equals(kind)
                 && (map.keySet().equals(Set.of("kind", "fields", "activate"))

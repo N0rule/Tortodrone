@@ -109,19 +109,31 @@ public final class OpeningComlinkSessionTest {
                     enter(world, registry, mission);
                     int oid = registry.destination(OpeningComlinks.scene(mission), checkpoint.worldId())
                             .oid();
-                    await(() -> OpeningComlinks.get(mission).initial().equals(node(world)));
+                    check(node(world) == null, "a comlink delivered before the reconnect does not auto-open again");
+                    world.townInvocation(start(mission.id(), 9));
+                    check(
+                            OpeningComlinks.get(mission).initial().equals(node(world)),
+                            "the mission card still opens the delivered comlink manually");
                     world.townInvocation(start("arbitrary_mission", 11));
                     check(
                             node(world).equals(OpeningComlinks.get(mission).initial()),
                             "unknown mission never replaces the arrival comlink with arbitrary content");
-                    world.townInvocation(start(
-                            mission == OpeningMission.FIRST_CONTACT
-                                    ? OpeningMission.WELCOME_HAVEN.id()
-                                    : OpeningMission.FIRST_CONTACT.id(),
-                            12));
-                    check(
-                            node(world).equals(OpeningComlinks.get(mission).initial()),
-                            "wrong location/ineligible mission refused");
+                    if (mission == OpeningMission.FIRST_CONTACT) {
+                        world.townInvocation(start(OpeningMission.WELCOME_HAVEN.id(), 12));
+                        check(
+                                node(world).equals(OpeningComlinks.get(mission).initial()),
+                                "an opening card beyond this checkpoint is refused");
+                    } else {
+                        // The Haven knight holds the First Contact receipt, so the earlier
+                        // conversation card is a stock replay rather than an out-of-stage card.
+                        world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 12));
+                        check(
+                                OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
+                                        .initial()
+                                        .equals(node(world)),
+                                "a completed earlier opening card opens from Haven");
+                        world.townInvocation(start(mission.id(), 33));
+                    }
                     world.townInvocation(start(mission.id(), 13));
                     check(
                             node(world).equals(OpeningComlinks.get(mission).initial()),
@@ -189,12 +201,36 @@ public final class OpeningComlinkSessionTest {
                                 count(settled, reward.config()) - count(checkpoint, reward.config()) == reward.count(),
                                 "exact sourced reward quantity");
                     world.conversationInvocation(terminal);
-                    world.townInvocation(start(mission.id(), 31));
                     check(
                             owner.worldProfile(knight.name(), 1).equals(settled) && node(world) == null,
-                            "duplicate terminal and completed-card attempt cannot pay again");
+                            "a duplicate terminal answer neither pays nor reopens the finished comlink");
+                    world.townInvocation(start(mission.id(), 31));
+                    boolean replay = registry.missions()
+                            .eligible(
+                                    mission.id(),
+                                    owner.worldProfile(knight.name(), 1).progress(),
+                                    world.completedOpeningKeys());
+                    check(
+                            owner.worldProfile(knight.name(), 1).equals(settled),
+                            "a completed-card attempt cannot pay again: mission=" + mission.id());
+                    check(
+                            replay == (node(world) != null),
+                            "a completed card reopens its comlink only when the stock replay rule allows it: mission="
+                                    + mission.id() + " eligible=" + replay + " node=" + node(world));
                     await(() -> socket.contains("com.threerings.projectx.mission.data.MissionCompleteDialogInfo")
                             && socket.contains(mission.id()));
+                    if (mission == OpeningMission.WELCOME_HAVEN) {
+                        // A Haven knight keeps the whole Crash Site chain in the completed list.
+                        // The opening checkpoint no longer applies to a completed card, so the
+                        // earlier First Contact conversation reopens from here without paying.
+                        world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 32));
+                        check(
+                                OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
+                                                .initial()
+                                                .equals(node(world))
+                                        && owner.worldProfile(knight.name(), 1).equals(settled),
+                                "a Haven knight reopens the earlier First Contact comlink without paying again");
+                    }
                 }
                 var persisted = owner.worldProfile(knight.name(), 1);
                 var reopened = new CharacterStore(new Database(home, false), ownerId, "ComlinkOwner", content.items());
@@ -211,10 +247,16 @@ public final class OpeningComlinkSessionTest {
                     world.select(knight.name(), RECEIVERS, true);
                     enter(world, registry, mission);
                     world.townInvocation(start(mission.id(), 40));
+                    boolean replay = registry.missions()
+                            .eligible(
+                                    mission.id(),
+                                    reopened.worldProfile(knight.name(), 1).progress(),
+                                    world.completedOpeningKeys());
                     check(
-                            node(world) == null
+                            replay == (node(world) != null)
                                     && reopened.worldProfile(knight.name(), 1).equals(persisted),
-                            "reconnect keeps completion and inventory; cannot restart a paid card");
+                            "reconnect keeps completion and inventory; a paid card reopens only under the stock replay rule: mission="
+                                    + mission.id() + " eligible=" + replay + " node=" + node(world));
                 }
                 check(
                         registry.destination(OpeningComlinks.scene(mission), checkpoint.worldId())
@@ -269,9 +311,15 @@ public final class OpeningComlinkSessionTest {
                         count(genericAfter, "Rarity/Spark of Life") - count(genericBefore, "Rarity/Spark of Life") == 3,
                         "generic comlink pays its catalogue grant");
                 world.townInvocation(start("another_trace", 125));
+                boolean replay = registry.missions()
+                        .eligible(
+                                "another_trace",
+                                owner.worldProfile(generic.name(), 1).progress(),
+                                world.completedOpeningKeys());
                 check(
-                        owner.worldProfile(generic.name(), 1).equals(genericAfter) && node(world) == null,
-                        "a completed generic comlink cannot restart or pay twice");
+                        owner.worldProfile(generic.name(), 1).equals(genericAfter) && replay == (node(world) != null),
+                        "a completed comlink pays nothing again and reopens only under the stock replay rule: eligible="
+                                + replay + " node=" + node(world));
             }
             // Rank 1.1 is the Rescue Camp briefing: a scene conversation with Rhendon, not a
             // comlink. A knight standing in Haven who presses START on that card must get the
@@ -299,6 +347,51 @@ public final class OpeningComlinkSessionTest {
                         node(world) == null && !briefingSocket.contains("m.internal_error"),
                         "the scene-bound Rescue Camp briefing answers with its own hint instead of a comlink or an internal error");
             }
+            // The five rank NPC conversations whose stock A dialogue is empty or a town launch are
+            // pinned comlinks (import_rank_npc_comlinks.py). Pressing START on such a card must open
+            // the NPC's B dialogue and settle its catalogue grant, never answer m.internal_error.
+            var alchemyStore = new CharacterStore(
+                    db, db.create("AlchemyOwner", protection, false), "AlchemyOwner", content.items());
+            var alchemist = alchemyStore.create(knight("Comlink-Alchemy"));
+            int alchemyWorld = alchemyStore.worldProfile(alchemist.name(), 1).worldId();
+            db.write(c -> {
+                try (var s = c.prepareStatement(
+                        "INSERT INTO metadata(key,value) VALUES(?,41) ON CONFLICT(key) DO UPDATE SET value=41")) {
+                    s.setString(1, "knight.progress." + alchemyWorld + ".rank");
+                    s.executeUpdate();
+                }
+                return null;
+            });
+            var alchemySocket = new RecordingSocket();
+            try (var output = new SessionOutput(alchemySocket);
+                    var world = new WorldSession(
+                            alchemySocket,
+                            alchemyStore,
+                            output,
+                            new SessionCodec(),
+                            1501,
+                            1,
+                            message -> {},
+                            registry)) {
+                world.select(alchemist.name(), RECEIVERS, true);
+                enterScene(world, registry, 1);
+                var alchemyBefore = alchemyStore.worldProfile(alchemist.name(), 1);
+                world.townInvocation(start("advanced_alchemy", 140));
+                check(
+                        "node_1".equals(node(world)) && !alchemySocket.contains("m.internal_error"),
+                        "a pinned rank NPC conversation opens from its mission card");
+                int oid = sceneOid(world);
+                world.conversationInvocation(response(oid, 0, 141));
+                world.conversationInvocation(response(oid, 0, 142));
+                check("node_end".equals(node(world)), "the pinned chain reaches its closing screen");
+                world.conversationInvocation(response(oid, 0, 143));
+                var alchemyAfter = alchemyStore.worldProfile(alchemist.name(), 1);
+                int brandish =
+                        count(alchemyAfter, "Weapon/Sword/Brandish") - count(alchemyBefore, "Weapon/Sword/Brandish");
+                check(
+                        node(world) == null && alchemyAfter.revision() == alchemyBefore.revision() + 1 && brandish == 1,
+                        "the pinned comlink settles once and pays its mission grant");
+            }
         } finally {
             SceneRegistry.install(previous);
             try (var files = Files.walk(home)) {
@@ -306,7 +399,7 @@ public final class OpeningComlinkSessionTest {
             }
         }
         System.out.println(
-                "PASS: native First Contact B and Welcome to Haven attempts, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards, completion publication and Ready Room reconnect (post-floor checkpoints; synthetic Camp geometry)");
+                "PASS: native First Contact B and Welcome to Haven attempts, earlier opening replay from Haven, delivered-comlink reconnect skip, pinned rank NPC comlink open/settle, all captured panels, ownership, eligibility, invalid/duplicate responses, rollback/retry, exact rewards and completion publication (post-floor checkpoints; synthetic Camp geometry)");
     }
 
     private static WorldProfile checkpoint(

@@ -1,0 +1,8 @@
+id: chasm_rhendon_c
+dialogue:
+  initial: part 1a
+  nodes:
+    part 1a:
+      text: "Thanks, {0}.  I thought we were done for back there. \n\nLet's get the artifact back to Spiral HQ before someone else tries to nab it."
+      responses: [
+        ]

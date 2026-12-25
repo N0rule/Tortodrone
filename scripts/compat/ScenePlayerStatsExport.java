@@ -57,16 +57,12 @@ public final class ScenePlayerStatsExport {
         for (ItemConfig config : group.kT()) configs.add(config);
         configs.sort(Comparator.comparing(ItemConfig::getName));
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = config instanceof ItemConfig.Original candidate ? candidate : null;
-            if (original == null) continue;
+            if (!(config instanceof ItemConfig.Original original)) continue;
             if (!(original instanceof ItemConfig.Gear gear)) continue;
             String name = config.getName();
             var level = gear.c(cm, 0);
             for (int mask : new int[] {1, 2, 4, 8, 16, 32, 64}) {
-                // The current client dropped the level-scaled resistance accessor; the
-                // per-level export matches GearStatsExport, which keeps only the base
-                // defense value at level 0 (the shipped depth-0 numbers).
-                int resist = gear.defense.eZ(mask);
+                int resist = level.aM(gear.defense.eZ(mask), 0);
                 if (resist != 0) put(values, "gear." + name + ".status-resist." + mask, Integer.toString(resist));
             }
             put(values, "gear." + name + ".health-bonus", Integer.toString(level.go(0)));

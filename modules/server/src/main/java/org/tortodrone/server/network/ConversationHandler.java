@@ -110,6 +110,7 @@ final class ConversationHandler {
                 || !session.sceneSubscribed()
                 || session.membership() == null) throw new IOException("m.internal_error");
         session.reloadProfile();
+        session.loadOpeningCompletions();
         if (!session.openingEligible(missionId)) throw new IOException("m.internal_error");
         var own = session.selfActor();
         if (own == null
@@ -130,6 +131,7 @@ final class ConversationHandler {
                 || session.currentScene().map().id() != OpeningComlinks.scene(target))
             throw new IOException("m.internal_error");
         session.reloadProfile();
+        session.loadOpeningCompletions();
         if (!session.openingEligible(target.id())) throw new IOException("m.internal_error");
         var own = session.selfActor();
         if (own == null
@@ -147,6 +149,18 @@ final class ConversationHandler {
         mission = null;
         int place = session.currentScene().oid();
         responder.send(() -> responder.codec().conversationDialog(responder.oid(), place, null, null, null, created));
+    }
+
+    /** Deliver a native ConversationJump to the open dialog. A jump is only valid for a node
+     *  of that same conversation; the session ignores it otherwise. */
+    boolean jump(String node) throws IOException {
+        if (conversation == null || !conversation.nodes().containsKey(node)) return false;
+        this.node = node;
+        touch();
+        int place = session.currentScene().oid();
+        responder.send(() ->
+                responder.codec().conversationDialog(responder.oid(), place, conversation, node, source, created));
+        return true;
     }
 
     /** Acknowledge a close for a mission dialog this connection already replaced.
@@ -261,8 +275,9 @@ final class ConversationHandler {
                     throw new IOException("Unsupported mission terminal action graph");
                 var prepared = prepareSettlement(terminalId);
                 close();
-                long dialog = prepared.settled().first() ? touch() : created;
-                applySettlement(prepared, terminalId, own, dialog);
+                boolean dialogSent =
+                        prepared.settled().first() || prepared.settled().replaced();
+                applySettlement(prepared, terminalId, own, dialogSent ? touch() : created);
                 remember(listener.requestId());
                 responder.confirmed(listener.requestId());
             } catch (IOException failure) {
@@ -291,8 +306,12 @@ final class ConversationHandler {
             var origin = source;
             close();
             responder.send(() -> responder.codec().controllerAction(responder.oid(), response.command(), origin));
-        } else if (destination.isEmpty()) close();
-        else {
+        } else if (destination.isEmpty()) {
+            // A response whose graph jumps to another node keeps the panel open; the scene
+            // delivers that node on the tick its authored delay completes.
+            if (response.action() == null
+                    || SceneActions.jumps(response.action()).isEmpty()) close();
+        } else {
             node = destination;
             int place = session.currentScene().oid();
             responder.send(() ->
@@ -332,8 +351,9 @@ final class ConversationHandler {
         session.applyProfile(settled.profile());
         session.applySettlementStory(settled.memories(), settled.objectives());
         session.recordOpeningCompletion(terminalId, settled.completion());
-        if (settled.first()) {
-            session.membership().equipment(session.visibleProfileNow());
+        if (settled.first() || settled.replaced()) {
+            boolean first = settled.first();
+            if (first) session.membership().equipment(session.visibleProfileNow());
             session.missionDialogCreated(dialog);
             var entry = session.sceneRegistry().missions().mission(terminalId);
             boolean immediate = entry == null || !entry.requirement().type().equals("gate");
@@ -344,16 +364,20 @@ final class ConversationHandler {
                             before,
                             session.currentProfile(),
                             settled.completion(),
-                            session.sceneRegistry().missions().grants(terminalId),
-                            session.sceneRegistry().missions().prestige(terminalId),
+                            first ? session.sceneRegistry().missions().grants(terminalId) : List.of(),
+                            first ? session.sceneRegistry().missions().prestige(terminalId) : 0,
+                            settled.replaced(),
+                            first,
                             immediate,
                             dialog));
-            responder.send(() -> responder
-                    .codec()
-                    .itemChanges(responder.oid(), session.selectedKnight(), before, session.currentProfile()));
-            if (prepared.firstEver())
-                responder.send(() -> responder.codec().controllerAction(responder.oid(), "new_mission", own));
-            session.publishPartyState();
+            if (first) {
+                responder.send(() -> responder
+                        .codec()
+                        .itemChanges(responder.oid(), session.selectedKnight(), before, session.currentProfile()));
+                if (prepared.firstEver())
+                    responder.send(() -> responder.codec().controllerAction(responder.oid(), "new_mission", own));
+                session.publishPartyState();
+            }
         }
     }
 

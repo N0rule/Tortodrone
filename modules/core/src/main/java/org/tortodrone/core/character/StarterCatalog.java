@@ -134,6 +134,8 @@ public final class StarterCatalog {
             if (view == View.INTERIOR
                     && (item.slot() == WorldProfile.Slot.SHIELD || item.slot() == WorldProfile.Slot.SHIELD_COSTUME))
                 continue;
+            // Native MetaMineral reads equipment slot 5 only on the dungeon knight model.
+            if (equipped == 5 && view != View.INTERIOR) continue;
             if (item.slot().weapon()) {
                 if (view != View.EQUIPPED || weapon) continue;
                 weapon = true;

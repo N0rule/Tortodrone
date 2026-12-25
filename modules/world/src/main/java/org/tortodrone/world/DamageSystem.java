@@ -442,7 +442,12 @@ final class DamageSystem {
                 if (e.state < e.spec.integer("block-hits", 1) - 1) {
                     e.state++;
                     e.stateEntered = stamp;
-                } else e.destroyed = stamp;
+                } else {
+                    e.destroyed = stamp;
+                    // A mineral node's native Shutdown runs Treasure/Mineral/<Theme> Deposit; the
+                    // standing deposit is spawned here so the block can be broken by any weapon.
+                    scene.dropMineralNode(e, stamp);
+                }
             }
             default -> {
                 // A shared block table pays its own loot; the map carries only the placement.

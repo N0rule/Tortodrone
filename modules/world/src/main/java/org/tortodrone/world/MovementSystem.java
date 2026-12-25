@@ -268,22 +268,33 @@ final class MovementSystem {
         boolean outside = Math.hypot(e.x - e.binding.x(), e.y - e.binding.y()) > e.wander.radius();
         float inward = (float) Math.atan2(e.binding.y() - e.y, e.binding.x() - e.x);
         boolean away = Math.abs(Math.IEEEremainder(inward - e.rotation, 2 * Math.PI)) > Math.PI / 2;
-        if (e.wanderPhase == 0 || e.wanderPhase == 2 && (SceneClock.reached(stamp, e.wanderNext) || outside && away)) {
-            // Wander/Base uses uniform [-pi,pi] direction changes and no pauses.
-            // A full-circle uniform turn has the same law around any reflection base.
+        if (e.wanderPhase == 0 || e.wanderPhase == 4 && (SceneClock.reached(stamp, e.wanderNext) || outside && away)) {
+            // Native Wander draws a uniform [-pi,pi] direction change; a full-circle
+            // uniform heading has the same law around any reflection base.
             e.wanderRotation = (float) (scene.random().nextDouble() * 2 * Math.PI - Math.PI);
+            e.wanderNext = stamp + e.wander.preRotationPause().next(scene.random());
             e.wanderPhase = 1;
             e.flags &= ~4;
         }
         if (e.wanderPhase == 1) {
+            if (SceneClock.before(stamp, e.wanderNext)) return;
+            e.wanderPhase = 2;
+        }
+        if (e.wanderPhase == 2) {
             if (!e.status.state().modifiers().canRotate()) return;
             float delta = (float) Math.IEEEremainder(e.wanderRotation - e.rotation, 2 * Math.PI),
                     step = e.wander.turnRate() * elapsed;
             e.rotation = e.direction = (float) Math.IEEEremainder(
                     e.rotation + Math.copySign(Math.min(Math.abs(delta), step), delta), 2 * Math.PI);
             if (Math.abs(delta) > step + .0001f) return;
-            e.wanderPhase = 2;
-            e.wanderNext = stamp + e.wander.evaluation();
+            e.wanderNext = stamp + e.wander.postRotationPause().next(scene.random());
+            e.wanderPhase = 3;
+        }
+        if (e.wanderPhase == 3) {
+            e.flags &= ~4;
+            if (SceneClock.before(stamp, e.wanderNext)) return;
+            e.wanderNext = stamp + e.wander.evaluation().next(scene.random());
+            e.wanderPhase = 4;
         }
         float step = e.speed * e.status.state().modifiers().speed() * elapsed;
         if (moveEntity(e, e.x + (float) Math.cos(e.direction) * step, e.y + (float) Math.sin(e.direction) * step))

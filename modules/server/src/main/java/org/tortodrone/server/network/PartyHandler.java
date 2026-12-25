@@ -1,6 +1,7 @@
 package org.tortodrone.server.network;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.party.PartyView;
@@ -135,6 +136,10 @@ final class PartyHandler {
             if (event instanceof PartyView.Chat chat) {
                 if (session.sceneRegistry().parties().owns(member, chat.partyOid()))
                     responder.send(() -> responder.codec().chat(chat.partyOid(), chat.message()));
+                return;
+            }
+            if (event instanceof PartyView.MissionStart start) {
+                if (session.sceneRegistry().parties().owns(member, start.partyOid())) session.enterPartyMission(start);
                 return;
             }
             refreshLocked();
@@ -323,6 +328,13 @@ final class PartyHandler {
                     throw new IOException("Finish the tutorial before changing parties");
                 if (operation && !session.sceneRegistry().parties().owns(session.partyMember(), request.oid()))
                     throw new IOException("Party membership changed");
+                // Native `restricted` hides the invite control once the party leaves its authored
+                // lobby, so a request there can only be a stale client; a late joiner would miss
+                // the run's member snapshot. In the shared lobby the party is still open.
+                if (operation
+                        && request.method() == 2
+                        && session.currentScene().hasMission()
+                        && !session.currentScene().missionLobby()) throw new IOException("m.internal_error");
                 session.charactersStore()
                         .worldProfile(
                                 session.selectedKnight().name(), session.authRevision(), session.currentProfile());
@@ -330,13 +342,16 @@ final class PartyHandler {
                 self = session.selectedKnight().name();
                 state();
             }
+            PartyRegistry.Member inviter = null;
             if (response)
-                session.sceneRegistry().parties().respond(member, (String) args.get(0), (Integer) args.get(1));
+                inviter =
+                        session.sceneRegistry().parties().respond(member, (String) args.get(0), (Integer) args.get(1));
             else if (request.method() == 2) {
                 if (!session.chatRate().allow(System.nanoTime()))
                     throw new IOException("Please slow down before inviting again");
                 session.sceneRegistry().parties().invite(member, (String) args.get(0));
             } else session.sceneRegistry().parties().boot(member, request.method() == 3 ? self : (String) args.get(0));
+            if (inviter != null) followInviter(inviter);
             synchronized (session) {
                 refreshLocked();
                 if (!response && request.method() == 3) session.forcePartyExit();
@@ -346,6 +361,50 @@ final class PartyHandler {
             responder.failure(listener.requestId(), refused.getMessage());
         }
         return true;
+    }
+
+    /** An accepted invitation follows the inviter into the party's instance, the way the stock
+     *  client's friend join does; a destination that cannot be entered rolls the new seat back.
+     *  A shared mission lobby is entered through the run's own instance, since its place id is
+     *  allocated per party rather than per map. */
+    private void followInviter(PartyRegistry.Member inviter) throws IOException {
+        var peer = SessionDirectory.activeSession(inviter.worldId);
+        AdminHandler.AdminLocation location;
+        try {
+            if (peer == null || peer == session || !session.sameWorld(peer))
+                throw new IOException("That knight is no longer online");
+            location = peer.adminHandler().location();
+        } catch (IOException unavailable) {
+            abandonInvite();
+            throw new IOException("This party invitation is no longer valid", unavailable);
+        }
+        try {
+            var scene = location.scene();
+            if (scene.hasMission() && !scene.missionLobby()) throw new IOException("That party is in a mission");
+            synchronized (session) {
+                if (session.currentScene() == scene) return;
+                session.refreshPartyForTravel();
+            }
+            if (scene.hasMission()) {
+                session.sceneRegistry().admitRun(scene, session.currentProfile().worldId(), session.partyMember());
+                if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                        scene.run().partyOid(), scene.oid(), scene.run().entrance())))
+                    throw new IOException("m.internal_error");
+                return;
+            }
+            session.adminHandler().travel(location);
+        } catch (IOException | RuntimeException failed) {
+            abandonInvite();
+            if (failed instanceof IOException io) throw io;
+            throw new IOException("m.internal_error", failed);
+        }
+    }
+
+    private void abandonInvite() {
+        try {
+            session.sceneRegistry().parties().abandon(session.partyMember());
+        } catch (IOException ignored) {
+        }
     }
 
     boolean ownsInterior(int target) {
@@ -377,6 +436,33 @@ final class PartyHandler {
                     if (session.sceneTutorial()) session.finishTutorialFloor(SceneClock.now());
                     else if (session.sceneRun() != null) session.finishOpeningFloor(SceneClock.now());
                 }
+                return true;
+            }
+            if (request.service() == SessionCodec.LEVEL_PARTY_SERVICE
+                    && (request.method() == 1 || request.method() == 2 || request.method() == 7)) {
+                // Party split ("go on ahead"): the stock client only offers the go-ahead dialog
+                // where the server sets Status.flags bit 16, and it can join an ahead party only
+                // through a SplitInvite the server published. Both come from a dungeon party
+                // intersection, which no imported route drives, so neither an ahead party nor a
+                // split invite can exist here. The client's /split and /advance chat commands
+                // still call these methods, so answer their confirm instead of leaving it pending.
+                boolean shape = switch (request.method()) {
+                    case 7 ->
+                        args.size() == 3
+                                && (args.get(0) == null || args.get(0) instanceof List<?>)
+                                && args.get(1) instanceof Boolean
+                                && args.get(2) instanceof SessionDecoder.Listener;
+                    default ->
+                        args.size() == 2
+                                && args.get(0) instanceof Integer
+                                && args.get(1) instanceof SessionDecoder.Listener;
+                };
+                if (!shape
+                        || !(((SessionDecoder.Listener) args.getLast())
+                                .type()
+                                .equals(org.tortodrone.core.WireTypes.CONFIRM_LISTENER)))
+                    throw new SessionDecoder.Rejected("Invalid party split request");
+                responder.failure(((SessionDecoder.Listener) args.getLast()).requestId(), "m.internal_error");
                 return true;
             }
             var member = session.partyMember();

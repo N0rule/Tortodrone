@@ -1,0 +1,36 @@
+# Pinned rank NPC comlink; regenerate with scripts/content/import_pinned_mission_comlinks.py.
+# Stock starts this mission by walking to the NPC; the mission card delivers the dialogue.
+
+comlinks:
+  reporting_duty:
+    initial: node_1
+    model:
+      name: character/npc/crew/model_feron.dat
+    music: Custom/Mission/Comlink
+    name: Mission/Rank/Reporting for Duty B
+    nodes:
+      node_1:
+        message: m.reporting_duty_1a
+        responses:
+        - destination: node_2
+          text: r.reporting_duty_1a
+      node_2:
+        message: m.reporting_duty_2a
+        responses:
+        - destination: node_3
+          text: r.reporting_duty_2a
+      node_3:
+        message: m.reporting_duty_3a
+        responses:
+        - destination: node_4
+          text: r.reporting_duty_3a
+      node_4:
+        message: m.reporting_duty_4a
+        responses:
+        - destination: node_end
+          text: r.reporting_duty_4a
+      node_end:
+        message: m.reporting_duty_5a
+        responses:
+        - terminal: true
+          text: r.reporting_duty_5a

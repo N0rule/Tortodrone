@@ -278,9 +278,74 @@ public final class FriendSessionTest {
                                 .get(mateWorld)
                                 .instance()
                         == 0);
+                // The stock /split and /advance chat commands call the level party service even
+                // where no imported route carries the party intersection that makes a split
+                // possible. Their confirm must resolve instead of staying pending.
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 7, Arrays.asList(null, true, confirm())));
+                lead.socket.await("m.internal_error");
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 1, List.of(3, confirm())));
+                lead.socket.await("m.internal_error");
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 2, List.of(leadParty, confirm())));
+                lead.socket.await("m.internal_error");
+                check(
+                        scenes.parties().view(partyMember(lead.world)).oid() == leadParty
+                                && scenes.parties()
+                                                .view(partyMember(lead.world))
+                                                .members()
+                                                .size()
+                                        == 3,
+                        "party split commands fail without changing the party");
+            }
+            // Native PartyObject.cj: with an open party any member may invite, and accepting an
+            // invitation follows the party into its instance from Haven.
+            try (var owner = person(db, content.items(), scenes, "Owner");
+                    var buddy = person(db, content.items(), scenes, "Buddy");
+                    var guest = person(db, content.items(), scenes, "Guest")) {
+                var room = scenes.catalog().scene(294);
+                int ownerParty = scenes.parties().view(partyMember(owner.world)).oid();
+                owner.world.partyInvocation(
+                        new SessionDecoder.Invocation(ownerParty, 20, 2, List.of("Buddy", confirm())));
+                buddy.world.partyInvocation(new SessionDecoder.Invocation(
+                        SessionCodec.INVOCATION_OID, 12, 7, List.of("PARTY_INV:" + ownerParty, 1, confirm())));
+                move(owner, room);
+                move(buddy, room);
+                int partyScene = owner.world.currentScene().oid();
+                check(
+                        buddy.world.currentScene().oid() == partyScene,
+                        "party members share the party-owned Training instance");
+                buddy.world.partyInvocation(
+                        new SessionDecoder.Invocation(ownerParty, 20, 2, List.of("Guest", confirm())));
+                guest.world.partyInvocation(new SessionDecoder.Invocation(
+                        SessionCodec.INVOCATION_OID, 12, 7, List.of("PARTY_INV:" + ownerParty, 1, confirm())));
+                check(
+                        guest.world.sceneTravelPending(),
+                        "accepting an invitation starts native forced travel to the party");
+                move(guest, room);
+                check(
+                        guest.world.currentScene().oid() == partyScene
+                                && scenes.parties()
+                                                .view(partyMember(guest.world))
+                                                .oid()
+                                        == ownerParty,
+                        "a non-leader invitation admits the guest into the party instance");
+                owner.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        ownerParty, SessionCodec.LEVEL_PARTY_SERVICE, 6, List.of(true, confirm())));
+                buddy.world.partyInvocation(
+                        new SessionDecoder.Invocation(ownerParty, 20, 2, List.of("Nobody", confirm())));
+                buddy.socket.await("Only the party leader can invite");
+                check(
+                        scenes.parties()
+                                        .view(partyMember(guest.world))
+                                        .members()
+                                        .size()
+                                == 3,
+                        "a locked party refuses a non-leader invitation");
             }
             System.out.println(
-                    "PASS: native friend request/join/secret join/looking-for-group/remove, Town and Training instance presence/travel, open/private party controls, stranger/offline/private/transition/auth guards");
+                    "PASS: native friend request/join/secret join/looking-for-group/remove, Town and Training instance presence/travel, open/private party controls, party-split refusal, open-party and locked-party invitations, stranger/offline/private/transition/auth guards");
         } finally {
             org.tortodrone.world.SceneRegistry.install(previous);
             org.tortodrone.support.ContentFixture.delete(root);

@@ -1,4 +1,24 @@
 # Overrides only. Native actor identities/defaults: native/bindings.json (actorAliases).
 # Example existing actor alias: respawn_pad_1
 # Position uses game units; facing uses degrees; attackIntervalMs uses milliseconds.
-actors: {}
+actors:
+  character_npc_snipe_unique_snipe_walk_sweatband_1440_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646
+  character_npc_snipe_unique_snipe_walk_sweatband_1950_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646

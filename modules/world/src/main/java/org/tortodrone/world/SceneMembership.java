@@ -39,6 +39,9 @@ public final class SceneMembership implements AutoCloseable {
     String interactionEntryKey;
 
     int lift, dropAt;
+    /** The native mineral carried in slot 5; independent from the lift slot. */
+    org.tortodrone.core.world.MineralCarry mineral;
+
     final SceneHealth health;
     float floorHeat;
     boolean revivePending;
@@ -76,6 +79,19 @@ public final class SceneMembership implements AutoCloseable {
         synchronized (scene) {
             check();
             return health.state();
+        }
+    }
+
+    /** The mineral carried in slot 5, or null; read by the publisher outside the scene tick. */
+    public org.tortodrone.core.world.MineralCarry mineral() {
+        synchronized (scene) {
+            return mineral;
+        }
+    }
+
+    public void mineral(org.tortodrone.core.world.MineralCarry value) {
+        synchronized (scene) {
+            if (!detached) mineral = value;
         }
     }
 
@@ -247,6 +263,13 @@ public final class SceneMembership implements AutoCloseable {
             if (prompt == null) return false;
             if (prompt.action().equals("Lift")) {
                 if (lift != 0 || !movement.lift(stamp)) return false;
+                var taken = scene.entities.takeMineral(prompt.actorId(), actor(), stamp);
+                if (taken != null) {
+                    // Native EquipMetaMineral: a second lift tosses the mineral already carried.
+                    if (mineral != null) scene.entities.dropMineral(mineral, actor(), stamp);
+                    mineral = taken;
+                    return true;
+                }
                 if (!scene.entities.carry(prompt.actorId(), actor(), stamp)) {
                     movement.resetInput(stamp);
                     return false;
@@ -298,11 +321,13 @@ public final class SceneMembership implements AutoCloseable {
     public void pause() {
         synchronized (scene) {
             if (detached) return;
-            cancelElevator(SceneClock.now());
+            releaseElevator(SceneClock.now());
             elevatorEntry = "";
             elevatorMembers = Set.of();
             entered = false;
             pendingConversation = null;
+            pendingJump = null;
+            pendingCompletion = null;
             pendingMemories.clear();
             pendingObjectives.clear();
             activeFloorAdvance = pendingFloorAdvance = null;
@@ -570,6 +595,9 @@ public final class SceneMembership implements AutoCloseable {
     }
 
     SceneSimulation.ConversationRequest pendingConversation;
+    SceneSimulation.ConversationJumpRequest pendingJump;
+    SceneSimulation.MissionCompletionRequest pendingCompletion;
+    boolean runBriefingTaken;
     final ArrayDeque<SceneSimulation.MemoryRequest> pendingMemories = new ArrayDeque<>();
     final ArrayDeque<SceneSimulation.ObjectiveRequest> pendingObjectives = new ArrayDeque<>();
 
@@ -647,6 +675,16 @@ public final class SceneMembership implements AutoCloseable {
         if (elevatorTrip != null) scene.entities.cancelElevator(elevatorTrip, stamp);
     }
 
+    /** Leave the scene: an unsettled ride is cancelled for everyone; a settled member only
+     *  cancels the shared trip once every rider has settled and left. */
+    private void releaseElevator(int stamp) {
+        var trip = elevatorTrip;
+        if (trip != null && (!elevatorSettled || trip.departed().containsAll(trip.members())))
+            scene.entities.cancelElevator(trip, stamp);
+        elevatorTrip = null;
+        elevatorSettled = elevatorPayoutSettled = false;
+    }
+
     public boolean dropElevator(FloorAdvanceRequest request, boolean returning) {
         synchronized (scene) {
             return ownsFloorAdvance(request)
@@ -680,7 +718,6 @@ public final class SceneMembership implements AutoCloseable {
             if (!ownsFloorAdvance(request)
                     || elevatorTrip == null
                     || request.source() != elevatorTrip.source()
-                    || elevatorTrip.members().size() != 1
                     || elevatorPayoutSettled
                     || elevatorSettled) throw new java.io.IOException("Solo floor settlement is not current");
             T result = Objects.requireNonNull(commit).commit();
@@ -693,8 +730,9 @@ public final class SceneMembership implements AutoCloseable {
     public <T> T settleSoloElevator(FloorAdvanceRequest request, SceneSimulation.RevivePayment<T> commit)
             throws java.io.IOException {
         synchronized (scene) {
-            if (!elevatorReady(request) || elevatorTrip.members().size() != 1)
+            if (elevatorSettled || !elevatorReady(request))
                 throw new java.io.IOException("Solo elevator settlement is not ready");
+            var trip = elevatorTrip;
             T result = Objects.requireNonNull(commit).commit();
             // Retire before releasing the scene lock: a competing callback cannot
             // reuse a successful settlement while the session prepares its travel.
@@ -702,6 +740,8 @@ public final class SceneMembership implements AutoCloseable {
             elevatorSettled = true;
             elevatorEntry = "";
             elevatorMembers = Set.of();
+            // The shared party ride survives this member's departure for everyone still riding.
+            if (trip != null) trip.depart(appearance.id());
             return result;
         }
     }
@@ -747,6 +787,46 @@ public final class SceneMembership implements AutoCloseable {
         }
     }
 
+    public SceneSimulation.ConversationJumpRequest takeJump() {
+        synchronized (scene) {
+            check();
+            var request = pendingJump;
+            pendingJump = null;
+            return request;
+        }
+    }
+
+    public SceneSimulation.MissionCompletionRequest takeCompletion() {
+        synchronized (scene) {
+            check();
+            var request = pendingCompletion;
+            pendingCompletion = null;
+            return request;
+        }
+    }
+
+    /** The run's arrival briefing comlink, offered once per membership after the knight enters. */
+    public String takeRunBriefing() {
+        synchronized (scene) {
+            check();
+            if (runBriefingTaken || !entered) return null;
+            var run = scene.instance.run();
+            if (run == null || run.briefing().isEmpty()) return null;
+            runBriefingTaken = true;
+            return run.briefing();
+        }
+    }
+
+    /** A conversation-completed mission has no elevator ride to pin; the member's own scene
+     *  presence remains current through the settlement transaction. */
+    public <T> T settleConversation(SceneSimulation.RevivePayment<T> commit) throws java.io.IOException {
+        synchronized (scene) {
+            check();
+            if (!entered || !health.alive()) throw new java.io.IOException("Conversation settlement is not current");
+            return Objects.requireNonNull(commit).commit();
+        }
+    }
+
     public boolean conversationResponse(SceneConversation definition, String node, int choice, ActorState source) {
         synchronized (scene) {
             check();
@@ -785,11 +865,13 @@ public final class SceneMembership implements AutoCloseable {
     public void close() {
         synchronized (scene) {
             if (detached) return;
-            cancelElevator(SceneClock.now());
+            releaseElevator(SceneClock.now());
             elevatorEntry = "";
             elevatorMembers = Set.of();
             detached = true;
             pendingConversation = null;
+            pendingJump = null;
+            pendingCompletion = null;
             pendingMemories.clear();
             pendingObjectives.clear();
             activeFloorAdvance = pendingFloorAdvance = null;

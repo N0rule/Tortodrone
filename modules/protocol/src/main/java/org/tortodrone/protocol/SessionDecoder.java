@@ -15,10 +15,22 @@ import org.tortodrone.core.wire.SteamFriend;
 
 /** A bounded, explicit Presents subset. Never loads classes named by the peer. */
 public final class SessionDecoder {
-    /** Fixed parser diagnostics, containing no peer strings or argument values. */
+    /** Fixed parser diagnostics, containing at most a sanitized class name, never values. */
     public static final class Rejected extends IOException {
+        private final int remaining;
+
         public Rejected(String reason) {
+            this(reason, -1);
+        }
+
+        Rejected(String reason, int remaining) {
             super(reason);
+            this.remaining = remaining;
+        }
+
+        /** Bytes left unread in the rejected frame, or -1 when the source did not measure them. */
+        public int remaining() {
+            return remaining;
         }
     }
 
@@ -56,7 +68,22 @@ public final class SessionDecoder {
 
     public record Registration(String code, short id) {}
 
+    /** The stock party finder's stable party address: node name (one server) plus party OID. */
+    public record PartyKey(String node, int partyOid) {}
+
     public record Listener(String type, short requestId) {}
+
+    /** A decoded renderer color; the argument map values are otherwise unused. */
+    public record Color4fValue(float r, float g, float b, float a) {}
+
+    /** A decoded HSV offset triplet. */
+    public record TripletValue(float hue, float saturation, float value) {}
+
+    /** A decoded tag list and its optional parent. */
+    public record TagValue(String[] tags, Object derived) {}
+
+    /** A decoded colorization variant, named by its nested class kind. */
+    public record ColorizationValue(String kind, List<Object> fields) {}
 
     @FunctionalInterface
     interface Types {
@@ -118,17 +145,21 @@ public final class SessionDecoder {
     List<HandshakeCodec.SessionRequest> decode(byte[] body) throws IOException {
         nodes = 0;
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(body));
-        List<HandshakeCodec.SessionRequest> requests = new ArrayList<>();
-        request(in, requests, 0);
-        check(in.available() == 0, "Unexpected session fields");
-        return List.copyOf(requests);
+        try {
+            List<HandshakeCodec.SessionRequest> requests = new ArrayList<>();
+            request(in, requests, 0);
+            check(in.available() == 0, "Unexpected session fields");
+            return List.copyOf(requests);
+        } catch (Rejected rejected) {
+            throw new Rejected(rejected.getMessage(), in.available());
+        }
     }
 
     private void request(DataInputStream in, List<HandshakeCodec.SessionRequest> requests, int depth)
             throws IOException {
         limit(depth);
         String type = types.read(in);
-        check(type != null && type.startsWith(NET), "Expected upstream message");
+        check(type != null && type.startsWith(NET), "Expected upstream message: " + describe(type));
         String name = type.substring(NET.length());
         short id = in.readShort();
         int oid = 0;
@@ -151,7 +182,7 @@ public final class SessionDecoder {
             // The datagram probe succeeded on the client and the UDP writer is starting.
             case "TransmitDatagramsRequest" -> {}
             case "PingRequest", "LogoffRequest" -> {}
-            default -> throw new Rejected("Unsupported upstream message");
+            default -> throw new Rejected("Unsupported upstream message: " + describe(name));
         }
         requests.add(new HandshakeCodec.SessionRequest(name, id, oid, event));
     }
@@ -204,7 +235,7 @@ public final class SessionDecoder {
                         || name.equals("EntryAddedEvent")
                         || name.equals("EntryUpdatedEvent")
                         || name.equals("EntryRemovedEvent"),
-                "Unsupported distributed event");
+                "Unsupported distributed event: " + describe(name));
         String field = string(in);
         return new Mutation(oid, name, field, value(in, depth + 1));
     }
@@ -271,8 +302,12 @@ public final class SessionDecoder {
             case "com.threerings.projectx.guild.data.GuildBagType" -> enumeration(in, type, 4);
             case "com.threerings.projectx.client.EventLogService$EventHubEntry" -> enumeration(in, type, 5);
             case "com.threerings.projectx.data.Achievement$Type" -> enumeration(in, type, 66);
+            case "com.threerings.projectx.dungeon.util.DamageSummary$DamageType" -> enumeration(in, type, 5);
             case "com.threerings.projectx.auction.data.Search" -> auctionSearch(in, depth);
             case "com.threerings.projectx.uplink.data.SentMail" -> sentMail(in, depth);
+            // Party finder join: the suggestion's own key, streamed as declared fields (a
+            // nullable node Name then the party OID).
+            case "com.threerings.projectx.dungeon.data.PartyKey" -> new PartyKey(string(in), in.readInt());
             // The native create-knight call streams the player's Steam friend hints as
             // List<Tuple<Long,String>>. A StreamableTuple field carries its own class record.
             case WireTypes.STREAMABLE_TUPLE -> {
@@ -283,6 +318,23 @@ public final class SessionDecoder {
             }
             case WireTypes.CONFIG_REFERENCE -> configReference(in, depth);
             case "com.threerings.config.ArgumentMap" -> argumentEntries(in, depth);
+            // Config editor arguments carry renderer colors, colorizations, HSV triplets, tag
+            // lists and their enum arrays. None of the values are applied, but each must be
+            // consumed exactly or the connection's intern tables desynchronize.
+            case "com.threerings.opengl.renderer.Color4f" -> color4f(in);
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$Triplet" -> triplet(in);
+            case "com.threerings.tudey.config.TagConfig" -> tagConfig(in, depth);
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$Normal",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$TransNormal",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$CustomOffsets",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$LumaTint",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$FullyCustom",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$MultiplyX2",
+                    "com.threerings.opengl.renderer.config.ColorizationConfig$Translated" ->
+                colorization(in, type, depth);
+            case "[Lcom.threerings.opengl.renderer.config.ColorizationConfig;" -> valueArray(in, depth);
+            case "[Lcom.threerings.projectx.item.data.ItemCodes$AccessoryLocation;" -> enumArray(in, type, 11);
+            case "[Ljava.lang.String;" -> stringArray(in);
             case WireTypes.DSET,
                     WireTypes.ARRAY_LIST,
                     "java.util.List",
@@ -314,8 +366,102 @@ public final class SessionDecoder {
                 for (int i = 0; i < size; i++) values[i] = in.readInt();
                 yield values;
             }
-            default -> throw new Rejected("Unsupported event value");
+            default -> throw new Rejected("Unsupported event value: " + describe(type));
         };
+    }
+
+    private static Object color4f(DataInputStream in) throws IOException {
+        return new Color4fValue(in.readFloat(), in.readFloat(), in.readFloat(), in.readFloat());
+    }
+
+    private static Object triplet(DataInputStream in) throws IOException {
+        return new TripletValue(in.readFloat(), in.readFloat(), in.readFloat());
+    }
+
+    /** Tag lists carry a null-bitmapped string array and an optional parent tag list. */
+    private Object tagConfig(DataInputStream in, int depth) throws IOException {
+        Object tags = value(in, depth + 1);
+        check(tags == null || tags instanceof String[], "Invalid tag list");
+        Object derived = value(in, depth + 1);
+        check(derived == null || derived instanceof TagValue, "Invalid derived tags");
+        return new TagValue((String[]) tags, derived);
+    }
+
+    /** Colorization variants stream their declared fields in declaration order. */
+    private Object colorization(DataInputStream in, String type, int depth) throws IOException {
+        List<Object> fields = new ArrayList<>();
+        switch (type) {
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$Normal" -> fields.add(in.readInt());
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$TransNormal" -> {
+                fields.add(in.readInt());
+                fields.add(in.readInt());
+            }
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$CustomOffsets" -> {
+                fields.add(in.readInt());
+                fields.add(value(in, depth + 1)); // Triplet offsets
+            }
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$LumaTint" -> {
+                fields.add(in.readInt());
+                fields.add(in.readInt());
+                fields.add(value(in, depth + 1)); // Color4f shadowTint
+                fields.add(value(in, depth + 1)); // Color4f highlightTint
+            }
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$FullyCustom" -> {
+                fields.add(value(in, depth + 1)); // Color4f source
+                fields.add(value(in, depth + 1)); // Triplet range
+                fields.add(value(in, depth + 1)); // Triplet offsets
+            }
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$MultiplyX2" ->
+                fields.add(value(in, depth + 1)); // ColorizationConfig source
+            case "com.threerings.opengl.renderer.config.ColorizationConfig$Translated" -> {
+                fields.add(in.readInt());
+                fields.add(value(in, depth + 1)); // ColorizationConfig source
+            }
+            default -> throw new Rejected("Unsupported event value: " + describe(type));
+        }
+        String kind = type.substring(type.lastIndexOf('$') + 1);
+        return new ColorizationValue(kind, Collections.unmodifiableList(fields));
+    }
+
+    /** Arrays of non-final streamables record each element's class separately. */
+    private List<Object> valueArray(DataInputStream in, int depth) throws IOException {
+        int size = count(in);
+        List<Object> values = new ArrayList<>();
+        for (int i = 0; i < size; i++) values.add(value(in, depth + 1));
+        return Collections.unmodifiableList(values);
+    }
+
+    /** Arrays of final enums use a null bitmap and one ordinal byte per present element. */
+    private static EnumValue[] enumArray(DataInputStream in, String type, int count) throws IOException {
+        int size = count(in);
+        boolean[] set = nullBitmap(in, size);
+        EnumValue[] values = new EnumValue[size];
+        for (int i = 0; i < size; i++) {
+            if (set[i]) values[i] = enumeration(in, type, count);
+        }
+        return values;
+    }
+
+    /** String arrays use a null bitmap and one interned string stream per present element. */
+    private static String[] stringArray(DataInputStream in) throws IOException {
+        int size = count(in);
+        boolean[] set = nullBitmap(in, size);
+        String[] values = new String[size];
+        for (int i = 0; i < size; i++) {
+            if (set[i]) values[i] = in.readUTF();
+        }
+        return values;
+    }
+
+    /** The native ArrayMask: one byte per eight elements, preceded by its byte count. */
+    private static boolean[] nullBitmap(DataInputStream in, int size) throws IOException {
+        int bytes = in.readUnsignedShort();
+        check(bytes == (size + 7) / 8, "Invalid null bitmap length");
+        byte[] bitmap = new byte[bytes];
+        in.readFully(bitmap);
+        boolean[] set = new boolean[size];
+        for (int i = 0; i < size; i++) set[i] = (bitmap[i / 8] & (1 << (i % 8))) != 0;
+        return set;
     }
 
     private AuctionSearch auctionSearch(DataInputStream in, int depth) throws IOException {
@@ -381,7 +527,8 @@ public final class SessionDecoder {
 
     private Map<String, Object> argumentMap(DataInputStream in, int depth) throws IOException {
         limit(depth);
-        check("com.threerings.config.ArgumentMap".equals(types.read(in)), "Expected argument map");
+        String type = types.read(in);
+        check("com.threerings.config.ArgumentMap".equals(type), "Expected argument map: " + describe(type));
         return argumentEntries(in, depth);
     }
 
@@ -441,5 +588,24 @@ public final class SessionDecoder {
 
     private static void check(boolean condition, String reason) throws IOException {
         if (!condition) throw new Rejected(reason);
+    }
+
+    /** Sanitize a peer class name for a fixed diagnostic: safe characters only, capped length. */
+    private static String describe(String type) {
+        if (type == null) return "null";
+        StringBuilder safe = new StringBuilder();
+        for (int i = 0; i < type.length() && safe.length() < 96; i++) {
+            char c = type.charAt(i);
+            if (c >= 'a' && c <= 'z'
+                    || c >= 'A' && c <= 'Z'
+                    || c >= '0' && c <= '9'
+                    || c == '.'
+                    || c == '_'
+                    || c == '$'
+                    || c == '['
+                    || c == ']'
+                    || c == ';') safe.append(c);
+        }
+        return safe.length() == 0 ? "?" : safe.toString();
     }
 }

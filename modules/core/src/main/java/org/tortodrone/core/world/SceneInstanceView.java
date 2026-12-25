@@ -14,6 +14,13 @@ public interface SceneInstanceView {
 
     boolean hasMission();
 
+    /** True on a shared pre-mission lobby: the stock client keeps the party open there and locks
+     *  it on the authored elevator that descends into the run. A solo attempt is never open. */
+    boolean missionLobby();
+
+    /** True when this scene's mission attempt admitted one knight only (solo and opening gates). */
+    boolean missionSolo();
+
     int missionGateId();
 
     int missionFloor();

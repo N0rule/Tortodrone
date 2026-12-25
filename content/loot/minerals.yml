@@ -1,0 +1,71 @@
+# Mineral nodes and the deposits they pay, keyed by the node's native actor config.
+#
+# A map carries only the node placement: breaking the block runs the node's Shutdown
+# TableSpawn of Treasure/Mineral/<Theme> Deposit. That table is an ItemRarityListEntry over
+# Mineral/Dungeon/<Theme> Deposit 1..4, whose weights come from the "Mineral Deposit"
+# ItemDepthWeightConfig ladder. The node breaks into a standing Mineral/Base actor that a knight
+# lifts into equipment slot 5, carries across floors and deposits at mission settlement.
+#
+# Source: the installed client's config:
+#   Block/Mineral/<Theme> Node   DungeonActorConfig$StoneBlock, block-hits 3, damage-mask 3
+#   Treasure/Mineral/<Theme> Deposit   rarity 1..4, one item per rarity
+#   Mineral Deposit   depthWeights [0] 0/0/0 [1] 0/0/200 [2] 0/0/100
+#                                          [3] 0/5/50 [4] 0/9/10 [5] 0/12/2
+# Deposit.sizes map to Mineral/Dungeon/<Theme> Deposit <size>'s mineralCount 1/2/4/6.
+format: 1
+# DepthWeight.fc: at/above ideal the weight is the authored weight, below start it is zero,
+# otherwise (weight - 1) * (depth - start) / (ideal - start) + 1. The rarity draw reads
+# entries 1..4; entries 0 and 5 are never selected by the mineral spawn table.
+weights:
+  - {start: 0, ideal: 0, weight: 0}
+  - {start: 0, ideal: 0, weight: 200}
+  - {start: 0, ideal: 0, weight: 100}
+  - {start: 0, ideal: 5, weight: 50}
+  - {start: 0, ideal: 9, weight: 10}
+  - {start: 0, ideal: 12, weight: 2}
+minerals:
+  crimsonite:
+    node: Block/Mineral/Crimsonite Node
+    color: mineral-Red
+    inventory: Mineral/Inventory/Crimsonite
+    deposits:
+      - {size: 1, item: Mineral/Dungeon/Crimsonite Deposit 1, name-key: m.crimsonite_deposit_1, count: 1}
+      - {size: 2, item: Mineral/Dungeon/Crimsonite Deposit 2, name-key: m.crimsonite_deposit_2, count: 2}
+      - {size: 3, item: Mineral/Dungeon/Crimsonite Deposit 3, name-key: m.crimsonite_deposit_3, count: 4}
+      - {size: 4, item: Mineral/Dungeon/Crimsonite Deposit 4, name-key: m.crimsonite_deposit_4, count: 6}
+  moonstone:
+    node: Block/Mineral/Moonstone Node
+    color: mineral-Blue
+    inventory: Mineral/Inventory/Moonstone
+    deposits:
+      - {size: 1, item: Mineral/Dungeon/Moonstone Deposit 1, name-key: m.moonstone_deposit_1, count: 1}
+      - {size: 2, item: Mineral/Dungeon/Moonstone Deposit 2, name-key: m.moonstone_deposit_2, count: 2}
+      - {size: 3, item: Mineral/Dungeon/Moonstone Deposit 3, name-key: m.moonstone_deposit_3, count: 4}
+      - {size: 4, item: Mineral/Dungeon/Moonstone Deposit 4, name-key: m.moonstone_deposit_4, count: 6}
+  valestone:
+    node: Block/Mineral/Valestone Node
+    color: mineral-Green
+    inventory: Mineral/Inventory/Valestone
+    deposits:
+      - {size: 1, item: Mineral/Dungeon/Valestone Deposit 1, name-key: m.valestone_deposit_1, count: 1}
+      - {size: 2, item: Mineral/Dungeon/Valestone Deposit 2, name-key: m.valestone_deposit_2, count: 2}
+      - {size: 3, item: Mineral/Dungeon/Valestone Deposit 3, name-key: m.valestone_deposit_3, count: 4}
+      - {size: 4, item: Mineral/Dungeon/Valestone Deposit 4, name-key: m.valestone_deposit_4, count: 6}
+  luminite:
+    node: Block/Mineral/Luminite Node
+    color: mineral-Light
+    inventory: Mineral/Inventory/Luminite
+    deposits:
+      - {size: 1, item: Mineral/Dungeon/Luminite Deposit 1, name-key: m.luminite_deposit_1, count: 1}
+      - {size: 2, item: Mineral/Dungeon/Luminite Deposit 2, name-key: m.luminite_deposit_2, count: 2}
+      - {size: 3, item: Mineral/Dungeon/Luminite Deposit 3, name-key: m.luminite_deposit_3, count: 4}
+      - {size: 4, item: Mineral/Dungeon/Luminite Deposit 4, name-key: m.luminite_deposit_4, count: 6}
+  dark_matter:
+    node: Block/Mineral/Dark Matter Node
+    color: mineral-Dark
+    inventory: Mineral/Inventory/Dark Matter
+    deposits:
+      - {size: 1, item: Mineral/Dungeon/Dark Matter Deposit 1, name-key: m.dark_matter_deposit_1, count: 1}
+      - {size: 2, item: Mineral/Dungeon/Dark Matter Deposit 2, name-key: m.dark_matter_deposit_2, count: 2}
+      - {size: 3, item: Mineral/Dungeon/Dark Matter Deposit 3, name-key: m.dark_matter_deposit_3, count: 4}
+      - {size: 4, item: Mineral/Dungeon/Dark Matter Deposit 4, name-key: m.dark_matter_deposit_4, count: 6}

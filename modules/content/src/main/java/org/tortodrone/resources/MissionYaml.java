@@ -142,10 +142,11 @@ public final class MissionYaml {
         }
     }
 
-    static Definitions finish(Path directory, Building b) throws IOException {
+    static Definitions finish(Path directory, Building b, Map<String, MissionCatalog.ExchangeCandidates> exchanges)
+            throws IOException {
         MissionCatalog catalog;
         try {
-            catalog = MissionCatalog.of(b.missions(), b.groups(), b.properties(), b.grants());
+            catalog = MissionCatalog.of(b.missions(), b.groups(), b.properties(), b.grants(), exchanges);
         } catch (IllegalArgumentException invalid) {
             throw new IOException(directory + ": " + invalid.getMessage(), invalid);
         }

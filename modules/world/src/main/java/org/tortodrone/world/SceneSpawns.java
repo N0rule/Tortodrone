@@ -219,6 +219,87 @@ final class SceneSpawns {
     /** The native actor class every loot pickup is prepared as. */
     static final String PICKUP_NATIVE_TYPE = "com.threerings.projectx.dungeon.data.actor.Pickup";
 
+    /** The native actor class a mineral deposit is prepared as. */
+    static final String MINERAL_NATIVE_TYPE = "com.threerings.tudey.data.actor.Actor";
+
+    /** A node's native Shutdown spawns its theme's deposit at the block's own position. */
+    void mineral(SceneEntity block, int stamp) {
+        var mineral = scene.loot().mineralNode(block.config.name());
+        if (mineral == null) return;
+        var deposit = mineral.roll(scene.depth(), scene.random());
+        if (deposit == null) return;
+        spawnMineral(
+                new org.tortodrone.core.world.MineralCarry(
+                        deposit.config(),
+                        deposit.nameKey(),
+                        mineral.inventory(),
+                        mineral.color(),
+                        deposit.size(),
+                        deposit.count()),
+                block.x,
+                block.y,
+                block.rotation,
+                stamp,
+                false);
+    }
+
+    /** Spawn a dropped mineral one native Toss Distance ahead of the knight that lost it. */
+    void dropMineral(org.tortodrone.core.world.MineralCarry carry, ActorState player, int stamp) {
+        float distance = 0.75f;
+        spawnMineral(
+                carry,
+                player.x() + (float) Math.cos(player.rotation()) * distance,
+                player.y() + (float) Math.sin(player.rotation()) * distance,
+                player.rotation(),
+                stamp,
+                true);
+    }
+
+    private SceneEntity spawnMineral(
+            org.tortodrone.core.world.MineralCarry carry,
+            float x,
+            float y,
+            float rotation,
+            int stamp,
+            boolean decaying) {
+        if (scene.entityCount() + scene.pendingCount() >= 4096) return null;
+        var fields = new TreeMap<String, String>();
+        fields.put("native-type", MINERAL_NATIVE_TYPE);
+        fields.put("config", MINERAL_ACTOR);
+        fields.put("kind", "Actor");
+        fields.put("is-static", "true");
+        fields.put("radius", "0.3");
+        fields.put("collision-flags", "1");
+        fields.put("collision-mask", "1");
+        fields.put("interaction-action", "Lift");
+        fields.put("mineral-config", carry.config());
+        fields.put("config.argument.Meta Mineral", modelRef(new StarterCatalog.Model(carry.config(), Map.of())));
+        fields.put("config.argument.Model", modelRef(carry.actorModel()));
+        fields.put("config.argument.Description", modelRef(carry.description()));
+        if (decaying) {
+            fields.put("config.argument.Decaying", "boolean|true");
+            fields.put("config.argument.Toss Distance", "float|0.75");
+            fields.put("config.argument.Decay Interval", "float|6.0");
+            fields.put("decay-lifetime", "6000");
+        }
+        var spec = new SceneContent.Spec(fields);
+        var entity = scene.spawn(
+                new SceneContent.Entry("mineral:" + scene.nextEntityId(), x, y, rotation, spec), spec, null, stamp);
+        entity.mineral = carry;
+        return entity;
+    }
+
+    /** {@code Mineral/Base}: the standing and dropped deposit actor. */
+    private static final String MINERAL_ACTOR = "Mineral/Base";
+
+    private static String modelRef(StarterCatalog.Model model) {
+        try {
+            return "model|" + FireCatalog.modelJson(model);
+        } catch (java.io.IOException invalid) {
+            throw new IllegalArgumentException("Invalid native mineral reference", invalid);
+        }
+    }
+
     /** Members that may hold a claim right now; a party award pays each of them. */
     private List<Integer> activeMembers() {
         var members = new ArrayList<Integer>();

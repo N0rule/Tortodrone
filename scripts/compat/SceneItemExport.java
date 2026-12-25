@@ -32,12 +32,12 @@ public final class SceneItemExport {
         var manager = NativeConfig.load(game);
         var actions = new TreeMap<String, Object>();
         var stats = new TreeMap<String, Object>();
-        for (ItemConfig config : itemGroup(manager).kT()) {
-            var original = config instanceof ItemConfig.Original candidate ? candidate : null;
+        for (var config : itemGroup(manager).kT()) {
+            var original = (ItemConfig.Original) config;
             if (!(original instanceof DungeonItemConfig.Capsule)
                     || config.getConfigId() == 0
-                    || original.nameKey == null
-                    || original.nameKey.isBlank()
+                    || original.getNameKey() == null
+                    || original.getNameKey().isBlank()
                     || config.getName().contains("/Parts/")
                     || config.getName().contains("/Test/")
                     || config.getName().contains("/Slime/")
@@ -136,8 +136,7 @@ public final class SceneItemExport {
         List<String> ids = new ArrayList<>();
         int exportId = 0;
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = config instanceof ItemConfig.Original candidate ? candidate : null;
-            if (original == null) continue;
+            if (!(config instanceof ItemConfig.Original original)) continue;
             if (!(original instanceof DungeonItemConfig.Capsule || original instanceof DungeonItemConfig.Vial))
                 continue;
             int id = exportId++;

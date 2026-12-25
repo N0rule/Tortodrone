@@ -645,17 +645,18 @@ public final class TownMovement {
         }
         float nx = x + dx, ny = y + dy;
         // Stock MobileAdvancer resolves the deepest penetration, with three bounded attempts.
-        // Endpoint rejection and axis sliding cannot escape an existing overlap or round a corner.
+        // The native client never rejects a resolved endpoint for grazing geometry or lacking
+        // floor support, so acceptance mirrors that: penetration absent means the step is valid.
         for (int attempt = 0; attempt < 3; attempt++) {
             var penetration = staticPenetration(nx, ny).deepest(dynamicPenetration.apply(nx, ny));
             if (!penetration.present()) {
-                boolean floor = exactCollision != null
-                        ? exactCollision.clearSegment(
-                                collisionMask, x, y, nx, ny, ScenePortals.PAWN_RADIUS, disabledCollision, extraFloor)
+                boolean free = exactCollision != null
+                        ? exactCollision.clearOccupancy(
+                                collisionMask, nx, ny, ScenePortals.PAWN_RADIUS, disabledCollision)
                         : staticCollision.isEmpty()
                                 ? terrain.walkableSegment(x, y, nx, ny)
                                 : staticCollision.floorSupported(nx, ny);
-                if (floor && dynamicCollision.test(nx, ny)) {
+                if (free && dynamicCollision.test(nx, ny)) {
                     x = nx;
                     y = ny;
                     return;

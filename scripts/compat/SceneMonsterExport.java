@@ -37,8 +37,8 @@ public final class SceneMonsterExport {
             // The native accessors apply each phase's own animation speed; the prepared
             // scene fields store the resulting one-times-speed totals, as the shipped
             // bindings do.
-            out.put(p + "land", Integer.toString(attack.land));
-            out.put(p + "clear", Integer.toString(attack.clear));
+            out.put(p + "land", Integer.toString(attack.Vv()));
+            out.put(p + "clear", Integer.toString(attack.Vt()));
             if (attack instanceof AttackConfig.Chain chain) {
                 boolean unconditional = chain.condition instanceof com.threerings.tudey.config.ConditionConfig.Always;
                 // The native default Action condition executes a null SpawnActor, which returns true.
@@ -52,7 +52,7 @@ public final class SceneMonsterExport {
                         && chain.attack < monster.attacks.length
                         && monster.attacks[chain.attack] != null) {
                     out.put(p + "chain-next", Integer.toString(chain.attack));
-                    out.put(p + "chain-rearm", Integer.toString(attack.rearm));
+                    out.put(p + "chain-rearm", Integer.toString(attack.Vu()));
                 } else
                     out.put(
                             p + "chain-unsupported",

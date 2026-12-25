@@ -69,7 +69,23 @@ public final class MissionRouteSessionTest {
                 check(
                         registry.missionRoute("shadow_beast", world, 1, "MEDIUM") != null,
                         "the bundled Shadow Beast route is playable");
-                session.townInvocation(gateStart("shadow_beast", 1, 0));
+                // The board's default party mode is "join"; with no matchmaking the server
+                // reports that there is nothing to join and the client offers to create a party.
+                int joinMark = socket.text().length();
+                session.townInvocation(joinParty("shadow_beast", 3, 0));
+                long joinDeadline = System.nanoTime() + 2_000_000_000L;
+                while (socket.text().length() == joinMark && System.nanoTime() < joinDeadline) Thread.sleep(10);
+                var join = socket.text().substring(joinMark);
+                var joinFrame = firstFrame(join);
+                check(
+                        joinFrame.length() > 10
+                                && joinFrame.charAt(joinFrame.length() - 1) == 0
+                                && !join.contains("m.internal_error"),
+                        "a join-party start answers false so the client can offer its auto-create prompt");
+                check(
+                        portalDestination(session) == null && sceneId(session) == 1,
+                        "a join-party start waits for the auto-create answer before moving the knight");
+                session.townInvocation(createPartyStart("shadow_beast", 4, 0));
                 var destination = portalDestination(session);
                 check(
                         destination != null && destination.map().id() == 351,
@@ -106,7 +122,7 @@ public final class MissionRouteSessionTest {
             }
         }
         System.out.println(
-                "PASS: imported Shadow Beast gate start forces the authored lobby, keeps four floors and stays in the current mission scene on repeat");
+                "PASS: imported Shadow Beast answers a join-party start with the auto-create path, then forces the authored lobby, keeps four floors and stays in the current mission scene on repeat");
     }
 
     private static void enter(WorldSession world, SceneRegistry registry, int sceneId) throws Exception {
@@ -126,19 +142,55 @@ public final class MissionRouteSessionTest {
     }
 
     private static SessionDecoder.Invocation gateStart(String mission, int request, int difficulty) {
+        return missionStart(mission, request, difficulty, 2, true, false, false);
+    }
+
+    /** The board's "join a party" request, answered by the server with its result. */
+    private static SessionDecoder.Invocation joinParty(String mission, int request, int difficulty) {
         return new SessionDecoder.Invocation(
                 SessionCodec.INVOCATION_OID,
                 SessionCodec.MISSION_SERVICE,
-                2,
+                12,
                 List.of(
                         mission,
                         new EnumValue("com.threerings.projectx.dungeon.data.DungeonCodes$Difficulty", difficulty),
-                        true,
                         false,
                         false,
                         new SessionDecoder.Listener(
+                                "com.threerings.presents.data.InvocationMarshaller$ResultMarshaller",
+                                (short) request)));
+    }
+
+    /** The accept of the client's auto-create prompt: method 2 with all three flags false. */
+    private static SessionDecoder.Invocation createPartyStart(String mission, int request, int difficulty) {
+        return missionStart(mission, request, difficulty, 2, false, false, false);
+    }
+
+    private static SessionDecoder.Invocation missionStart(
+            String mission, int request, int difficulty, int method, boolean solo, boolean friends, boolean guild) {
+        return new SessionDecoder.Invocation(
+                SessionCodec.INVOCATION_OID,
+                SessionCodec.MISSION_SERVICE,
+                method,
+                List.of(
+                        mission,
+                        new EnumValue("com.threerings.projectx.dungeon.data.DungeonCodes$Difficulty", difficulty),
+                        solo,
+                        friends,
+                        guild,
+                        new SessionDecoder.Listener(
                                 "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller",
                                 (short) request)));
+    }
+
+    /** The first length-prefixed frame of a recording, without its prefix. */
+    private static String firstFrame(String bytes) {
+        int length = ((bytes.charAt(0) & 0xff) << 24)
+                | ((bytes.charAt(1) & 0xff) << 16)
+                | ((bytes.charAt(2) & 0xff) << 8)
+                | (bytes.charAt(3) & 0xff);
+        if (length < 4 || length > bytes.length()) throw new AssertionError("Malformed session frame");
+        return bytes.substring(4, length);
     }
 
     private static int sceneId(WorldSession world) throws Exception {

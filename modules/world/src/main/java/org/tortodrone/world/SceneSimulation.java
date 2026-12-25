@@ -84,6 +84,12 @@ public final class SceneSimulation {
     /** A null definition is the native ClearDialog operation, delivered on the session thread. */
     public record ConversationRequest(SceneConversation definition, ActorState source, int timestamp) {}
 
+    /** Native ConversationJump for one knight's open dialog. */
+    public record ConversationJumpRequest(String node, int timestamp) {}
+
+    /** Native CompleteMission from a conversation response. */
+    public record MissionCompletionRequest(String missionId, int timestamp) {}
+
     public record MemoryRequest(
             org.tortodrone.core.character.KnightMemory operation, ActorState source, int timestamp) {}
 
@@ -274,6 +280,12 @@ public final class SceneSimulation {
                         && member.loadout.combat != null) member.loadout.combat.impulse(hit.impulse());
                 member.updateLife(hit.timestamp());
                 member.movement.status(member.health.status().modifiers());
+                // A carried mineral is tossed when accepted damage lands; the held lift already
+                // drops in the reaction branch above.
+                if (result.amount() > 0 && member.mineral != null) {
+                    entities.dropMineral(member.mineral, member.actor(), hit.timestamp());
+                    member.mineral = null;
+                }
                 // The native knight post carries a literal zero source: no hit on a knight says who
                 // dealt it, so the client's own-pawn delegate owns the whole display.
                 if (result.amount() > 0)
@@ -299,6 +311,18 @@ public final class SceneSimulation {
             for (var member : members.values())
                 if (member.entered && (target == 0 || target == member.appearance.id()))
                     member.pendingConversation = new ConversationRequest(null, null, stamp);
+            return true;
+        });
+        entities.conversationJumps((player, node, stamp) -> {
+            var member = members.get(player.id());
+            if (member == null || !member.entered || member.detached) return false;
+            member.pendingJump = new ConversationJumpRequest(node, stamp);
+            return true;
+        });
+        entities.missionCompletions((player, missionId, stamp) -> {
+            var member = members.get(player.id());
+            if (member == null || !member.entered || member.detached) return false;
+            member.pendingCompletion = new MissionCompletionRequest(missionId, stamp);
             return true;
         });
         entities.floorAdvances((player, source, stamp) -> {
@@ -365,19 +389,29 @@ public final class SceneSimulation {
                                 && m.movement.activity() != TownMovement.RESURRECT)
                         .map(m -> m.appearance.id())
                         .collect(java.util.stream.Collectors.toSet());
-                return living.equals(new HashSet<>(trip.members()))
-                        && trip.members().stream().allMatch(id -> {
-                            var member = members.get(id);
-                            return allowed(member, trip) && member.elevatorTrip == trip && member.movement.inTransit();
-                        });
+                var departed = trip.departed();
+                for (int id : trip.members()) {
+                    if (departed.contains(id)) continue;
+                    var member = members.get(id);
+                    if (member == null
+                            || !living.contains(id)
+                            || !allowed(member, trip)
+                            || member.elevatorTrip != trip
+                            || !member.movement.inTransit()) return false;
+                }
+                // A walk-in may share the scene, but it is not part of the authored ride.
+                return trip.members().containsAll(living);
             }
 
             @Override
             public boolean advance(SceneEntities.ElevatorTrip trip, int stamp) {
-                if (!valid(trip) || trip.members().stream().anyMatch(id -> members.get(id).activeFloorAdvance != null))
+                if (!valid(trip)
+                        || trip.members().stream()
+                                .anyMatch(id -> members.get(id) != null && members.get(id).activeFloorAdvance != null))
                     return false;
                 for (int id : trip.members()) {
                     var member = members.get(id);
+                    if (member == null) continue;
                     var request = new FloorAdvanceRequest(++member.floorSequence, trip.source(), stamp);
                     member.activeFloorAdvance = member.pendingFloorAdvance = request;
                 }

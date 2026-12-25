@@ -56,6 +56,17 @@ public final class SceneEntities implements SceneWeapons.Targets {
         public int started() {
             return started;
         }
+
+        /** Members that settled this ride and left the scene; the trip stays valid for the rest. */
+        private final java.util.Set<Integer> departed = new java.util.HashSet<>();
+
+        void depart(int member) {
+            departed.add(member);
+        }
+
+        java.util.Set<Integer> departed() {
+            return departed;
+        }
     }
 
     private final ElevatorSystem elevatorSystem = new ElevatorSystem(this);
@@ -348,6 +359,25 @@ public final class SceneEntities implements SceneWeapons.Targets {
         spawns.blockLoot(block, stamp);
     }
 
+    /** A destroyed mineral node spawns its theme's standing deposit at the block's position. */
+    void dropMineralNode(SceneEntity block, int stamp) {
+        spawns.mineral(block, stamp);
+    }
+
+    /** Lift a standing mineral into the knight's slot 5; the actor is consumed. */
+    org.tortodrone.core.world.MineralCarry takeMineral(int id, ActorState player, int stamp) {
+        var e = entities.get(id);
+        if (e == null || e.mineral == null || e.destroyed != Integer.MAX_VALUE || e.carrier != 0 || e.flags != 0)
+            return null;
+        e.destroyed = stamp;
+        return e.mineral;
+    }
+
+    /** Toss a carried mineral one native Toss Distance ahead of the knight. */
+    void dropMineral(org.tortodrone.core.world.MineralCarry carry, ActorState player, int stamp) {
+        if (carry != null) spawns.dropMineral(carry, player, stamp);
+    }
+
     void fireDeathAction(SceneEntity entity, String graph) {
         try {
             callbacks.fireAttack(entity.snapshot(), FireCatalog.actionJson(graph));
@@ -482,6 +512,22 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     public void dialogClears(SceneCallbacks.DialogClearSink sink) {
         callbacks.dialogClears(sink);
+    }
+
+    public void conversationJumps(SceneCallbacks.ConversationJumpSink sink) {
+        callbacks.conversationJumps(sink);
+    }
+
+    public void missionCompletions(SceneCallbacks.MissionCompleteSink sink) {
+        callbacks.missionCompletions(sink);
+    }
+
+    boolean requestConversationJump(ActorState player, String node, int stamp) {
+        return callbacks.jumpConversation(player, node, stamp);
+    }
+
+    boolean requestMissionCompletion(ActorState player, String missionId, int stamp) {
+        return callbacks.completeMission(player, missionId, stamp);
     }
 
     public void effects(SceneCallbacks.EffectSink sink) {
@@ -663,6 +709,8 @@ public final class SceneEntities implements SceneWeapons.Targets {
             }
             return callbacks.clearDialog(target, time);
         });
+        actions.conversationJumps(logic::conversationJump);
+        actions.missionCompletions(logic::completeMission);
         actions.gameplayEffects(logic::gameplayEffect);
         actions.chats(logic::actorChat);
         actions.impulses((operation, time, source) -> {

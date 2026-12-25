@@ -12,6 +12,7 @@ import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.mission.MissionCatalog;
+import org.tortodrone.core.mission.MissionSchedule;
 import org.tortodrone.core.town.TownCatalog;
 
 /** Authenticated, atomic story-mission settlement. Only production scene/conversation terminal
@@ -22,19 +23,35 @@ public final class OpeningMissionStore {
     private final TownCatalog town;
     private final MissionCatalog missions;
     private final ItemCatalog items;
+    private final java.util.function.LongSupplier clock;
 
     public OpeningMissionStore(Database database, ItemCatalog items, TownCatalog town, MissionCatalog missions) {
+        this(database, items, town, missions, System::currentTimeMillis);
+    }
+
+    /** Settlement clock seam: production uses the wall clock; deterministic tests pin the day. */
+    public OpeningMissionStore(
+            Database database,
+            ItemCatalog items,
+            TownCatalog town,
+            MissionCatalog missions,
+            java.util.function.LongSupplier clock) {
         this.database = database;
         this.town = Objects.requireNonNull(town);
         this.items = Objects.requireNonNull(items);
         this.missions = missions == null ? MissionCatalog.empty() : missions;
+        this.clock = Objects.requireNonNull(clock);
         inventory = new TownStore(database, items, town);
     }
 
+    /** {@code first} marks a paid settlement (replays return the stored receipt unpaid);
+     *  {@code replaced} marks a receipt the knight already held, so the client must update
+     *  its own {@code completedMissions} entry instead of adding a duplicate. */
     public record Settlement(
             WorldProfile profile,
             OpeningCompletion completion,
             boolean first,
+            boolean replaced,
             Set<String> memories,
             Map<String, KnightObjective.State> objectives) {
         public Settlement {
@@ -45,6 +62,10 @@ public final class OpeningMissionStore {
 
     private static String prefix(int world) {
         return "world." + world + ".mission.";
+    }
+
+    private static String comlinkPrefix(int world) {
+        return "world." + world + ".comlink.";
     }
 
     public Map<String, OpeningCompletion> load(int account, int knight, long auth) throws IOException {
@@ -83,10 +104,53 @@ public final class OpeningMissionStore {
         return Collections.unmodifiableMap(result);
     }
 
+    /** Opening comlinks already delivered to this knight; unlike {@link #load}, no receipt is implied. */
+    public Set<String> deliveredComlinks(int account, int knight, long auth) throws IOException {
+        requireAuth(auth);
+        return database.read(c -> {
+            c.setAutoCommit(false);
+            var profile = WorldProfiles.load(c, account, knight, auth);
+            var result = new TreeSet<String>();
+            String prefix = comlinkPrefix(profile.worldId());
+            try (var s = c.prepareStatement("SELECT key FROM metadata WHERE key LIKE ?")) {
+                s.setString(1, prefix + "%");
+                try (var rows = s.executeQuery()) {
+                    while (rows.next()) {
+                        String missionId = rows.getString(1).substring(prefix.length());
+                        if (!missionId.matches("[a-z][a-z0-9_]{0,127}"))
+                            throw new IOException("Invalid stored comlink delivery");
+                        result.add(missionId);
+                    }
+                }
+            }
+            c.commit();
+            return Collections.unmodifiableSet(result);
+        });
+    }
+
+    /** Record one opening comlink as seen, so a later session does not auto-open it again. */
+    public void delivered(int account, int knight, long auth, String missionId) throws IOException {
+        requireAuth(auth);
+        if (missionId == null || !missionId.matches("[a-z][a-z0-9_]{0,127}"))
+            throw new IOException("Invalid comlink mission");
+        database.write(c -> {
+            var profile = WorldProfiles.load(c, account, knight, auth);
+            if (profile.accountId() != account || profile.knightId() != knight)
+                throw new IOException("Invalid comlink owner");
+            try (var s = c.prepareStatement(
+                    "INSERT INTO metadata(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")) {
+                s.setString(1, comlinkPrefix(profile.worldId()) + missionId);
+                s.setString(2, "1");
+                s.executeUpdate();
+            }
+            return null;
+        });
+    }
+
     public Settlement complete(
             int account, int knight, long auth, WorldProfile expected, String missionId, String difficulty)
             throws IOException {
-        return complete(account, knight, auth, expected, missionId, difficulty, 0, 0);
+        return complete(account, knight, auth, expected, missionId, difficulty, 0, null, 0);
     }
     /** The scene supplies collected heat, never the client. The receipt covers heat and rewards. */
     public Settlement complete(
@@ -98,7 +162,7 @@ public final class OpeningMissionStore {
             String difficulty,
             float floorHeat)
             throws IOException {
-        return complete(account, knight, auth, expected, missionId, difficulty, floorHeat, 0);
+        return complete(account, knight, auth, expected, missionId, difficulty, floorHeat, null, 0);
     }
     /** The NextFloor settlement runs while the solo-gate and scene monitors are held; the
      *  writer handoff is bounded so a stalled writer cannot hold the scene indefinitely.
@@ -112,6 +176,21 @@ public final class OpeningMissionStore {
             String difficulty,
             float floorHeat)
             throws IOException {
+        return completeUnderLock(account, knight, auth, expected, missionId, difficulty, floorHeat, null);
+    }
+
+    /** A carried mineral deposits its inventory item in the same transaction as the receipt, so
+     *  a crash cannot pay the mission without the deposit or the deposit twice. */
+    public Settlement completeUnderLock(
+            int account,
+            int knight,
+            long auth,
+            WorldProfile expected,
+            String missionId,
+            String difficulty,
+            float floorHeat,
+            org.tortodrone.core.world.MineralCarry mineral)
+            throws IOException {
         return complete(
                 account,
                 knight,
@@ -120,6 +199,7 @@ public final class OpeningMissionStore {
                 missionId,
                 difficulty,
                 floorHeat,
+                mineral,
                 Database.LOCKED_WRITE_TIMEOUT_MILLIS);
     }
 
@@ -135,6 +215,7 @@ public final class OpeningMissionStore {
             String missionId,
             String difficulty,
             float floorHeat,
+            org.tortodrone.core.world.MineralCarry mineral,
             long timeoutMillis)
             throws IOException {
         requireAuth(auth);
@@ -164,10 +245,16 @@ public final class OpeningMissionStore {
                         if (s.executeUpdate() != 1) throw new IOException("Mission receipt changed");
                     }
                 }
+                // A replayed settlement still deposits what the knight carried up the elevator.
+                if (mineral != null) {
+                    inventory.create(c, profile, mineral.inventory(), mineral.count(), false, 0, 0, List.of());
+                    profile = WorldProfiles.load(c, account, knight, auth);
+                }
                 return new Settlement(
                         profile,
                         receipt,
                         false,
+                        true,
                         KnightMemories.load(c, profile.worldId()),
                         KnightObjectives.load(c, profile.worldId()));
             }
@@ -200,6 +287,10 @@ public final class OpeningMissionStore {
                         grant.variants().stream()
                                 .map(name -> new StarterCatalog.Model(name, Map.of()))
                                 .toList());
+            // The carried mineral is deposited before the settlement transaction commits, so the
+            // reloaded profile pays it exactly once with the receipt.
+            if (mineral != null)
+                inventory.create(c, profile, mineral.inventory(), mineral.count(), false, 0, 0, List.of());
             int prestige = missions.prestige(missionId);
             long total = (long) profile.progress().prestige() + prestige;
             if (total > Integer.MAX_VALUE) throw new IOException("Prestige limit reached");
@@ -230,7 +321,7 @@ public final class OpeningMissionStore {
                 s.setLong(4, profile.revision());
                 if (s.executeUpdate() != 1) throw new IOException("Mission revision changed");
             }
-            return firstSettlement(c, account, knight, auth, receipt, memories, objectives);
+            return firstSettlement(c, account, knight, auth, receipt, false, memories, objectives);
         });
     }
     /** First completion only: every native receipt it qualifies. */
@@ -240,13 +331,14 @@ public final class OpeningMissionStore {
             int knight,
             long auth,
             OpeningCompletion receipt,
+            boolean replaced,
             Set<String> memories,
             Map<String, KnightObjective.State> objectives)
             throws SQLException, IOException {
         var after = WorldProfiles.load(c, account, knight, auth);
         after = AccountAchievements.reconcile(
                 c, after, items, after.progress().tutorialComplete() ? 32 : 0, System.currentTimeMillis());
-        return new Settlement(after, receipt, true, memories, objectives);
+        return new Settlement(after, receipt, true, replaced, memories, objectives);
     }
 
     private static int difficultyBand(String difficulty) {
@@ -264,20 +356,35 @@ public final class OpeningMissionStore {
         Objects.requireNonNull(itemIds);
         if (itemIds.length > 64) throw new IOException("m.internal_error");
         MissionCatalog.Entry mission = missions.mission(missionId);
-        if (mission == null || !mission.requirement().type().equals("exchange"))
-            throw new IOException("Unknown exchange mission");
+        if (mission == null || !mission.exchange()) throw new IOException("Unknown exchange mission");
         if (expected.accountId() != account || expected.knightId() != knight)
             throw new IOException("Invalid mission owner");
+        long now = Math.max(1, clock.getAsLong());
         return database.write(c -> {
             var profile = WorldProfiles.load(c, account, knight, auth);
             if (profile.worldId() != expected.worldId()) throw new IOException("Mission world ownership changed");
             var completed = load(c, profile.worldId());
-            if (completed.containsKey(missionId)) throw new IOException("m.elig_not");
-            if (profile.revision() != expected.revision()
-                    || !missions.eligible(missionId, profile.progress(), completed.keySet()))
+            var stored = completed.get(missionId);
+            if (profile.revision() != expected.revision())
                 throw new IOException("Mission eligibility or revision changed");
-            var deletes = verifyExchangeItems(profile, mission, itemIds);
-            var receipt = new OpeningCompletion(missionId, Math.max(1, System.currentTimeMillis()), "MEDIUM");
+            if (mission.prestigeMission()) {
+                if (!missions.dailyAvailable(missionId, profile.progress(), completed.keySet(), now))
+                    throw new IOException("m.elig_not");
+                if (stored != null
+                        && (mission.onceOnly()
+                                || mission.daily() && stored.completed() >= MissionSchedule.dayStart(now)))
+                    throw new IOException("m.elig_not");
+            } else if (stored != null || !missions.eligible(missionId, profile.progress(), completed.keySet())) {
+                throw new IOException("Mission eligibility or revision changed");
+            }
+            // The stock client seeds its daily pool with PlayerObject.knightId, which Tortodrone
+            // publishes as the knight's global world id, not the per-account roster id.
+            var ingredients = mission.requirement().type().equals("choose_exchange")
+                    ? missions.dailyIngredients(missionId, profile.worldId(), now)
+                    : mission.requirement().ingredients();
+            if (ingredients == null) throw new IOException("Unknown exchange mission");
+            var deletes = verifyExchangeItems(profile, ingredients, itemIds);
+            var receipt = new OpeningCompletion(missionId, now, "MEDIUM");
             var memories = KnightMemories.load(c, profile.worldId());
             var objectives = KnightObjectives.load(c, profile.worldId());
             for (var use : deletes.entrySet()) TownLedger.consume(c, profile, use.getKey(), use.getValue());
@@ -320,16 +427,17 @@ public final class OpeningMissionStore {
                 s.setLong(4, profile.revision());
                 if (s.executeUpdate() != 1) throw new IOException("Mission revision changed");
             }
-            return firstSettlement(c, account, knight, auth, receipt, memories, objectives);
+            return firstSettlement(c, account, knight, auth, receipt, stored != null, memories, objectives);
         });
     }
-    /** MissionManager.verifyExchangeItems over the served rank exchanges: every handed item must
-     * exist, be unequipped and non-permanent, be used once, match one demanded ingredient and
-     * carry at least that ingredient's count. */
+    /** MissionManager.verifyExchangeItems over the served exchanges: every handed item must
+     *  exist, be unequipped and non-permanent, be used once, match a still-open demanded
+     *  ingredient and cover as much of that demand as its stack holds. The stock client sends
+     *  whole stacks until each ingredient's count is met, so split stacks leave their remainder. */
     private static Map<Long, Integer> verifyExchangeItems(
-            WorldProfile profile, MissionCatalog.Entry mission, long[] itemIds) throws IOException {
-        var ingredients = mission.requirement().ingredients();
-        if (itemIds.length != ingredients.size()) throw new IOException("m.internal_error");
+            WorldProfile profile, List<MissionCatalog.Ingredient> ingredients, long[] itemIds) throws IOException {
+        var need = new int[ingredients.size()];
+        for (int i = 0; i < need.length; i++) need[i] = ingredients.get(i).count();
         var deletes = new LinkedHashMap<Long, Integer>();
         var used = new LinkedHashSet<Long>();
         for (long id : itemIds) {
@@ -340,16 +448,18 @@ public final class OpeningMissionStore {
                     .orElseThrow(() -> new IOException("m.internal_error"));
             if (item.equippedSlot() != null || item.permanent() || item.count() < 1)
                 throw new IOException("m.internal_error");
-            MissionCatalog.Ingredient match = null;
-            for (var ingredient : ingredients) {
-                if (!ingredient.item().equals(item.config())) continue;
-                if (match != null) throw new IOException("m.internal_error");
-                match = ingredient;
-            }
-            if (match == null || item.count() < match.count()) throw new IOException("m.internal_error");
-            deletes.put(id, match.count());
+            int row = -1;
+            for (int i = 0; i < need.length; i++)
+                if (need[i] > 0 && ingredients.get(i).item().equals(item.config())) {
+                    row = i;
+                    break;
+                }
+            if (row < 0) throw new IOException("m.internal_error");
+            int take = Math.min(item.count(), need[row]);
+            need[row] -= take;
+            deletes.put(id, take);
         }
-        if (used.size() != itemIds.length) throw new IOException("m.internal_error");
+        for (int remaining : need) if (remaining > 0) throw new IOException("m.internal_error");
         return deletes;
     }
 
@@ -367,6 +477,8 @@ public final class OpeningMissionStore {
         try (var s = c.createStatement()) {
             s.executeUpdate(
                     "DELETE FROM metadata WHERE key LIKE 'world.%.mission.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.mission.%')");
+            s.executeUpdate(
+                    "DELETE FROM metadata WHERE key LIKE 'world.%.comlink.%' AND NOT EXISTS(SELECT 1 FROM world_characters w WHERE metadata.key LIKE 'world.'||w.world_id||'.comlink.%')");
         }
     }
 }

@@ -12,11 +12,11 @@ import org.tortodrone.core.Yaml;
  *
  * <p>A map carries no loot graph. A monster inherits its size from the catalogue, a block or
  * mineral node from its native config name, so a floor that places the same actor needs no import
- * change. {@code content/loot/weights.yml} holds the native {@code ItemDepthWeightConfig} ladders
- * that Phase 1 defines but only the refused rarity pools consume.
+ * change. {@code content/loot/minerals.yml} holds the mineral deposits and the native
+ * {@code ItemDepthWeightConfig} ladder their rarity draw reads.
  */
 public final class LootCatalog {
-    private static final LootCatalog EMPTY = new LootCatalog(Map.of(), Map.of(), Set.of(), Map.of());
+    private static final LootCatalog EMPTY = new LootCatalog(Map.of(), Map.of(), Set.of(), Map.of(), Map.of());
 
     private final Map<String, LootTable> tables;
     /** Native actor config name to the shared table a destroyed block runs. */
@@ -25,16 +25,60 @@ public final class LootCatalog {
     private final Set<String> perMemberBlocks;
     /** Native pickup actor config to its prepared pickup fields. */
     private final Map<String, Map<String, String>> pickups;
+    /** Native mineral node config to the mineral it breaks into. */
+    private final Map<String, Mineral> minerals;
 
     LootCatalog(
             Map<String, LootTable> tables,
             Map<String, String> blocks,
             Set<String> perMemberBlocks,
-            Map<String, Map<String, String>> pickups) {
+            Map<String, Map<String, String>> pickups,
+            Map<String, Mineral> minerals) {
         this.tables = Map.copyOf(tables);
         this.blocks = Map.copyOf(blocks);
         this.perMemberBlocks = Set.copyOf(perMemberBlocks);
         this.pickups = Map.copyOf(pickups);
+        this.minerals = Map.copyOf(minerals);
+    }
+
+    /** One depthWeight ladder entry: native {@code DepthWeight.fc}. */
+    public record Weight(int start, int ideal, int weight) {
+        public float at(int depth) {
+            if (depth < start) return 0f;
+            if (depth >= ideal) return weight;
+            return (float) (weight - 1) * (depth - start) / (ideal - start) + 1f;
+        }
+    }
+
+    /** One deposit a mineral node's rarity draw can select. */
+    public record Deposit(int size, String config, String nameKey, int count) {}
+
+    /** One mineral theme; deposits are the native rarity pool the node's Shutdown spawns. */
+    public record Mineral(
+            String key, String node, String color, String inventory, List<Deposit> deposits, List<Weight> weights) {
+        public Mineral {
+            deposits = List.copyOf(deposits);
+            weights = List.copyOf(weights);
+        }
+
+        /** The native weighted-reservoir draw over rarity keys 1..4 at this floor depth. */
+        public Deposit roll(int depth, java.util.random.RandomGenerator random) {
+            double total = 0;
+            var values = new double[deposits.size()];
+            for (int index = 0; index < deposits.size(); index++) {
+                int size = deposits.get(index).size();
+                values[index] =
+                        size >= 0 && size < weights.size() ? weights.get(size).at(depth) : 0;
+                total += values[index];
+            }
+            if (total <= 0) return null;
+            double pick = random.nextDouble() * total;
+            for (int index = 0; index < values.length; index++) {
+                pick -= values[index];
+                if (pick < 0) return deposits.get(index);
+            }
+            return deposits.getLast();
+        }
     }
 
     public static LootCatalog empty() {
@@ -70,6 +114,16 @@ public final class LootCatalog {
         return pickups;
     }
 
+    /** Every mineral theme, keyed by its native node config. */
+    public Map<String, Mineral> minerals() {
+        return minerals;
+    }
+
+    /** The mineral whose native node config this is, or null. */
+    public Mineral mineralNode(String config) {
+        return config == null ? null : minerals.get(config);
+    }
+
     /** The shared table a destroyed block with this native config runs, or null. */
     public LootTable block(String config) {
         String name = config == null ? null : blocks.get(config);
@@ -90,6 +144,7 @@ public final class LootCatalog {
         var blocks = new TreeMap<String, String>();
         var perMemberBlocks = new TreeSet<String>();
         var pickups = new TreeMap<String, Map<String, String>>();
+        var minerals = new TreeMap<String, Mineral>();
         var weights = new TreeMap<String, List<LootTable.Band>>();
         var files = new ArrayList<Path>();
         try (var listed = Files.list(folder)) {
@@ -101,6 +156,10 @@ public final class LootCatalog {
             String name = file.getFileName().toString();
             if (name.equals("weights.yml")) {
                 weights.putAll(weights(folder));
+                continue;
+            }
+            if (name.equals("minerals.yml")) {
+                loadMinerals(file, minerals);
                 continue;
             }
             if (name.equals("pickups.yml")) {
@@ -150,7 +209,59 @@ public final class LootCatalog {
         // Every table reference must resolve once the whole catalogue is known.
         for (var table : tables.values()) requireReferences(table, tables);
         for (var table : tables.values()) requirePickups(table.name(), table.root(), pickups);
-        return new LootCatalog(tables, blocks, perMemberBlocks, pickups);
+        return new LootCatalog(tables, blocks, perMemberBlocks, pickups, minerals);
+    }
+
+    /** Read {@code minerals.yml}: the shared rarity ladder and every node's deposit pool. */
+    private static void loadMinerals(Path file, Map<String, Mineral> minerals) throws IOException {
+        var root = Yaml.read(file);
+        Yaml.fields(root, file.toString(), "format", "weights", "minerals");
+        if (!"1".equals(String.valueOf(root.get("format"))))
+            throw new IOException(file + ": unsupported mineral format");
+        var weights = new ArrayList<Weight>();
+        for (Object raw : Yaml.list(root.get("weights"), file + " weights")) {
+            var band = Yaml.map(raw, file + " weight");
+            Yaml.fields(band, file + " weight", "start", "ideal", "weight");
+            weights.add(new Weight(
+                    Yaml.integer(band.getOrDefault("start", 0), file + " weight start"),
+                    Yaml.integer(band.getOrDefault("ideal", 0), file + " weight ideal"),
+                    Yaml.integer(band.get("weight"), file + " weight")));
+        }
+        // The native draw indexes rarity 1..4, so the ladder holds those entries and its
+        // unused 0/5 neighbours when the client authored them.
+        if (weights.size() < 5) throw new IOException(file + ": the mineral rarity ladder needs entries 1..4");
+        for (var entry : Yaml.map(root.get("minerals"), file + " minerals").entrySet()) {
+            String key = entry.getKey();
+            if (!key.matches("[a-z][a-z0-9_]{0,63}")) throw new IOException(file + ": invalid mineral key " + key);
+            var body = Yaml.map(entry.getValue(), file + " " + key);
+            Yaml.fields(body, file + " " + key, "node", "color", "inventory", "deposits");
+            String node = Yaml.text(body.get("node"), file + " " + key + " node");
+            var deposits = new ArrayList<Deposit>();
+            for (Object raw : Yaml.list(body.get("deposits"), file + " " + key + " deposits")) {
+                var deposit = Yaml.map(raw, file + " " + key + " deposit");
+                Yaml.fields(deposit, file + " " + key + " deposit", "size", "item", "name-key", "count");
+                int size = Yaml.integer(deposit.get("size"), file + " " + key + " deposit size");
+                if (size < 1 || size > 4)
+                    throw new IOException(file + ": " + key + " deposit size must be the native rarity 1..4");
+                deposits.add(new Deposit(
+                        size,
+                        Yaml.text(deposit.get("item"), file + " " + key + " deposit item"),
+                        Yaml.text(deposit.get("name-key"), file + " " + key + " deposit name-key"),
+                        Yaml.integer(deposit.get("count"), file + " " + key + " deposit count")));
+            }
+            if (deposits.isEmpty()) throw new IOException(file + ": " + key + " has no deposits");
+            deposits.sort(java.util.Comparator.comparingInt(Deposit::size));
+            if (minerals.putIfAbsent(
+                            node,
+                            new Mineral(
+                                    key,
+                                    node,
+                                    Yaml.text(body.get("color"), file + " " + key + " color"),
+                                    Yaml.text(body.get("inventory"), file + " " + key + " inventory"),
+                                    deposits,
+                                    weights))
+                    != null) throw new IOException(file + ": duplicate mineral node config " + node);
+        }
     }
 
     private static void requireReferences(LootTable table, Map<String, LootTable> tables) throws IOException {

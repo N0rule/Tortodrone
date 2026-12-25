@@ -80,6 +80,9 @@ final class SceneEntity {
 
     int nextFollow, followTarget;
     ScenePickupState pickupState;
+    /** The native deposit this actor carries; null for every non-mineral actor. */
+    org.tortodrone.core.world.MineralCarry mineral;
+
     final Map<Integer, SceneAttackMotion> attackMotion;
     int wanderPhase, wanderNext;
     float wanderRotation;
@@ -210,11 +213,15 @@ final class SceneEntity {
                         && (!kind.equals("Pickup")
                                 || !spec.text("pickup-item", "").isEmpty()))
             throw new IllegalArgumentException("Invalid native heat pickup");
-        if ((targeting != null || wander != null || !attackMotion.isEmpty()) && !kind.equals("Monster"))
+        if (wander != null && !kind.equals("Monster") && !kind.equals("Agent"))
+            throw new IllegalArgumentException("Native wander requires a monster or agent actor");
+        if ((targeting != null || !attackMotion.isEmpty()) && !kind.equals("Monster"))
             throw new IllegalArgumentException("Native combat behavior requires a monster actor");
         interactive = content.conversations().containsKey(spec.text("dialogue", config.name()))
                 || spec.fields().containsKey("town-station")
                 || spec.fields().containsKey("town-kind")
+                // A native mineral deposit is an Actor with a Lift prompt but no dialogue.
+                || spec.fields().containsKey("mineral-config")
                 // A native ForceClientAction prompt has no dialogue and no station: the press
                 // itself is the whole interaction, so the command is what makes the actor a target.
                 || spec.fields().containsKey("interaction-command");

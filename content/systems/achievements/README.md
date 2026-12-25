@@ -70,10 +70,12 @@ Deleting an account removes both prefixes.
 override `qualifies(PlayerObject)`. Every other constant inherits the base
 implementation, whose body is the literal `return false`, so no server-computed
 predicate can unlock it; the stock server must grant it directly or through the
-`ProjectXActionConfig$UnlockAchievement` action attached to content. A search of
-`rsrc`, `scenes` and `unpacked.dat` found no shipped use of that action, and no
-other grant evidence exists in the client archive, so these types stay locked
-rather than being guessed:
+`ProjectXActionConfig$UnlockAchievement` action attached to content. The installed
+client's `Instant/Lethal Damage` instant action is the one shipped use found: a
+`Compound` of a self `DamageTarget` and `UnlockAchievement CASINO_WHAMMIE`, so
+using that owned item grants the receipt (pinned by `LethalAchievementTest`). With
+no other grant evidence in the client archive, these types stay locked rather than
+being guessed:
 
 - `REACHED_HAVEN`, `REACHED_TERMINAL_1`, `REACHED_SUBTOWN_1`,
   `REACHED_SUBTOWN_2`, `REACHED_CORE_TERMINAL`
@@ -88,7 +90,8 @@ rather than being guessed:
 - `FIRECRACKER_BOMB_OWNED`, `LOCKDOWN_SNOWBALL`, `UNUSED`
 
 `CASINO_WHAMMIE` and `CASINO_VIP` override only `isHidden()`; their `qualifies`
-inherits the same base `false`.
+inherits the same base `false`. Lethal Damage's stock unlock action grants
+`CASINO_WHAMMIE`; `CASINO_VIP` still has no shipped use.
 
 ## EARNED_TIER_2 / EARNED_TIER_3 blocker
 

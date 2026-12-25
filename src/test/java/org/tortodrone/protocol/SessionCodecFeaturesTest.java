@@ -98,6 +98,8 @@ public final class SessionCodecFeaturesTest {
                 new OpeningCompletion("m.synthetic_mission", 1_700_000_000_000L, "HARD"),
                 List.of(),
                 10,
+                false,
+                true,
                 true,
                 1_700_000_000_001L));
         eventEnvelope(settlementWire, settlement, "CompoundEvent", 7);
@@ -170,6 +172,88 @@ public final class SessionCodecFeaturesTest {
         check(settlement.readBoolean(), "settlement new-rank flag");
         check(settlementWire.string(settlement).equals("ui/icon/difficulty/hard.png"), "settlement icon");
         TestWire.end(settlement);
+
+        // A repeated rank mission rewrites the entry the knight already holds and opens the same
+        // completion dialog with no rewards, no prestige and no second rank contribution.
+        var repeatWire = new TestWire();
+        var repeat = repeatWire.frame(new MissionCodec(new WireContext(), CATALOG)
+                .missionSettlement(
+                        7,
+                        before,
+                        after,
+                        new OpeningCompletion("m.synthetic_mission", 1_700_000_000_000L, "HARD"),
+                        List.of(),
+                        0,
+                        true,
+                        false,
+                        true,
+                        1_700_000_100_001L));
+        eventEnvelope(repeatWire, repeat, "CompoundEvent", 7);
+        check(
+                repeatWire.type(repeat).equals(WireTypes.ARRAY_LIST) && repeat.readInt() == 6,
+                "repeat settlement compound events");
+        check(
+                repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("rank")
+                        && repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.RankPair"),
+                "repeat settlement rank event");
+        repeat.readInt();
+        repeat.readInt();
+        for (String attribute : List.of("prestige", "progressFlags")) {
+            check(
+                    repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                            && repeat.readInt() == 7
+                            && repeatWire.string(repeat).equals(attribute)
+                            && repeatWire.type(repeat).equals("java.lang.Integer"),
+                    "repeat settlement " + attribute + " event");
+            repeat.readInt();
+        }
+        check(
+                repeatWire.type(repeat).equals(TestWire.DOB + "EntryUpdatedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("completedMissions")
+                        && repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.MissionCompletion")
+                        && repeatWire.string(repeat).equals("m.synthetic_mission")
+                        && repeat.readLong() == 1_700_000_000_000L
+                        && repeatWire.type(repeat).equals(WireTypes.DIFFICULTY)
+                        && repeat.readByte() == 2,
+                "a repeated receipt updates the client's completion entry instead of duplicating it");
+        check(
+                repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("sceneDialogCreated")
+                        && repeatWire.type(repeat).equals("java.lang.Long")
+                        && repeat.readLong() == 1_700_000_100_001L
+                        && repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("sceneDialog")
+                        && repeatWire
+                                .type(repeat)
+                                .equals("com.threerings.projectx.mission.data.MissionCompleteDialogInfo"),
+                "a repeat still opens the completion dialog");
+        repeat.readShort();
+        repeat.readShort();
+        repeat.readFloat();
+        repeat.readShort();
+        repeat.readShort();
+        check(
+                repeatWire.string(repeat).equals("m.synthetic_mission") && repeat.readBoolean(),
+                "repeat dialog identity");
+        check(repeat.readInt() == 0, "a repeat pays no rewards");
+        check(repeat.readInt() == 0, "a repeat pays no prestige");
+        check(
+                repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.MissionCompleteDialogInfo$Showing")
+                        && repeat.readByte() == 1,
+                "repeat dialog streams the Showing enum ordinal");
+        check(
+                repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.RankPair")
+                        && repeat.readInt() == 1
+                        && repeat.readInt() == 1,
+                "repeat settlement previous rank");
+        check(!repeat.readBoolean(), "a repeat does not count toward rank promotion again");
+        check(repeatWire.string(repeat).equals("ui/icon/difficulty/hard.png"), "repeat settlement icon");
+        TestWire.end(repeat);
     }
 
     private static void knight() throws Exception {

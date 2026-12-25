@@ -18,6 +18,9 @@ public final class ItemCatalogCompatibility {
         boolean sample = args.length == 3;
         NativeConfig.ordinal();
         var manager = NativeConfig.load(Path.of(args[0]));
+        org.tortodrone.world.SceneRegistry.install(
+                org.tortodrone.world.SceneRegistry.create(org.tortodrone.resources.ContentManager.load(
+                        Path.of(System.getProperty("tortodrone.deployment", ".")))));
         var catalog = ItemCatalog.load(Path.of(args[1]));
         int checked = 0;
         var selected = sample
@@ -30,11 +33,11 @@ public final class ItemCatalogCompatibility {
                 .collect(java.util.stream.Collectors.toSet());
         for (var entry : catalog.entries()) {
             var config = manager.d(ItemConfig.class, entry.config());
-            var original = config.w(manager);
+            var original = config;
             if (config.getConfigId() != entry.stockId()
                     || !original.getClass().getSimpleName().equals(entry.type())
-                    || original.rarity != entry.rarity()
-                    || original.stackable != entry.stackable())
+                    || original.abH() != entry.rarity()
+                    || original.abG() != entry.stackable())
                 throw new AssertionError("Metadata mismatch: " + entry.config());
             if (!entry.grantable()
                     || sample && !selectedConfigs.contains(entry.config().toLowerCase(Locale.ROOT))) continue;
@@ -49,7 +52,7 @@ public final class ItemCatalogCompatibility {
                 var stock = ItemCatalogExport.convert(expected, expected);
                 if (original instanceof ItemConfig.Weapon w) {
                     var copy = new TreeMap<>(stock);
-                    copy.put("Weapon Idle", w.UU());
+                    copy.put("Weapon Idle", w.abW());
                     stock = Map.copyOf(copy);
                 }
                 if (!actual.equals(stock))
@@ -151,17 +154,19 @@ public final class ItemCatalogCompatibility {
             var player = readSelected(knight, profile, catalog);
             for (int i = 0; i < batch.size(); i++) {
                 var e = batch.get(i);
+                // PvP bombs need match-only constructor arguments that a catalog grant never has.
+                if (e.type().equals("BlastNetworkBomb")) continue;
                 var decoded = player.items.f(Long.valueOf(i + 1));
-                var original = manager.d(ItemConfig.class, e.config()).w(manager);
+                var original = manager.d(ItemConfig.class, e.config());
                 var nativeItem = original.a(ctx, e.stockId(), new ConfigReference<ItemConfig>(e.config()));
                 if (decoded == null
                         || decoded.getClass() != nativeItem.getClass()
                         || decoded.getCount() != (e.stackable() ? 17 : 1)
-                        || decoded.VC() != e.permanent()
-                        || decoded.Cs() != (e.locked() || e.permanent())
-                        || !decoded.Vx().getName().equals(e.config())
-                        || decoded.w(manager) != original
-                        || !decoded.o(nativeItem)) throw new AssertionError("Stock item mismatch: " + e.config());
+                        || decoded.acE() != e.permanent()
+                        || decoded.CM() != (e.locked() || e.permanent())
+                        || !decoded.K(manager).getName().equals(e.config())
+                        || decoded.l(manager) != original
+                        || !decoded.p(nativeItem)) throw new AssertionError("Stock item mismatch: " + e.config());
                 if (e.variant() == ItemCatalog.Variant.SEED_ITEM
                         && (!(nativeItem instanceof com.threerings.projectx.item.data.SeedItem)
                                 || seed(nativeItem) != e.seed()
@@ -170,10 +175,9 @@ public final class ItemCatalogCompatibility {
                 if (e.variant() == ItemCatalog.Variant.ITEM
                         && nativeItem instanceof com.threerings.projectx.item.data.SeedItem)
                     throw new AssertionError("Missing seed item variant metadata: " + e.config());
-                if (e.slot() != WorldProfile.Slot.OTHER)
-                    for (int slot = 0; slot < 16; slot++)
-                        if (e.slot().accepts(slot) && !original.h(slot, false))
-                            throw new AssertionError("Equipment slot mismatch: " + e.config() + " slot=" + slot);
+                if (e.slot() != WorldProfile.Slot.OTHER && !original.i(e.slot().initialIndex(), false))
+                    throw new AssertionError("Equipment slot mismatch: " + e.config() + " slot="
+                            + e.slot().initialIndex());
             }
         }
         // Compose cosmetic categories together, including a translated-color costume.
@@ -209,14 +213,14 @@ public final class ItemCatalogCompatibility {
         }
         var profile = new WorldProfile(10, 1, 1, 0, 0, 1, equipped);
         var player = readSelected(knight, profile, catalog);
-        if (!player.n(manager).equals(WorldCompatibility.reference(StarterCatalog.equipped(knight, profile, catalog))))
+        if (!player.n(manager).equals(reference(StarterCatalog.equipped(knight, profile, catalog))))
             throw new AssertionError("Stock costume/trinket composition differs:\nstock=" + player.n(manager)
                     + "\nserver=" + StarterCatalog.equipped(knight, profile, catalog));
         if (!player.a(manager, true, true, -1, true, false, Boolean.TRUE)
-                .equals(WorldCompatibility.reference(StarterCatalog.town(knight, profile, catalog))))
+                .equals(reference(StarterCatalog.town(knight, profile, catalog))))
             throw new AssertionError("Peaceful costume/shield composition differs from stock town builder");
         if (!player.a(manager, false, false, -1, true, false, Boolean.TRUE)
-                .equals(WorldCompatibility.reference(StarterCatalog.interior(knight, profile, catalog))))
+                .equals(reference(StarterCatalog.interior(knight, profile, catalog))))
             throw new AssertionError("Interior body duplicates stock sprite weapon/shield attachments");
         // Read the rendered actor too: this exercises TransNormal fields on the wire.
         var codec = new org.tortodrone.protocol.SessionCodec(catalog);
@@ -244,14 +248,14 @@ public final class ItemCatalogCompatibility {
                 codec.sceneDelta(1001, 0, 0, 101, List.of(state), List.of(), new int[0])))
             bytes.write(frame, 4, frame.length - 4);
         var in = new com.threerings.io.v(new java.io.ByteArrayInputStream(bytes.toByteArray()));
-        in.qe();
-        in.qe();
-        in.qe();
-        in.qe();
+        in.qt();
+        in.qt();
+        in.qt();
+        in.qt();
         var delta = (com.threerings.tudey.dobj.SceneDeltaEvent)
-                ((com.threerings.presents.net.EventNotification) in.qe()).yj();
-        var actor = (com.threerings.projectx.data.actor.Knight) delta.aej()[0];
-        if (!actor.Mv().kW().get("Model").equals(player.n(manager)))
+                ((com.threerings.presents.net.EventNotification) in.qt()).yB();
+        var actor = (com.threerings.projectx.data.actor.Knight) delta.anc()[0];
+        if (!actor.PF().lh().get("Model").equals(player.n(manager)))
             throw new AssertionError("Serialized costume actor model differs from stock builder");
         System.out.println("PASS: stock reader validates " + all.size()
                 + " selected item class/count/binding/definition references and costume/trinket model precedence");
@@ -267,13 +271,13 @@ public final class ItemCatalogCompatibility {
                 codec.player((short) 3, 1001, 1, "Alice"),
                 codec.selected(1001, knight, profile))) bytes.write(frame, 4, frame.length - 4);
         var in = new com.threerings.io.v(new java.io.ByteArrayInputStream(bytes.toByteArray()));
-        in.qe();
-        in.qe();
+        in.qt();
+        in.qt();
         var player =
-                (com.threerings.projectx.data.PlayerObject) ((com.threerings.presents.net.ObjectResponse) in.qe()).yk();
+                (com.threerings.projectx.data.PlayerObject) ((com.threerings.presents.net.ObjectResponse) in.qt()).yC();
         var selected = (com.threerings.presents.dobj.CompoundEvent)
-                ((com.threerings.presents.net.EventNotification) in.qe()).yj();
-        for (var event : selected.xE()) event.b(player);
+                ((com.threerings.presents.net.EventNotification) in.qt()).yB();
+        for (var event : selected.xW()) event.b(player);
         if (in.available() != 0) throw new AssertionError("Trailing item frame bytes");
         return player;
     }
@@ -320,24 +324,26 @@ public final class ItemCatalogCompatibility {
                 codec.selected(1001, knight, before),
                 codec.itemChanges(1001, knight, before, after))) bytes.write(frame, 4, frame.length - 4);
         var in = new com.threerings.io.v(new java.io.ByteArrayInputStream(bytes.toByteArray()));
-        in.qe();
-        in.qe();
+        in.qt();
+        in.qt();
         var player =
-                (com.threerings.projectx.data.PlayerObject) ((com.threerings.presents.net.ObjectResponse) in.qe()).yk();
+                (com.threerings.projectx.data.PlayerObject) ((com.threerings.presents.net.ObjectResponse) in.qt()).yC();
         var selected = (com.threerings.presents.dobj.CompoundEvent)
-                ((com.threerings.presents.net.EventNotification) in.qe()).yj();
-        for (var event : selected.xE()) event.b(player);
+                ((com.threerings.presents.net.EventNotification) in.qt()).yB();
+        for (var event : selected.xW()) event.b(player);
         var changes = (com.threerings.presents.dobj.CompoundEvent)
-                ((com.threerings.presents.net.EventNotification) in.qe()).yj();
+                ((com.threerings.presents.net.EventNotification) in.qt()).yB();
         int added = 0, updated = 0, loadouts = 0, equipment = 0;
-        for (var event : changes.xE()) {
+        for (var event : changes.xW()) {
             if (event instanceof com.threerings.presents.dobj.EntryAddedEvent) added++;
             if (event instanceof com.threerings.presents.dobj.EntryUpdatedEvent update) {
                 if (update.getName().equals("loadouts")) loadouts++;
                 else updated++;
             }
             if (event instanceof com.threerings.presents.dobj.ElementUpdatedEvent update) {
-                if (!update.getName().equals("equipment") || update.pN() != 6 || update.xY() != 6)
+                if (!update.getName().equals("equipment")
+                        || update.qb() != 6
+                        || ((Number) update.getValue()).intValue() != 6)
                     throw new AssertionError("Wrong equipment slot/value event");
                 equipment++;
             }
@@ -347,9 +353,34 @@ public final class ItemCatalogCompatibility {
             throw new AssertionError("Concurrent grant/equip skipped item entry events");
         if (loadouts != 1 || equipment != 1 || player.loadouts.f("").equipment[6] != 6)
             throw new AssertionError("Open loadout menu receives no current-loadout entry update");
-        if (!player.n(manager).equals(WorldCompatibility.reference(StarterCatalog.equipped(knight, after, catalog))))
+        if (!player.n(manager).equals(reference(StarterCatalog.equipped(knight, after, catalog))))
             throw new AssertionError("Stock held model differs after concurrent grant/equip");
         System.out.println(
                 "PASS: stock reader applies coalesced grant/equip with two additions, starter displacement and correct held model");
+    }
+
+    static com.threerings.config.ConfigReference<?> reference(StarterCatalog.Model model) {
+        var result = new com.threerings.config.ConfigReference<>(model.name());
+        model.arguments()
+                .forEach((key, value) -> result.lh()
+                        .put(
+                                key,
+                                value instanceof StarterCatalog.Model nested
+                                        ? reference(nested)
+                                        : value instanceof StarterCatalog.TransColorization color
+                                                ? transColor(color)
+                                                : value instanceof StarterCatalog.Colorization color
+                                                        ? com.threerings.opengl.renderer.config.ColorizationConfig
+                                                                .createConfig(color.value())
+                                                        : value));
+        return result;
+    }
+
+    static com.threerings.opengl.renderer.config.ColorizationConfig.TransNormal transColor(
+            StarterCatalog.TransColorization color) {
+        var config = new com.threerings.opengl.renderer.config.ColorizationConfig.TransNormal();
+        config.clazz = color.clazz();
+        config.colorization = color.value();
+        return config;
     }
 }

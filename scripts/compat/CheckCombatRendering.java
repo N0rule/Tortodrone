@@ -75,6 +75,7 @@ public final class CheckCombatRendering {
         for (String arg : args) if (arg.startsWith("--only=")) gftestOnlyCase = arg.substring("--only=".length());
         boolean partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         boolean partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
+        boolean partyLobbyInvite = Arrays.asList(args).contains("--party-lobby-invite");
         int partyBots = 5;
         int exploreScene = 0;
         for (String arg : args)
@@ -277,7 +278,7 @@ public final class CheckCombatRendering {
                     scratch,
                     seedCommand,
                     "seed",
-                    gftestOnly ? 240 : manual ? 120 : partyHudOnly ? 240 : 45,
+                    gftestOnly ? 240 : manual ? 120 : partyHudOnly || partyMissionOnly ? 240 : 45,
                     scratch);
             if (manual) writeManualPrefs(scratch);
 
@@ -326,6 +327,7 @@ public final class CheckCombatRendering {
                 serverCommand.add(Integer.toString(partyBots));
                 serverCommand.add(outputDir.toString());
                 serverCommand.add(scratch.resolve("data").toString());
+                if (partyMissionOnly) serverCommand.add("--party-mission");
             } else {
                 serverCommand.add("-Dtortodrone.storage.schema="
                         + org.tortodrone.storage.StorageConfig.forDirectory(scratch.resolve("data"))
@@ -416,9 +418,8 @@ public final class CheckCombatRendering {
                 if (gftestFull) graphical.add("--full");
                 if (gftestOnlyCase != null) graphical.add("--only=" + gftestOnlyCase);
             } else if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
-            if (gftestOnly) {
-                // The probe receives its own arguments above; never append a stock scenario flag.
-            } else if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
+            else if (partyMissionOnly) graphical.addAll(List.of("--party-mission-only", "--party-bots=" + partyBots));
+            if (partyLobbyInvite) graphical.add("--party-lobby-invite");
             else if (exploreOnly) {
                 graphical.addAll(List.of("--explore-only", "--scene=" + exploreScene));
                 if (exploreInteract) graphical.add("--explore-interact");

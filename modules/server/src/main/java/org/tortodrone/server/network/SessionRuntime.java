@@ -3,7 +3,6 @@ package org.tortodrone.server.network;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.world.ActorState;
@@ -230,14 +229,13 @@ final class SessionRuntime {
             if (scene.run() != null
                     && (!session.sceneRegistry()
                                     .authorized(scene, session.currentProfile().worldId(), session.partyMember())
-                            || !membership.authorizeElevator(
-                                    scene.run().exitKey(),
-                                    Set.of(session.currentProfile().worldId()))))
+                            || !membership.authorizeElevator(scene.run().exitKey(), session.partyActorIds())))
                 throw new IOException("Opening mission exit is unavailable");
             session.clearArrivalComlink();
             for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))
                 if (scene.map().id() == OpeningComlinks.scene(candidate)
                         && candidate != session.deliveredComlink()
+                        && !session.deliveredComlinks().contains(candidate.id())
                         && session.sceneRegistry()
                                 .missions()
                                 .eligible(
@@ -357,11 +355,13 @@ final class SessionRuntime {
             if (characters.hasWorldStorage())
                 session.setObjectives(
                         characters.knightObjectives(session.selectedKnight().id(), session.authRevision()));
-            if (characters.hasWorldStorage())
-                session.setCompletedOpening(characters
-                        .services()
-                        .openingMissions(scenes.town(), scenes.missions())
-                        .load(characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+            if (characters.hasWorldStorage()) {
+                var opening = characters.services().openingMissions(scenes.town(), scenes.missions());
+                session.setCompletedOpening(opening.load(
+                        characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+                session.setDeliveredComlinks(opening.deliveredComlinks(
+                        characters.accountId(), session.selectedKnight().id(), session.authRevision()));
+            }
             session.responder()
                     .send(() -> session.responder()
                             .codec()
@@ -451,6 +451,9 @@ final class SessionRuntime {
                 scene = returnScene;
                 session.floorsHandler().clearReport();
                 session.temporaryItems().clear();
+                // The ready room is client-local; a carried mineral cannot leave the dungeon.
+                session.mineral(null);
+                session.updateAppearance();
                 lastSnapshot = null;
                 session.resetReferences();
                 arrival = null;
@@ -498,7 +501,7 @@ final class SessionRuntime {
             session.setArrivalComlink(null);
             try {
                 session.conversations().openArrivalComlink(pending);
-                session.setDeliveredComlink(pending);
+                session.noteDeliveredComlink(pending);
             } catch (IOException unavailable) {
                 session.setArrivalComlink(pending);
             }
@@ -511,19 +514,30 @@ final class SessionRuntime {
     void enterScene(SceneRegistry.Instance next, ScenePortals.Entrance entrance) throws IOException {
         session.closeConversation();
         session.closeTownDialog();
-        if (!session.temporaryItems().isEmpty()) {
-            var before = session.visibleProfile();
-            session.temporaryItems().clear();
+        // A floor transition keeps the slot-5 mineral; town and the ready room drop it.
+        var before = session.visibleProfile();
+        boolean carryChanged = false;
+        if (membership != null) {
+            var carried = membership.mineral();
+            if (!java.util.Objects.equals(session.mineral(), carried)) {
+                session.mineral(carried);
+                carryChanged = true;
+            }
+        }
+        if (next.map().town() && session.mineral() != null) {
+            session.mineral(null);
+            carryChanged = true;
+        }
+        boolean temporaryCleared = !session.temporaryItems().isEmpty();
+        if (temporaryCleared) session.temporaryItems().clear();
+        if (carryChanged || temporaryCleared) {
+            var after = session.visibleProfile();
             session.responder()
                     .send(() -> session.responder()
                             .codec()
-                            .itemChanges(
-                                    session.connectionOid(),
-                                    session.selectedKnight(),
-                                    before,
-                                    session.currentProfile()));
-            session.publishQuickbar();
+                            .itemChanges(session.connectionOid(), session.selectedKnight(), before, after));
         }
+        if (temporaryCleared) session.publishQuickbar();
         session.leaveChat();
         subscribed = false;
         entered = false;
@@ -551,6 +565,7 @@ final class SessionRuntime {
         for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))
             if (scene.map().id() == OpeningComlinks.scene(candidate)
                     && candidate != session.deliveredComlink()
+                    && !session.deliveredComlinks().contains(candidate.id())
                     && session.sceneRegistry()
                             .missions()
                             .eligible(
@@ -590,6 +605,8 @@ final class SessionRuntime {
         var place = scene;
         membership = place.simulation().join(session.appearance.actor(), snapshot -> {}, this::sceneFailed);
         membership.equipment(session.visibleProfile());
+        // A carry survives a floor transition; the new membership resumes the same deposit.
+        membership.mineral(session.mineral());
         if (!place.map().town()) membership.combat(scenes.weapons(), scenes.equipment(), session.visibleProfile());
         membership.playerFlags(session.clientFlags(), session.occupantBadge());
         try {

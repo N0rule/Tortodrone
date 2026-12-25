@@ -27,9 +27,10 @@ public final class FireCatalogExport {
         if (args.length < 2
                 || args.length > 4
                 || args.length == 4
-                        && !Set.of("--vortex", "--status-bombs", "--sealed").contains(args[3]))
+                        && !Set.of("--vortex", "--status-bombs", "--sealed", "--turbillion")
+                                .contains(args[3]))
             throw new IllegalArgumentException(
-                    "Usage: FireCatalogExport game-directory fresh-output-directory [existing-catalogue [--vortex|--status-bombs|--sealed]]");
+                    "Usage: FireCatalogExport game-directory fresh-output-directory [existing-catalogue [--vortex|--status-bombs|--sealed|--turbillion]]");
         Path game = Path.of(args[0]).toRealPath(),
                 out = Path.of(args[1]).toAbsolutePath().normalize();
         Path ancestor = out;
@@ -42,10 +43,10 @@ public final class FireCatalogExport {
         var previous = args.length >= 3 ? FireCatalog.load(Path.of(args[2])) : null;
         boolean vortex = args.length == 4 && args[3].equals("--vortex"),
                 statusBombs = args.length == 4 && args[3].equals("--status-bombs"),
-                sealed = args.length == 4 && args[3].equals("--sealed");
+                sealed = args.length == 4 && args[3].equals("--sealed"),
+                turbillion = args.length == 4 && args[3].equals("--turbillion");
         for (ItemConfig config : manager.be(ItemConfig.class).kT()) {
-            ItemConfig.Original item = config instanceof ItemConfig.Original original ? original : null;
-            if (item == null) continue;
+            if (!(config instanceof ItemConfig.Original item)) continue;
             if (!playerDefinition(config.getConfigId(), item)) continue;
             damageRarity = item.rarity;
             if (previous != null) {
@@ -54,17 +55,19 @@ public final class FireCatalogExport {
                     if (charged != null
                             && (sealed
                                     ? config.getName().equals("Weapon/Sword/Sealed Sword")
-                                    : vortex
-                                            ? Set.of(
-                                                            "Weapon/Bomb/Graviton Vortex",
-                                                            "Weapon/Bomb/Electron Vortex",
-                                                            "Weapon/Bomb/Celestial Vortex")
-                                                    .contains(config.getName())
-                                            : statusBombs
-                                                    ? charged.fireRefs().stream()
-                                                            .anyMatch(ref -> chemicalCloud(ref.action()))
-                                                    : charged.fireRefs().stream()
-                                                            .anyMatch(ref -> fragmentation(ref.action()))))
+                                    : turbillion
+                                            ? config.getName().equals("Weapon/Sword/Turbillion")
+                                            : vortex
+                                                    ? Set.of(
+                                                                    "Weapon/Bomb/Graviton Vortex",
+                                                                    "Weapon/Bomb/Electron Vortex",
+                                                                    "Weapon/Bomb/Celestial Vortex")
+                                                            .contains(config.getName())
+                                                    : statusBombs
+                                                            ? charged.fireRefs().stream()
+                                                                    .anyMatch(ref -> chemicalCloud(ref.action()))
+                                                            : charged.fireRefs().stream()
+                                                                    .anyMatch(ref -> fragmentation(ref.action()))))
                         addAttack(manager, config.getName(), KnightCombat.CHARGED, weapon.chargedAttack, entries);
                 }
                 continue;
@@ -304,9 +307,9 @@ public final class FireCatalogExport {
         StarterCatalog.Model attackModel = model(reference);
         if (weapon.startsWith("Sprite/")) {
             var metadata = new TreeMap<>(attackModel.arguments());
-            metadata.put("land", attack.land);
-            metadata.put("rearm", attack.rearm);
-            metadata.put("clear", attack.clear);
+            metadata.put("land", attack.Vv());
+            metadata.put("rearm", attack.Vu());
+            metadata.put("clear", attack.Vt());
             attackModel = new StarterCatalog.Model(attackModel.name(), metadata);
         }
         var refs = new ArrayList<FireRef>();
@@ -345,7 +348,7 @@ public final class FireCatalogExport {
                     "");
             refs.add(new FireRef(
                     new StarterCatalog.Model("ShieldBash", Map.of()),
-                    Math.max(0, 550 - attack.land),
+                    Math.max(0, 550 - attack.Vv()),
                     50,
                     false,
                     0,
@@ -2537,8 +2540,8 @@ public final class FireCatalogExport {
                                 || item instanceof ItemConfig.Bomb)
                 || item instanceof ItemConfig.Shield shield && shield.i(2, false);
         return id != 0
-                && item.nameKey != null
-                && !item.nameKey.isBlank()
+                && item.getNameKey() != null
+                && !item.getNameKey().isBlank()
                 && item.icon != null
                 && item.expireDays == 0
                 && (item.expireEvent == null || item.expireEvent.isBlank())

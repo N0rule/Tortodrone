@@ -152,19 +152,17 @@ final class WorldSession implements AutoCloseable {
     }
     /** The native friend list's Join affordance is driven by this presence. */
     SessionPresence.FriendPresence presence(PartyView.View view) throws IOException {
-        if (runtime.scene().map().town())
+        var scene = runtime.scene();
+        if (scene.map().town())
             return new SessionPresence.FriendPresence(
-                    runtime.scene().map().name(),
-                    runtime.scene().map().zone(),
-                    runtime.scene().oid());
-        // Only Training rooms are party-shared; Laboratory and Hall of Heroes stay per-world.
-        boolean shared =
-                runtime.scene().map().training() && scenes.parties().owner(partyMember, profile.worldId()) != 0;
+                    scene.map().name(), scene.map().zone(), scene.oid());
+        // Training rooms and the shared pre-mission lobby are party-shared; Laboratory and Hall of
+        // Heroes stay per-world. A mission lobby is joinable only while its party is still open.
+        boolean shared = (scene.map().kind().equals("training") || scene.missionLobby())
+                && scenes.parties().owner(partyMember, profile.worldId()) != 0;
         boolean joinable = shared && (view.automatic() || !view.inviteOnly() || view.allowFriends());
         return new SessionPresence.FriendPresence(
-                runtime.scene().map().name(),
-                runtime.scene().map().zone(),
-                joinable ? runtime.scene().oid() : 0);
+                scene.map().name(), scene.map().zone(), joinable ? scene.oid() : 0);
     }
 
     void partyPresence(PartyView.View view) throws IOException {
@@ -669,6 +667,27 @@ final class WorldSession implements AutoCloseable {
         runtime.retireScene(runtime.scene().oid());
     }
 
+    /** A party leader's shared mission start arrives through the party mailbox; this session
+     *  still owns its own preflight, profile and forced move. */
+    synchronized boolean enterPartyMission(PartyView.MissionStart start) throws IOException {
+        if (isClosed()
+                || !selected()
+                || !sceneEntered()
+                || !sceneSubscribed()
+                || sceneTravelPending()
+                || deferredMovePending()
+                || inReadyRoom()
+                || currentScene().map().kind().equals("level")) return false;
+        var instance = scenes.instanceByOid(start.instanceOid());
+        if (instance == null || instance.run() == null || instance.run().partyOid() != start.partyOid()) return false;
+        if (!scenes.authorized(instance, currentProfile().worldId(), partyMember)) return false;
+        if (instance.map() != instance.run().source()) return false;
+        beginForcedTravel(instance, start.entrance());
+        Short receiver = forcedReceiverValue();
+        if (receiver != null) responder.send(() -> responder.codec().forceScene(responder.oid(), receiver, instance));
+        return true;
+    }
+
     void resetReferences() {
         flags.resetReferences();
     }
@@ -766,6 +785,29 @@ final class WorldSession implements AutoCloseable {
 
     OpeningMission deliveredComlink() {
         return story.deliveredComlink();
+    }
+
+    Set<String> deliveredComlinks() {
+        return story.deliveredComlinks();
+    }
+
+    void setDeliveredComlinks(Set<String> value) {
+        story.deliveredComlinks(value);
+    }
+
+    /** Remember a delivered opening comlink for this session and this knight. */
+    void noteDeliveredComlink(OpeningMission mission) {
+        story.deliveredComlink(mission);
+        story.markDelivered(mission.id());
+        if (!characters.hasWorldStorage()) return;
+        try {
+            characters
+                    .services()
+                    .openingMissions(sceneRegistry().town(), sceneRegistry().missions())
+                    .delivered(characters.accountId(), knight.id(), authRevision, mission.id());
+        } catch (IOException failure) {
+            sessionLog().warn("Could not store delivered comlink " + mission.id() + ": " + failure.getMessage());
+        }
     }
 
     void setArrivalComlink(OpeningMission value) {
@@ -941,10 +983,6 @@ final class WorldSession implements AutoCloseable {
         return story.arrivalComlink();
     }
 
-    void setDeliveredComlink(OpeningMission value) {
-        story.deliveredComlink(value);
-    }
-
     long missionDialogCreatedValue() {
         return story.missionDialogCreated();
     }
@@ -955,6 +993,26 @@ final class WorldSession implements AutoCloseable {
 
     Map<Long, WorldProfile.Item> temporaryItems() {
         return carried.items();
+    }
+
+    org.tortodrone.core.world.MineralCarry mineral() {
+        return carried.mineral();
+    }
+
+    void mineral(org.tortodrone.core.world.MineralCarry value) {
+        carried.mineral(value);
+    }
+
+    /** Remove the carried mineral and publish the slot-5/item removal under the session monitor. */
+    void clearMineral() throws IOException {
+        var member = membership();
+        if (member != null) member.mineral(null);
+        if (carried.mineral() == null) return;
+        var before = visibleProfile();
+        carried.mineral(null);
+        updateAppearance();
+        var after = visibleProfile();
+        responder.send(() -> responder.codec().itemChanges(connectionOid(), selectedKnight(), before, after));
     }
 
     boolean quickbarContains(long id) {
@@ -1172,6 +1230,33 @@ final class WorldSession implements AutoCloseable {
     /** Cross-session friend follow only reads the peer's stable party seat under its own monitor. */
     synchronized PartyRegistry.Member partyMemberSnapshot() {
         return partyMember;
+    }
+
+    /** The board's matchmaking join needs a live, healthy session that can be force-moved. */
+    synchronized boolean matchmakingReady() throws IOException {
+        if (isClosed()
+                || !selected()
+                || inReadyRoom()
+                || forcedReceiverValue() == null
+                || sceneTravelPending()
+                || deferredMovePending()
+                || !sceneEntered()
+                || !sceneSubscribed()
+                || currentScene().map().kind().equals("level")
+                || membership() == null
+                || membership().health().current() <= 0
+                || tradeHandler().active()) return false;
+        reloadProfile();
+        return true;
+    }
+
+    /** The actor ids the shared party ride must contain; a solo party returns just this knight. */
+    synchronized Set<Integer> partyActorIds() throws IOException {
+        var member = partyMember;
+        if (member == null) return Set.of();
+        return scenes.parties().view(member).members().stream()
+                .map(p -> p.worldId())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     void subscribeInteriorParty(short message) throws IOException {

@@ -52,8 +52,11 @@
 #                   tier, weapon charge and service; --only=<text> reruns matches)
 #   party-mission   headless party knights join the real client until the party is
 #                   full (--party-bots, seven by default), a further invitation must
-#                   hit the admission cap, and a mission start with that party must
-#                   answer with the solo-party refusal
+#                   hit the admission cap, a solo start must answer with the
+#                   solo-party refusal, and a private start must open the shared
+#                   Shadow Beast lobby
+#   party-lobby-invite  the real client opens a public Shadow Beast party alone, enters
+#                   the shared lobby and fills it with a native invitation
 #   manual          disposable server + fullscreen interactive client, auto-logged
 #                   in; only for the owner, close the game window to end the session
 #   list            print the scenarios
@@ -105,7 +108,7 @@ for arg in "$@"; do
             scenarios
             exit 0
             ;;
-        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|vortex|camp|preview|mission|playability|rapid|admin-tools|gftest|party-hud|party-mission|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
+        tutorial|crash|ready-room|mail-campaign|mail|forge|haven|training|vortex|camp|preview|mission|playability|rapid|admin-tools|gftest|party-hud|party-mission|party-lobby-invite|explore|explore-interact|explore-exit|explore-break|explore-rocket|explore-shell|manual)
             scenario=$arg
             ;;
         --*)
@@ -161,6 +164,7 @@ case $scenario in
         [ "$scenario" = explore-shell ] && scenario_flags+=(--explore-shell)
         ;;
     party-mission) scenario_flags=(--party-mission-only --party-bots=7) ;;
+    party-lobby-invite) scenario_flags=(--party-mission-only --party-bots=1 --party-lobby-invite) ;;
     manual) scenario_flags=(--manual) ;;
 esac
 

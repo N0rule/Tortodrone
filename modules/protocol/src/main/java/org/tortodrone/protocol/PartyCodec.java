@@ -169,7 +169,10 @@ public final class PartyCodec extends WireWriter {
             type(out, "com.threerings.projectx.dungeon.data.DungeonPartyMarshaller");
             out.writeInt(partyOid);
             out.writeInt(DUNGEON_PARTY_SERVICE);
-            out.writeInt(tutorial || mission ? 1 : managed || automatic ? PartyView.CAPACITY : training ? 8 : 1);
+            out.writeInt(
+                    mission
+                            ? scene.missionSolo() ? 1 : PartyView.CAPACITY
+                            : tutorial ? 1 : managed || automatic ? PartyView.CAPACITY : training ? 8 : 1);
             out.writeInt(
                     mission ? scene.missionGateId() : tutorial ? org.tortodrone.core.mission.TutorialRoute.GATE : 0);
             type(out, "com.threerings.projectx.dungeon.data.LevelPartyMarshaller");
@@ -183,10 +186,13 @@ public final class PartyCodec extends WireWriter {
             type(out, "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType");
             out.writeByte(scene.map().kind().equals("level") ? 0 : 3);
             primitiveInts(out, mission ? new int[] {0, 0} : new int[] {0});
-            out.writeBoolean(tutorial || mission || inviteOnly);
-            out.writeBoolean(!tutorial && !mission && allowFriends);
-            out.writeBoolean(!tutorial && !mission && allowGuild);
-            out.writeBoolean(mission || !tutorial && !managed);
+            // A shared pre-mission lobby is the one mission scene the stock client still treats as
+            // an open party: /invite needs memberLimit > 1 and the elevator locks it on descent.
+            boolean lobby = mission && scene.missionLobby();
+            out.writeBoolean(tutorial || inviteOnly);
+            out.writeBoolean(!tutorial && allowFriends);
+            out.writeBoolean(!tutorial && allowGuild);
+            out.writeBoolean(mission ? !lobby : !tutorial && !managed);
             type(out, WireTypes.DSET);
             out.writeInt(members.size());
             for (var member : members.stream()
@@ -260,6 +266,12 @@ public final class PartyCodec extends WireWriter {
         if (beforeGate != afterGate) events.add(out -> attribute(out, party, "actualGateId", o -> value(o, afterGate)));
         if (!java.util.Objects.equals(before.missionId(), after.missionId()))
             events.add(out -> attribute(out, party, "missionId", o -> value(o, after.missionId())));
+        // The authored lobby is the only open mission scene; the elevator that leaves it locks
+        // the party, and the subscribed client must redraw its invite controls from this attribute.
+        boolean beforeLobby = before.hasMission() && before.missionLobby();
+        boolean afterLobby = after.hasMission() && after.missionLobby();
+        if (before.hasMission() && after.hasMission() && beforeLobby != afterLobby)
+            events.add(out -> attribute(out, party, "restricted", o -> value(o, !afterLobby)));
         return frame(out -> {
             eventHeader(out, "CompoundEvent", party);
             type(out, WireTypes.ARRAY_LIST);

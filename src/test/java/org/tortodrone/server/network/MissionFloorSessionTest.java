@@ -150,9 +150,26 @@ public final class MissionFloorSessionTest {
                 check(
                         cleared.contains("objectives") && !cleared.contains("%mission:o.shadow_beast"),
                         "the mission objective leaves the bar once the run is over and the knight is back in town");
+
+                // The client keeps a completed repeatable card enabled; the server accepts it.
+                session.townInvocation(gateStart("shadow_beast", 2, 0));
+                var replayLobby = portalDestination(session);
+                check(
+                        replayLobby != null && replayLobby.map().id() == 351,
+                        "a completed repeatable card starts a fresh lobby");
+                enter(session, registry, replayLobby.map());
+                var replayRun = scene(session).run();
+                check(
+                        replayRun != null
+                                && replayRun.floor() == 0
+                                && replayRun.missionId().equals("shadow_beast"),
+                        "the replay owns a new live run");
+                check(
+                        characters.worldProfile(knight.name(), 1).equals(after),
+                        "starting the replay pays nothing before its final floor");
             }
             System.out.println(
-                    "PASS: Shadow Beast runs lobby -> Path -> Ruins -> Snarbolax through native elevators and settles exactly once");
+                    "PASS: Shadow Beast runs lobby -> Path -> Ruins -> Snarbolax through native elevators, settles exactly once and accepts a replay start");
         } finally {
             SceneRegistry.install(previous);
             try (var files = Files.walk(home)) {

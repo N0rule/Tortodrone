@@ -30,6 +30,15 @@ public final class OpeningMissionStoreTest {
             var knight = owner.createForOpening(knight("Mission-Knight"), 1);
             var other = peer.createForOpening(knight("Mission-Peer"), 1);
             var store = owner.services().openingMissions(content.town(), content.missions());
+            check(
+                    store.deliveredComlinks(account, knight.id(), 1).isEmpty(),
+                    "no opening comlink is recorded as delivered before the first arrival");
+            store.delivered(account, knight.id(), 1, OpeningMission.FIRST_CONTACT.id());
+            check(
+                    store.deliveredComlinks(account, knight.id(), 1).equals(Set.of(OpeningMission.FIRST_CONTACT.id())),
+                    "a delivered opening comlink is durable per knight");
+            refused(() -> store.delivered(account, knight.id(), 0, OpeningMission.FIRST_CONTACT.id()));
+            refused(() -> store.delivered(account, knight.id() + 1000, 1, OpeningMission.FIRST_CONTACT.id()));
             var incomplete = owner.worldProfile(knight.name(), 1);
             refused(() -> store.complete(account, knight.id(), 1, incomplete, OpeningMission.SECURING_CAMP.id(), null));
             // Explicit legacy Camp checkpoint: new tutorial completions now skip this route.
@@ -251,6 +260,36 @@ public final class OpeningMissionStoreTest {
                                     .equals(replayed)
                             && reopened.worldProfile(knight.name(), 1).equals(finalState),
                     "receipts and reward state survive reopening PostgreSQL");
+            // A carried mineral deposits its inventory item even when the receipt already exists:
+            // the elevator pays the carry of this run, not the first completion only.
+            var carry = new org.tortodrone.core.world.MineralCarry(
+                    "Mineral/Dungeon/Crimsonite Deposit 2",
+                    "m.crimsonite_deposit_2",
+                    "Mineral/Inventory/Crimsonite",
+                    "mineral-Red",
+                    2,
+                    2);
+            var beforeDeposit = owner.worldProfile(knight.name(), 1);
+            int deposited = count(beforeDeposit, "Mineral/Inventory/Crimsonite");
+            var carried = store.completeUnderLock(
+                    account, knight.id(), 1, beforeDeposit, OpeningMission.ANCIENT_GENERATOR.id(), "EASY", 0, carry);
+            check(
+                    !carried.first()
+                            && carried.replaced()
+                            && count(carried.profile(), "Mineral/Inventory/Crimsonite") == deposited + 2,
+                    "a replayed settlement still deposits the carried mineral");
+            var carriedAgain = store.completeUnderLock(
+                    account,
+                    knight.id(),
+                    1,
+                    carried.profile(),
+                    OpeningMission.ANCIENT_GENERATOR.id(),
+                    "EASY",
+                    0,
+                    carry);
+            check(
+                    count(carriedAgain.profile(), "Mineral/Inventory/Crimsonite") == deposited + 4,
+                    "each settlement deposits the carry it was handed exactly once");
             check(peer.worldProfile(other.name(), 1).equals(peerBefore), "foreign knight unaffected");
         } finally {
             try (var paths = Files.walk(home)) {

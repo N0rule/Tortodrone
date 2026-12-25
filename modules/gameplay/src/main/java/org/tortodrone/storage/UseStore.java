@@ -6,6 +6,7 @@ import java.util.*;
 import org.tortodrone.core.character.AnimatedItems;
 import org.tortodrone.core.character.Confetti;
 import org.tortodrone.core.character.ItemCatalog;
+import org.tortodrone.core.character.NativeAchievements;
 import org.tortodrone.core.character.NativeStats;
 import org.tortodrone.core.character.WorldProfile;
 
@@ -84,7 +85,8 @@ final class UseStore {
         return held.config();
     }
 
-    Object use(Connection c, WorldProfile p, long revision, long item) throws SQLException, IOException {
+    Object use(Connection c, WorldProfile p, long revision, long item, String achievement)
+            throws SQLException, IOException {
         if (p.revision() != revision) throw new IOException("Your inventory changed. Please try again.");
         var held = TownLedger.owned(p, item);
         var definition = items.find(held.config());
@@ -92,7 +94,15 @@ final class UseStore {
                 || !Set.of("InstantAction", "SpawnActor", "Lift").contains(definition.type())
                 || held.gift() != null
                 || held.expired(System.currentTimeMillis())) throw new IOException("m.internal_error");
+        int unlock = -1;
+        if (achievement != null && !achievement.isBlank())
+            try {
+                unlock = NativeAchievements.ordinal(achievement);
+            } catch (IllegalArgumentException invalid) {
+                throw new IOException("Unknown item achievement " + achievement, invalid);
+            }
         TownLedger.consume(c, p, item, 1);
+        if (unlock >= 0) AccountAchievements.unlock(c, p.accountId(), unlock, System.currentTimeMillis());
         return held.config();
     }
 

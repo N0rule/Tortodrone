@@ -129,14 +129,63 @@ final class OpeningHandler {
                 try {
                     String missionId = (String) args.getFirst();
                     int band = ((EnumValue) args.get(1)).ordinal();
-                    if (band < 0
-                            || band > 2
-                            || !Boolean.TRUE.equals(args.get(2))
-                            || method == 2
-                                    && (!Boolean.FALSE.equals(args.get(3)) || !Boolean.FALSE.equals(args.get(4))))
-                        throw new IOException("m.internal_error");
+                    // Method 12 is the board's "join a party" request: the third argument is
+                    // false and the fourth is the caller's auto-create preference. Method 2
+                    // starts a run with (private-instance, friends-only, guild-only): the board
+                    // sends (true, false, false) for solo, (true, true, true) for private and
+                    // (false, false, false) when the auto-create prompt was accepted.
+                    boolean privateInstance = Boolean.TRUE.equals(args.get(2));
+                    boolean friends = Boolean.TRUE.equals(args.get(3));
+                    boolean guild = method == 2 && Boolean.TRUE.equals(args.get(4));
+                    MissionRun.Mode mode = null;
+                    if (method == 2) {
+                        mode = privateInstance && !friends && !guild
+                                ? MissionRun.Mode.SOLO
+                                : privateInstance && friends && guild
+                                        ? MissionRun.Mode.PRIVATE
+                                        : !privateInstance && !friends && !guild ? MissionRun.Mode.CREATE : null;
+                    }
+                    if (band < 0 || band > 2 || method == 2 && mode == null) throw new IOException("m.internal_error");
                     String difficulty = List.of("EASY", "MEDIUM", "HARD").get(band);
-                    if (method == 2 && sameGateStart(missionId, difficulty, listener.requestId())) {
+                    if (method == 12) {
+                        // The board's "Join Party": the stock client sends this only when the
+                        // player chose to join an existing party, and reads false as "nothing to
+                        // join" to offer its own auto-create prompt. A match here joins one open
+                        // public lobby instead, exactly like accepting its invitation.
+                        try {
+                            var member = session.partyMember();
+                            if (member == null) throw new IOException("m.internal_error");
+                            if (!session.matchmakingReady()) {
+                                responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
+                                return true;
+                            }
+                            int worldId = session.currentProfile().worldId();
+                            var lobby = session.sceneRegistry().joinOpenLobby(missionId, difficulty, worldId, member);
+                            if (lobby == null) {
+                                responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
+                                return true;
+                            }
+                            try {
+                                // Announce the joined party as part of this travel, exactly like
+                                // following an invitation, so a queued refresh cannot force the
+                                // knight back to town while the lobby portal is pending.
+                                session.refreshPartyForTravel();
+                                if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                                        lobby.run().partyOid(),
+                                        lobby.oid(),
+                                        lobby.run().entrance()))) throw new IOException("m.internal_error");
+                            } catch (IOException | RuntimeException failed) {
+                                session.sceneRegistry().parties().abandon(member);
+                                session.sceneRegistry().release(lobby, worldId);
+                                throw failed;
+                            }
+                            responder.result(listener.requestId(), Boolean.TRUE, session.currentProfile());
+                        } catch (IOException failure) {
+                            responder.failure(listener.requestId(), failure.getMessage());
+                        }
+                        return true;
+                    }
+                    if (sameGateStart(missionId, difficulty, listener.requestId())) {
                         session.reloadProfile();
                         responder.confirmed(listener.requestId());
                         return true;
@@ -150,12 +199,8 @@ final class OpeningHandler {
                                 gate, session.currentProfile().worldId(), session.partyOid(), difficulty);
                         start = gate.entrance();
                     } else {
-                        run = preflightMissionRoute(missionId, difficulty);
+                        run = preflightMissionRoute(missionId, difficulty, mode);
                         start = run.entrance();
-                    }
-                    if (method == 12) {
-                        responder.result(listener.requestId(), Boolean.TRUE, session.currentProfile());
-                        return true;
                     }
                     beginMissionRun(run, start, listener.requestId());
                 } catch (IOException failure) {
@@ -195,18 +240,28 @@ final class OpeningHandler {
     }
 
     /**
-     * Missions run in one private instance per knight, so a party start has to be refused up
-     * front with something the player can act on instead of the registry's internal gate error.
+     * A solo start runs in one private instance for one knight, so a party start has to be
+     * refused up front with something the player can act on instead of the registry's internal
+     * gate error. Private/create starts admit the current party instead.
      */
     private void requireSoloParty() throws IOException {
         var member = session.partyMember();
-        if (member == null) return;
-        if (session.sceneRegistry().parties().view(member).members().size() > 1)
-            throw new IOException("Missions need a solo party; leave your party first");
+        if (member == null) throw new IOException("m.internal_error");
+        var view = session.sceneRegistry().parties().view(member);
+        if (view.automatic()) throw new IOException("Training groups cannot start missions");
+        if (view.members().size() > 1) throw new IOException("Missions need a solo party; leave your party first");
     }
 
-    /** Re-check readiness, reload the roster snapshot and reserve the solo gate. */
-    private MissionRun preflightMissionRoute(String missionId, String difficulty) throws IOException {
+    /** Every member must be present, healthy and in town before the shared instance is created. */
+    private void requirePartyReady(MissionRun.Mode mode) throws IOException {
+        var member = session.partyMember();
+        if (member == null) throw new IOException("m.internal_error");
+        session.sceneRegistry().parties().missionMembers(member, session.partyOid(), mode);
+    }
+
+    /** Re-check readiness, reload the roster snapshot and reserve the mission party gate. */
+    private MissionRun preflightMissionRoute(String missionId, String difficulty, MissionRun.Mode mode)
+            throws IOException {
         if (session.isClosed()
                 || !session.selected()
                 || session.forcedReceiverValue() == null
@@ -220,16 +275,19 @@ final class OpeningHandler {
                                 || session.membership().health().current() <= 0))
             throw new IOException("m.internal_error");
         if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
-        requireSoloParty();
+        if (mode == MissionRun.Mode.SOLO) requireSoloParty();
+        else requirePartyReady(mode);
         session.reloadProfile();
         session.loadOpeningCompletions();
         var progress = session.currentProfile().progress();
         var route = session.sceneRegistry()
-                .missionRoute(missionId, session.currentProfile().worldId(), session.partyOid(), difficulty);
+                .missionRoute(missionId, session.currentProfile().worldId(), session.partyOid(), difficulty, mode);
         if (route == null
                 || !session.sceneRegistry().missions().eligible(missionId, progress, session.completedOpeningKeys()))
             throw new IOException("m.internal_error");
-        session.sceneRegistry().parties().soloGate(session.partyMember(), session.partyOid(), () -> Boolean.TRUE);
+        session.sceneRegistry()
+                .parties()
+                .missionGate(session.partyMember(), session.partyOid(), mode, () -> Boolean.TRUE);
         return route;
     }
 
@@ -280,7 +338,16 @@ final class OpeningHandler {
                 session.sceneRegistry().startRun(run, session.currentProfile().worldId(), session.partyMember());
         lastGateStart = run;
         lastGateStartRequest = requestId;
-        beginForcedMissionTravel(next, start, requestId);
+        try {
+            beginForcedMissionTravel(next, start, requestId);
+            if (!run.solo())
+                session.sceneRegistry()
+                        .parties()
+                        .beginMission(session.partyMember(), run.partyOid(), next.oid(), start);
+        } catch (IOException | RuntimeException failure) {
+            session.sceneRegistry().release(next, session.currentProfile().worldId());
+            throw failure;
+        }
     }
 
     /** Publish the acknowledged move after the run is committed and the old scene is retired. */
@@ -329,6 +396,8 @@ final class OpeningHandler {
                             settled.completion(),
                             session.sceneRegistry().missions().grants(missionId),
                             session.sceneRegistry().missions().prestige(missionId),
+                            settled.replaced(),
+                            true,
                             true,
                             dialog));
             responder.send(() ->

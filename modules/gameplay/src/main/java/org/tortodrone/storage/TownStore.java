@@ -150,9 +150,11 @@ public final class TownStore {
         return change(account, knight, auth, (c, p) -> uses.animated(c, p, revision, item, confetti));
     }
     /** Consume one owned scene-usable item; the scene applies its prepared effect under
-     *  the same lock, so a refused revision or item leaves both sides unchanged. */
-    public Result useItem(int account, int knight, long auth, long revision, long item) throws IOException {
-        return changeBounded(account, knight, auth, (c, p) -> uses.use(c, p, revision, item));
+     *  the same lock, so a refused revision or item leaves both sides unchanged. An
+     *  {@code achievement} name unlocked by the item's own stock use action commits with it. */
+    public Result useItem(int account, int knight, long auth, long revision, long item, String achievement)
+            throws IOException {
+        return changeBounded(account, knight, auth, (c, p) -> uses.use(c, p, revision, item, achievement));
     }
     /**
      * Credit the account-scoped lifetime counters that native scene actions attach to a

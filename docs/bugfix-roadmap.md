@@ -31,7 +31,7 @@ Status, architecture rules, and refusal record for the 2026-11-27 bug report (ba
 | 23 | Mission Lobby non-functional | Fixed, Phase 6 (`3ca254fb`, `6eb9e9d1`; `MissionLobbyConsoleTest`, `MissionRouteSessionTest`, `MissionFloorSessionTest`; not seen on screen) |
 | 24 | Wildwoods bushes indestructible | Fixed, Phase 4 (`1e2d6427`; `WildwoodsShrubTest` + graphical `explore-break 380`) |
 | 25 | Wildwoods thorns, Snarbolax, no spawns | Fixed in part, Phase 7 (`f32a010f`, `9e52f496`; thickets, monster spawns, Snarbolax boss via `WildwoodsThornsTest`/`WildwoodsSpawnTest`; not seen on screen). Refused: Snarbolax Rush `Bullet`, `Snarbolax Loot` compound table, one null `spawnTable` |
-| 26 | Mineral crystals drop nothing | Refused (see [Phase 1 notes](#phase-1-notes)) |
+| 26 | Mineral crystals drop nothing | Fixed, Phase 1 (`MineralTest`, `LootTableTest`; carry/lift/drop not seen on screen) |
 
 ## Phase summary
 
@@ -39,7 +39,7 @@ Status, architecture rules, and refusal record for the 2026-11-27 bug report (ba
 | --- | --- |
 | 0. Deterministic imports | Done (`c58130e6`…`ed0e0fd9`): runtime `TableSpawn` rolls, deterministic YAML/field ordering, `scripts/check-map-import-determinism.sh` |
 | 0b. External audits | Scene census done (`scripts/content/scene-census.py`: 468 distinct IDs in 2,003 captures, 19 bundled, 449 missing); box-rate & constant-divergence audits need citation decision |
-| 1. Loot | Done for monsters and treasure blocks (`cfe6b92b`…`66d0fc11`); mineral nodes refused (#26) |
+| 1. Loot | Done for monsters, treasure blocks and mineral deposits (`cfe6b92b`…`66d0fc11`; #26) |
 | 2. Interaction & NPCs | Done for prop interaction and recon modules (`01f6aa49`, `8252bca5`); `Agent.behavior` and `CreateItem` refused |
 | 3. Presentation | `ActorChat`, cutscene camera return, and monster spawn stats/activity 3 landed; spawn particle model refused; visuals unverified |
 | 4. Map mechanics | `Block/Breakable/*` family rule, One-Time buttons, Stop Rockets landed; cog walls refused (#20); spike seal trigger named (#9) |
@@ -54,7 +54,7 @@ Status, architecture rules, and refusal record for the 2026-11-27 bug report (ba
 **Maps are placements; behavior is shared.** Never duplicate drop tables, damage policies, or conversation text per map:
 - `content/maps/<type>/<name>/`: placements, portals, NPC bindings, scene tags/timers, and floor `depth` (`map.yml`).
 - `content/monsters/catalog.json`: global monster stats and `loot: small|medium|large`.
-- `content/loot/`: shared `monster.yml`, `blocks.yml`, `pickups.yml` using depth bands rather than depth-0 collapses.
+- `content/loot/`: shared `monster.yml`, `blocks.yml`, `pickups.yml`, `minerals.yml` using depth bands rather than depth-0 collapses.
 - `content/_internal/provenance/actor-rules.properties`: shared per-config or family (`actor.<prefix>*.field`) restores keyed by native client config name.
 
 **Diagnosis order for "works here, not there":**
@@ -85,11 +85,7 @@ Clearing an inherited `LD_LIBRARY_PATH` resolves client GL launch on Linux (see 
 
 ### Phase 1 notes
 - **Landed:** `LootTableTest` pins every loot node shape plus six broken green boxes on a bundled floor; `MonsterLootSizeTest` proves sized monster drops and empty drops for unsized types; `TableSpawnPerMember` pays one claim per active member. Floors re-imported with recorded depth: `ancient_generator` (1), `ironclaw_assembly` (15), `shadow_wildwoods_path` (5), `shadow_wildwoods_ruins` (6), `shadow_wildwoods_snarbolax` (7).
-- **Refused — mineral deposits (#26):**
-  1. `Block/Mineral/<Mineral> Node` (`StoneBlock`, 3 hits, `damageAction = null`) pays via `HandlerConfig$Shutdown` → `TableSpawn` (`Spawn Table` parameter), which `SceneContentExport` refuses on blocks and `StoneBlock` does not execute.
-  2. `Treasure/Mineral/<Mineral> Deposit` uses `ItemRarityListEntry` with `ItemDepthWeightConfig` (`Mineral Deposit`: linear depth-interpolated weights across rarities 1–5), which no existing loot node shape expresses.
-  3. Awarded `ItemConfig$MetaMineral` equips to mineral carry slot 5 (`DungeonActionConfig$EquipMetaMineral`), which `WorldProfile.Slot` does not model.
-  Both `content/loot/weights.yml` (item-rarity node shape) and the mineral carry slot/deposit action are required before #26 can move.
+- **Landed — mineral deposits (#26):** `content/loot/minerals.yml` states the native node → `Treasure/Mineral/<Theme> Deposit` → `Mineral/Dungeon/<Theme> Deposit 1..4` ladder directly, and `LootCatalog.Mineral.roll` repeats the `ItemDepthWeightConfig` draw (rarity weights interpolated by floor depth, 1/2/4/6 counts). A broken node spawns the standing `Mineral/Base` actor, a lift equips its `ItemConfig$MetaMineral` in slot 5 through the session carry (not a durable row), accepted damage tosses the native `Decaying` actor one `Toss Distance` ahead, and the elevator grants `Mineral/Inventory/<Theme>` inside the settlement transaction on both first and replay receipts. `MineralTest` and `LootTableTest` cover the catalogue, spawn, lift/toss/decay, slot-5 model and transaction paths; the client visuals are not verified on screen.
 - **Unproven:** #10 (`ScenePickupClaimsTest` covers the claim path, not an end-to-end pre-placed floor coin).
 
 ### Phase 2 notes

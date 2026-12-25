@@ -134,7 +134,7 @@ public final class ScriptedSceneEffectTest {
                 new Random(1),
                 (tag, time, source) -> false,
                 (spawn, time, source) -> false,
-                (status, time, source) -> false,
+                (status, time, source, activator) -> false,
                 (conversation, time, source, activator) -> false,
                 (operation, time, source) -> {
                     fired[0]++;

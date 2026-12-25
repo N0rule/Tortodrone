@@ -154,8 +154,12 @@ public final class CombatRenderingCheck {
     private boolean partyHudOnly;
     private int partyBots;
     private boolean partyMissionOnly;
+    private boolean partyLobbyInvite;
     private Confirm partyCapConfirm, partyMissionConfirm;
     private boolean partyMissionStarted;
+    private boolean partyMissionPrivate;
+    private long partyLobbyRenderedAt;
+    private long partyLobbyInvitedAt;
     private long partyNextInviteAt;
     private final Map<String, Long> partyInvites = new HashMap<>();
     private boolean partyHudPassed;
@@ -584,6 +588,7 @@ public final class CombatRenderingCheck {
         probe.adminToolsOnly = Arrays.asList(args).contains("--admin-tools-only");
         probe.partyHudOnly = Arrays.asList(args).contains("--party-hud-only");
         probe.partyMissionOnly = Arrays.asList(args).contains("--party-mission-only");
+        probe.partyLobbyInvite = Arrays.asList(args).contains("--party-lobby-invite");
         for (String arg : args)
             if (arg.startsWith("--party-bots="))
                 try {
@@ -707,28 +712,43 @@ public final class CombatRenderingCheck {
 
     private static void seed(Path data) throws Exception {
         try (var store = new AccountStore(data)) {
+            int leaderWorld = 0;
             for (String user : List.of("LanPlayer", "PeerPlayer")) {
                 store.create(user, "lan-test-password".toCharArray());
                 char[] password = AccountStore.transform("lan-test-password".toCharArray());
                 try {
-                    store.authenticate(user, password)
-                            .characters()
-                            .create(new Knight(
-                                    0,
-                                    user.equals("LanPlayer") ? "Town-Knight" : "Peer-Knight",
-                                    "Gear/Helm/Spiral Sallet (Blue)",
-                                    "Gear/Armor/Spiral Culet (Blue)",
-                                    null,
-                                    null,
-                                    "Blue",
-                                    1,
-                                    2,
-                                    0,
-                                    0));
+                    var characters = store.authenticate(user, password).characters();
+                    var knight = characters.create(new Knight(
+                            0,
+                            user.equals("LanPlayer") ? "Town-Knight" : "Peer-Knight",
+                            "Gear/Helm/Spiral Sallet (Blue)",
+                            "Gear/Armor/Spiral Culet (Blue)",
+                            null,
+                            null,
+                            "Blue",
+                            1,
+                            2,
+                            0,
+                            0));
+                    if (user.equals("LanPlayer"))
+                        leaderWorld = characters.worldProfile(knight.name(), 1).worldId();
                 } finally {
                     Arrays.fill(password, '\0');
                 }
             }
+            // Shadow Beast is the one fully imported mission route, and the mission service checks
+            // the knight's own rank before it reserves the shared instance. Start the party fixture
+            // at that card's rank (3.2) so a private start exercises the route instead of failing
+            // eligibility; the progress row stores rank*10 + subrank, like every saved profile.
+            int leader = leaderWorld;
+            new org.tortodrone.storage.Database(data, false).write(c -> {
+                try (var s = c.prepareStatement(
+                        "INSERT INTO metadata(key,value) VALUES(?,32) ON CONFLICT(key) DO UPDATE SET value=32")) {
+                    s.setString(1, "knight.progress." + leader + ".rank");
+                    s.executeUpdate();
+                }
+                return null;
+            });
             store.grantItems("LanPlayer", "Town-Knight", "Gear/Shield/Grey Owlite Shield", 1, -1, -1);
             store.grantItems("LanPlayer", "Town-Knight", "Rarity/Spark of Life", 2, -1, -1);
             store.grantItems("LanPlayer", "Town-Knight", "Weapon/Bomb/Graviton Vortex", 1, -1, -1);
@@ -3281,6 +3301,10 @@ public final class CombatRenderingCheck {
                 partyHudTick(view, now);
                 return;
             }
+            if (partyLobbyInvite) {
+                partyLobbyInviteTick(view, now);
+                return;
+            }
             if (partyMissionOnly) {
                 partyMissionTick(view, now);
                 return;
@@ -5286,29 +5310,190 @@ public final class CombatRenderingCheck {
                             "shadow_beast",
                             com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
                             true,
-                            false,
-                            false,
+                            partyMissionPrivate,
+                            partyMissionPrivate,
                             partyMissionConfirm);
             partyMissionStarted = true;
             started = now;
-            System.out.println("CHECK: mission start requested with " + (partyBots + 1) + " knights in the party");
+            System.out.println((partyMissionPrivate ? "CHECK: private" : "CHECK: solo")
+                    + " mission start requested with " + (partyBots + 1) + " knights in the party");
             return;
         }
         if (!partyMissionConfirm.done) {
             if (now - started > 20_000_000_000L) throw new AssertionError("A mission start with a party got no answer");
             return;
         }
-        if (partyMissionConfirm.reason == null)
-            throw new AssertionError(
-                    "A party start was accepted: party missions now work, so this scenario needs updating");
-        if (!partyMissionConfirm.reason.contains("solo party"))
-            throw new AssertionError("Unexpected party start refusal: " + partyMissionConfirm.reason);
-        capture("party-mission-refused");
+        if (!partyMissionPrivate) {
+            if (partyMissionConfirm.reason == null)
+                throw new AssertionError("A solo start with a multi-knight party was accepted");
+            if (!partyMissionConfirm.reason.contains("solo party"))
+                throw new AssertionError("Unexpected solo party refusal: " + partyMissionConfirm.reason);
+            capture("party-mission-solo-refused");
+            System.out.println("CHECK: a solo start answered \"" + partyMissionConfirm.reason + "\"");
+            partyMissionPrivate = true;
+            partyMissionStarted = false;
+            return;
+        }
+        if (partyMissionConfirm.reason != null)
+            throw new AssertionError("A private party start was refused: " + partyMissionConfirm.reason);
+        if (view == null) return;
+        if (view.sceneId() != 351) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The shared party lobby did not load; current scene=" + view.sceneId());
+            return;
+        }
+        // The scene object arrives before the stock client finishes loading the lobby; capture the
+        // rendered lobby instead of the loading gear, and fail if the client dies while loading.
+        if (app.Hf().mS()
+                || app.GU()
+                || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                || view.PO() == null) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The shared party lobby never finished rendering; scene=" + view.sceneId()
+                        + " loading=" + (app.Hf().mS() || app.GU()));
+            return;
+        }
+        if (partyLobbyRenderedAt == 0) {
+            partyLobbyRenderedAt = now;
+            return;
+        }
+        if (now - partyLobbyRenderedAt < 1_500_000_000L) return;
+        var shared = app.Hq().Ds();
+        if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission))
+            throw new AssertionError("The shared party scene did not serve MissionPartyObject: "
+                    + (shared == null ? "null" : shared.getClass().getName()));
+        if (!"shadow_beast".equals(mission.missionId))
+            throw new AssertionError("Shared party mission id mismatch: " + mission.missionId);
+        capture("party-mission-shared-lobby");
         finishImages();
         passed = done = true;
-        System.out.println("PASS: " + (partyBots + 1)
-                + "-knight party in the stock client, the next invitation refused, and the mission start answered \""
-                + partyMissionConfirm.reason + "\"");
+        System.out.println(
+                "PASS: " + (partyBots + 1) + "-knight party in the stock client, the next invitation refused, "
+                        + "the solo start refused, and a private start reached the shared Shadow Beast lobby");
+        app.shutdown();
+    }
+
+    /**
+     * The real client opens a public Shadow Beast party alone, then fills its shared lobby with the
+     * native invite action: the stock {@code MissionPartyObject} must report the lobby as open
+     * ({@code memberLimit > 1}, {@code restricted} false), and {@code partyService.l} must add the
+     * headless knight without sending the leader back to town.
+     */
+    private void partyLobbyInviteTick(View view, long now) throws Exception {
+        if (stage == 0) {
+            partyMissionConfirm = new Confirm();
+            ((com.threerings.projectx.mission.client.r) app.Hb().bY(com.threerings.projectx.mission.client.r.class))
+                    .a(
+                            "shadow_beast",
+                            com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
+                            false,
+                            false,
+                            false,
+                            partyMissionConfirm);
+            started = now;
+            stage = 1;
+            System.out.println("CHECK: public mission start requested with no other party member");
+            return;
+        }
+        if (stage == 1) {
+            if (!partyMissionConfirm.done) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("A public mission start got no answer");
+                return;
+            }
+            if (partyMissionConfirm.reason != null)
+                throw new AssertionError("A public party start was refused: " + partyMissionConfirm.reason);
+            started = now;
+            stage = 2;
+            return;
+        }
+        if (stage == 2) {
+            if (view == null) return;
+            if (view.sceneId() != 351) {
+                if (now - started > 30_000_000_000L)
+                    throw new AssertionError("The public party lobby did not load; current scene=" + view.sceneId());
+                return;
+            }
+            if (app.Hf().mS()
+                    || app.GU()
+                    || !Class.forName("com.threerings.tudey.a.i").isInstance(app.GQ())
+                    || view.PO() == null) {
+                if (now - started > 30_000_000_000L)
+                    throw new AssertionError("The public party lobby never finished rendering; scene=" + view.sceneId()
+                            + " loading=" + (app.Hf().mS() || app.GU()));
+                return;
+            }
+            if (partyLobbyRenderedAt == 0) {
+                partyLobbyRenderedAt = now;
+                return;
+            }
+            if (now - partyLobbyRenderedAt < 1_500_000_000L) return;
+            var shared = app.Hq().Ds();
+            if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission)
+                    || mission.partyService == null)
+                throw new AssertionError("The public lobby did not serve MissionPartyObject: "
+                        + (shared == null ? "null" : shared.getClass().getName()));
+            if (!"shadow_beast".equals(mission.missionId)
+                    || mission.memberLimit <= 1
+                    || mission.restricted
+                    || mission.inviteOnly
+                    || !mission.allowFriends
+                    || !mission.allowGuild
+                    || !mission.SH()
+                    || !mission.cj(false))
+                throw new AssertionError("The public lobby does not report open party controls: limit="
+                        + mission.memberLimit + " restricted=" + mission.restricted + " inviteOnly="
+                        + mission.inviteOnly + " friends=" + mission.allowFriends + " guild=" + mission.allowGuild
+                        + " members=" + mission.members.size());
+            capture("party-lobby-open");
+            System.out.println("CHECK: the stock client reports the public lobby as an open party (limit="
+                    + mission.memberLimit + ", " + mission.Wp() + ")");
+            partyMissionConfirm = new Confirm();
+            mission.partyService.l(new com.threerings.util.Name(partyKnight(1)), partyMissionConfirm);
+            started = now;
+            stage = 3;
+            return;
+        }
+        if (stage == 3) {
+            if (!partyMissionConfirm.done) {
+                if (now - started > 20_000_000_000L) throw new AssertionError("A lobby invitation got no answer");
+                return;
+            }
+            if (partyMissionConfirm.reason != null)
+                throw new AssertionError("A lobby invitation was refused: " + partyMissionConfirm.reason);
+            started = now;
+            stage = 4;
+            return;
+        }
+        // The invitation was accepted; the invited knight must join this party without a move out.
+        var shared = app.Hq().Ds();
+        if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission)
+                || mission.partyService == null) {
+            if (now - started > 20_000_000_000L) throw new AssertionError("The lobby party object disappeared");
+            return;
+        }
+        if (mission.members.size() < 2 || mission.E(new com.threerings.util.Name(partyKnight(1))) == null) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError(
+                        "The invited knight never joined the lobby party: " + mission.members.size() + " members");
+            return;
+        }
+        if (view == null || view.sceneId() != 351) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The lobby invitation moved the leader out of the lobby; scene="
+                        + (view == null ? "null" : view.sceneId()));
+            return;
+        }
+        // The party object updates before the HUD redraws it; capture the drawn lobby instead.
+        if (partyLobbyInvitedAt == 0) {
+            partyLobbyInvitedAt = now;
+            return;
+        }
+        if (now - partyLobbyInvitedAt < 2_000_000_000L) return;
+        capture("party-lobby-invited");
+        finishImages();
+        passed = done = true;
+        System.out.println(
+                "PASS: the stock client opened a public Shadow Beast lobby and filled it with a native invitation");
         app.shutdown();
     }
 

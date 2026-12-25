@@ -37,7 +37,7 @@ Use **Join** or `/joinknight <knight>` to follow a friend into towns or open/fri
 
 | Command (aliases) | Example | What it does |
 | --- | --- | --- |
-| `/invite [player name]` | `/invite Jane` | Invite an online knight to your party. |
+| `/invite [player name]` | `/invite Jane` | Invite an online knight to your party (any member in an open party, only the leader when it is locked). |
 | `/inspect [player name]` | `/inspect Jane` | Inspect a knight in the current scene (privacy rules apply). |
 | `/saveloadout <name>` | `/saveloadout Battle` | Save current equipment, battle sprite, harness, and perk (up to 10 case-insensitive names). |
 | `/loadout [loadout]` | `/loadout Battle` | List loadouts or equip a saved one (requires equipment access and no active trade; atomic). |
@@ -62,6 +62,8 @@ Visits deployed destinations (interiors may require mission or party prerequisit
 | `/punch (/uv)` | `/punch` | Visit Punch's station. |
 | `/vise (/unbind)` | `/vise` | Visit Vise's station. |
 | `/sybil` | `/sybil` | Visit Sybil. |
+
+`/training` can show the stock abandon-party confirmation. That prompt is client-side and follows the saved **Abandon Party** preference, so saving it off teleports directly. The server receives only the destination token.
 
 ### Emotes and signals
 

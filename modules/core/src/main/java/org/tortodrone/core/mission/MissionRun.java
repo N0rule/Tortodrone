@@ -5,12 +5,17 @@ import org.tortodrone.core.world.SceneCatalogView;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
 
-/** Server-issued solo mission attempt and its ordered floors.
+/** Server-issued mission attempt and its ordered floors.
  *
  * <p>The route is fixed when the attempt starts. Each floor carries the native entry that
  * completes it and the authored entrance the party appears through. Settlement happens once,
  * on the final floor; earlier floors only report and travel onward. The opening gate is the
  * same shape with one floor and a pinned return town.
+ *
+ * <p>The board's party mode is part of the attempt: {@link Mode#SOLO} is a private instance
+ * for one knight, {@link Mode#PRIVATE} admits the party but no matchmaking, and
+ * {@link Mode#CREATE} opens the party the stock client asked to form. The mode is fixed with
+ * the route so a later party change cannot turn a solo attempt into a shared one.
  */
 public record MissionRun(
         String missionId,
@@ -21,23 +26,51 @@ public record MissionRun(
         int partyOid,
         String difficulty,
         org.tortodrone.core.world.MapScene destination,
-        ScenePortals.Entrance arrival) {
+        ScenePortals.Entrance arrival,
+        Mode mode,
+        String briefing) {
     public static final List<String> DIFFICULTIES = List.of("EASY", "MEDIUM", "HARD");
     public static final int MAX_FLOORS = 64;
 
-    /** One authored floor, the entry key of its completing elevator and its arrival point. */
+    /** The board's four party choices; {@code JOIN} is answered before a run exists. */
+    public enum Mode {
+        SOLO,
+        PRIVATE,
+        CREATE
+    }
+
+    public boolean solo() {
+        return mode == Mode.SOLO;
+    }
+
+    /** One authored floor, the entry key of its completing elevator and its arrival point.
+     *  A conversation floor has no completing elevator: its scene's own dialogue settles it or
+     *  the run carries an arrival briefing for the knight to read. */
     public record Floor(
-            org.tortodrone.core.world.MapScene scene, String exit, ScenePortals.Entrance entrance, String type) {
+            org.tortodrone.core.world.MapScene scene,
+            String exit,
+            ScenePortals.Entrance entrance,
+            String type,
+            boolean conversation) {
         public Floor {
             Objects.requireNonNull(scene);
             Objects.requireNonNull(entrance);
-            if (exit == null
+            if (type == null || !MissionGates.LEVEL_TYPES.contains(type))
+                throw new IllegalArgumentException("Invalid mission floor type");
+            if (conversation) {
+                if (exit != null && !exit.isEmpty())
+                    throw new IllegalArgumentException("A conversation floor has no completing elevator");
+                exit = "";
+            } else if (exit == null
                     || exit.isBlank()
                     || exit.length() > 64
                     || exit.chars().anyMatch(Character::isISOControl))
                 throw new IllegalArgumentException("Invalid mission exit key");
-            if (type == null || !MissionGates.LEVEL_TYPES.contains(type))
-                throw new IllegalArgumentException("Invalid mission floor type");
+        }
+
+        public Floor(
+                org.tortodrone.core.world.MapScene scene, String exit, ScenePortals.Entrance entrance, String type) {
+            this(scene, exit, entrance, type, false);
         }
     }
 
@@ -46,6 +79,10 @@ public record MissionRun(
         Objects.requireNonNull(floors);
         Objects.requireNonNull(destination);
         Objects.requireNonNull(arrival);
+        Objects.requireNonNull(mode);
+        briefing = briefing == null ? "" : briefing;
+        if (briefing.length() > 128 || briefing.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("Invalid mission briefing");
         if (missionId.isBlank() || missionId.length() > 128) throw new IllegalArgumentException("Invalid mission id");
         if (gateId < 0) throw new IllegalArgumentException("Invalid mission gate id");
         if (floors.isEmpty() || floors.size() > MAX_FLOORS)
@@ -70,7 +107,9 @@ public record MissionRun(
                 partyOid,
                 difficulty,
                 gate.destination(),
-                gate.arrival());
+                gate.arrival(),
+                Mode.SOLO,
+                "");
     }
 
     /** An imported gate route whose every floor scene, elevator exit and entrance is present.
@@ -82,13 +121,48 @@ public record MissionRun(
             int partyOid,
             String difficulty,
             org.tortodrone.core.world.MapScene home) {
+        return route(gate, catalog, worldId, partyOid, difficulty, home, Mode.SOLO, null, "");
+    }
+
+    /** The same route with the board's chosen party mode fixed for the attempt. */
+    public static MissionRun route(
+            MissionGates.Gate gate,
+            SceneCatalogView catalog,
+            int worldId,
+            int partyOid,
+            String difficulty,
+            org.tortodrone.core.world.MapScene home,
+            Mode mode) {
+        return route(gate, catalog, worldId, partyOid, difficulty, home, mode, null, "");
+    }
+
+    /** The route with its mission requirement and the comlink mission an arrival briefing opens. */
+    public static MissionRun route(
+            MissionGates.Gate gate,
+            SceneCatalogView catalog,
+            int worldId,
+            int partyOid,
+            String difficulty,
+            org.tortodrone.core.world.MapScene home,
+            Mode mode,
+            MissionCatalog.Requirement requirement,
+            String briefing) {
         Objects.requireNonNull(gate);
         Objects.requireNonNull(catalog);
         Objects.requireNonNull(home);
         if (!home.town()) return null;
-        var floors = new ArrayList<Floor>();
+        // The stock wheel can end in a town wedge the client leaves through a ZoneMove rather
+        // than a mission elevator; that destination is this run's pinned home, not a floor.
+        var wedges = new ArrayList<>(gate.wedges());
+        while (!wedges.isEmpty()
+                && (wedges.getLast().type().equals("SUBTOWN")
+                        || wedges.getLast().type().equals("TOWN"))) wedges.removeLast();
+        if (wedges.isEmpty()) return null;
         boolean playable = false;
-        for (var wedge : gate.wedges()) {
+        for (var wedge : wedges) if (!wedge.type().equals("LOBBY")) playable = true;
+        var floors = new ArrayList<Floor>();
+        for (int i = 0; i < wedges.size(); i++) {
+            var wedge = wedges.get(i);
             if (wedge.scene() <= 0 || !catalog.contains(wedge.scene())) return null;
             org.tortodrone.core.world.MapScene scene;
             try {
@@ -97,14 +171,45 @@ public record MissionRun(
                 return null;
             }
             if (scene.town()) return null;
+            boolean last = i == wedges.size() - 1;
             var exit = exits(scene);
-            if (exit.size() != 1) return null;
-            if (!wedge.type().equals("LOBBY")) playable = true;
-            floors.add(new Floor(scene, exit.getFirst(), spawn(scene), wedge.type()));
+            if (exit.size() == 1) {
+                floors.add(new Floor(scene, exit.getFirst(), spawn(scene), wedge.type()));
+                continue;
+            }
+            if (!exit.isEmpty() || !last) return null;
+            boolean conversation = (requirement != null
+                            && requirement.type().equals("gate_conversation")
+                            && briefing != null
+                            && !briefing.isBlank())
+                    || completes(scene, gate.missionId());
+            if (!conversation) return null;
+            floors.add(new Floor(scene, "", spawn(scene), wedge.type(), true));
         }
-        if (!playable) return null;
+        if (!playable && !floors.getLast().conversation()) return null;
         return new MissionRun(
-                gate.missionId(), gate.gateId(), floors, 0, worldId, partyOid, difficulty, home, spawn(home));
+                gate.missionId(),
+                gate.gateId(),
+                floors,
+                0,
+                worldId,
+                partyOid,
+                difficulty,
+                home,
+                spawn(home),
+                mode,
+                briefing);
+    }
+
+    /** Whether this scene's own authored dialogue completes the named mission. */
+    private static boolean completes(org.tortodrone.core.world.MapScene scene, String missionId) {
+        var content = scene.content();
+        for (var conversation : content.conversations().values())
+            for (var node : conversation.nodes().values())
+                for (var response : node.responses())
+                    if (missionId.equals(org.tortodrone.core.world.SceneActions.completesMission(response.action())))
+                        return true;
+        return false;
     }
 
     /** The entry keys of the scene's own completing elevators. */
@@ -159,7 +264,17 @@ public record MissionRun(
     public MissionRun advance() {
         if (lastFloor()) throw new IllegalStateException("The final mission floor has no successor");
         return new MissionRun(
-                missionId, gateId, floors, floor + 1, worldId, partyOid, difficulty, destination, arrival);
+                missionId,
+                gateId,
+                floors,
+                floor + 1,
+                worldId,
+                partyOid,
+                difficulty,
+                destination,
+                arrival,
+                mode,
+                briefing);
     }
 
     /** Native NextFloor on this floor's authored completing elevator. The elevator is a placed
