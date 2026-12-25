@@ -1,6 +1,7 @@
 package org.tortodrone.server.network;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.party.PartyView;
@@ -381,6 +382,33 @@ final class PartyHandler {
                     if (session.sceneTutorial()) session.finishTutorialFloor(SceneClock.now());
                     else if (session.sceneRun() != null) session.finishOpeningFloor(SceneClock.now());
                 }
+                return true;
+            }
+            if (request.service() == SessionCodec.LEVEL_PARTY_SERVICE
+                    && (request.method() == 1 || request.method() == 2 || request.method() == 7)) {
+                // Party split ("go on ahead"): the stock client only offers the go-ahead dialog
+                // where the server sets Status.flags bit 16, and it can join an ahead party only
+                // through a SplitInvite the server published. Both come from a dungeon party
+                // intersection, which no imported route drives, so neither an ahead party nor a
+                // split invite can exist here. The client's /split and /advance chat commands
+                // still call these methods, so answer their confirm instead of leaving it pending.
+                boolean shape = switch (request.method()) {
+                    case 7 ->
+                        args.size() == 3
+                                && (args.get(0) == null || args.get(0) instanceof List<?>)
+                                && args.get(1) instanceof Boolean
+                                && args.get(2) instanceof SessionDecoder.Listener;
+                    default ->
+                        args.size() == 2
+                                && args.get(0) instanceof Integer
+                                && args.get(1) instanceof SessionDecoder.Listener;
+                };
+                if (!shape
+                        || !(((SessionDecoder.Listener) args.getLast())
+                                .type()
+                                .equals(org.tortodrone.core.WireTypes.CONFIRM_LISTENER)))
+                    throw new SessionDecoder.Rejected("Invalid party split request");
+                responder.failure(((SessionDecoder.Listener) args.getLast()).requestId(), "m.internal_error");
                 return true;
             }
             var member = session.partyMember();

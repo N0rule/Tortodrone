@@ -278,9 +278,29 @@ public final class FriendSessionTest {
                                 .get(mateWorld)
                                 .instance()
                         == 0);
+                // The stock /split and /advance chat commands call the level party service even
+                // where no imported route carries the party intersection that makes a split
+                // possible. Their confirm must resolve instead of staying pending.
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 7, Arrays.asList(null, true, confirm())));
+                lead.socket.await("m.internal_error");
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 1, List.of(3, confirm())));
+                lead.socket.await("m.internal_error");
+                lead.world.interiorPartyInvocation(new SessionDecoder.Invocation(
+                        leadParty, SessionCodec.LEVEL_PARTY_SERVICE, 2, List.of(leadParty, confirm())));
+                lead.socket.await("m.internal_error");
+                check(
+                        scenes.parties().view(partyMember(lead.world)).oid() == leadParty
+                                && scenes.parties()
+                                                .view(partyMember(lead.world))
+                                                .members()
+                                                .size()
+                                        == 3,
+                        "party split commands fail without changing the party");
             }
             System.out.println(
-                    "PASS: native friend request/join/secret join/looking-for-group/remove, Town and Training instance presence/travel, open/private party controls, stranger/offline/private/transition/auth guards");
+                    "PASS: native friend request/join/secret join/looking-for-group/remove, Town and Training instance presence/travel, open/private party controls, party-split refusal, stranger/offline/private/transition/auth guards");
         } finally {
             org.tortodrone.world.SceneRegistry.install(previous);
             org.tortodrone.support.ContentFixture.delete(root);
