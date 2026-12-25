@@ -6,3 +6,228 @@
 actors:
   base_2:
     facing: 0
+  character_npc_snipe_snipe_fly_1210_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_1211_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_1212_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_1213_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_1218_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_1221_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_5499_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_fly_6072_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1209_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1216_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1217_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1219_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1220_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1227_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1230_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1231_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_1536_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_2270_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_2271_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_2272_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_2996_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_5246_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_5486_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_5884_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000
+  character_npc_snipe_snipe_walk_7039_0:
+    wander.kind: uniform-circle
+    wander.radius: 100
+    wander.evaluation-min: 0
+    wander.evaluation-max: 12000
+    wander.pre-rotation-pause-min: 0
+    wander.pre-rotation-pause-max: 4000
+    wander.post-rotation-pause-min: 0
+    wander.post-rotation-pause-max: 4000

@@ -191,6 +191,9 @@ final class SceneTick {
                     } else scene.think(e, stamp, elapsed, players);
                 }
             }
+            // Authored idle motion is not combat and also belongs to non-monster
+            // natives: Haven's and the training hall's Snipe actors are Agents.
+            if (!e.kind.equals("Monster") && e.wander != null) scene.wander(e, stamp, elapsed);
             if (SceneEntities.liftKind(e.kind)) scene.liftTick(e, stamp, elapsed, players);
             if (e.activity == 1 && stamp - e.activityStarted >= e.spec.integer("react-time", 0)
                     || e.activity == 3 && stamp - e.activityStarted >= e.spec.integer("activate-time", 0))

@@ -104,6 +104,10 @@ public final class SparseContentTest {
                 // prepared spawn fields omit them and the 0078b50 baseline predates the
                 // shared combat table. Their values have dedicated targeting regressions.
                 historical.keySet().removeIf(raw -> raw.toString().startsWith("monster."));
+                // Authored Snipe idle motion is a deliberate additive import; the actor YAML
+                // check below pins its exact IDs and values. Keep the inherited scene
+                // baseline independent of it.
+                historical.keySet().removeIf(raw -> raw.toString().matches("entry\\.[^.]++\\.wander\\..+"));
                 // The tudey elevation scale is a deliberate additive shared constant: the
                 // 0078b50 baseline predates the shared combat table. ThrownLiftFloorTest pins
                 // the value and the lift z it produces, so keep it out of the scene baseline.
@@ -170,14 +174,22 @@ public final class SparseContentTest {
                         "portal identity/coordinates/precise headings unchanged: " + map.getKey());
                 var edits =
                         Yaml.map(Yaml.read(map.getValue().resolve("actors.yml")).get("actors"), "actors");
-                var expectedEdits = switch (map.getKey().toString()) {
-                    case "1" -> Map.of("base_2", Map.of("facing", 0));
-                    case "30893" -> Map.of("companion_cube_1_1", Map.of("monster-type", "companion_cube"));
-                    default -> Map.of();
-                };
+                var expectedEdits = new LinkedHashMap<String, Object>();
+                if (map.getKey().toString().equals("1")) expectedEdits.put("base_2", Map.of("facing", 0));
+                if (map.getKey().toString().equals("30893"))
+                    expectedEdits.put("companion_cube_1_1", Map.of("monster-type", "companion_cube"));
+                // Haven's and the training hall's native Agent birds carry the measured
+                // Snipe wander; no other actor may carry an override.
+                var nativeActors = Yaml.map(binding.get("actors"), "native actors");
+                for (var actor : nativeActors.entrySet()) {
+                    var values = Yaml.map(actor.getValue(), "native actor");
+                    if ("Agent".equals(values.get("kind"))
+                            && String.valueOf(values.get("config")).contains("Snipe"))
+                        expectedEdits.put(actor.getKey(), snipeWander());
+                }
                 check(
                         edits.equals(expectedEdits),
-                        "actor YAML contains only the deliberate auction-facing and catalogue-type corrections");
+                        "actor YAML contains only the deliberate auction-facing, catalogue-type and Snipe wander corrections");
             }
             ContentFixture.copy(Path.of("content"), root.resolve("content"));
             ContentFixture.copy(Path.of("config"), root.resolve("config"));
@@ -256,6 +268,26 @@ public final class SparseContentTest {
         } finally {
             ContentFixture.delete(root);
         }
+    }
+
+    private static Map<String, Object> snipeWander() {
+        return Map.of(
+                "wander.kind",
+                "uniform-circle",
+                "wander.radius",
+                100,
+                "wander.evaluation-min",
+                0,
+                "wander.evaluation-max",
+                12000,
+                "wander.pre-rotation-pause-min",
+                0,
+                "wander.pre-rotation-pause-max",
+                4000,
+                "wander.post-rotation-pause-min",
+                0,
+                "wander.post-rotation-pause-max",
+                4000);
     }
 
     private static String hash(Properties p) throws Exception {

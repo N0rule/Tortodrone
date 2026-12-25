@@ -213,7 +213,9 @@ final class SceneEntity {
                         && (!kind.equals("Pickup")
                                 || !spec.text("pickup-item", "").isEmpty()))
             throw new IllegalArgumentException("Invalid native heat pickup");
-        if ((targeting != null || wander != null || !attackMotion.isEmpty()) && !kind.equals("Monster"))
+        if (wander != null && !kind.equals("Monster") && !kind.equals("Agent"))
+            throw new IllegalArgumentException("Native wander requires a monster or agent actor");
+        if ((targeting != null || !attackMotion.isEmpty()) && !kind.equals("Monster"))
             throw new IllegalArgumentException("Native combat behavior requires a monster actor");
         interactive = content.conversations().containsKey(spec.text("dialogue", config.name()))
                 || spec.fields().containsKey("town-station")
