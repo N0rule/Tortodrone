@@ -33,12 +33,21 @@ public final class PrestigeExchangeStoreTest {
             var protection = new Passwords.Protection(new byte[16], new byte[32]);
             int account = db.create("PrestigeOwner", protection, false);
             var owner = new CharacterStore(db, account, "PrestigeOwner", content.items());
+            // Move the global world counter so the wire knight id (world id) cannot coincide
+            // with the per-account roster id by accident.
+            setNextWorldId(db, 2);
             var knight = owner.createForOpening(knight("Prestige-Knight"), 1);
             int world = owner.worldProfile(knight.name(), 1).worldId();
+            check(world != knight.id(), "the stock client's knight id is the global world id, not the roster id");
             setRank(db, world, 31);
             var inventory = new TownStore(db, content.items(), content.town());
             var store = new OpeningMissionStore(db, content.items(), content.town(), content.missions(), () -> NOW);
-            var wanted = content.missions().dailyIngredients(mission, knight.id(), NOW);
+            var wanted = content.missions().dailyIngredients(mission, world, NOW);
+            check(
+                    !content.missions()
+                            .dailyIngredients(mission, knight.id(), NOW)
+                            .equals(wanted),
+                    "the roster id would seed a different daily pool than the client's wire id");
             check(wanted != null && wanted.size() == 1, "the fixture day demands one material");
 
             var first = wanted.getFirst();
@@ -145,6 +154,16 @@ public final class PrestigeExchangeStoreTest {
                 s.setString(1, "knight.progress." + world + ".rank");
                 s.setString(2, Integer.toString(rankPair));
                 s.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    private static void setNextWorldId(Database db, int next) throws Exception {
+        db.write(c -> {
+            try (var s = c.prepareStatement("UPDATE metadata SET value=? WHERE key='next-world-id'")) {
+                s.setString(1, Integer.toString(next));
+                if (s.executeUpdate() != 1) throw new IllegalStateException("missing world counter");
             }
             return null;
         });

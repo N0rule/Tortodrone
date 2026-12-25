@@ -351,8 +351,10 @@ public final class OpeningMissionStore {
             } else if (stored != null || !missions.eligible(missionId, profile.progress(), completed.keySet())) {
                 throw new IOException("Mission eligibility or revision changed");
             }
+            // The stock client seeds its daily pool with PlayerObject.knightId, which Tortodrone
+            // publishes as the knight's global world id, not the per-account roster id.
             var ingredients = mission.requirement().type().equals("choose_exchange")
-                    ? missions.dailyIngredients(missionId, knight, now)
+                    ? missions.dailyIngredients(missionId, profile.worldId(), now)
                     : mission.requirement().ingredients();
             if (ingredients == null) throw new IOException("Unknown exchange mission");
             var deletes = verifyExchangeItems(profile, ingredients, itemIds);

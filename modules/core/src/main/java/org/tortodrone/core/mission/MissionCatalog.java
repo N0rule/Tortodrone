@@ -452,7 +452,8 @@ public final class MissionCatalog {
         };
     }
     /** The exact ingredient list for the mission's current daily exchange row, or null when the
-     *  mission has no resolved choose-exchange pool. Reproduces {@code RandomChooseExchange}. */
+     *  mission has no resolved choose-exchange pool. Reproduces {@code RandomChooseExchange},
+     *  whose seed is the client's {@code PlayerObject.knightId} (the knight's global world id). */
     public List<Ingredient> dailyIngredients(String id, int knightId, long timestamp) {
         Entry entry = missions.get(id);
         var choices = exchangeChoices.get(id);
