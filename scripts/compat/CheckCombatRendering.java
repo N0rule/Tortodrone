@@ -251,7 +251,8 @@ public final class CheckCombatRendering {
                                                                                                                             : "--seed",
                     scratch.resolve("data").toString()));
             if (manual) seed.set(seed.size() - 2, "--seed-manual");
-            ClientCheckHarness.runQuiet(scratch, seed, "seed", manual ? 120 : partyHudOnly ? 240 : 45, scratch);
+            ClientCheckHarness.runQuiet(
+                    scratch, seed, "seed", manual ? 120 : partyHudOnly || partyMissionOnly ? 240 : 45, scratch);
             if (manual) writeManualPrefs(scratch);
 
             // Log GC stops beside the session: a multi-hundred-millisecond pause shows up as a
