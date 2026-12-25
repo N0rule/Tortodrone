@@ -169,6 +169,19 @@ public final class MapCollision {
         return true;
     }
 
+    /** True when a circle fits at (x,y) against walk geometry, without requiring floor.
+     *  Native client prediction resolves penetration and never checks floor support, so a pawn
+     *  rounding a wall corner or stepping over a floor rim must be accepted here. */
+    public boolean clearOccupancy(int mask, float x, float y, float radius, Set<Integer> disabled) {
+        if (!valid(x, y) || !Float.isFinite(radius) || radius < 0) return false;
+        if (tileHit(mask, x, y, radius)) return false;
+        for (Shape shape : grid.query(x, y, radius)) {
+            if (shape.source != 0 && disabled.contains(shape.source)) continue;
+            if ((shape.mask & mask) != 0 && circleIntersects(shape.geometry, x, y, radius)) return false;
+        }
+        return true;
+    }
+
     /** Sweeps a circle from (fromX,fromY) to (toX,toY); broadphase candidates are collected once. */
     public boolean clearSegment(int mask, float fromX, float fromY, float toX, float toY, float radius) {
         return clearSegment(mask, fromX, fromY, toX, toY, radius, Set.of());

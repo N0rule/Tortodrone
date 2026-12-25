@@ -10,6 +10,7 @@ import org.tortodrone.core.world.CollisionMap;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.InputBits;
 import org.tortodrone.core.world.KnightCombat;
+import org.tortodrone.core.world.MapCollision;
 import org.tortodrone.core.world.SceneCollision;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.ScenePortals;
@@ -61,6 +62,35 @@ public final class MovementCollisionTest {
         edge.staticCollision(geometry, 43);
         walk(edge, 1000, 0, 500);
         check(edge.x() < 8, "collision resolution cannot move a pawn off the authored floor");
+        // The native client predicts from penetration resolution alone; it never rejects a step
+        // because the straight chord grazes a wall corner or because the resolved point has no
+        // floor. Mirroring that removes the crash-site rubber band at collision edges.
+        var cornerRadius = ScenePortals.PAWN_RADIUS;
+        var rim = exactFloorRim();
+        check(
+                !rim.clearSegment(43, 7.5f, .5f, 8.2f, .5f, cornerRadius),
+                "the swept floor gate rejects a step past a floor rim");
+        check(
+                rim.clearOccupancy(43, 8.2f, .5f, cornerRadius, Set.of()),
+                "the resolved point past the rim is free of geometry");
+        var overRim = new TownMovement(terrain, 7.5f, .5f);
+        overRim.exactCollision(rim, 43);
+        walk(overRim, 1000, 0, 500);
+        check(overRim.x() > 8.2f, "native acceptance crosses a floor rim the swept floor gate rejects");
+        var crash = org.tortodrone.resources.ContentManager.load(Path.of(""))
+                .scenes()
+                .scene(398);
+        int crashMask = Math.round(crash.content()
+                .stats()
+                .getOrDefault("player.collision-mask", SceneContent.DEFAULT_PLAYER_COLLISION_MASK));
+        check(
+                !crash.exactCollision()
+                        .clearSegment(crashMask, -20.7470f, -63.4012f, -20.7459f, -63.3178f, cornerRadius),
+                "witnessed crash-site step grazes a wall corner under the swept gate");
+        var cornerStep = new TownMovement(terrain, -20.7470f, -63.4012f);
+        cornerStep.exactCollision(crash.exactCollision(), crashMask);
+        walk(cornerStep, 1000, (float) (Math.PI / 2), 100);
+        check(cornerStep.y() > -63.35f, "crash-site corner step is no longer rubber-banded");
         var mob = new SceneContent.Spec(Map.of(
                 "native-type",
                 "Monster",
@@ -150,6 +180,32 @@ public final class MovementCollisionTest {
 
     private static Object disc(float radius) {
         return new FireCatalog.DataValue("Shape$Circle", Map.of("radius", radius));
+    }
+
+    /** Exact collision with floor over [-8,8) and no blocking geometry: a floor rim at x=8. */
+    private static MapCollision exactFloorRim() throws Exception {
+        var p = new Properties();
+        p.setProperty("format", "1");
+        p.setProperty("layout-sha256", "c".repeat(64));
+        p.setProperty("tile-count", "0");
+        p.setProperty("shape-count", "0");
+        int floors = 0;
+        for (int y = -8; y < 8; y++)
+            for (int x = -8; x < 8; x++) {
+                p.setProperty("floor." + floors + ".x", Integer.toString(x));
+                p.setProperty("floor." + floors + ".y", Integer.toString(y));
+                floors++;
+            }
+        p.setProperty("floor-count", Integer.toString(floors));
+        Path file = Files.createTempFile("tortodrone-exact-rim-", ".properties");
+        try {
+            try (var out = Files.newOutputStream(file)) {
+                p.store(out, "test");
+            }
+            return MapCollision.fromProperties(file);
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
     private static SceneCollision geometry(String shape) throws Exception {
