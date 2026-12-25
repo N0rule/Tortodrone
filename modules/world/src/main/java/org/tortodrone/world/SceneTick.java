@@ -84,6 +84,12 @@ final class SceneTick {
                 e.destroyed = e.created + e.spec.integer("hazard-lifetime", 0);
                 continue;
             }
+            // A dropped mineral (native Decaying) shrinks away after its Decay Interval.
+            if (e.spec.fields().containsKey("decay-lifetime")
+                    && stamp - e.created >= e.spec.integer("decay-lifetime", 0)) {
+                e.destroyed = e.created + e.spec.integer("decay-lifetime", 0);
+                continue;
+            }
             if (e.hazardStatus != null
                     && stamp - e.created
                             < e.spec.integer(

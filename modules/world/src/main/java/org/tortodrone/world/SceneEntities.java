@@ -359,6 +359,25 @@ public final class SceneEntities implements SceneWeapons.Targets {
         spawns.blockLoot(block, stamp);
     }
 
+    /** A destroyed mineral node spawns its theme's standing deposit at the block's position. */
+    void dropMineralNode(SceneEntity block, int stamp) {
+        spawns.mineral(block, stamp);
+    }
+
+    /** Lift a standing mineral into the knight's slot 5; the actor is consumed. */
+    org.tortodrone.core.world.MineralCarry takeMineral(int id, ActorState player, int stamp) {
+        var e = entities.get(id);
+        if (e == null || e.mineral == null || e.destroyed != Integer.MAX_VALUE || e.carrier != 0 || e.flags != 0)
+            return null;
+        e.destroyed = stamp;
+        return e.mineral;
+    }
+
+    /** Toss a carried mineral one native Toss Distance ahead of the knight. */
+    void dropMineral(org.tortodrone.core.world.MineralCarry carry, ActorState player, int stamp) {
+        if (carry != null) spawns.dropMineral(carry, player, stamp);
+    }
+
     void fireDeathAction(SceneEntity entity, String graph) {
         try {
             callbacks.fireAttack(entity.snapshot(), FireCatalog.actionJson(graph));

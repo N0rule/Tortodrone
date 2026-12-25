@@ -150,7 +150,7 @@ public final class OpeningMissionStore {
     public Settlement complete(
             int account, int knight, long auth, WorldProfile expected, String missionId, String difficulty)
             throws IOException {
-        return complete(account, knight, auth, expected, missionId, difficulty, 0, 0);
+        return complete(account, knight, auth, expected, missionId, difficulty, 0, null, 0);
     }
     /** The scene supplies collected heat, never the client. The receipt covers heat and rewards. */
     public Settlement complete(
@@ -162,7 +162,7 @@ public final class OpeningMissionStore {
             String difficulty,
             float floorHeat)
             throws IOException {
-        return complete(account, knight, auth, expected, missionId, difficulty, floorHeat, 0);
+        return complete(account, knight, auth, expected, missionId, difficulty, floorHeat, null, 0);
     }
     /** The NextFloor settlement runs while the solo-gate and scene monitors are held; the
      *  writer handoff is bounded so a stalled writer cannot hold the scene indefinitely.
@@ -176,6 +176,21 @@ public final class OpeningMissionStore {
             String difficulty,
             float floorHeat)
             throws IOException {
+        return completeUnderLock(account, knight, auth, expected, missionId, difficulty, floorHeat, null);
+    }
+
+    /** A carried mineral deposits its inventory item in the same transaction as the receipt, so
+     *  a crash cannot pay the mission without the deposit or the deposit twice. */
+    public Settlement completeUnderLock(
+            int account,
+            int knight,
+            long auth,
+            WorldProfile expected,
+            String missionId,
+            String difficulty,
+            float floorHeat,
+            org.tortodrone.core.world.MineralCarry mineral)
+            throws IOException {
         return complete(
                 account,
                 knight,
@@ -184,6 +199,7 @@ public final class OpeningMissionStore {
                 missionId,
                 difficulty,
                 floorHeat,
+                mineral,
                 Database.LOCKED_WRITE_TIMEOUT_MILLIS);
     }
 
@@ -199,6 +215,7 @@ public final class OpeningMissionStore {
             String missionId,
             String difficulty,
             float floorHeat,
+            org.tortodrone.core.world.MineralCarry mineral,
             long timeoutMillis)
             throws IOException {
         requireAuth(auth);
@@ -227,6 +244,11 @@ public final class OpeningMissionStore {
                         s.setString(2, prefix(profile.worldId()) + missionId);
                         if (s.executeUpdate() != 1) throw new IOException("Mission receipt changed");
                     }
+                }
+                // A replayed settlement still deposits what the knight carried up the elevator.
+                if (mineral != null) {
+                    inventory.create(c, profile, mineral.inventory(), mineral.count(), false, 0, 0, List.of());
+                    profile = WorldProfiles.load(c, account, knight, auth);
                 }
                 return new Settlement(
                         profile,
@@ -265,6 +287,10 @@ public final class OpeningMissionStore {
                         grant.variants().stream()
                                 .map(name -> new StarterCatalog.Model(name, Map.of()))
                                 .toList());
+            // The carried mineral is deposited before the settlement transaction commits, so the
+            // reloaded profile pays it exactly once with the receipt.
+            if (mineral != null)
+                inventory.create(c, profile, mineral.inventory(), mineral.count(), false, 0, 0, List.of());
             int prestige = missions.prestige(missionId);
             long total = (long) profile.progress().prestige() + prestige;
             if (total > Integer.MAX_VALUE) throw new IOException("Prestige limit reached");

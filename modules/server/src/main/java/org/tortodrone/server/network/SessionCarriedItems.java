@@ -11,10 +11,14 @@ import org.tortodrone.core.character.WorldProfile;
  *  PostgreSQL; they disappear when the scene changes and are published through the ordered stream
  *  under the session monitor. */
 final class SessionCarriedItems {
+    /** The carried mineral is not an inventory row; one fixed negative id publishes slot 5. */
+    static final long MINERAL_ITEM_ID = -9_100_000_000L;
+
     private final WorldSession session;
     private final Map<Long, WorldProfile.Item> items = new LinkedHashMap<>();
     private final long[] quickbar = new long[4];
     private long nextItem = -1;
+    private org.tortodrone.core.world.MineralCarry mineral;
 
     SessionCarriedItems(WorldSession session) {
         this.session = session;
@@ -24,11 +28,32 @@ final class SessionCarriedItems {
         return items;
     }
 
+    org.tortodrone.core.world.MineralCarry mineral() {
+        return mineral;
+    }
+
+    void mineral(org.tortodrone.core.world.MineralCarry value) {
+        mineral = value;
+    }
+
     /** The durable profile with this session's temporary pickups and curse flags applied. */
     WorldProfile visibleProfile(WorldProfile profile, Set<Long> cursed) {
-        if (items.isEmpty() && cursed.isEmpty()) return profile;
+        if (items.isEmpty() && cursed.isEmpty() && mineral == null) return profile;
         var combined = new ArrayList<>(profile.items());
         combined.addAll(items.values());
+        if (mineral != null)
+            combined.add(new WorldProfile.Item(
+                    MINERAL_ITEM_ID,
+                    WorldProfile.Slot.OTHER,
+                    mineral.config(),
+                    null,
+                    0,
+                    5,
+                    false,
+                    false,
+                    false,
+                    1,
+                    false));
         combined.replaceAll(item -> item.curse(cursed.contains(item.id())));
         return new WorldProfile(
                 profile.worldId(),

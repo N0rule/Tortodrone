@@ -155,6 +155,9 @@ final class FloorHandler {
                 if (run.lastFloor()) {
                     session.reloadProfile();
                     var before = session.currentProfile();
+                    // The deposit rides the settlement transaction; the scene keeps carrying it
+                    // until the commit succeeds.
+                    var carriedMineral = session.membership().mineral();
                     boolean firstEver = session.firstOpeningCompletion();
                     OpeningMissionStore.Settlement settled;
                     try {
@@ -179,7 +182,8 @@ final class FloorHandler {
                                                                         run.missionId(),
                                                                         run.difficulty(),
                                                                         session.membership()
-                                                                                .floorHeat())));
+                                                                                .floorHeat(),
+                                                                        carriedMineral)));
                     } catch (IOException failure) {
                         openingPayoutRetry = stamp + 1000;
                         if (!openingPayoutWarning) {
@@ -190,6 +194,8 @@ final class FloorHandler {
                         return false;
                     }
                     session.applyProfile(settled.profile());
+                    // The deposit is now a durable inventory item, so the slot-5 carry is spent.
+                    session.clearMineral();
                     openingAdvance = null;
                     openingPayoutRetry = 0;
                     openingPayoutWarning = false;

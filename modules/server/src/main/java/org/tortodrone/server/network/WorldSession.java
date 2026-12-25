@@ -997,6 +997,26 @@ final class WorldSession implements AutoCloseable {
         return carried.items();
     }
 
+    org.tortodrone.core.world.MineralCarry mineral() {
+        return carried.mineral();
+    }
+
+    void mineral(org.tortodrone.core.world.MineralCarry value) {
+        carried.mineral(value);
+    }
+
+    /** Remove the carried mineral and publish the slot-5/item removal under the session monitor. */
+    void clearMineral() throws IOException {
+        var member = membership();
+        if (member != null) member.mineral(null);
+        if (carried.mineral() == null) return;
+        var before = visibleProfile();
+        carried.mineral(null);
+        updateAppearance();
+        var after = visibleProfile();
+        responder.send(() -> responder.codec().itemChanges(connectionOid(), selectedKnight(), before, after));
+    }
+
     boolean quickbarContains(long id) {
         return carried.quickbarContains(id);
     }

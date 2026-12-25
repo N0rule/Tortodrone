@@ -451,6 +451,9 @@ final class SessionRuntime {
                 scene = returnScene;
                 session.floorsHandler().clearReport();
                 session.temporaryItems().clear();
+                // The ready room is client-local; a carried mineral cannot leave the dungeon.
+                session.mineral(null);
+                session.updateAppearance();
                 lastSnapshot = null;
                 session.resetReferences();
                 arrival = null;
@@ -511,19 +514,30 @@ final class SessionRuntime {
     void enterScene(SceneRegistry.Instance next, ScenePortals.Entrance entrance) throws IOException {
         session.closeConversation();
         session.closeTownDialog();
-        if (!session.temporaryItems().isEmpty()) {
-            var before = session.visibleProfile();
-            session.temporaryItems().clear();
+        // A floor transition keeps the slot-5 mineral; town and the ready room drop it.
+        var before = session.visibleProfile();
+        boolean carryChanged = false;
+        if (membership != null) {
+            var carried = membership.mineral();
+            if (!java.util.Objects.equals(session.mineral(), carried)) {
+                session.mineral(carried);
+                carryChanged = true;
+            }
+        }
+        if (next.map().town() && session.mineral() != null) {
+            session.mineral(null);
+            carryChanged = true;
+        }
+        boolean temporaryCleared = !session.temporaryItems().isEmpty();
+        if (temporaryCleared) session.temporaryItems().clear();
+        if (carryChanged || temporaryCleared) {
+            var after = session.visibleProfile();
             session.responder()
                     .send(() -> session.responder()
                             .codec()
-                            .itemChanges(
-                                    session.connectionOid(),
-                                    session.selectedKnight(),
-                                    before,
-                                    session.currentProfile()));
-            session.publishQuickbar();
+                            .itemChanges(session.connectionOid(), session.selectedKnight(), before, after));
         }
+        if (temporaryCleared) session.publishQuickbar();
         session.leaveChat();
         subscribed = false;
         entered = false;
@@ -591,6 +605,8 @@ final class SessionRuntime {
         var place = scene;
         membership = place.simulation().join(session.appearance.actor(), snapshot -> {}, this::sceneFailed);
         membership.equipment(session.visibleProfile());
+        // A carry survives a floor transition; the new membership resumes the same deposit.
+        membership.mineral(session.mineral());
         if (!place.map().town()) membership.combat(scenes.weapons(), scenes.equipment(), session.visibleProfile());
         membership.playerFlags(session.clientFlags(), session.occupantBadge());
         try {

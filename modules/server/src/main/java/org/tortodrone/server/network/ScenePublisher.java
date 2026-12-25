@@ -254,6 +254,20 @@ final class ScenePublisher {
                                         session.selectedKnight(),
                                         session.visibleProfile(previousCurse),
                                         session.visibleProfile(currentCurse)));
+            // A lift or a damage toss changes the native slot-5 carry, which is not a durable
+            // inventory row; publish the synthetic item and its equipment element.
+            var member = session.membership();
+            var currentMineral = member == null ? null : member.mineral();
+            if (!java.util.Objects.equals(session.mineral(), currentMineral)) {
+                var before = session.visibleProfile();
+                session.mineral(currentMineral);
+                session.updateAppearance();
+                var after = session.visibleProfile();
+                session.responder()
+                        .send(() -> session.responder()
+                                .codec()
+                                .itemChanges(session.connectionOid(), session.selectedKnight(), before, after));
+            }
             if (health != null && currentOwn.sceneKnight() != null) {
                 var status = currentOwn.sceneKnight().status();
                 if (!health.equals(session.publishedHealthValue()) || !status.equals(session.publishedStatusValue())) {

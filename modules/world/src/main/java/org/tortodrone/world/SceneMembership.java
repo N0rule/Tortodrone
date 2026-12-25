@@ -39,6 +39,9 @@ public final class SceneMembership implements AutoCloseable {
     String interactionEntryKey;
 
     int lift, dropAt;
+    /** The native mineral carried in slot 5; independent from the lift slot. */
+    org.tortodrone.core.world.MineralCarry mineral;
+
     final SceneHealth health;
     float floorHeat;
     boolean revivePending;
@@ -76,6 +79,19 @@ public final class SceneMembership implements AutoCloseable {
         synchronized (scene) {
             check();
             return health.state();
+        }
+    }
+
+    /** The mineral carried in slot 5, or null; read by the publisher outside the scene tick. */
+    public org.tortodrone.core.world.MineralCarry mineral() {
+        synchronized (scene) {
+            return mineral;
+        }
+    }
+
+    public void mineral(org.tortodrone.core.world.MineralCarry value) {
+        synchronized (scene) {
+            if (!detached) mineral = value;
         }
     }
 
@@ -247,6 +263,13 @@ public final class SceneMembership implements AutoCloseable {
             if (prompt == null) return false;
             if (prompt.action().equals("Lift")) {
                 if (lift != 0 || !movement.lift(stamp)) return false;
+                var taken = scene.entities.takeMineral(prompt.actorId(), actor(), stamp);
+                if (taken != null) {
+                    // Native EquipMetaMineral: a second lift tosses the mineral already carried.
+                    if (mineral != null) scene.entities.dropMineral(mineral, actor(), stamp);
+                    mineral = taken;
+                    return true;
+                }
                 if (!scene.entities.carry(prompt.actorId(), actor(), stamp)) {
                     movement.resetInput(stamp);
                     return false;

@@ -274,6 +274,12 @@ public final class SceneSimulation {
                         && member.loadout.combat != null) member.loadout.combat.impulse(hit.impulse());
                 member.updateLife(hit.timestamp());
                 member.movement.status(member.health.status().modifiers());
+                // A carried mineral is tossed when accepted damage lands; the held lift already
+                // drops in the reaction branch above.
+                if (result.amount() > 0 && member.mineral != null) {
+                    entities.dropMineral(member.mineral, member.actor(), hit.timestamp());
+                    member.mineral = null;
+                }
                 // The native knight post carries a literal zero source: no hit on a knight says who
                 // dealt it, so the client's own-pawn delegate owns the whole display.
                 if (result.amount() > 0)

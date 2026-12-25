@@ -15,18 +15,14 @@ import org.tortodrone.resources.ContentManager;
 /** Shared loot: one deterministic case per table shape, then a bundled floor whose monsters and
  *  green treasure block pay their shared tables.
  *
- *  <p>The mineral node is refused, and the refusal is asserted rather than hidden. Its native
- *  config is {@code Block/Mineral/Parts/Mineral (Base)}: a {@code DungeonActorConfig$StoneBlock}
- *  (hits 3) whose only payout is a {@code HandlerConfig$Shutdown} running
- *  {@code DungeonActionConfig$TableSpawn} of {@code Treasure/Mineral/<Mineral> Deposit}. That table
- *  is an {@code ItemRarityListEntry} over {@code Mineral/Dungeon/<Mineral> Deposit 1..4} weighted
- *  by the {@code Mineral Deposit} {@code ItemDepthWeightConfig} ladder, i.e. a rarity pool whose
- *  weights are interpolated per depth — no loot node shape expresses that (a depth node selects a
- *  child per band, it does not interpolate weights). The awarded item is an
- *  {@code ItemConfig$MetaMineral}, which the client carries in its own slot 5 and deposits with
- *  {@code DungeonActionConfig$EquipMetaMineral}; this engine has no mineral carry slot, so a
- *  generic pickup claim would grant a persistent level item instead of the native carry. See
- *  "Phase 1 notes" in docs/bugfix-roadmap.md for the exact evidence. */
+ *  <p>A mineral node is no shared table. Its native config is {@code Block/Mineral/<Theme> Node}:
+ *  a {@code DungeonActorConfig$StoneBlock} (hits 3) whose only payout is a
+ *  {@code HandlerConfig$Shutdown} running {@code DungeonActionConfig$TableSpawn} of
+ *  {@code Treasure/Mineral/<Theme> Deposit}. That table is an {@code ItemRarityListEntry} over
+ *  {@code Mineral/Dungeon/<Theme> Deposit 1..4} weighted by the {@code Mineral Deposit}
+ *  {@code ItemDepthWeightConfig} ladder, i.e. a rarity pool whose weights are interpolated per
+ *  depth. {@code content/loot/minerals.yml} states that pool directly and
+ *  {@link org.tortodrone.core.world.LootCatalog.Mineral#roll} repeats the native weighted draw. */
 public final class LootTableTest {
     private static final float NEVER = 0f, ALWAYS = 1f;
     /** The original crown denominations UseStore.pickup converts directly to currency. */
@@ -52,7 +48,7 @@ public final class LootTableTest {
         refusedShapesResolveNothing();
         bundledFloorPays();
         System.out.println("PASS: every shared loot shape resolves deterministically; monsters and the green"
-                + " treasure box pay on a bundled floor; the mineral node stays refused");
+                + " treasure box pay on a bundled floor; mineral nodes resolve their native deposit ladder");
     }
 
     private static LootTable.Node item(String config) {
@@ -274,16 +270,29 @@ public final class LootTableTest {
                 "Player/Max Health"
                         .equals(loot.pickup("Item/Consumable/Hearts/Heart").get("failure-effect")),
                 "a heart pickup carries its native failure effect");
-        // The mineral node stays refused: its payout is a rarity pool whose weights are
-        // interpolated per depth, and the awarded item is a MetaMineral the client carries in its
-        // own slot. Neither an item-rarity pool nor a mineral carry slot exists, so no mineral
-        // config may claim a shared table (see the class comment and the roadmap's Phase 1 notes).
+        // The mineral node's native Shutdown is a rarity pool, not a shared table: the catalogue
+        // states the deposit ladder and repeats the native weighted draw over rarity 1..4.
         for (String mineral : List.of("Crimsonite", "Valestone", "Moonstone", "Luminite", "Dark Matter")) {
+            var node = loot.mineralNode("Block/Mineral/" + mineral + " Node");
             check(
-                    loot.block("Block/Mineral/" + mineral + " Node") == null,
-                    "the " + mineral + " node has no shared table until its item-rarity pool and mineral"
-                            + " carry slot are exported");
+                    node != null && node.deposits().size() == 4,
+                    "the " + mineral + " node resolves its four native rarity deposits");
         }
+        var crimsonite = loot.mineralNode("Block/Mineral/Crimsonite Node");
+        check(
+                crimsonite != null
+                        && crimsonite.inventory().equals("Mineral/Inventory/Crimsonite")
+                        && crimsonite.deposits().getFirst().count() == 1
+                        && crimsonite.deposits().getLast().count() == 6,
+                "a mineral deposits the inventory item with the native 1/2/4/6 counts");
+        check(
+                crimsonite != null
+                        && crimsonite.roll(0, new Queue(0)).size() == 1
+                        && crimsonite.roll(0, new Queue(0.999)).size() == 4,
+                "the depth ladder favours the small deposit at depth 0");
+        check(
+                loot.mineralNode("Block/Mineral/Parts/Mineral (Base)") == null,
+                "a non-exported mineral base node claims no deposits");
         check(
                 loot.refusals().stream().anyMatch(r -> r.contains("AutoItem Materials")),
                 "the item-pool refusals are reported instead of dropping loot silently: " + loot.refusals());
