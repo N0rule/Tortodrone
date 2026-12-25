@@ -35,6 +35,24 @@ public final class MissionCatalog {
         }
     }
 
+    /** One resolved {@link Choice}: its stock filters plus the ordered candidate items. */
+    public record ExchangeCandidate(int rarity, int choose, List<String> recipes, List<Ingredient> candidates) {
+        public ExchangeCandidate {
+            if (rarity < -1 || choose < 1) throw new IllegalArgumentException("Invalid mission choice");
+            recipes = List.copyOf(recipes);
+            candidates = List.copyOf(candidates);
+        }
+    }
+
+    /** Resolved choose-exchange pools: the mission's own base ingredients and one candidate list
+     *  per choice, as the installed client's recipes resolve them. */
+    public record ExchangeCandidates(List<Ingredient> base, List<ExchangeCandidate> choices) {
+        public ExchangeCandidates {
+            base = List.copyOf(base);
+            choices = List.copyOf(choices);
+        }
+    }
+
     public record Requirement(
             String type,
             boolean hasObjective,
@@ -188,20 +206,23 @@ public final class MissionCatalog {
     private final Map<String, Group> groups;
     private final Map<String, Property> properties;
     private final Map<String, List<Grant>> grants;
+    private final Map<String, List<List<Ingredient>>> exchangeChoices;
 
     private MissionCatalog(
             Map<String, Entry> missions,
             Map<String, Group> groups,
             Map<String, Property> properties,
-            Map<String, List<Grant>> grants) {
+            Map<String, List<Grant>> grants,
+            Map<String, List<List<Ingredient>>> exchangeChoices) {
         this.missions = Collections.unmodifiableMap(new TreeMap<>(missions));
         this.groups = Collections.unmodifiableMap(new TreeMap<>(groups));
         this.properties = Collections.unmodifiableMap(new TreeMap<>(properties));
         this.grants = Collections.unmodifiableMap(new TreeMap<>(grants));
+        this.exchangeChoices = Collections.unmodifiableMap(new TreeMap<>(exchangeChoices));
     }
 
     private MissionCatalog() {
-        this(Map.of(), Map.of(), Map.of(), Map.of());
+        this(Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
     }
 
     public static MissionCatalog empty() {
@@ -218,6 +239,15 @@ public final class MissionCatalog {
             Map<String, Group> groups,
             Map<String, Property> properties,
             Map<String, List<Grant>> grants) {
+        return of(missions, groups, properties, grants, Map.of());
+    }
+
+    public static MissionCatalog of(
+            Map<String, Entry> missions,
+            Map<String, Group> groups,
+            Map<String, Property> properties,
+            Map<String, List<Grant>> grants,
+            Map<String, ExchangeCandidates> exchanges) {
         var checkedMissions = new TreeMap<>(missions);
         for (var entry : checkedMissions.entrySet())
             if (!entry.getKey().equals(entry.getValue().id()))
@@ -247,7 +277,35 @@ public final class MissionCatalog {
             if (entry.rankMission() && !entry.rewards().isEmpty() && !checkedGrants.containsKey(entry.id()))
                 throw new IllegalArgumentException("Mission " + entry.id() + " has rewards but no concrete grants");
         }
-        return new MissionCatalog(checkedMissions, checkedGroups, checkedProperties, checkedGrants);
+        var checkedExchanges = new TreeMap<String, List<List<Ingredient>>>();
+        for (var exchange : exchanges.entrySet()) {
+            var entry = checkedMissions.get(exchange.getKey());
+            if (entry == null)
+                throw new IllegalArgumentException("Exchange recipes reference missing mission: " + exchange.getKey());
+            if (!entry.requirement().type().equals("choose_exchange"))
+                throw new IllegalArgumentException(
+                        "Exchange recipes for a non choose-exchange mission: " + exchange.getKey());
+            var data = exchange.getValue();
+            if (!entry.requirement().ingredients().equals(data.base()))
+                throw new IllegalArgumentException("Exchange base ingredients changed: " + exchange.getKey());
+            if (entry.requirement().choices().size() != data.choices().size())
+                throw new IllegalArgumentException("Exchange choice count changed: " + exchange.getKey());
+            var candidates = new ArrayList<List<Ingredient>>(data.choices().size());
+            for (int i = 0; i < data.choices().size(); i++) {
+                var typed = entry.requirement().choices().get(i);
+                var resolved = data.choices().get(i);
+                if (typed.rarity() != resolved.rarity()
+                        || typed.choose() != resolved.choose()
+                        || !typed.recipes().equals(resolved.recipes()))
+                    throw new IllegalArgumentException("Exchange choice " + i + " changed: " + exchange.getKey());
+                candidates.add(resolved.candidates());
+            }
+            checkedExchanges.put(exchange.getKey(), candidates);
+        }
+        for (var entry : checkedMissions.values())
+            if (entry.requirement().type().equals("choose_exchange") && !checkedExchanges.containsKey(entry.id()))
+                throw new IllegalArgumentException("Missing choose-exchange recipes: " + entry.id());
+        return new MissionCatalog(checkedMissions, checkedGroups, checkedProperties, checkedGrants, checkedExchanges);
     }
 
     private static boolean propertyBand(Property property, String prestige) {
@@ -333,10 +391,11 @@ public final class MissionCatalog {
         var opening = OpeningMission.byId(id);
         return opening == null || progress.openingStage() == opening.stage();
     }
-    /** Prestige paid by the mission's own property band (archive `prestigeFor`). */
+    /** Prestige paid by the mission's own property band (archive `prestigeFor`). Applies to every
+     *  prestige card, matching the client's own {@code MissionConfig.U} award display. */
     public int prestige(String id) {
         Entry entry = missions.get(id);
-        if (entry == null || !entry.rankMission()) return 0;
+        if (entry == null || !entry.rankMission() && !entry.prestigeMission()) return 0;
         Property property = properties.get(entry.missionProps());
         if (property == null) return 0;
         return switch (entry.prestige()) {
@@ -346,6 +405,60 @@ public final class MissionCatalog {
             case "MAX" -> property.prestigeMax();
             default -> 0;
         };
+    }
+    /** Whether a prestige mission's own rank/schedule restrictions allow it at {@code now}.
+     *  The stored daily receipt is checked separately by the settlement store. */
+    public boolean dailyAvailable(String id, KnightProgress progress, Set<String> completed, long now) {
+        Entry entry = missions.get(id);
+        if (entry == null || !entry.prestigeMission() || !entry.enabled() || entry.support()) return false;
+        for (var restriction : entry.restrictions())
+            if (!restrictionHolds(restriction, progress, completed, now)) return false;
+        return true;
+    }
+
+    private static boolean restrictionHolds(
+            Restriction restriction, KnightProgress progress, Set<String> completed, long now) {
+        return switch (restriction.type()) {
+            case "rank_range" ->
+                comparison(progress.rank(), progress.subrank(), restriction.rank(), restriction.subrank()) >= 0
+                        && comparison(
+                                        progress.rank(),
+                                        progress.subrank(),
+                                        restriction.maxRank(),
+                                        restriction.maxSubrank())
+                                <= 0;
+            case "rank" ->
+                comparison(progress.rank(), progress.subrank(), restriction.rank(), restriction.subrank()) >= 0;
+            case "mission" -> completed.contains(restriction.missionId());
+            case "schedule" ->
+                restriction.refTime() != null
+                        && MissionSchedule.scheduledToday(restriction.refTime(), restriction.interval(), now);
+            default -> false; // event restrictions need the retail event calendar we do not serve
+        };
+    }
+    /** The exact ingredient list for the mission's current daily exchange row, or null when the
+     *  mission has no resolved choose-exchange pool. Reproduces {@code RandomChooseExchange}. */
+    public List<Ingredient> dailyIngredients(String id, int knightId, long timestamp) {
+        Entry entry = missions.get(id);
+        var choices = exchangeChoices.get(id);
+        if (entry == null || choices == null) return null;
+        var random = new Random(MissionSchedule.dayStart(timestamp) ^ (long) knightId ^ (long) id.hashCode());
+        var result = new ArrayList<>(entry.requirement().ingredients());
+        for (int i = 0; i < choices.size(); i++) {
+            var pool = new ArrayList<>(choices.get(i));
+            int choose = entry.requirement().choices().get(i).choose();
+            for (int picked = 0; picked < choose && !pool.isEmpty(); picked++)
+                result.add(pool.remove(random.nextInt(pool.size())));
+        }
+        return List.copyOf(result);
+    }
+    /** Every item a choose-exchange mission can ask any knight to turn in. */
+    public List<Ingredient> exchangeItems(String id) {
+        var choices = exchangeChoices.get(id);
+        if (choices == null) return List.of();
+        var all = new ArrayList<Ingredient>();
+        for (var choice : choices) all.addAll(choice);
+        return List.copyOf(all);
     }
     /** Archive `MissionManager.promotionFor`: the lowest production rank pair at or above the
      * knight's own that still holds an unfinished card on this knight's A/B branch. */

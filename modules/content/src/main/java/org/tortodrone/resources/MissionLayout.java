@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 import org.tortodrone.core.ContentFiles;
+import org.tortodrone.core.Json;
+import org.tortodrone.core.mission.MissionCatalog;
 
 /** Content-layout policy for the mission catalogue: one folder per mission under
  *  {@code content/missions/}, shared rows under {@code content/shared/missions/}, and the exact
@@ -28,8 +30,9 @@ final class MissionLayout {
                 throw new IOException(file + ": expected one of groups or properties");
             MissionYaml.merge(b, section, root, file);
         }
+        var exchanges = exchanges(content.resolve("_internal/mission-recipes.json"));
         Path directory = content.resolve("missions");
-        if (Files.notExists(directory)) return MissionYaml.finish(directory, b);
+        if (Files.notExists(directory)) return MissionYaml.finish(directory, b, exchanges);
         ContentFiles.safe(directory);
         if (!Files.isDirectory(directory)) throw new IOException("Mission catalogue is not a directory: " + directory);
         try (var paths = Files.list(directory)) {
@@ -46,7 +49,56 @@ final class MissionLayout {
                 missionFolder(entry, id, b);
             }
         }
-        return MissionYaml.finish(directory, b);
+        return MissionYaml.finish(directory, b, exchanges);
+    }
+
+    /** Read the resolved native choose-exchange pools; a leading header is not supported because
+     *  this file is pure JSON like the other {@code _internal} catalogues. */
+    private static Map<String, MissionCatalog.ExchangeCandidates> exchanges(Path file) throws IOException {
+        if (Files.notExists(file)) return Map.of();
+        ContentFiles.safe(file);
+        var root = map(Json.parse(Files.readString(file)), file.toString());
+        var result = new TreeMap<String, MissionCatalog.ExchangeCandidates>();
+        for (var row : root.entrySet()) {
+            String id = row.getKey();
+            if (!id.matches("[a-z][a-z0-9_]{0,127}")) throw new IOException(file + ": invalid mission id " + id);
+            var data = map(row.getValue(), file + " " + id);
+            fields(data, file + " " + id, "base", "choices");
+            var choices = new ArrayList<MissionCatalog.ExchangeCandidate>();
+            for (Object raw : list(data.get("choices"), file + " " + id + " choices")) {
+                if (choices.size() >= 64) throw new IOException(file + ": too many choices for " + id);
+                var choice = map(raw, file + " " + id + " choice");
+                fields(choice, file + " " + id + " choice", "rarity", "choose", "recipes", "candidates");
+                var recipes = new ArrayList<String>();
+                for (Object rawRef : list(choice.get("recipes"), file + " " + id + " recipes")) {
+                    if (recipes.size() >= 64) throw new IOException(file + ": too many recipes for " + id);
+                    var ref = map(rawRef, file + " " + id + " recipe");
+                    fields(ref, file + " " + id + " recipe", "name", "arguments");
+                    recipes.add(text(ref.get("name"), file + " " + id + " recipe name"));
+                }
+                choices.add(new MissionCatalog.ExchangeCandidate(
+                        integer(choice.get("rarity"), file + " " + id + " rarity"),
+                        integer(choice.get("choose"), file + " " + id + " choose"),
+                        recipes,
+                        ingredients(choice.get("candidates"), file + " " + id + " candidates")));
+            }
+            var candidates = new MissionCatalog.ExchangeCandidates(
+                    ingredients(data.get("base"), file + " " + id + " base"), choices);
+            if (result.putIfAbsent(id, candidates) != null) throw new IOException(file + ": duplicate mission " + id);
+        }
+        return result;
+    }
+
+    private static List<MissionCatalog.Ingredient> ingredients(Object raw, String where) throws IOException {
+        var result = new ArrayList<MissionCatalog.Ingredient>();
+        for (Object value : list(raw, where)) {
+            if (result.size() >= 512) throw new IOException(where + ": too many ingredients");
+            var row = map(value, where);
+            fields(row, where, "item", "count");
+            result.add(new MissionCatalog.Ingredient(
+                    text(row.get("item"), where + " item"), integer(row.get("count"), where + " count")));
+        }
+        return result;
     }
 
     private static void missionFolder(Path folder, String id, MissionYaml.Building b) throws IOException {

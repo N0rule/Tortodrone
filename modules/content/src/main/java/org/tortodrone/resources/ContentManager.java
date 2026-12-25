@@ -87,6 +87,12 @@ public final class ContentManager {
                 for (var grant : missions.grants(entry.id()))
                     if (definitions.items().find(grant.config()) == null)
                         throw new IOException("Mission " + entry.id() + " grants missing item: " + grant.config());
+            for (var entry : missions.missions())
+                if (entry.requirement().type().equals("choose_exchange"))
+                    for (var ingredient : missions.exchangeItems(entry.id()))
+                        if (definitions.items().find(ingredient.item()) == null)
+                            throw new IOException(
+                                    "Mission " + entry.id() + " exchanges missing item: " + ingredient.item());
             var monsters = MonsterCatalog.load(content.resolve("monsters"));
             var loot = org.tortodrone.core.world.LootCatalog.load(content.resolve("loot"));
             if (monsters.size() == 0)

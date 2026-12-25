@@ -24,7 +24,7 @@ content/
   shared/                    trap-cycles.yml, statuses.yml, combat.yml, mechanics.yml,
                              dialogues.yml, presentation.yml, destinations.yml,
                              loot/{groups,boxes}.yml, missions/, news/news.yml
-  _internal/                 item bindings/arguments, Town defaults, fire graphs, provenance
+  _internal/                 item bindings/arguments, Town defaults, fire graphs, mission recipe pools, provenance
 plugins/README.md            reservation only (no plugin loader)
 data/                        private runtime state, keys, and logs (never in Git)
 ```
@@ -253,8 +253,9 @@ Generated and validated by `java -cp tortodrone.jar org.tortodrone.resources.Ite
 - **Card dialogue coverage:** the pinning importer also rebuilds the armorsmith card chain for `shopping_again`, whose stock "A" conversation is served directly from the card. `MissionCoverageTest` pins the counts (96 drawn cards, 34 comlinks, 53 gates) and proves that every drawn conversation card has a graph except the scene-bound `securing_camp`, that the only drawn `gate_conversation` cards are the two lobby missions, that every graph has one reachable close, that every drawn reward card has concrete grants, that every drawn prestige band resolves, and that only `beyond_axes_of_evil`, `return_of_ur` and `rotting_metropolis` are drawn gate cards without a map.
 - **Missions HUD & Rhendon:** the Activities `Missions` panel requires `progressFlags` bit 16 or `securing_camp` completion; Tortodrone sets bit 16 for knights past the intro (`openingStage` 3 or grandfathered `-1`). Rank 1.1 (`securing_camp`) is an in-scene Rescue Camp conversation, so clicking its board card answers with stock `m.find_rhendon`.
 - **Rank settlement & exchanges:** first completions pay catalogue grants/prestige, promote rank via stock rules, and publish settlement/item deltas; repeat gate runs record higher difficulty bands. Conversation missions settle on their closing comlink response; the 9 rank exchanges consume ingredients via mission-service method 1.
+- **Prestige daily exchanges:** all 32 choose-exchange cards resolve their ingredient pools from `_internal/mission-recipes.json`, the ordered native candidates exported by `scripts/compat/MissionRecipeExport.java`. The server rebuilds each knight's daily row with the client's own seed (`PST8PDT` midnight ^ knight id ^ mission id) and consumes whole stacks only up to the demanded count, so split stacks keep their remainder. Rank ranges and `FixedDayInterval` schedules gate the card exactly like the client; a completed daily card resets after PST midnight and pays the mission's own property band each time. Prestige gate/expansion mission completion and gate-conversation lobbies remain unimplemented.
 - **Solo policy:** multi-member parties are refused before route creation with `"Missions need a solo party; leave your party first"` (verified by graphical `party-mission`). Party missions, matchmaking, and shared objective progress are not implemented.
-- **Playable gate routes & objectives:** a `route.yml` gate is advertised only when every wedge resolves to a bundled map, every floor has one gate-completing elevator, and at least one floor is a non-lobby level. The mission bar shows the single native `o.<missionId>` `PlayerObject.objectives` entry (`ObjectiveConfig` only declares `Simple` and `ReadSystemMail`, with no staged counters in `mission.properties`) and clears on settlement (`MissionFloorSessionTest`). Prestige/expansion mission completion and gate-conversation lobbies remain unimplemented.
+- **Playable gate routes & objectives:** a `route.yml` gate is advertised only when every wedge resolves to a bundled map, every floor has one gate-completing elevator, and at least one floor is a non-lobby level. The mission bar shows the single native `o.<missionId>` `PlayerObject.objectives` entry (`ObjectiveConfig` only declares `Simple` and `ReadSystemMail`, with no staged counters in `mission.properties`) and clears on settlement (`MissionFloorSessionTest`).
 - **Reserved gameplay folders (`content/systems/`):** `achievements` implements verified client predicates; `arcade`, `events`, `guildhall`, `lairs`, `mission`, and `pvp` are README-only reservations matching reserved Java packages until stock protocol/ownership evidence exists.
 
 Refresh deterministically (add `--check` to verify without writing):
@@ -266,6 +267,18 @@ python3 scripts/content/import_mission_comlinks.py --conversations /path/to/expo
 python3 scripts/content/import_pinned_mission_comlinks.py --conversations /path/to/exported/conversation.xml
 python3 scripts/content/import_mission_routes.py --gates /path/to/live-MissionGateSummary.json \
   --levels /path/to/deployed-levels.tsv
+```
+
+The choose-exchange pools come from the installed client's resolved recipes, not from the exported mission rows:
+
+```sh
+javac --release 25 -cp "$(ls "$SK"/code/*.jar | tr '\n' ':')" -d /tmp/mission-recipes \
+  scripts/compat/NativeConfig.java scripts/compat/MissionRecipeExport.java
+java -cp "/tmp/mission-recipes:$(ls "$SK"/code/*.jar | tr '\n' ':')" \
+  MissionRecipeExport "$SK" /tmp/mission-recipes-out
+cp /tmp/mission-recipes-out/mission-recipes.json content/_internal/mission-recipes.json
+java -cp "/tmp/mission-recipes:$(ls "$SK"/code/*.jar | tr '\n' ':')" \
+  MissionRecipeExport "$SK" --check content/_internal/mission-recipes.json
 ```
 
 ## Map identity, actors, portals, mechanics, and combat tables

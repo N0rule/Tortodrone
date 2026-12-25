@@ -12,6 +12,7 @@ import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.mission.MissionCatalog;
+import org.tortodrone.core.mission.MissionSchedule;
 import org.tortodrone.core.town.TownCatalog;
 
 /** Authenticated, atomic story-mission settlement. Only production scene/conversation terminal
@@ -22,12 +23,24 @@ public final class OpeningMissionStore {
     private final TownCatalog town;
     private final MissionCatalog missions;
     private final ItemCatalog items;
+    private final java.util.function.LongSupplier clock;
 
     public OpeningMissionStore(Database database, ItemCatalog items, TownCatalog town, MissionCatalog missions) {
+        this(database, items, town, missions, System::currentTimeMillis);
+    }
+
+    /** Settlement clock seam: production uses the wall clock; deterministic tests pin the day. */
+    public OpeningMissionStore(
+            Database database,
+            ItemCatalog items,
+            TownCatalog town,
+            MissionCatalog missions,
+            java.util.function.LongSupplier clock) {
         this.database = database;
         this.town = Objects.requireNonNull(town);
         this.items = Objects.requireNonNull(items);
         this.missions = missions == null ? MissionCatalog.empty() : missions;
+        this.clock = Objects.requireNonNull(clock);
         inventory = new TownStore(database, items, town);
     }
 
@@ -311,20 +324,33 @@ public final class OpeningMissionStore {
         Objects.requireNonNull(itemIds);
         if (itemIds.length > 64) throw new IOException("m.internal_error");
         MissionCatalog.Entry mission = missions.mission(missionId);
-        if (mission == null || !mission.requirement().type().equals("exchange"))
-            throw new IOException("Unknown exchange mission");
+        if (mission == null || !mission.exchange()) throw new IOException("Unknown exchange mission");
         if (expected.accountId() != account || expected.knightId() != knight)
             throw new IOException("Invalid mission owner");
+        long now = Math.max(1, clock.getAsLong());
         return database.write(c -> {
             var profile = WorldProfiles.load(c, account, knight, auth);
             if (profile.worldId() != expected.worldId()) throw new IOException("Mission world ownership changed");
             var completed = load(c, profile.worldId());
-            if (completed.containsKey(missionId)) throw new IOException("m.elig_not");
-            if (profile.revision() != expected.revision()
-                    || !missions.eligible(missionId, profile.progress(), completed.keySet()))
+            var stored = completed.get(missionId);
+            if (profile.revision() != expected.revision())
                 throw new IOException("Mission eligibility or revision changed");
-            var deletes = verifyExchangeItems(profile, mission, itemIds);
-            var receipt = new OpeningCompletion(missionId, Math.max(1, System.currentTimeMillis()), "MEDIUM");
+            if (mission.prestigeMission()) {
+                if (!missions.dailyAvailable(missionId, profile.progress(), completed.keySet(), now))
+                    throw new IOException("m.elig_not");
+                if (stored != null
+                        && (mission.onceOnly()
+                                || mission.daily() && stored.completed() >= MissionSchedule.dayStart(now)))
+                    throw new IOException("m.elig_not");
+            } else if (stored != null || !missions.eligible(missionId, profile.progress(), completed.keySet())) {
+                throw new IOException("Mission eligibility or revision changed");
+            }
+            var ingredients = mission.requirement().type().equals("choose_exchange")
+                    ? missions.dailyIngredients(missionId, knight, now)
+                    : mission.requirement().ingredients();
+            if (ingredients == null) throw new IOException("Unknown exchange mission");
+            var deletes = verifyExchangeItems(profile, ingredients, itemIds);
+            var receipt = new OpeningCompletion(missionId, now, "MEDIUM");
             var memories = KnightMemories.load(c, profile.worldId());
             var objectives = KnightObjectives.load(c, profile.worldId());
             for (var use : deletes.entrySet()) TownLedger.consume(c, profile, use.getKey(), use.getValue());
@@ -370,13 +396,14 @@ public final class OpeningMissionStore {
             return firstSettlement(c, account, knight, auth, receipt, memories, objectives);
         });
     }
-    /** MissionManager.verifyExchangeItems over the served rank exchanges: every handed item must
-     * exist, be unequipped and non-permanent, be used once, match one demanded ingredient and
-     * carry at least that ingredient's count. */
+    /** MissionManager.verifyExchangeItems over the served exchanges: every handed item must
+     *  exist, be unequipped and non-permanent, be used once, match a still-open demanded
+     *  ingredient and cover as much of that demand as its stack holds. The stock client sends
+     *  whole stacks until each ingredient's count is met, so split stacks leave their remainder. */
     private static Map<Long, Integer> verifyExchangeItems(
-            WorldProfile profile, MissionCatalog.Entry mission, long[] itemIds) throws IOException {
-        var ingredients = mission.requirement().ingredients();
-        if (itemIds.length != ingredients.size()) throw new IOException("m.internal_error");
+            WorldProfile profile, List<MissionCatalog.Ingredient> ingredients, long[] itemIds) throws IOException {
+        var need = new int[ingredients.size()];
+        for (int i = 0; i < need.length; i++) need[i] = ingredients.get(i).count();
         var deletes = new LinkedHashMap<Long, Integer>();
         var used = new LinkedHashSet<Long>();
         for (long id : itemIds) {
@@ -387,16 +414,18 @@ public final class OpeningMissionStore {
                     .orElseThrow(() -> new IOException("m.internal_error"));
             if (item.equippedSlot() != null || item.permanent() || item.count() < 1)
                 throw new IOException("m.internal_error");
-            MissionCatalog.Ingredient match = null;
-            for (var ingredient : ingredients) {
-                if (!ingredient.item().equals(item.config())) continue;
-                if (match != null) throw new IOException("m.internal_error");
-                match = ingredient;
-            }
-            if (match == null || item.count() < match.count()) throw new IOException("m.internal_error");
-            deletes.put(id, match.count());
+            int row = -1;
+            for (int i = 0; i < need.length; i++)
+                if (need[i] > 0 && ingredients.get(i).item().equals(item.config())) {
+                    row = i;
+                    break;
+                }
+            if (row < 0) throw new IOException("m.internal_error");
+            int take = Math.min(item.count(), need[row]);
+            need[row] -= take;
+            deletes.put(id, take);
         }
-        if (used.size() != itemIds.length) throw new IOException("m.internal_error");
+        for (int remaining : need) if (remaining > 0) throw new IOException("m.internal_error");
         return deletes;
     }
 
