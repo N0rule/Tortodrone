@@ -29,8 +29,10 @@ public final class ItemUseExport {
             throw new IOException("Choose a fresh output outside the client");
         var manager = NativeConfig.load(game);
         var uses = new TreeMap<String, Map<String, Object>>();
-        for (var config : itemGroup(manager).kR()) {
-            var original = config.w(manager);
+        for (var config : itemGroup(manager).kT()) {
+            // ConfigGroup.kT is the original definition order; every stock item-use entry is
+            // its own native config, so no derived instance has to be resolved here.
+            ItemConfig original = config;
             if (original instanceof DungeonItemConfig.InstantAction instant) {
                 var use = instant(manager, instant);
                 if (use != null) uses.put(config.getName(), use);
@@ -44,7 +46,7 @@ public final class ItemUseExport {
                 if (lift.lift == null) continue;
                 var actor = manager.a(com.threerings.tudey.config.ActorConfig.class, lift.lift);
                 if (actor == null
-                        || !(actor.al(manager)
+                        || !(actor.ah(manager)
                                 instanceof com.threerings.projectx.config.ProjectXActorConfig.Lift nativeLift))
                     throw new IOException("Unresolved lift actor " + lift.lift.getName());
                 var values = new TreeMap<String, String>();
@@ -85,7 +87,32 @@ public final class ItemUseExport {
         if (damage == null) return null;
         var use = itemUse("lethal");
         use.put("damage", org.tortodrone.core.world.FireCatalog.valueJson(FireCatalogExport.argumentValue(damage)));
+        var achievement = achievementTarget(action);
+        if (achievement != null) use.put("achievement", achievement);
         return use;
+    }
+
+    /** The stock {@code Instant/Lethal Damage} compound is a self-damage step followed by
+     *  {@code ProjectXActionConfig.UnlockAchievement}; the hidden {@code CASINO_WHAMMIE}
+     *  type has no predicate of its own, so this action is its only grant evidence. */
+    private static String achievementTarget(ActionConfig action) throws IOException {
+        if (action instanceof com.threerings.projectx.config.ProjectXActionConfig.UnlockAchievement unlock
+                && unlock.target instanceof TargetConfig.Activator) {
+            if (unlock.type == null || unlock.type == com.threerings.projectx.data.Achievement.Type.UNUSED)
+                throw new IOException("UnlockAchievement without a native achievement type");
+            return unlock.type.name();
+        }
+        if (action instanceof ActionConfig.Compound compound) {
+            String found = null;
+            for (var child : compound.actions) {
+                var achievement = achievementTarget(child);
+                if (achievement == null) continue;
+                if (found != null) throw new IOException("Multiple achievement steps in one instant action");
+                found = achievement;
+            }
+            return found;
+        }
+        return null;
     }
 
     private static Object damageTarget(ActionConfig action) throws Exception {

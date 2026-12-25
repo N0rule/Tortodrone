@@ -1,6 +1,7 @@
 package org.tortodrone.core.world;
 
 import java.util.Set;
+import org.tortodrone.core.character.NativeAchievements;
 
 /** Pure validation of prepared inventory item uses and their fire graphs. */
 public final class ItemUseRules {
@@ -30,6 +31,9 @@ public final class ItemUseRules {
     }
 
     public static void validate(SceneContent.Spec spec) throws java.io.IOException {
+        String achievement = spec.text("achievement", "");
+        if (!achievement.isBlank() && !spec.text("kind", "").equals("lethal"))
+            throw new java.io.IOException("Prepared achievement unlock on a non-lethal item use");
         switch (spec.text("kind", "")) {
             case "heal" -> {
                 int heal = spec.integer("heal", 0);
@@ -42,6 +46,13 @@ public final class ItemUseRules {
                     FireCatalog.valueJson(damage);
                 } catch (java.io.IOException invalid) {
                     throw new java.io.IOException("Invalid prepared item damage", invalid);
+                }
+                if (!achievement.isBlank()) {
+                    try {
+                        NativeAchievements.ordinal(achievement);
+                    } catch (IllegalArgumentException invalid) {
+                        throw new java.io.IOException("Unknown prepared item achievement", invalid);
+                    }
                 }
             }
             case "spawn-actor" -> {

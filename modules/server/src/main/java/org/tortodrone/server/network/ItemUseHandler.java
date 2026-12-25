@@ -99,7 +99,12 @@ final class ItemUseHandler {
                             id,
                             persistent,
                             () -> town.useItem(
-                                    store.accountId(), knight, session.authRevision(), current.revision(), id));
+                                    store.accountId(),
+                                    knight,
+                                    session.authRevision(),
+                                    current.revision(),
+                                    id,
+                                    persistent.text("achievement", "")));
                     receipts.put(world, receiptId, new Reply(id, null));
                     if (outcome.consumed()) session.townChanged(outcome.payment(), false);
                     responder.confirmed(listener.requestId());

@@ -230,6 +230,14 @@ public final class SceneItemUseTest {
         }
         try (var fixture = new Fixture(map)) {
             var lethal = map.content().items().get("Instant/Lethal Damage");
+            check(
+                    lethal.text("achievement", "").equals("CASINO_WHAMMIE"),
+                    "Lethal Damage carries its stock hidden-achievement step");
+            check(
+                    map.content().items().values().stream()
+                            .filter(item -> !item.text("kind", "").equals("lethal"))
+                            .allMatch(item -> item.text("achievement", "").isBlank()),
+                    "only the stock lethal action carries an achievement unlock");
             int[] payments = {0};
             var used = fixture.member.useOwnedItem(7003, lethal, () -> {
                 payments[0]++;
@@ -237,6 +245,12 @@ public final class SceneItemUseTest {
             });
             check(used.consumed() && payments[0] == 1, "Lethal Damage charges its one native self-damage use");
             check(fixture.member.health().current() == 0, "Lethal Damage applies the native 100000 self-damage");
+            refusedValidation(
+                    Map.of("kind", "lethal", "damage", lethal.text("damage", ""), "achievement", "NOT_AN_ACHIEVEMENT"),
+                    "an unknown prepared item achievement is refused");
+            refusedValidation(
+                    Map.of("kind", "heal", "heal", "40", "achievement", "CASINO_WHAMMIE"),
+                    "a prepared achievement on a non-lethal use is refused");
         }
         try (var fixture = new Fixture(map)) {
             var bucket = map.content().items().get("Usable/Bloon Bucket");
@@ -314,6 +328,14 @@ public final class SceneItemUseTest {
         return new FireCatalog.DataValue(
                 "com.threerings.projectx.dungeon.config.DamageConfig$Normal",
                 Map.of("flags", 1, "amount", (float) amount, "shouldReact", react));
+    }
+
+    private static void refusedValidation(Map<String, String> fields, String message) throws Exception {
+        try {
+            org.tortodrone.core.world.ItemUseRules.validate(new SceneContent.Spec(fields));
+            throw new AssertionError(message);
+        } catch (java.io.IOException expected) {
+        }
     }
 
     private static final class Fixture implements AutoCloseable {
