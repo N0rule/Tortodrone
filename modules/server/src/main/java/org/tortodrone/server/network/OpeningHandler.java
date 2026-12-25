@@ -331,6 +331,7 @@ final class OpeningHandler {
                             session.sceneRegistry().missions().prestige(missionId),
                             settled.replaced(),
                             true,
+                            true,
                             dialog));
             responder.send(() ->
                     responder.codec().itemChanges(responder.oid(), session.selectedKnight(), before, settledProfile));

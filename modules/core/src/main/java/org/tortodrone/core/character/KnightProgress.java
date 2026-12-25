@@ -42,6 +42,11 @@ public record KnightProgress(int rank, int subrank, int prestige, int openingSta
     }
     /** Haven access; new Crash Site completions arrive there directly (stage 3). */
     private static final int HAVEN_ACCESS = 4;
+
+    /** The stock client's own {@code progressFlags & 4} latch: a knight who left the Crash Site. */
+    public boolean havenAccess() {
+        return (progressFlags() & HAVEN_ACCESS) != 0;
+    }
     /**
      * "Already past the intro" latch. The stock client's mission panel gates the Activities
      * Missions entry on this bit or on a {@code securing_camp} completion; it also uses the bit to

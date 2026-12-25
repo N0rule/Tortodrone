@@ -236,6 +236,26 @@ public final class MissionCatalogTest {
                         .noneMatch("alchemy_beginners"::equals),
                 "an unmet needMission prerequisite withholds its card");
 
+        // Completed rank cards stay startable only under the stock replay rule. Rewards and
+        // prestige still pay once, so replay eligibility is separate from settlement.
+        var replayRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0);
+        check(
+                missions.eligible("shadow_beast", replayRank, Set.of())
+                        && missions.eligible("shadow_beast", replayRank, Set.of("shadow_beast")),
+                "a completed repeatable rank mission starts again");
+        check(
+                !missions.eligible(
+                        "choose_your_sprite",
+                        new org.tortodrone.core.character.KnightProgress(2, 3, 0),
+                        Set.of("mission_sprite_3", "choose_your_sprite")),
+                "a completed non-repeatable rank mission stays closed");
+        check(
+                !missions.eligible(
+                        "monstrous_research",
+                        new org.tortodrone.core.character.KnightProgress(2, 2, 0),
+                        Set.of("monstrous_research")),
+                "a completed rank exchange is not replayable");
+
         // Every rank pair, not only 2.2: board order and prerequisite gating stay uniform.
         var pairs = new TreeSet<String>();
         for (var card : missions.missions("rank")) {
@@ -303,8 +323,11 @@ public final class MissionCatalogTest {
                   second:
                     name: Rank/01/1.1/Second
                     type: rank
+                    deployment: PRODUCTION
                     rank: 1
                     subrank: 1
+                    repeatable: true
+                    rescueCamp: true
                 """);
             var small = MissionYaml.definitions(dir).missions();
             check(
@@ -318,6 +341,16 @@ public final class MissionCatalogTest {
                                     .toList()
                                     .equals(List.of("first")),
                     "needMission gates cards until its prerequisite is complete");
+            check(
+                    !small.eligible(
+                                    "second",
+                                    new org.tortodrone.core.character.KnightProgress(1, 1, 0, 2),
+                                    Set.of("second"))
+                            && small.eligible(
+                                    "second",
+                                    new org.tortodrone.core.character.KnightProgress(1, 1, 0, 3),
+                                    Set.of("second")),
+                    "a completed rescue-camp card replays only after Haven access");
             check(
                     MissionYaml.definitions(dir.resolve("absent")).missions().size() == 0,
                     "a deployment without missions keeps an empty catalogue");
@@ -377,7 +410,7 @@ public final class MissionCatalogTest {
             delete(dir);
         }
         System.out.println(
-                "PASS: 273 stock missions, groups, properties, board ordering, prerequisites and bounded rejection");
+                "PASS: 273 stock missions, groups, properties, board ordering, prerequisites, replay rules and bounded rejection");
     }
 
     private static void write(Path dir, String name, String text) throws Exception {

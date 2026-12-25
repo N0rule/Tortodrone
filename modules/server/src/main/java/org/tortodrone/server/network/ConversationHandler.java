@@ -261,8 +261,9 @@ final class ConversationHandler {
                     throw new IOException("Unsupported mission terminal action graph");
                 var prepared = prepareSettlement(terminalId);
                 close();
-                long dialog = prepared.settled().first() ? touch() : created;
-                applySettlement(prepared, terminalId, own, dialog);
+                boolean dialogSent =
+                        prepared.settled().first() || prepared.settled().replaced();
+                applySettlement(prepared, terminalId, own, dialogSent ? touch() : created);
                 remember(listener.requestId());
                 responder.confirmed(listener.requestId());
             } catch (IOException failure) {
@@ -332,8 +333,9 @@ final class ConversationHandler {
         session.applyProfile(settled.profile());
         session.applySettlementStory(settled.memories(), settled.objectives());
         session.recordOpeningCompletion(terminalId, settled.completion());
-        if (settled.first()) {
-            session.membership().equipment(session.visibleProfileNow());
+        if (settled.first() || settled.replaced()) {
+            boolean first = settled.first();
+            if (first) session.membership().equipment(session.visibleProfileNow());
             session.missionDialogCreated(dialog);
             var entry = session.sceneRegistry().missions().mission(terminalId);
             boolean immediate = entry == null || !entry.requirement().type().equals("gate");
@@ -344,17 +346,20 @@ final class ConversationHandler {
                             before,
                             session.currentProfile(),
                             settled.completion(),
-                            session.sceneRegistry().missions().grants(terminalId),
-                            session.sceneRegistry().missions().prestige(terminalId),
-                            false,
+                            first ? session.sceneRegistry().missions().grants(terminalId) : List.of(),
+                            first ? session.sceneRegistry().missions().prestige(terminalId) : 0,
+                            settled.replaced(),
+                            first,
                             immediate,
                             dialog));
-            responder.send(() -> responder
-                    .codec()
-                    .itemChanges(responder.oid(), session.selectedKnight(), before, session.currentProfile()));
-            if (prepared.firstEver())
-                responder.send(() -> responder.codec().controllerAction(responder.oid(), "new_mission", own));
-            session.publishPartyState();
+            if (first) {
+                responder.send(() -> responder
+                        .codec()
+                        .itemChanges(responder.oid(), session.selectedKnight(), before, session.currentProfile()));
+                if (prepared.firstEver())
+                    responder.send(() -> responder.codec().controllerAction(responder.oid(), "new_mission", own));
+                session.publishPartyState();
+            }
         }
     }
 

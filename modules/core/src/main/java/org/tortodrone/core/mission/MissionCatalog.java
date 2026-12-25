@@ -382,14 +382,27 @@ public final class MissionCatalog {
         return rank != otherRank ? Integer.compare(rank, otherRank) : Integer.compare(subrank, otherSubrank);
     }
     /** Catalogue start rule: drawn card, reached rank, completed needMission, and the same
-     * opening-route checkpoint the verified Rescue Camp chain requires. */
+     * opening-route checkpoint the verified Rescue Camp chain requires. A completed card may
+     * start again only under the stock replay rule; rewards still pay once. */
     public boolean eligible(String id, KnightProgress progress, Set<String> completed) {
         Entry entry = missions.get(id);
-        if (entry == null || !drawnByClient(entry) || completed.contains(id)) return false;
+        if (entry == null || !drawnByClient(entry)) return false;
+        if (completed.contains(id) && !replayable(entry, progress)) return false;
         if (comparison(entry.rank(), entry.subrank(), progress.rank(), progress.subrank()) > 0) return false;
         if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission())) return false;
         var opening = OpeningMission.byId(id);
         return opening == null || progress.openingStage() == opening.stage();
+    }
+
+    /** Stock {@code MissionConfig.Rank.a}'s completed-card escape: {@code repeatable &&
+     *  !retired && requirement.aec() && !(rescueCamp && !playerObject.ej(4))}. Exchanges
+     *  override {@code aec()} to false, so only gate and conversation cards replay. */
+    private static boolean replayable(Entry entry, KnightProgress progress) {
+        return entry.rankMission()
+                && entry.repeatable()
+                && !entry.retired()
+                && !entry.exchange()
+                && (!entry.rescueCamp() || progress.havenAccess());
     }
     /** Prestige paid by the mission's own property band (archive `prestigeFor`). Applies to every
      *  prestige card, matching the client's own {@code MissionConfig.U} award display. */

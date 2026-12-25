@@ -1,6 +1,7 @@
 package org.tortodrone.server.network;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Set;
 import org.tortodrone.core.world.FloorAdvanceRequest;
 import org.tortodrone.core.world.SceneElevator;
@@ -195,10 +196,10 @@ final class FloorHandler {
                     session.applySettlementStory(settled.memories(), settled.objectives());
                     var gateMission = run.missionId();
                     session.recordOpeningCompletion(gateMission, settled.completion());
-                    if (settled.first()) {
+                    if (settled.first() || settled.replaced()) {
                         session.closeConversation();
                         session.closeTownDialog();
-                        session.membership().equipment(session.visibleProfileNow());
+                        boolean first = settled.first();
                         long dialog = session.noteMissionDialog();
                         var settledProfile = session.currentProfile();
                         responder.send(() -> responder
@@ -208,18 +209,22 @@ final class FloorHandler {
                                         before,
                                         settledProfile,
                                         settled.completion(),
-                                        scenes.missions().grants(gateMission),
-                                        scenes.missions().prestige(gateMission),
-                                        false,
+                                        first ? scenes.missions().grants(gateMission) : List.of(),
+                                        first ? scenes.missions().prestige(gateMission) : 0,
+                                        settled.replaced(),
+                                        first,
                                         false,
                                         dialog));
-                        responder.send(() -> responder
-                                .codec()
-                                .itemChanges(responder.oid(), session.selectedKnight(), before, settledProfile));
-                        if (firstEver)
-                            responder.send(
-                                    () -> responder.codec().controllerAction(responder.oid(), "new_mission", null));
-                        session.publishPartyState();
+                        if (first) {
+                            session.membership().equipment(session.visibleProfileNow());
+                            responder.send(() -> responder
+                                    .codec()
+                                    .itemChanges(responder.oid(), session.selectedKnight(), before, settledProfile));
+                            if (firstEver)
+                                responder.send(
+                                        () -> responder.codec().controllerAction(responder.oid(), "new_mission", null));
+                            session.publishPartyState();
+                        }
                     }
                 } else {
                     // Earlier floors only ride onward; the mission settles once on its last floor.

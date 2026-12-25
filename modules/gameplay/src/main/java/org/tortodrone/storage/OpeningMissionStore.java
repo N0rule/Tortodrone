@@ -232,7 +232,7 @@ public final class OpeningMissionStore {
                         profile,
                         receipt,
                         false,
-                        false,
+                        true,
                         KnightMemories.load(c, profile.worldId()),
                         KnightObjectives.load(c, profile.worldId()));
             }
