@@ -37,7 +37,7 @@ actors:
     interaction-radius: 0.4
     speed: 0.66
     tags: ''
-    minimap-icon: ui/minimap/vendor_sprite.png
+    minimap-icon: ui/minimap/vendor_traininghall.png
     facing: -90
     town-kind: OpenHarnessInstaller
     town-station: Shop/Haven/Harness Installer
@@ -58,7 +58,7 @@ actors:
     interaction-radius: 0.4
     speed: 0.66
     tags: ''
-    minimap-icon: ui/minimap/vendor_energy.png
+    minimap-icon: ui/minimap/supply_depot.png
     facing: -90
     town-kind: OpenDepot
     town-station: Shop/Haven/Exchange
@@ -91,6 +91,7 @@ actors:
     interaction-radius: 0.4
     speed: 0.66
     tags: ''
+    minimap-icon: ui/minimap/vendor_auction.png
     facing: -90
     town-kind: OpenAuction
     town-station: scene.1.placed.3733
@@ -220,6 +221,134 @@ actors:
     facing: -90
     town-kind: OpenGuildCatalogCrafter
     town-station: Shop/Haven/Alchemy, Hunter's Lodge
+  gftest_heal_pad:
+    x: -18
+    y: 3
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    collision-mask: 0
+    facing: -90
+    heal: 40
+    heal-interval: 1
+    heal-pad: true
+    tags: ''
+  gftest_damage_pad:
+    x: 18
+    y: 3
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 2000
+    tags: ''
+    child.width: 1
+    child.height: 1
+    child.bounds-min-x: -0.5
+    child.bounds-min-y: -0.5
+    child.bounds-max-x: 0.5
+    child.bounds-max-y: 0.5
+    child.block-damage: true
+    child.collision-flags: 1
+    child.damage-mask: 0
+    child.is-static: true
+    child.shape: Rectangle
+    child.tags: ''
+  gftest_respawn_pad:
+    x: -18
+    y: -6
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.pickup-item: Pickup/Vial/Fire Vial
+    child.pickup-transient: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+  gftest_door:
+    x: 18
+    y: -3
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 3
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    collision-flags: 1
+    door-speed: 500
+    facing: -90
+    start-open: false
+    tags: _door 2
+  gftest_button:
+    x: 18
+    y: -8
+    is-static: true
+    shape: Circle
+    radius: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    collision-flags: 0
+    facing: -90
+    switch-mode: button
+    switch-delay: 15000
+    state.0.signal: ''
+    state.0.tag: ''
+    state.1.signal: open
+    state.1.tag: _door 2
+    tags: _button 1
+  gftest_crate:
+    x: 15
+    y: -6
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    block-damage: true
+    collision-flags: 1
+    collision-mask: 0
+    damage-action: destroy
+    damage-mask: 3
+    facing: -90
+    tags: ''
   gftest_dummy_jelly:
     x: -9
     y: 3
@@ -244,3 +373,9 @@ actors:
     facing: -90
     health: 2000
     monster-type: rocket_puppy
+  gftest_dummy_endurance:
+    x: 0
+    y: 7
+    facing: -90
+    health: 50000
+    monster-type: royal_jelly

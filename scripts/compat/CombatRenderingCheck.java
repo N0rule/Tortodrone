@@ -737,6 +737,12 @@ public final class CombatRenderingCheck {
         }
     }
     /**
+     * The rarity-2 armour the unbind case binds and frees. The native unbinder refuses rarity 0,
+     * and the Spiral set is a base skin, so the trade target must be real star gear.
+     */
+    private static final String UNBIND_ARMOR = "Gear/Armor/Cobalt Armor";
+
+    /**
      * Seed the {@code gftest} knight: one representative of every distinct weapon combat graph,
      * rank 32, a full-heat Proto Sword with three Cracked crystals, and every deployed battle
      * sprite at level 99 so all three skills are unlocked. The probe equips each case through the
@@ -748,7 +754,11 @@ public final class CombatRenderingCheck {
         var grants = new ArrayList<String>();
         for (var weapon : GfTestPlan.weapons(content, false))
             if (!weapon.skipped()) grants.add(String.valueOf(weapon.data().get("item")));
-        grants.addAll(List.of("Gear/Armor/Spiral Culet (Blue)", "Gear/Shield/Proto Shield", "Gear/Shield/Defender"));
+        grants.addAll(List.of(
+                "Gear/Armor/Spiral Culet (Blue)",
+                "Gear/Shield/Proto Shield",
+                "Gear/Shield/Defender",
+                UNBIND_ARMOR));
         var spriteConfigs = new ArrayList<String>();
         for (var sprite : GfTestPlan.sprites(content, true)) {
             String config = String.valueOf(sprite.data().get("config"));
@@ -757,10 +767,22 @@ public final class CombatRenderingCheck {
         char[] password = AccountStore.transform("lan-test-password".toCharArray());
         try (var store = new AccountStore(data)) {
             store.setGameMaster("LanPlayer", true);
+            store.setCurrency(
+                    "LanPlayer", "Town-Knight", org.tortodrone.core.character.Currency.CROWNS, 100000, -1, -1);
+            store.setCurrency(
+                    "LanPlayer", "Town-Knight", org.tortodrone.core.character.Currency.ENERGY, 100000, -1, -1);
             for (String config : grants) store.grantItems("LanPlayer", "Town-Knight", config, 1, -1, -1);
+            // The native trade cases consume real ingredients and unbind a real bound armour
+            // piece, so the disposable profile is seeded with exactly those stock definitions.
+            store.grantItems("LanPlayer", "Town-Knight", "Material/Blast Powder", 2, -1, -1);
+            store.grantItems("LanPlayer", "Town-Knight", "Mineral/Inventory/Luminite", 10, -1, -1);
             var profile = store.worldProfile("LanPlayer", "Town-Knight");
             var sword = profile.items().stream()
                     .filter(i -> i.config().equals("Weapon/Sword/Proto Sword"))
+                    .findFirst()
+                    .orElseThrow();
+            var boundArmor = profile.items().stream()
+                    .filter(i -> i.config().equals(UNBIND_ARMOR))
                     .findFirst()
                     .orElseThrow();
             store.itemModifiers(
@@ -771,6 +793,16 @@ public final class CombatRenderingCheck {
                     -1,
                     -1,
                     profile.revision());
+            new org.tortodrone.storage.Database(data, false).write(c -> {
+                try (var s = c.prepareStatement(
+                        "UPDATE inventory_items SET bound=1, bind_on_equip=0, equipped_slot=NULL"
+                                + " WHERE world_id=? AND item_id=?")) {
+                    s.setInt(1, profile.worldId());
+                    s.setLong(2, boundArmor.id());
+                    s.executeUpdate();
+                }
+                return null;
+            });
             store.grantItems("LanPlayer", "Town-Knight", "Rarity/Fire Crystal/Cracked", 3, -1, -1);
             new org.tortodrone.storage.Database(data, false).write(c -> {
                 try (var s = c.prepareStatement(

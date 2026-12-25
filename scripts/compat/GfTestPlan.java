@@ -96,7 +96,36 @@ public final class GfTestPlan {
                 "Monster/Construct/Gun Puppy/Rocket Puppy",
                 new LinkedHashMap<>(Map.of("config", "Monster/Construct/Gun Puppy/Rocket Puppy")),
                 null));
+        var healPad = healPad(content);
+        cases.add(new Case(
+                "system-heal-pad",
+                "system",
+                "heal-pad",
+                "test/combat_lab heal pad",
+                healPad == null ? new LinkedHashMap<>() : healPad,
+                healPad == null ? "The test map authors no heal pad" : null));
         return cases;
+    }
+
+    /** The authored heal pad's own placement and native heal amount. */
+    private static Map<String, Object> healPad(Path content) {
+        try {
+            var actors = map(
+                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml")).get("actors"), "actors");
+            for (var entry : actors.entrySet()) {
+                var actor = map(entry.getValue(), "actor");
+                if (Boolean.TRUE.equals(actor.get("heal-pad"))) {
+                    var data = new LinkedHashMap<String, Object>();
+                    data.put("x", number(actor, "x"));
+                    data.put("y", number(actor, "y"));
+                    data.put("heal", integer(actor, "heal"));
+                    return data;
+                }
+            }
+            return null;
+        } catch (IOException invalid) {
+            return null;
+        }
     }
 
     /**
@@ -117,6 +146,8 @@ public final class GfTestPlan {
             var data = new LinkedHashMap<String, Object>(station);
             data.remove("name");
             data.remove("title");
+            var trade = trade(text(station, "key"));
+            if (trade != null) data.put("trade", trade);
             String id = "station-" + slug(kind) + "-" + slug(text(station, "key"));
             cases.add(new Case(
                     id,
@@ -129,6 +160,37 @@ public final class GfTestPlan {
                             : null));
         }
         return cases;
+    }
+
+    /**
+     * The three trade round-trips the fixture seeds: buy a served good, craft the first catalogue
+     * recipe and unbind one granted bound armour piece. Every target comes from the same authored
+     * combat-lab stations the probe already opens.
+     */
+    private static Map<String, Object> trade(String key) {
+        return switch (key) {
+            case "gftest_shop" -> new LinkedHashMap<>(Map.of("type", "buy"));
+            case "gftest_catalog_crafter" ->
+                new LinkedHashMap<>(Map.of(
+                        "type",
+                        "craft",
+                        "index",
+                        0,
+                        "recipe",
+                        "Sprite/Food/Divine Dust",
+                        "output",
+                        "Food/Divine Dust",
+                        "ingredients",
+                        List.of(
+                                Map.of("config", "Material/Blast Powder", "count", 2),
+                                Map.of("config", "Mineral/Inventory/Luminite", "count", 10)),
+                        "crowns",
+                        25));
+            case "gftest_unbinder" ->
+                new LinkedHashMap<>(Map.of(
+                        "type", "unbind", "item", "Gear/Armor/Cobalt Armor", "energy", 200));
+            default -> null;
+        };
     }
 
     /** The native dialog class the stock client opens for a station kind, or null for a client window. */
@@ -448,6 +510,15 @@ public final class GfTestPlan {
 
     private static int integer(Object value, int fallback) {
         return value instanceof Number number ? number.intValue() : fallback;
+    }
+
+    private static int integer(Map<String, Object> map, String key) {
+        return integer(map.get(key), 0);
+    }
+
+    private static float number(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        return value instanceof Number number ? number.floatValue() : 0f;
     }
 
     /**

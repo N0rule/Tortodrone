@@ -79,6 +79,10 @@ public final class GfTestProbe {
     private double serverStartX, serverStartY;
     private List<String> dialogWindows = List.of();
     private int stationTry;
+    private Map<String, Object> tradeData;
+    private Map<String, Object> tradeBefore;
+    private TradeDone tradeListener;
+    private String tradeResult;
     private float aimRotation, ownRotation;
     private int serverPlayerActivity;
     private int[] spawnIds = new int[0];
@@ -303,7 +307,8 @@ public final class GfTestProbe {
             for (Object raw : list) if (raw instanceof Map<?, ?> map) stations.add(stringMap(map));
         cases = GfTestPlan.all(content, stations, full);
         cases = GfTestPlan.only(cases, only);
-        if (cases.isEmpty()) throw new AssertionError("gftest plan is empty (--only=" + only + ")");
+        if (cases.isEmpty())
+            throw new AssertionError("gftest plan is empty (--only=" + only + ", stations=" + stations.size() + ")");
         started = true;
         System.out.println("PLAN: " + cases.size() + " cases (full=" + full + ", only=" + only + ", stations="
                 + stations.size() + ")");
@@ -322,6 +327,10 @@ public final class GfTestProbe {
         pressAt = 0;
         confirm = null;
         stationTry = 0;
+        tradeData = null;
+        tradeBefore = null;
+        tradeListener = null;
+        tradeResult = null;
         spawnIds = new int[0];
         attempts = 0;
         spriteFired = false;
@@ -354,6 +363,7 @@ public final class GfTestProbe {
             case "monster" -> monsterCase(now);
             case "damage" -> damageCase(now);
             case "death" -> deathCase(now);
+            case "heal-pad" -> healPadCase(now);
             case "sprite" -> spriteCase(now);
             default -> throw new AssertionError("Unknown case kind " + active.kind());
         }
@@ -366,12 +376,13 @@ public final class GfTestProbe {
         return switch (value.kind()) {
             case "movement" -> 30;
             case "heating" -> 55;
-            case "station" -> 60;
+            case "station" -> 90;
             case "weapon" -> 40;
             case "monster" -> 40;
             case "damage" -> 40;
             case "death" -> 45;
             case "sprite" -> 50;
+            case "heal-pad" -> 30;
             default -> 40;
         };
     }
@@ -659,6 +670,14 @@ public final class GfTestProbe {
                     return;
                 }
                 capture("station-" + slug(String.valueOf(data.get("kind"))));
+                if (data.get("trade") instanceof Map<?, ?> raw) {
+                    tradeData = stringMap(raw);
+                    tradeBefore = profile();
+                    tradeListener = sendTrade();
+                    phase = 6;
+                    phaseAt = now;
+                    return;
+                }
                 closeDialog();
                 phase = 5;
                 phaseAt = now;
@@ -686,8 +705,215 @@ public final class GfTestProbe {
                 if (now - phaseAt > 5_000_000_000L) throw new AssertionError("Stock station dialog did not close");
                 return;
             }
-            passCase("stock dialog " + expected + " opened and closed through the native scene service");
+            passCase("stock dialog " + expected + " opened and closed through the native scene service"
+                    + (tradeResult == null ? "" : " after " + tradeResult));
         }
+        if (phase == 6) {
+            if (!tradeListener.done) {
+                if (now - phaseAt > 20_000_000_000L)
+                    throw new AssertionError("The " + tradeData.get("type") + " service did not answer");
+                return;
+            }
+            if (tradeListener.reason != null)
+                throw new AssertionError("The " + tradeData.get("type") + " service refused: "
+                        + tradeListener.reason);
+            phase = 7;
+            phaseAt = now;
+        }
+        if (phase == 7) {
+            String detail = tradeReflection(profile());
+            if (detail == null) {
+                if (now - phaseAt > 10_000_000_000L)
+                    throw new AssertionError("The " + tradeData.get("type")
+                            + " service answered but the authoritative profile did not change");
+                return;
+            }
+            tradeResult = detail;
+            closeDialog();
+            phase = 5;
+            phaseAt = now;
+        }
+    }
+
+    /**
+     * Drive one native trade service through the open stock dialog. The dialog's own service is
+     * the client marshaller, so the request crosses the real wire and the server validates it
+     * exactly as it does for a player click.
+     */
+    private TradeDone sendTrade() throws Exception {
+        String type = String.valueOf(tradeData.get("type"));
+        Object dialog = app.Dp().sceneDialog;
+        String key = String.valueOf(active.data().get("key"));
+        if (type.equals("buy")) {
+            var reply = control(Map.of("cmd", "goods", "id", TEST_SCENE, "key", key));
+            Map<String, Object> chosen = null;
+            if (reply.get("goods") instanceof List<?> goods)
+                for (Object raw : goods)
+                    if (raw instanceof Map<?, ?> map) {
+                        var good = stringMap(map);
+                        if (String.valueOf(good.get("token")).isEmpty()
+                                && (integer(good, "price", 0) > 0 || integer(good, "energy", 0) > 0)) {
+                            chosen = good;
+                            break;
+                        }
+                    }
+            if (chosen == null) throw new AssertionError("The open shop serves no purchasable good");
+            tradeData.put("good", chosen);
+            var listener = new ShopTrade();
+            var buys = com.google.common.collect.HashMultiset.<Integer>create();
+            buys.add(integer(chosen, "index", 0), 1);
+            ((com.threerings.projectx.shop.data.ShopDialogInfo) dialog)
+                    .shopService
+                    .a(buys, com.google.common.collect.HashMultiset.<Long>create(), listener);
+            return listener;
+        }
+        if (type.equals("craft")) {
+            var ids = new ArrayList<Long>();
+            if (tradeData.get("ingredients") instanceof List<?> ingredients)
+                for (Object raw : ingredients)
+                    if (raw instanceof Map<?, ?> map) {
+                        String config = String.valueOf(stringMap(map).get("config"));
+                        long id = itemId(tradeBefore, config);
+                        if (id == 0)
+                            throw new AssertionError("The grinder profile has no " + config + " ingredient");
+                        ids.add(id);
+                    }
+            var listener = new CraftTrade();
+            ((com.threerings.projectx.craft.data.CrafterDialogInfo) dialog)
+                    .craftService
+                    .a(
+                            integer(tradeData, "index", 0),
+                            ids.stream().mapToLong(Long::longValue).toArray(),
+                            false,
+                            listener);
+            return listener;
+        }
+        if (type.equals("unbind")) {
+            String config = String.valueOf(tradeData.get("item"));
+            long id = itemId(tradeBefore, config);
+            if (id == 0) throw new AssertionError("The grinder profile has no " + config);
+            tradeData.put("id", id);
+            var listener = new CraftTrade();
+            ((com.threerings.projectx.craft.data.UnbindDialogInfo) dialog)
+                    .craftService
+                    .c(id, 0, listener);
+            return listener;
+        }
+        throw new AssertionError("Unknown trade type " + type);
+    }
+
+    /** Non-null when the authoritative profile reflects the served trade, else null while it lags. */
+    private String tradeReflection(Map<String, Object> after) {
+        String type = String.valueOf(tradeData.get("type"));
+        long crownsBefore = longValue(tradeBefore, "crowns"), crownsAfter = longValue(after, "crowns");
+        long energyBefore = longValue(tradeBefore, "energy"), energyAfter = longValue(after, "energy");
+        if (type.equals("buy")) {
+            var good = stringMap((Map<?, ?>) tradeData.get("good"));
+            String item = String.valueOf(good.get("item"));
+            long count = integer(good, "count", 1);
+            int price = integer(good, "price", 0);
+            int energy = integer(good, "energy", 0);
+            if (itemCount(after, item) < itemCount(tradeBefore, item) + count) return null;
+            if (price > 0 && crownsAfter > crownsBefore - price) return null;
+            if (energy > 0 && energyAfter > energyBefore - energy) return null;
+            return "bought " + count + " " + item + " for " + price + " crowns and " + energy + " energy";
+        }
+        if (type.equals("craft")) {
+            String output = String.valueOf(tradeData.get("output"));
+            if (itemCount(after, output) < itemCount(tradeBefore, output) + 1) return null;
+            if (tradeData.get("ingredients") instanceof List<?> ingredients)
+                for (Object raw : ingredients)
+                    if (raw instanceof Map<?, ?> map) {
+                        var ingredient = stringMap(map);
+                        String config = String.valueOf(ingredient.get("config"));
+                        long needed = integer(ingredient, "count", 1);
+                        if (itemCount(after, config) > itemCount(tradeBefore, config) - needed) return null;
+                    }
+            int crowns = integer(tradeData, "crowns", 0);
+            if (crowns > 0 && crownsAfter > crownsBefore - crowns) return null;
+            return "crafted 1 " + output + " from the native catalogue recipe";
+        }
+        if (type.equals("unbind")) {
+            String config = String.valueOf(tradeData.get("item"));
+            int energy = integer(tradeData, "energy", 0);
+            Map<String, Object> item = null;
+            if (after.get("items") instanceof List<?> items)
+                for (Object raw : items)
+                    if (raw instanceof Map<?, ?> map) {
+                        var candidate = stringMap(map);
+                        if (config.equals(String.valueOf(candidate.get("config")))) {
+                            item = candidate;
+                            break;
+                        }
+                    }
+            if (item == null || Boolean.TRUE.equals(item.get("bound"))) return null;
+            if (energy > 0 && energyAfter > energyBefore - energy) return null;
+            return "unbound " + config + " for " + energy + " energy";
+        }
+        return null;
+    }
+
+    private Map<String, Object> profile() throws Exception {
+        return control(Map.of("cmd", "profile"));
+    }
+
+    private static long itemCount(Map<String, Object> profile, String config) {
+        long count = 0;
+        if (profile != null && profile.get("items") instanceof List<?> items)
+            for (Object raw : items)
+                if (raw instanceof Map<?, ?> map && config.equals(String.valueOf(map.get("config"))))
+                    count += integer(stringMap(map), "count", 0);
+        return count;
+    }
+
+    private static long itemId(Map<String, Object> profile, String config) {
+        if (profile != null && profile.get("items") instanceof List<?> items)
+            for (Object raw : items)
+                if (raw instanceof Map<?, ?> map) {
+                    var item = stringMap(map);
+                    if (config.equals(String.valueOf(item.get("config"))))
+                        return longValue(item, "id");
+                }
+        return 0;
+    }
+
+    /** The authored heal pad heals a wounded knight on its native one-second cadence. */
+    private void healPadCase(long now) throws Exception {
+        var data = active.data();
+        float x = (float) number(data, "x"), y = (float) number(data, "y");
+        if (phase == 0) {
+            if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            var player = serverPlayer();
+            if (player == null || integer(player, "activity", 0) != 0) {
+                if (now - caseAt > 10_000_000_000L)
+                    throw new AssertionError("Knight never became idle before the heal-pad case");
+                return;
+            }
+            if (!tryTeleport(x, y)) return;
+            phase = 1;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 1) {
+            if (now - phaseAt < 700_000_000L) return;
+            if (now - phaseAt > 5_000_000_000L)
+                throw new AssertionError("The heal-pad wound was refused for five seconds");
+            var reply = control(Map.of("cmd", "wound", "id", TEST_SCENE, "world", world, "amount", 40));
+            if (!Boolean.TRUE.equals(reply.get("wounded"))) return;
+            hpBeforeValue = integer(reply, "hp", 0);
+            phase = 2;
+            phaseAt = now;
+            return;
+        }
+        var player = serverPlayer();
+        if (player != null && health(player) > hpBeforeValue) {
+            passCase("the authored heal pad restored health from " + (long) hpBeforeValue + " to " + health(player)
+                    + " at " + x + "," + y);
+            return;
+        }
+        if (now - phaseAt > 5_000_000_000L)
+            throw new AssertionError("The heal pad did not heal a wounded knight standing at " + x + "," + y);
     }
 
     private void weaponCase(long now) throws Exception {
@@ -2112,6 +2338,11 @@ public final class GfTestProbe {
         return value instanceof Number number ? number.intValue() : fallback;
     }
 
+    private static long longValue(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        return value instanceof Number number ? number.longValue() : 0;
+    }
+
     /** Monster health is published normalized, so a report shows it as a percentage. */
     private static String percent(double value) {
         return String.format(Locale.ROOT, "%.2f%%", value * 100);
@@ -2183,6 +2414,39 @@ public final class GfTestProbe {
             } catch (NoSuchMethodException ignored) {
             }
         throw new NoSuchMethodException(name);
+    }
+
+    /** Shared completion fields for the native shop and craft service callbacks. */
+    private static class TradeDone {
+        boolean done;
+        String reason;
+
+        void fail(String value) {
+            reason = value;
+            done = true;
+        }
+    }
+
+    /** Native {@code A$a} shop callback: success has no payload, refusal carries a message key. */
+    private static final class ShopTrade extends TradeDone implements com.threerings.presents.client.A.a {
+        public void xP() {
+            done = true;
+        }
+
+        public void aT(String value) {
+            fail(value);
+        }
+    }
+
+    /** Native {@code A$c} craft/unbind callback: success carries the changed item id. */
+    private static final class CraftTrade extends TradeDone implements com.threerings.presents.client.A.c {
+        public void bu(Object value) {
+            done = true;
+        }
+
+        public void aT(String value) {
+            fail(value);
+        }
     }
 
     /** Native successful-result callback (A$c) for the forge service. */

@@ -77,7 +77,9 @@ public final class GfTestServer {
             case "teleport" -> teleport(request);
             case "prompt" -> prompt(request);
             case "heal" -> heal(request);
+            case "wound" -> wound(request);
             case "pet" -> pet(request);
+            case "goods" -> goods(request, data);
             case "profile" -> profile(data);
             case "stop" -> {
                 System.out.println("GFTEST: fixture stop requested");
@@ -339,6 +341,74 @@ public final class GfTestServer {
     }
 
     /**
+     * Apply one authored damage value to the fixture knight. The heal-pad case needs a wound
+     * below its maximum before it can prove the pad's native cadence; this is a harness reset,
+     * not a normal-server feature.
+     */
+    private static String wound(Map<String, Object> request) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        int amount = integer(request, "amount", 40);
+        boolean wounded;
+        int hp;
+        synchronized (instance.simulation()) {
+            var member = instance.simulation().members.get(integer(request, "world", 0));
+            if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
+            var damage = new org.tortodrone.core.world.FireCatalog.DataValue(
+                    "com.threerings.projectx.dungeon.config.DamageConfig$Normal",
+                    Map.of(
+                            "flags",
+                            1,
+                            "amount",
+                            (float) amount,
+                            "shouldReact",
+                            true,
+                            "majorReact",
+                            false));
+            wounded = member.health.damage(damage, org.tortodrone.core.world.SceneClock.now());
+            hp = member.health.state().current();
+        }
+        return text("\"ok\":true,\"wounded\":" + wounded + ",\"hp\":" + hp);
+    }
+
+    /** The live shop's served goods, so a case can buy an offer the open dialog really shows. */
+    private static String goods(Map<String, Object> request, Path data) throws Exception {
+        var instance = active(integer(request, "id", 1500));
+        if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
+        String key = String.valueOf(request.getOrDefault("key", ""));
+        var entry = instance.map().content().entries().stream()
+                .filter(e -> e.key().equals(key))
+                .findFirst()
+                .orElse(null);
+        if (entry == null) return text("\"ok\":false,\"error\":\"no such station entry\"");
+        var town = SceneRegistry.system().town();
+        var station = town.station(entry.spec().text("town-station", ""));
+        if (station == null) return text("\"ok\":false,\"error\":\"no such town station\"");
+        int world = store(data).worldProfile(USER, KNIGHT).worldId();
+        long cycle = town.shopCycle(station.shop());
+        var items = store(data).catalog();
+        var result = new ArrayList<Map<String, Object>>();
+        var served = town.goods(station, cycle, world);
+        for (int index = 0; index < served.size(); index++) {
+            var good = served.get(index);
+            var definition = items.find(good.item());
+            int price = good.price() >= 0
+                    ? good.price()
+                    : definition == null ? 0 : town.price(good.item(), definition.rarity(), true);
+            var value = new LinkedHashMap<String, Object>();
+            value.put("index", index);
+            value.put("item", good.item());
+            value.put("count", good.count());
+            value.put("price", price);
+            value.put("energy", good.energy());
+            value.put("token", good.token());
+            value.put("tokenCount", good.tokenCount());
+            result.add(value);
+        }
+        return ok("goods", result);
+    }
+
+    /**
      * Clear the battle-sprite recharge deadlines for the harness. A deployed sprite shares one
      * cooldown across all three skills, so a sweep that presses skills 1..3 in sequence would
      * otherwise wait the stock recharge; the pose, server validation and client prediction stay
@@ -369,6 +439,7 @@ public final class GfTestServer {
             value.put("slot", item.equippedSlot());
             value.put("level", item.level());
             value.put("heat", item.heat());
+            value.put("bound", item.bound());
             items.add(value);
         }
         var out = new LinkedHashMap<String, Object>();
