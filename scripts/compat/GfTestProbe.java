@@ -4,6 +4,7 @@ import static org.tortodrone.world.TownMovement.HURT;
 
 import com.threerings.projectx.client.ProjectXApp;
 import com.threerings.projectx.data.actor.Knight;
+import com.threerings.projectx.item.config.ItemConfig;
 import com.threerings.projectx.dungeon.data.actor.Dungeoneer;
 import com.threerings.tudey.data.actor.Actor;
 import com.threerings.tudey.dobj.SceneDeltaEvent;
@@ -69,7 +70,7 @@ public final class GfTestProbe {
     private int caseIndex = -1;
     private GfTestPlan.Case active;
     private int phase;
-    private long caseAt, phaseAt, pressAt;
+    private long caseAt, phaseAt, pressAt, chargeStartedAt;
     private long readyRoomSince;
     private boolean readyRoomReturned;
     private boolean directTravelRequested;
@@ -149,6 +150,12 @@ public final class GfTestProbe {
         Path output = Path.of(args[2]).toAbsolutePath().normalize();
         Files.createDirectories(output);
         Path controlFile = Path.of(args[3]);
+        // The plan is derived from the shipped content, not the sandbox's compressed charge
+        // timings, so the weapon groups and their representatives stay the stock ones.
+        Path planContent = Path.of("content");
+        for (String arg : args)
+            if (arg.startsWith("--content="))
+                planContent = Path.of(arg.substring("--content=".length())).toAbsolutePath();
         long waitUntil = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
         while (!Files.isRegularFile(controlFile) && System.nanoTime() < waitUntil) Thread.sleep(50);
         int port = Integer.parseInt(Files.readString(controlFile).trim());
@@ -167,13 +174,14 @@ public final class GfTestProbe {
         properties.set(config, copy);
         com.threerings.projectx.client.ProjectXPrefs.setVSyncEnabled(false);
         var app = new ProjectXApp("LanPlayer", "lan-test-password", false, KNIGHT, null, null, null, null);
+        compressChargeConfigs(app);
         app.setTitle("Tortodrone disposable gftest session");
         app.setVSyncEnabled(false);
         var windowedMode = new com.threerings.opengl.util.DisplayMode(1024, 600);
         com.threerings.projectx.client.ProjectXPrefs.b(
                 new com.threerings.projectx.client.ProjectXPrefs.d(windowedMode, false));
         app.setDisplayMode(windowedMode);
-        var probe = new GfTestProbe(app, output, Path.of("content").toAbsolutePath(), full, only, port);
+        var probe = new GfTestProbe(app, output, planContent, full, only, port);
         var timer = new Timer(true);
         var pending = new AtomicBoolean();
         timer.scheduleAtFixedRate(
@@ -283,6 +291,26 @@ public final class GfTestProbe {
             if (root.getWindow(window) instanceof com.threerings.projectx.client.UplinkWindow uplink) uplink.dismiss();
     }
 
+    /**
+     * The disposable sandbox shortens every weapon's authored charge time so the run does not
+     * spend minutes holding a button. The server content and the client's own config must agree,
+     * or the client predicts a different attack than the server authorizes; the launcher passes
+     * the sandbox value here before login. Only this child process is touched.
+     */
+    private static void compressChargeConfigs(ProjectXApp app) {
+        int target = Integer.getInteger("tortodrone.gftest.charge-ms", 0);
+        if (target <= 0) return;
+        int changed = 0;
+        for (var group : app.getConfigManager().bd(ItemConfig.class))
+            for (ItemConfig config : group.kT())
+                if (config instanceof ItemConfig.Weapon weapon && weapon.chargeTime > target) {
+                    weapon.chargeTime = target;
+                    changed++;
+                }
+        System.out.println("CHARGE: compressed " + changed + " client weapon configs to " + target
+                + " ms for the gftest sandbox");
+    }
+
     private void startRun(long now) throws Exception {
         if (!readyRoomReturned || app.Dp() == null || loading() || !isSceneView()) return;
         // The ready-room return itself cannot be redirected: the server refuses scene requests
@@ -307,6 +335,12 @@ public final class GfTestProbe {
             for (Object raw : list) if (raw instanceof Map<?, ?> map) stations.add(stringMap(map));
         cases = GfTestPlan.all(content, stations, full);
         cases = GfTestPlan.only(cases, only);
+        // The sandbox compresses the authored charge time on both sides; the plan's stock
+        // value would just hold a fully charged pose longer than the client needs.
+        int chargeOverride = Integer.getInteger("tortodrone.gftest.charge-ms", 0);
+        if (chargeOverride > 0)
+            for (var value : cases)
+                if (Boolean.TRUE.equals(value.data().get("charge"))) value.data().put("chargeMs", chargeOverride);
         if (cases.isEmpty())
             throw new AssertionError("gftest plan is empty (--only=" + only + ", stations=" + stations.size() + ")");
         started = true;
@@ -981,6 +1015,7 @@ public final class GfTestProbe {
             seenActors.addAll(authoritative.keySet());
             moveNorth(false);
             pressAt = now;
+            chargeStartedAt = 0;
             settledAt = 0;
             flags(InputBits.ACTION);
             phase = 3;
@@ -989,7 +1024,19 @@ public final class GfTestProbe {
         boolean charge = Boolean.TRUE.equals(active.data().get("charge"));
         if (phase == 3) {
             noteActivity(own);
-            if (now - pressAt < (charge ? 4_000_000_000L : 700_000_000L)) return;
+            if (charge) {
+                // A non-bomb quick attack becomes CHARGE only after its native rearm, so the
+                // hold starts at the observed CHARGE pose, not at the initial press.
+                if (chargeStartedAt == 0) {
+                    if (own.amN() == KnightCombat.CHARGE) chargeStartedAt = now;
+                    else if (now - pressAt > 2_000_000_000L)
+                        throw new AssertionError("Stock charge never started for " + active.target()
+                                + " (activity=" + own.amN() + ")");
+                    return;
+                }
+                long required = 1_000_000L * integer(active.data().get("chargeMs"), 2000);
+                if (now - chargeStartedAt < required + 100_000_000L) return;
+            } else if (now - pressAt < 700_000_000L) return;
             flags(0);
             phase = 4;
             phaseAt = now;
@@ -1015,12 +1062,20 @@ public final class GfTestProbe {
                 if (!sawAnimation && !sawNewActor && !sawMonsterReaction)
                     throw new AssertionError(
                             "Client rendered no attack animation, projectile or hit reaction for " + active.target());
+                // A charged melee hit resolves its damage when the attack starts, so clearing the
+                // case on that frame cuts the only visible charged swing. Let the stock client
+                // finish its own charged attack before the next case resets the arena; the bound
+                // keeps a stuck pose from stalling the run.
+                if (Boolean.TRUE.equals(active.data().get("charge")) && own.amN() != 0) {
+                    if (settledAt == 0) settledAt = now;
+                    if (now - settledAt < 2_000_000_000L) return;
+                }
                 double damage = after == null ? hpBeforeValue : hpBeforeValue - afterValue;
                 float moved = after == null
                         ? 0
                         : (float) Math.hypot(number(after, "x") - monsterX, number(after, "y") - monsterY);
                 var conditions = after == null ? List.of() : strings(after.get("status"));
-                if (captureCase()) capture("weapon-" + slug(String.valueOf(active.target())));
+                if (captureCase()) capture(active.id());
                 control(Map.of("cmd", "clear", "id", TEST_SCENE));
                 passCase("stock " + activityName(expectedActivity) + " hit " + DUMMY_MONSTER + " for "
                         + String.format(Locale.ROOT, "%.3f", damage * 100) + "% of max health (server health "

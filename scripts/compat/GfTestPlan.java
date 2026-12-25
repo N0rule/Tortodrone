@@ -234,25 +234,18 @@ public final class GfTestPlan {
                         .add(key);
             var cases = new ArrayList<Case>();
             for (var group : groups.values()) {
-                String chosen = null;
-                int rarity = Integer.MAX_VALUE;
-                for (String key : group) {
-                    var binding = map(bindings.get(key), "binding " + key);
-                    if (!Boolean.TRUE.equals(binding.get("equipment"))
-                            || binding.get("config") == null
-                            || legacy.contains(String.valueOf(binding.get("config")))) continue;
-                    var item = map(items.get(key), "weapon " + key);
-                    // A stock item only reaches the live server through an exported fire graph.
-                    // Requiring the exact activity the case drives keeps the plan content-derived
-                    // and turns a genuinely unexported developer variant into an explicit skip.
-                    int activity = caseCharge(item, full) ? KnightCombat.CHARGED : KnightCombat.NORMAL;
-                    if (!fireActivities.contains(binding.get("config") + "/" + activity)) continue;
-                    int value = integer(item.get("rarity"), 0);
-                    if (value < rarity || value == rarity && (chosen == null || key.compareTo(chosen) < 0)) {
-                        chosen = key;
-                        rarity = value;
-                    }
-                }
+                String category =
+                        String.valueOf(map(items.get(group.getFirst()), "weapon " + group.getFirst()).get("category"));
+                // Bombs have no quick attacks: a tap resolves to INCOMPLETE, so their only
+                // stock action is a held charge. Even the default plan charges them.
+                boolean mainCharged = full || "Bomb".equalsIgnoreCase(category);
+                String chosen = choose(
+                        group,
+                        items,
+                        bindings,
+                        legacy,
+                        fireActivities,
+                        mainCharged ? KnightCombat.CHARGED : KnightCombat.NORMAL);
                 String id = "weapon-" + slug(chosen == null ? group.getFirst() : chosen);
                 if (chosen == null) {
                     cases.add(new Case(
@@ -264,17 +257,22 @@ public final class GfTestPlan {
                             "No equippable stock item with an exported fire graph owns this combat signature"));
                     continue;
                 }
-                var item = map(items.get(chosen), "weapon " + chosen);
-                var binding = map(bindings.get(chosen), "binding " + chosen);
-                var data = new LinkedHashMap<String, Object>();
-                data.put("item", binding.get("config"));
-                data.put("name", item.get("name"));
-                data.put("category", item.get("category"));
-                // Bombs have no quick attacks: a tap resolves to INCOMPLETE, so their only
-                // stock action is a held charge. Even the default plan charges them.
-                data.put("charge", caseCharge(item, full));
-                data.put("siblings", group.size());
-                cases.add(new Case(id, "weapons", "weapon", String.valueOf(binding.get("config")), data, null));
+                cases.add(weaponCase(id, chosen, items, bindings, group.size(), mainCharged));
+                // The default plan drives every weapon's unique charge graph, not only bombs.
+                // A group keeps its normal case and gains a second, charged case when a
+                // sibling owns an exported CHARGED graph; --full already charges the main one.
+                if (!full && !mainCharged) {
+                    String charged = choose(
+                            group, items, bindings, legacy, fireActivities, KnightCombat.CHARGED);
+                    if (charged != null)
+                        cases.add(weaponCase(
+                                "weapon-" + slug(charged) + "-charge",
+                                charged,
+                                items,
+                                bindings,
+                                group.size(),
+                                true));
+                }
             }
             cases.sort(Comparator.comparing(c -> text(c.data(), "category") + "/" + c.id()));
             return cases;
@@ -283,9 +281,62 @@ public final class GfTestPlan {
         }
     }
 
-    /** Bombs only have a held charge; {@code --full} also drives every other weapon's charge. */
-    private static boolean caseCharge(Map<String, Object> item, boolean full) {
-        return full || "Bomb".equalsIgnoreCase(String.valueOf(item.get("category")));
+    /** The lowest-rarity equippable item in one combat signature with the exported activity. */
+    private static String choose(
+            List<String> group,
+            Map<String, Object> items,
+            Map<String, Object> bindings,
+            Set<String> legacy,
+            Set<String> fireActivities,
+            int activity)
+            throws IOException {
+        String chosen = null;
+        int rarity = Integer.MAX_VALUE;
+        for (String key : group) {
+            var binding = map(bindings.get(key), "binding " + key);
+            if (!Boolean.TRUE.equals(binding.get("equipment"))
+                    || binding.get("config") == null
+                    || legacy.contains(String.valueOf(binding.get("config")))) continue;
+            var item = map(items.get(key), "weapon " + key);
+            // A stock item only reaches the live server through an exported fire graph.
+            // Requiring the exact activity the case drives keeps the plan content-derived
+            // and turns a genuinely unexported developer variant into an explicit skip.
+            if (!fireActivities.contains(binding.get("config") + "/" + activity)) continue;
+            int value = integer(item.get("rarity"), 0);
+            if (value < rarity || value == rarity && (chosen == null || key.compareTo(chosen) < 0)) {
+                chosen = key;
+                rarity = value;
+            }
+        }
+        return chosen;
+    }
+
+    /** One probe case for a chosen weapon, including the stock charge time its animation needs. */
+    private static Case weaponCase(
+            String id,
+            String key,
+            Map<String, Object> items,
+            Map<String, Object> bindings,
+            int siblings,
+            boolean charge)
+            throws IOException {
+        var item = map(items.get(key), "weapon " + key);
+        var binding = map(bindings.get(key), "binding " + key);
+        var data = new LinkedHashMap<String, Object>();
+        data.put("item", binding.get("config"));
+        data.put("name", item.get("name"));
+        data.put("category", item.get("category"));
+        data.put("charge", charge);
+        if (charge) data.put("chargeMs", chargeMilliseconds(item));
+        data.put("siblings", siblings);
+        return new Case(id, "weapons", "weapon", String.valueOf(binding.get("config")), data, null);
+    }
+
+    /** The item's own required hold time; the stock client weapon default is 2000 ms. */
+    private static int chargeMilliseconds(Map<String, Object> item) {
+        Object combat = item.get("combat");
+        Object charge = combat instanceof Map<?, ?> raw ? raw.get("charge") : null;
+        return charge instanceof Map<?, ?> raw ? integer(raw.get("fullChargeAfterMs"), 2000) : 2000;
     }
 
     /** One monster per catalogue family by default; every supported type with {@code --full}. */

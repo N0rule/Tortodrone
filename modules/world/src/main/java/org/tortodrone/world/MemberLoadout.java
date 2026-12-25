@@ -148,6 +148,8 @@ final class MemberLoadout {
                         return new SceneMembership.ItemUse<>(false, null);
                     T result = payment.commit();
                     member.health.heal(heal);
+                    member.health.curseItem(id, stamp);
+                    member.updateLife(stamp);
                     return new SceneMembership.ItemUse<>(true, result);
                 }
                 case "lethal" -> {
@@ -173,6 +175,7 @@ final class MemberLoadout {
                                 member.movement.y(),
                                 member.movement.rotation(),
                                 "NORMAL"));
+                    member.health.curseItem(id, stamp);
                     member.updateLife(stamp);
                     return new SceneMembership.ItemUse<>(true, result);
                 }
@@ -189,6 +192,8 @@ final class MemberLoadout {
                         member.scene.entities.discard(actor);
                         throw failed;
                     }
+                    member.health.curseItem(id, stamp);
+                    member.updateLife(stamp);
                     return new SceneMembership.ItemUse<>(true, result);
                 }
                 case "lift" -> {
@@ -207,6 +212,8 @@ final class MemberLoadout {
                         throw failed;
                     }
                     member.lift = carried;
+                    member.health.curseItem(id, stamp);
+                    member.updateLife(stamp);
                     return new SceneMembership.ItemUse<>(true, result);
                 }
                 default -> throw new java.io.IOException("m.internal_error");

@@ -229,6 +229,24 @@ public final class SceneItemUseTest {
             check(fixture.member.health().current() == 200, "full-health heart changes nothing");
         }
         try (var fixture = new Fixture(map)) {
+            var heart = map.content().items().get("Instant/Heart/Heart 1");
+            var carried = new WorldProfile.Item(
+                    7101, WorldProfile.Slot.OTHER, "Instant/Heart/Heart 1", null, 0, null, false, false, false);
+            fixture.member.inventory(new WorldProfile(219, 1, 1, 0, 0, 1, List.of(carried)));
+            fixture.hit(damage(100, false));
+            fixture.member.health.condition(
+                    new StarterCatalog.Model("Curse", Map.of("Chance", 1f, "Power", 100, "Duration", 20000)),
+                    map.content().statuses().get("Curse").model("data").arguments().get("data"),
+                    SceneClock.now());
+            check(
+                    fixture.member.status().cursedItems().contains(carried.id()),
+                    "curse marks a carried owned instant consumable");
+            var used = fixture.member.useOwnedItem(carried.id(), heart, () -> Boolean.TRUE);
+            check(
+                    used.consumed() && fixture.member.health().current() < 140,
+                    "using a cursed owned consumable applies its heal and the authored curse damage");
+        }
+        try (var fixture = new Fixture(map)) {
             var lethal = map.content().items().get("Instant/Lethal Damage");
             int[] payments = {0};
             var used = fixture.member.useOwnedItem(7003, lethal, () -> {

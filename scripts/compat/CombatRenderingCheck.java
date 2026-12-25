@@ -383,8 +383,8 @@ public final class CombatRenderingCheck {
             }
             return;
         }
-        if (args.length == 2 && args[0].equals("--seed-gftest")) {
-            gftestSeed(Path.of(args[1]));
+        if (args[0].equals("--seed-gftest") && (args.length == 2 || args.length == 3)) {
+            gftestSeed(Path.of(args[1]), args.length == 3 ? Path.of(args[2]) : null);
             return;
         }
         if (args.length == 2 && args[0].equals("--seed-manual")) {
@@ -748,9 +748,11 @@ public final class CombatRenderingCheck {
      * sprite at level 99 so all three skills are unlocked. The probe equips each case through the
      * native item and sprite services; nothing here is a normal-server feature.
      */
-    private static void gftestSeed(Path data) throws Exception {
+    private static void gftestSeed(Path data, Path planContent) throws Exception {
         seed(data);
-        Path content = data.toAbsolutePath().normalize().getParent().resolve("content");
+        Path content = planContent != null
+                ? planContent
+                : data.toAbsolutePath().normalize().getParent().resolve("content");
         var grants = new ArrayList<String>();
         for (var weapon : GfTestPlan.weapons(content, false))
             if (!weapon.skipped()) grants.add(String.valueOf(weapon.data().get("item")));

@@ -12,6 +12,9 @@ import org.tortodrone.resources.*;
 
 /** Launches the stock graphical client against a disposable local combat fixture. */
 public final class CheckCombatRendering {
+    /** Compressed gftest charge window; the shipped weapons keep their authored timings. */
+    private static final int GFTEST_CHARGE_MS = 500;
+
     private static final List<Process> CHILDREN = new ArrayList<>();
     private static Path scratch;
 
@@ -166,6 +169,7 @@ public final class CheckCombatRendering {
                 Yaml.write(npc, yaml);
             }
             requireMaps(maps);
+            if (gftestOnly) chargeFixture(maps);
             if (arsenalBlinkOnly) arsenalBlinkFixture(maps);
             if (healthOnly) healthFixture(maps);
             if (rapidOnly) rapidFixture(maps);
@@ -264,8 +268,14 @@ public final class CheckCombatRendering {
                                                                                                                                     : "--seed",
                     scratch.resolve("data").toString()));
             if (manual) seed.set(seed.size() - 2, "--seed-manual");
+            var seedCommand = new ArrayList<>(seed);
+            if (gftestOnly) seedCommand.add(defaults.toAbsolutePath().toString());
             ClientCheckHarness.runQuiet(
-                    scratch, seed, "seed", gftestOnly ? 240 : manual ? 120 : partyHudOnly ? 240 : 45, scratch);
+                    scratch,
+                    seedCommand,
+                    "seed",
+                    gftestOnly ? 240 : manual ? 120 : partyHudOnly ? 240 : 45,
+                    scratch);
             if (manual) writeManualPrefs(scratch);
 
             // Log GC stops beside the session: a multi-hundred-millisecond pause shows up as a
@@ -395,8 +405,10 @@ public final class CheckCombatRendering {
             if (gftestOnly) {
                 graphical.clear();
                 graphical.addAll(base);
+                graphical.add("-Dtortodrone.gftest.charge-ms=" + GFTEST_CHARGE_MS);
                 graphical.addAll(List.of(
                         "GfTestProbe", endpoint, publicKey.toString(), outputDir.toString(), gftestControl.toString()));
+                graphical.add("--content=" + defaults.toAbsolutePath());
                 if (gftestFull) graphical.add("--full");
                 if (gftestOnlyCase != null) graphical.add("--only=" + gftestOnlyCase);
             } else if (partyHudOnly) graphical.addAll(List.of("--party-hud-only", "--party-bots=" + partyBots));
@@ -700,6 +712,21 @@ public final class CheckCombatRendering {
                 throw new IOException(
                         "Missing prepared scene map " + maps.resolve("maps").resolve(path));
         }
+    }
+
+    /**
+     * gftest drives every weapon's charged graph, but the stock authored charge times run
+     * 1.0-3.0 s each, which spends minutes of the run holding a button. The disposable
+     * sandbox compresses the base charge time: the probe still presses through real input
+     * and the server still authorizes the stock CHARGED graph, only the wait is short.
+     * Shipped content keeps its authored timings, and every other scenario is unaffected.
+     */
+    private static void chargeFixture(Path content) throws Exception {
+        Path file = content.resolve("items/weapons.yml");
+        String text = Files.readString(file);
+        String compact = text.replaceAll("(fullChargeAfterMs:)\\s*\\d+", "$1 " + GFTEST_CHARGE_MS);
+        if (compact.equals(text)) throw new IOException("weapons.yml has no authored charge time to compress");
+        Files.writeString(file, compact);
     }
 
     /** Fixture placements are edited through the same map-local YAML as administrator content. */

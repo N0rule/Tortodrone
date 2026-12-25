@@ -14,6 +14,7 @@ import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.core.world.SceneDamage;
 import org.tortodrone.core.world.SceneHealth;
+import org.tortodrone.core.world.SceneStatus;
 import org.tortodrone.core.world.WeaponCatalog;
 import org.tortodrone.resources.SceneCatalog;
 
@@ -162,12 +163,34 @@ public final class SceneStatusTest {
                         && sleeping.status().modifiers().asleep(),
                 "sleep uses player regeneration values");
         var cursed = new SceneHealth(content);
-        cursed.equipment(profile);
+        var vial = new WorldProfile.Item(
+                12, WorldProfile.Slot.OTHER, "Pickup/Vial/Fire Vial", null, 0, null, false, false, false);
+        var heart = new WorldProfile.Item(
+                13, WorldProfile.Slot.OTHER, "Instant/Heart/Heart 1", null, 0, null, false, false, false);
+        cursed.equipment(new WorldProfile(1, 1, 1, 0, 0, 1, List.of(sword, shield, vial, heart)));
         cursed.hit(status("Curse"), 1000);
         check(cursed.status().cursedItems().contains(sword.id()), "curse marks an equipped weapon");
+        check(
+                cursed.status().cursedItems().contains(vial.id())
+                        && cursed.status().cursedItems().contains(heart.id()),
+                "curse marks carried vial and instant dungeon consumables, not only temporary pickups");
         before = cursed.state().current();
         cursed.curseItem(sword.id(), 1200);
         check(cursed.state().current() < before, "using a cursed weapon inflicts the authored self damage");
+        before = cursed.state().current();
+        cursed.curseItem(shield.id(), 1210);
+        check(cursed.state().current() == before, "using an unmarked item inflicts no curse damage");
+        before = cursed.state().current();
+        cursed.curseItem(heart.id(), 1220);
+        check(cursed.state().current() < before, "using a cursed owned consumable inflicts the authored damage");
+        var cursedMonster = new SceneStatus(content, true);
+        cursedMonster.applyResolved(
+                new StarterCatalog.Model("Curse", Map.of("Chance", 1f, "Power", 100, "Duration", 20000)),
+                content.statuses().get("Curse").model("data").arguments().get("data"),
+                1000);
+        check(
+                cursedMonster.used(0) > 0 && cursedMonster.used(0) > 0,
+                "cursed monsters take curse damage deterministically on every action");
         cursed.advance(22000, 20800, false);
         check(cursed.status().cursedItems().isEmpty(), "curse expiry clears item markings");
         var health = new SceneHealth(content);

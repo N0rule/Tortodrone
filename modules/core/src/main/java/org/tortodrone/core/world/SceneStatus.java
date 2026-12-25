@@ -396,7 +396,7 @@ public final class SceneStatus {
             for (var item : equipment.items())
                 if (item.equippedSlot() != null && item.equippedSlot() >= 6 && item.equippedSlot() <= 9)
                     weapons.add(item.id());
-                else if (item.id() < 0 && item.config().startsWith("Pickup/")) pickups.add(item.id());
+                else if (dungeonPickup(content.items().get(item.config()))) pickups.add(item.id());
             Collections.shuffle(weapons);
             Collections.shuffle(pickups);
             next.cursedItems.addAll(weapons.subList(
@@ -567,7 +567,9 @@ public final class SceneStatus {
 
     public float used(long item) {
         var curse = active.get("Curse");
-        return curse != null && (monster && Math.random() < curse.strength || curse.cursedItems.contains(item))
+        // Cursed monsters take the curse damage on every attack or heal; a cursed knight only
+        // when using one of the items the native curse marked, not at random.
+        return curse != null && (monster || curse.cursedItems.contains(item))
                 ? lerp(scale(curse, "damageStart"), scale(curse, "damageEnd"), curse.strength)
                 : 0;
     }
@@ -670,6 +672,15 @@ public final class SceneStatus {
         } catch (java.io.IOException invalid) {
             throw new IllegalArgumentException("Invalid prepared status action", invalid);
         }
+    }
+
+    /** Stock curse pickups are the dungeon consumables: vials, capsules and instant actions. */
+    private static boolean dungeonPickup(SceneContent.Spec spec) {
+        if (spec == null) return false;
+        return switch (spec.text("kind", "")) {
+            case "vial", "capsule", "heal", "lethal" -> true;
+            default -> false;
+        };
     }
 
     private float scale(Active a, String field) {

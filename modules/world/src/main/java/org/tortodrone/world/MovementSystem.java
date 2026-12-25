@@ -20,6 +20,15 @@ final class MovementSystem {
 
     /** Actor-specific masks and shapes, including subjective monster barriers. */
     boolean moveEntity(SceneEntity mover, float x, float y) {
+        return moveEntity(mover, x, y, true);
+    }
+
+    /**
+     * Collision-checked translation. {@code collideActors} stays true for authored locomotion
+     * and pursuit; native impulses only reflect off terrain and static geometry, so a vortex
+     * or blast carries a body through other bodies instead of stalling on them.
+     */
+    boolean moveEntity(SceneEntity mover, float x, float y, boolean collideActors) {
         int mask = mover.spec.integer("collision-mask", scene.pawnCollisionMask());
         int steps = Math.max(1, (int) Math.ceil(Math.hypot(x - mover.x, y - mover.y) / .1));
         float dx = (x - mover.x) / steps, dy = (y - mover.y) / steps;
@@ -50,6 +59,7 @@ final class MovementSystem {
                 if (obstacle == mover
                         || obstacle.destroyed != Integer.MAX_VALUE
                         || obstacle.carrier != 0
+                        || !collideActors && obstacle.kind.equals("Monster")
                         || obstacle.kind.equals("Door") && (obstacle.flags & 12) == 4
                         || (obstacle.collisionFlags & mask) == 0) continue;
                 if (mover.shape != null && obstacle.shape != null
@@ -68,7 +78,9 @@ final class MovementSystem {
                     break;
                 }
             }
-            if (clear && (mask & Math.round(scene.content().stats().getOrDefault("player.collision-flags", 2f))) != 0) {
+            if (collideActors
+                    && clear
+                    && (mask & Math.round(scene.content().stats().getOrDefault("player.collision-flags", 2f))) != 0) {
                 for (var player : scene.occupants())
                     if (scene.activePlayer(player.id())) {
                         float radius = mover.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS;
@@ -398,7 +410,7 @@ final class MovementSystem {
         float dx = e.impulse.x() * portion, dy = e.impulse.y() * portion;
         int steps = Math.max(1, (int) Math.ceil(Math.hypot(dx, dy) / .1));
         for (int i = 0; i < steps; i++) {
-            if (!moveEntity(e, e.x + dx / steps, e.y + dy / steps)) break;
+            if (!moveEntity(e, e.x + dx / steps, e.y + dy / steps, false)) break;
         }
         if (SceneClock.reached(stamp, e.impulse.started() + e.impulse.duration())) e.impulse = null;
     }
