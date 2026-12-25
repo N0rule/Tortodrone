@@ -42,6 +42,15 @@ public final class SceneContentExport {
             "Dynamic/Switch/Button/Rocket Block Control/One-Time", false,
             "Dynamic/Switch/Button/Rocket Block Control/One-Time (Multi)", true);
 
+    /** Native craft stations a plain prop can serve; the action carries its own catalogue. */
+    private static final java.util.Set<String> PROP_STATIONS = java.util.Set.of(
+            "OpenCrafter",
+            "OpenCatalogCrafter",
+            "OpenGuildCatalogCrafter",
+            "OpenUnbinder",
+            "OpenVariantMaker",
+            "OpenAccessorizer");
+
     private static final List<Startup> startups = new ArrayList<>();
     private static final Map<String, String> actorTemplateIds = new java.util.LinkedHashMap<>();
     private static final List<ConfigReference<ActorConfig>> actorTemplates = new ArrayList<>();
@@ -412,7 +421,7 @@ public final class SceneContentExport {
                 var state = new com.threerings.projectx.dungeon.config.SpawnTableConfig.a();
                 state.depth = 0;
                 state.difficulty = com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM;
-                state.ble = levelContext;
+                state.byu = levelContext;
                 seedTableSampling();
                 var actors = new ArrayList<ConfigReference<ActorConfig>>();
                 config.a(cm, state, null, null, actors::add);
@@ -739,9 +748,14 @@ public final class SceneContentExport {
         else
             throw new IOException("Unsupported native interaction shape "
                     + interaction.shape.getClass().getName());
+        // A native station action (the Sanctuary alchemy shrine, a dungeon unbinder) opens a
+        // dialog served from this scene; the catalogue list rides on the action itself.
+        String station = stationKind(interaction.action);
+        if (station != null && !PROP_STATIONS.contains(station))
+            throw new IOException("Prop station " + station + " has no server wire form");
         // A native ForceClientAction prop forces one controller command instead of a graph.
-        String command = forceClientCommand(interaction.action);
-        var graph = command == null ? sceneAction(interaction.action, 0, cm, true) : null;
+        String command = station == null ? forceClientCommand(interaction.action) : null;
+        var graph = station == null && command == null ? sceneAction(interaction.action, 0, cm, true) : null;
         if (graph != null) org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
         var point = entry.at(cm);
         var q = entry.transform.tV();
@@ -761,6 +775,7 @@ public final class SceneContentExport {
         putFloat(fields, "rotation", (float) Math.IEEEremainder(
                 Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2, 2 * Math.PI));
         if (graph != null) fields.put("interaction-graph", org.tortodrone.core.Json.stringify(graph));
+        else if (station != null) writeStation(fields, interaction.action, station);
         else fields.put("interaction-command", command);
         var spec = new org.tortodrone.core.world.SceneContent.Spec(fields);
         new org.tortodrone.core.world.SceneContent.Entry(source, point.x, point.y, spec.number("rotation", 0), spec);
@@ -768,7 +783,9 @@ public final class SceneContentExport {
         indexes.add(index);
         fields.forEach((k, v) -> values.put("entry." + index + "." + k, v));
         importReport.add("Bound native prop "
-                + (graph == null ? "force-client-action " + command : "interaction")
+                + (station != null
+                        ? "station " + station
+                        : graph == null ? "force-client-action " + command : "interaction")
                 + " at " + source + " (" + reference.getName() + ")");
     }
 
@@ -974,7 +991,7 @@ public final class SceneContentExport {
             }
             var original = reference
                     .a(cm, com.threerings.tudey.config.AreaConfig.class)
-                    .am(cm);
+                    .ai(cm);
             if (original.handlers == null) continue;
             for (int hi = 0; hi < original.handlers.length; hi++)
                 try {
@@ -1750,9 +1767,9 @@ public final class SceneContentExport {
             writeActor(cm, fields, "", actor);
             var resolved = resolvedActor(cm, actor);
             var config = resolved.a(cm, ActorConfig.class);
-            var tags = (com.threerings.tudey.config.TagConfig) field(config.al(cm), "tags");
+            var tags = (com.threerings.tudey.config.TagConfig) field(config.ah(cm), "tags");
             if (fields.get("kind").equals("Block")) {
-                var original = config.al(cm);
+                var original = config.ah(cm);
                 if (original.getClass() != com.threerings.projectx.dungeon.config.DungeonActorConfig.Block.class
                         || original.handlers != null && original.handlers.length != 0)
                     throw new IOException("Unimplemented block handlers");
@@ -1871,7 +1888,7 @@ public final class SceneContentExport {
         var state = new SpawnTableConfig.a();
         state.depth = floorDepth;
         state.difficulty = com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM;
-        state.ble = levelContext;
+        state.byu = levelContext;
         float weight = state.a(child.dropModifierTag, child.weight, null);
         if (!Float.isFinite(weight) || weight < 0) throw new IOException("Invalid adjusted spawn table weight");
         return weight;
@@ -1925,7 +1942,7 @@ public final class SceneContentExport {
         } catch (Exception invalid) {
             throw new IOException("Unreadable stock table random source", invalid);
         }
-        list.ew(depth);
+        list.ff(depth);
         float top = list.topLimit + list.bottomLimit < .5f ? .5f - list.bottomLimit : list.topLimit;
         int[] min = new int[bands.length], max = new int[bands.length];
         for (int j = 0; j < bands.length; j++) {
@@ -2073,9 +2090,15 @@ public final class SceneContentExport {
         if (depth > 16) throw new IOException("Recursive scene table");
         if (table instanceof com.threerings.projectx.dungeon.config.SpawnTableConfig.Prefab prefab) {
             if (levelContext != null) {
-                Object types = levelContext.blG ? levelContext.blE : levelContext.blD;
-                if (types instanceof Map<?, ?> map && !map.isEmpty()
-                        || types instanceof java.util.Set<?> set && !set.isEmpty())
+                // The pre-import client exposed the materialised theme types as two
+                // collections chosen by one flag. The current client keeps them in
+                // several fields whose names moved; refuse whenever any of them is
+                // populated rather than guess which pair the old flag selected.
+                if (levelContext.byX
+                        && (levelContext.byT != null && !levelContext.byT.isEmpty()
+                                || levelContext.byU != null && !levelContext.byU.isEmpty()
+                                || levelContext.byV != null && !levelContext.byV.isEmpty()
+                                || levelContext.byW != null && !levelContext.byW.isEmpty()))
                     throw new IOException("Themed prefab selection needs runtime type handling");
             }
             if (prefab.root == null
@@ -2375,7 +2398,7 @@ public final class SceneContentExport {
             throws Exception {
         ActorConfig config = reference.a(cm, ActorConfig.class);
         if (config == null) throw new IOException("Unresolved actor " + reference.getName());
-        Object original = config.al(cm);
+        Object original = config.ah(cm);
         if (original == null) throw new IOException("Actor has no original config: " + reference.getName());
         if (original instanceof com.threerings.projectx.dungeon.arena.config.ArenaActorConfig.TerritoryProp) {
             if (((ActorConfig.Original) original).handlers.length != 0)
@@ -2405,8 +2428,8 @@ public final class SceneContentExport {
         if (description instanceof ConfigReference<?> r) put(out, prefix + "description", r.getName());
         if (original instanceof com.threerings.projectx.config.ProjectXActorConfig.Stranger) {
             var knight = (com.threerings.projectx.config.ProjectXActorConfig.Knight)
-                    cm.d(ActorConfig.class, "Character/PC/Default").al(cm);
-            var bounds = knight.interactionShape.adH().ann();
+                    cm.d(ActorConfig.class, "Character/PC/Default").ah(cm);
+            var bounds = knight.interactionShape.alK().ann();
             putFloat(
                     out,
                     prefix + "interaction-radius",
@@ -2418,20 +2441,18 @@ public final class SceneContentExport {
             put(out, prefix + "pickup-item", item.getName());
             @SuppressWarnings("unchecked")
             var itemRef = (ConfigReference<com.threerings.projectx.item.config.ItemConfig>) item;
-            var nativeItem = itemRef.a(cm, com.threerings.projectx.item.config.ItemConfig.class)
-                    .w(cm);
-            put(out, prefix + "pickup-transient", Boolean.toString(nativeItem.QU()));
+            var nativeItem = itemRef.a(cm, com.threerings.projectx.item.config.ItemConfig.class);
+            put(out, prefix + "pickup-transient", Boolean.toString(nativeItem.VK()));
         }
         if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Pickup
                 && reference.lh().get("Dungeon Item") instanceof ConfigReference<?> item) {
             out.put(prefix + "pickup-item", item.getName());
             @SuppressWarnings("unchecked")
             var nativeItem = ((ConfigReference<com.threerings.projectx.item.config.ItemConfig>) item)
-                    .a(cm, com.threerings.projectx.item.config.ItemConfig.class)
-                    .w(cm);
-            out.put(prefix + "pickup-transient", Boolean.toString(nativeItem.QU()));
-            int slot = nativeItem.VG();
-            if (slot < 0 || !nativeItem.h(slot, false))
+                    .a(cm, com.threerings.projectx.item.config.ItemConfig.class);
+            out.put(prefix + "pickup-transient", Boolean.toString(nativeItem.VK()));
+            int slot = nativeItem.abQ();
+            if (slot < 0 || !nativeItem.i(slot, false))
                 throw new IOException("Unsupported prepared dungeon equipment slot");
             out.put(prefix + "pickup-equip-slot", Integer.toString(slot));
         }
@@ -3376,7 +3397,7 @@ public final class SceneContentExport {
         addOptionalNumber(out, prefix + "width", field(shape, "width"));
         addOptionalNumber(out, prefix + "height", field(shape, "height"));
         if (shape instanceof com.threerings.tudey.shape.config.ShapeConfig config) {
-            var bounds = config.adH().ann();
+            var bounds = config.alK().ann();
             putFloat(out, prefix + "bounds-min-x", bounds.tK().x);
             putFloat(out, prefix + "bounds-min-y", bounds.tK().y);
             putFloat(out, prefix + "bounds-max-x", bounds.tL().x);
@@ -3420,7 +3441,7 @@ public final class SceneContentExport {
                 put(out, prefix + "initial-action", initialAction);
             }
             Object model =
-                    script == null ? field(cm.d(ActorConfig.class, actorName).al(cm).sprite, "model") : script.model;
+                    script == null ? field(cm.d(ActorConfig.class, actorName).ah(cm).sprite, "model") : script.model;
             String speaker = script == null
                     ? rules.getProperty(prefix + "name")
                     : script.name.isBlank() ? conversation.speakerName : script.name;
@@ -3765,6 +3786,42 @@ public final class SceneContentExport {
         return org.tortodrone.core.town.TownCatalog.STATION_KINDS.contains(name) ? name : null;
     }
 
+    /**
+     * The station a plain prop's native craft action serves. The catalogue order is the action's
+     * own recipe array, because the client sends the index it was shown, never a name.
+     */
+    private static void writeStation(Map<String, String> out, ActionConfig action, String kind) throws IOException {
+        out.put("town-kind", kind);
+        out.put("station-group", "NORMAL");
+        if (action instanceof com.threerings.projectx.craft.config.CraftActionConfig.OpenCrafter crafter) {
+            if (crafter.group != null) out.put("station-group", crafter.group.name());
+            if (crafter.type != null && !crafter.type.isBlank()) out.put("station-type", crafter.type);
+            if (crafter.name != null && !crafter.name.isBlank()) out.put("station-name", crafter.name);
+            if (crafter.title != null && !crafter.title.isBlank()) out.put("station-title", crafter.title);
+            if (crafter.model != null) out.put("station-model", crafter.model.getName());
+            if (crafter instanceof com.threerings.projectx.craft.config.CraftActionConfig.OpenCatalogCrafter) {
+                var catalog = (com.threerings.projectx.craft.config.CraftActionConfig.OpenCatalogCrafter) crafter;
+                var recipes = new ArrayList<String>();
+                if (catalog.recipes != null)
+                    for (var recipe : catalog.recipes) {
+                        if (recipe == null || recipe.ref == null)
+                            throw new IOException("Native catalogue recipe is missing");
+                        String name = recipe.ref.getName();
+                        if (name.isBlank() || name.indexOf(',') >= 0)
+                            throw new IOException("Malformed native catalogue recipe");
+                        recipes.add(name);
+                    }
+                if (recipes.size() > 256) throw new IOException("Native catalogue is too large");
+                out.put("station-recipes", String.join(",", recipes));
+            }
+            return;
+        }
+        if (!java.util.Set.of("OpenUnbinder", "OpenVariantMaker", "OpenAccessorizer")
+                .contains(kind))
+            throw new IOException("Unsupported native prop station action "
+                    + action.getClass().getName());
+    }
+
     private static String forceClientCommand(ActionConfig action) throws IOException {
         if (!(action instanceof ActionConfig.ForceClientAction force)) return null;
         if (!(force.action instanceof com.threerings.tudey.config.ClientActionConfig.ControllerAction controller)
@@ -3841,7 +3898,7 @@ public final class SceneContentExport {
     private static void addDepthScales(ConfigManager cm, Map<String, String> out) throws Exception {
         Object group = cm.be(DepthScaleConfig.class);
         if (group == null) throw new IOException("Native depth scale group is unavailable");
-        Object raw = cm.be(DepthScaleConfig.class).kR();
+        Object raw = cm.be(DepthScaleConfig.class).kT();
         Iterable<?> configs;
         if (raw instanceof Iterable<?> iterable) configs = iterable;
         else if (raw != null && raw.getClass().isArray()) configs = arrayIterable(raw);

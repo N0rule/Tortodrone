@@ -388,6 +388,15 @@ final class ScenePublisher {
                 // opens the conversation or applies the objective exactly as the native handler does.
                 if (own.interaction() == null
                         || !entryTarget.equals(own.interaction().entryKey())) return;
+                // A native craft station is a plain prop too: its dialog data is the placed
+                // action's own catalogue, so it opens exactly like an actor-bound station.
+                var entrySpec = scene.simulation().entrySpecification(entryTarget);
+                var placedStation =
+                        entrySpec == null ? null : org.tortodrone.core.town.TownCatalog.sceneStation(entrySpec);
+                if (placedStation != null && !session.tradeHandler().active()) {
+                    session.openTownDialog(placedStation, null);
+                    return;
+                }
                 // A native ForceClientAction answers the press with one controller command on this
                 // connection, exactly as the stock node's authored Command parameter says.
                 String command = scene.simulation().entryCommand(entryTarget);

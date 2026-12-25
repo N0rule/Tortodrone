@@ -122,7 +122,7 @@ public final class SceneCollisionExport {
             return;
         }
         if (type.endsWith(".g")) {
-            Vector2f center = (Vector2f) invokeAny(shape, new String[] {"aew", "afn"});
+            Vector2f center = (Vector2f) invokeAny(shape, new String[] {"anm", "aew", "afn"});
             out.add("C;" + f(center.x) + ";" + f(center.y) + ";0.0");
             return;
         }
@@ -131,7 +131,7 @@ public final class SceneCollisionExport {
             if (n < 2 || n > MAX_VERTICES) throw new IOException("Invalid native polygon size: " + n);
             var values = new StringBuilder(n == 2 ? "D" : "P");
             for (int j = 0; j < n; j++) {
-                Vector2f v = (Vector2f) invokeAny(shape, new String[] {"gL", "gU"}, int.class, j);
+                Vector2f v = (Vector2f) invokeAny(shape, new String[] {"ik", "gL", "gU"}, int.class, j);
                 values.append(';').append(f(v.x)).append(';').append(f(v.y));
             }
             if (n == 2)
@@ -147,20 +147,20 @@ public final class SceneCollisionExport {
             return;
         }
         if (type.endsWith(".i")) {
-            Vector2f a = (Vector2f) invokeAny(shape, new String[] {"aer", "afi"}),
-                    b = (Vector2f) invokeAny(shape, new String[] {"aes", "afj"});
+            Vector2f a = (Vector2f) invokeAny(shape, new String[] {"anh", "aer", "afi"}),
+                    b = (Vector2f) invokeAny(shape, new String[] {"ani", "aes", "afj"});
             out.add("K;" + f(a.x) + ";" + f(a.y) + ";" + f(b.x) + ";" + f(b.y) + ";0.0");
             return;
         }
         if (type.endsWith(".a")) {
-            Vector2f a = (Vector2f) invokeAny(shape, new String[] {"aer", "afi"}),
-                    b = (Vector2f) invokeAny(shape, new String[] {"aes", "afj"});
+            Vector2f a = (Vector2f) invokeAny(shape, new String[] {"anh", "aer", "afi"}),
+                    b = (Vector2f) invokeAny(shape, new String[] {"ani", "aes", "afj"});
             float radius = number(field(shape, "radius"));
             out.add("K;" + f(a.x) + ";" + f(a.y) + ";" + f(b.x) + ";" + f(b.y) + ";" + f(radius));
             return;
         }
         if (type.endsWith(".c")) {
-            Shape[] children = (Shape[]) invokeAny(shape, new String[] {"aeu", "afl"});
+            Shape[] children = (Shape[]) invokeAny(shape, new String[] {"ank", "aeu", "afl"});
             if (children.length > MAX_VERTICES) throw new IOException("Invalid native compound shape size");
             for (Shape child : children) geometry(child, out, depth + 1, shape.ann());
             return;

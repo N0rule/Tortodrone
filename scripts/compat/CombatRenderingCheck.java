@@ -245,6 +245,7 @@ public final class CombatRenderingCheck {
     // Perf runs skip screenshot encoding; the rendered-pixel assertion is then unavailable.
     private final boolean noCapture = System.getenv("TORTODRONE_GFX_NO_CAPTURE") != null;
     private float exploreFromX, exploreFromY;
+    private boolean exploreMovementChecked;
     private int exploreDirection;
     /** Imported mission acceptance: start shadow_beast through the native service and read its bar. */
     private boolean missionOnly;
@@ -1699,9 +1700,14 @@ public final class CombatRenderingCheck {
         var own = authoritative.get(app.Dp().pawnId);
         if (own == null) return;
         double moved = Math.hypot(own.tQ().x - exploreFromX, own.tQ().y - exploreFromY);
-        if (!exploreExit && moved < 0.5)
-            throw new AssertionError(
-                    "Stock movement did not move the knight in scene " + exploreScene + " (" + moved + ")");
+        // The free-movement gate runs once: a later route can deliberately lead back past
+        // this origin, and measuring it again would call that returning walk a stuck pawn.
+        if (!exploreExit && !exploreMovementChecked) {
+            if (moved < 0.5)
+                throw new AssertionError(
+                        "Stock movement did not move the knight in scene " + exploreScene + " (" + moved + ")");
+            exploreMovementChecked = true;
+        }
         if (exploreExit) {
             exploreExitTick(view, own, now);
             return;
@@ -1750,7 +1756,7 @@ public final class CombatRenderingCheck {
                     .orElseThrow(
                             () -> new AssertionError("scene " + exploreScene + " exports no native prop interaction"));
             exploreInteractionEntry = entry;
-            exploreInteractionRoute = routeTo(map, own.tQ().x, own.tQ().y, entry.x(), entry.y());
+            exploreInteractionRoute = routeToInteraction(map, own.tQ().x, own.tQ().y, entry);
             exploreInteractionStep = 0;
             exploreInteractionBest = Float.MAX_VALUE;
             double length = 0;
@@ -1813,6 +1819,37 @@ public final class CombatRenderingCheck {
         }
         flags(view, 0);
         var dialog = app.Dp().sceneDialog;
+        String station = entry.spec().text("town-kind", "");
+        if (!station.isEmpty()) {
+            String expected = GfTestPlan.expectedDialog(station);
+            String raw = entry.spec().text("station-recipes", "");
+            List<String> wanted = raw.isEmpty() ? List.of() : List.of(raw.split(","));
+            if (expected == null || !Class.forName(expected).isInstance(dialog)) {
+                if (now - exploreInteractionPressedAt > 10_000_000_000L)
+                    throw new AssertionError("station entry " + entry.key() + " opened "
+                            + (dialog == null ? "no dialog" : dialog.getClass().getName()) + ", expected " + expected);
+                return;
+            }
+            // The client receives the catalogue in our wire order and indexes it, so the
+            // imported order itself is what this run proves.
+            if (dialog instanceof com.threerings.projectx.craft.data.CrafterDialogInfo crafter) {
+                var actual = new ArrayList<String>();
+                if (crafter.recipes != null)
+                    for (var recipe : crafter.recipes)
+                        actual.add(recipe.ref == null ? "" : String.valueOf(recipe.ref.getName()));
+                if (!wanted.equals(actual))
+                    throw new AssertionError(
+                            "station entry " + entry.key() + " served recipes " + actual + ", expected " + wanted);
+            }
+            capture("explore-" + exploreScene + "-interaction-dialog");
+            finishImages();
+            passed = done = true;
+            System.out.println("PASS: native scene " + exploreScene + " prop station entry " + entry.key()
+                    + " prompted the stock client and opened " + expected + " with " + wanted.size()
+                    + " recipes in native order");
+            app.shutdown();
+            return;
+        }
         if (dialog instanceof com.threerings.projectx.data.ConversationDialogInfo info) {
             String expected = System.getenv("TORTODRONE_GFX_INTERACTION_MESSAGE");
             if (expected != null && !expected.equals(info.message))
@@ -6431,6 +6468,19 @@ public final class CombatRenderingCheck {
         if (route == null)
             throw new AssertionError(
                     "No collision-walkable native route from " + x + "," + y + " to " + targetX + "," + targetY);
+        return route;
+    }
+
+    /** Route into a prop's own native interaction region, which is not always its centre. */
+    private static List<float[]> routeToInteraction(
+            org.tortodrone.core.world.MapScene map, float x, float y, SceneContent.Entry entry) {
+        var spec = entry.spec();
+        var reached = (java.util.function.BiPredicate<Float, Float>)
+                (px, py) -> spec.contains(entry.x(), entry.y(), entry.rotation(), px, py, .25f);
+        var route = walkRoute(map, x, y, entry.x(), entry.y(), reached, null);
+        if (route == null)
+            throw new AssertionError("No collision-walkable native route from " + x + "," + y
+                    + " into prop interaction " + entry.key() + " at " + entry.x() + "," + entry.y());
         return route;
     }
 

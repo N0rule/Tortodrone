@@ -1,0 +1,6 @@
+id: 357
+name: The Sanctuary|A Calm in the Storm
+type: level
+zone: '50332099'
+defaultSpawn: level_start
+instances: 1

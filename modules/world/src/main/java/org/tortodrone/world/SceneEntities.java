@@ -977,6 +977,12 @@ public final class SceneEntities implements SceneWeapons.Targets {
         return null;
     }
 
+    /** The prepared behaviour of one native prop interaction entry, or null. */
+    SceneContent.Spec entrySpecification(String entryKey) {
+        for (var point : interactionPoints) if (point.key().equals(entryKey)) return point.spec();
+        return null;
+    }
+
     private static String controllerCommand(SceneContent.Spec spec) {
         String command = spec.text("interaction-command", "");
         return command.isEmpty() ? null : command;

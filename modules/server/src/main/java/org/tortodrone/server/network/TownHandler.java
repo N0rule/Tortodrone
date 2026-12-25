@@ -302,7 +302,10 @@ final class TownHandler {
             store.worldProfile(knight.name(), session.authRevision(), profile);
             boolean staff = session.gameMasterRole();
             var map = session.currentScene().map();
-            if (!map.town() && !map.training() && !lobby() && !staff)
+            // A station opened from an authored scene prop (the Sanctuary alchemy shrine) serves
+            // its own dialog anywhere; everything else still needs a town-like scene.
+            boolean sceneStation = operation && dialog != null;
+            if (!map.town() && !map.training() && !lobby() && !staff && !sceneStation)
                 throw new IOException("This operation requires a town");
             var town = store.services().town(rules);
             TownStore.Result result;

@@ -32,12 +32,12 @@ public final class SceneItemExport {
         var manager = NativeConfig.load(game);
         var actions = new TreeMap<String, Object>();
         var stats = new TreeMap<String, Object>();
-        for (var config : itemGroup(manager).kR()) {
-            var original = config.w(manager);
+        for (ItemConfig config : itemGroup(manager).kT()) {
+            var original = config instanceof ItemConfig.Original candidate ? candidate : null;
             if (!(original instanceof DungeonItemConfig.Capsule)
                     || config.getConfigId() == 0
-                    || original.name == null
-                    || original.name.isBlank()
+                    || original.nameKey == null
+                    || original.nameKey.isBlank()
                     || config.getName().contains("/Parts/")
                     || config.getName().contains("/Test/")
                     || config.getName().contains("/Slime/")
@@ -131,12 +131,13 @@ public final class SceneItemExport {
         if (cm == null || out == null) throw new NullPointerException();
         TreeMap<String, String> values = new TreeMap<>();
         List<ItemConfig> configs = new ArrayList<>();
-        for (ItemConfig config : itemGroup(cm).kR()) configs.add(config);
+        for (ItemConfig config : itemGroup(cm).kT()) configs.add(config);
         configs.sort(Comparator.comparingInt(ItemConfig::getConfigId).thenComparing(ItemConfig::getName));
         List<String> ids = new ArrayList<>();
         int exportId = 0;
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = config.w(cm);
+            ItemConfig.Original original = config instanceof ItemConfig.Original candidate ? candidate : null;
+            if (original == null) continue;
             if (!(original instanceof DungeonItemConfig.Capsule || original instanceof DungeonItemConfig.Vial))
                 continue;
             int id = exportId++;
@@ -167,7 +168,7 @@ public final class SceneItemExport {
                 put(values, prefix + "vial-config", drop.getName());
                 ActorConfig actor = cm.a(ActorConfig.class, drop);
                 if (actor == null
-                        || !(actor.al(cm)
+                        || !(actor.ah(cm)
                                 instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.PickupLift lift))
                     throw new IOException("Unresolved native Throwing Vial actor config");
                 if (lift.item == null || !config.getName().equals(lift.item.getName()))

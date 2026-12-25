@@ -1,0 +1,18 @@
+Prepared native identity and default entrance retained. Supported extracted bindings were validated.
+Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
+Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
+Supported actors=3, NPC conversations=0, portal triggers=0
+Supported extracted actor bindings: 1
+Unsupported handler at 141 / 0: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 141 / 1: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 141 / 2: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 141 / 3: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 142 / 0: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 142 / 1: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 142 / 2: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported handler at 142 / 3: com.threerings.tudey.config.HandlerConfig$Reference
+Unsupported complete startup at 238 / 0: Unsupported startup action com.threerings.tudey.config.ActionConfig$Delayed
+Unsupported elevator routing variant retained idle: Dynamic/Elevator/Pop Gate
+Bound native prop station OpenCatalogCrafter at 41 (Shop/Sanctuary/Alchemy Shrine)
+Unsupported native intersection hazard at 41 / 1: Unsupported native intersection action com.threerings.tudey.config.ActionConfig$FireEffect
+

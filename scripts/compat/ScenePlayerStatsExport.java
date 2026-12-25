@@ -24,48 +24,52 @@ public final class ScenePlayerStatsExport {
         TreeMap<String, String> values = new TreeMap<>();
         put(values, "player.base-health", "200");
         var pc = cm.d(com.threerings.tudey.config.ActorConfig.class, "Character/PC/Default")
-                .al(cm);
+                .ah(cm);
         put(values, "player.collision-mask", Integer.toString(pc.collisionMask));
         put(values, "player.collision-flags", Integer.toString(pc.collisionFlags));
         var interaction = ((com.threerings.projectx.config.ProjectXActorConfig.Knight) pc)
                 .interactionShape
-                .adH()
-                .afo();
-        put(values, "player.interaction-offset-x", Float.toString((interaction.tA().x + interaction.tB().x) / 2));
-        put(values, "player.interaction-offset-y", Float.toString((interaction.tA().y + interaction.tB().y) / 2));
+                .alK()
+                .ann();
+        put(values, "player.interaction-offset-x", Float.toString((interaction.tK().x + interaction.tL().x) / 2));
+        put(values, "player.interaction-offset-y", Float.toString((interaction.tK().y + interaction.tL().y) / 2));
         put(
                 values,
                 "player.interaction-radius",
                 Float.toString(
-                        Math.min(interaction.tB().x - interaction.tA().x, interaction.tB().y - interaction.tA().y)
+                        Math.min(interaction.tL().x - interaction.tK().x, interaction.tL().y - interaction.tK().y)
                                 / 2));
         var dungeon = (com.threerings.projectx.dungeon.config.DungeonActorConfig.Dungeoneer)
                 cm.d(com.threerings.tudey.config.ActorConfig.class, "Character/PC/Level")
-                        .al(cm);
+                        .ah(cm);
         put(values, "player.damage-mask", Integer.toString(dungeon.damageMask));
         // Client-only scene constant: the tudey elevation accessor multiplies a tile's native
         // elevation by this scale to place its z. Read it from the installed client instead of
         // restating its default, because the client falls back to that default (no
         // rsrc/config/tudey/scene.properties is shipped).
-        put(values, "player.elevation-scale", Float.toString(com.threerings.tudey.util.p.hl(1)));
+        put(values, "player.elevation-scale", Float.toString(com.threerings.tudey.util.p.iB(1)));
         // Server-only field: original Dungeoneer initializer and modern Training
         // thrown-vial deltas (source 144059) both establish a one-unit launch Z.
         put(values, "player.lift-height", "1.0");
 
         ConfigGroup<ItemConfig> group = configGroup(cm);
         List<ItemConfig> configs = new ArrayList<>();
-        for (ItemConfig config : group.kR()) configs.add(config);
+        for (ItemConfig config : group.kT()) configs.add(config);
         configs.sort(Comparator.comparing(ItemConfig::getName));
         for (ItemConfig config : configs) {
-            ItemConfig.Original original = config.w(cm);
+            ItemConfig.Original original = config instanceof ItemConfig.Original candidate ? candidate : null;
+            if (original == null) continue;
             if (!(original instanceof ItemConfig.Gear gear)) continue;
             String name = config.getName();
             var level = gear.c(cm, 0);
             for (int mask : new int[] {1, 2, 4, 8, 16, 32, 64}) {
-                int resist = level.ay(gear.defense.eq(mask), 0);
+                // The current client dropped the level-scaled resistance accessor; the
+                // per-level export matches GearStatsExport, which keeps only the base
+                // defense value at level 0 (the shipped depth-0 numbers).
+                int resist = gear.defense.eZ(mask);
                 if (resist != 0) put(values, "gear." + name + ".status-resist." + mask, Integer.toString(resist));
             }
-            put(values, "gear." + name + ".health-bonus", Integer.toString(level.fz(0)));
+            put(values, "gear." + name + ".health-bonus", Integer.toString(level.go(0)));
             for (String damageType : DAMAGE_TYPES) {
                 DamageSummary.DamageType type = DamageSummary.DamageType.valueOf(damageType.toUpperCase());
                 int base = gear.defense.a(cm, type, 0, gear.rarity);

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import org.tortodrone.core.town.TownCatalog;
 
 /**
  * Prepared-properties ingestion for {@link SceneContent}.
@@ -168,14 +169,38 @@ public final class SceneContentLoader {
         controllerCommand(spec);
         String graph = spec.text("interaction-graph", "");
         String command = spec.text("interaction-command", "");
-        if (graph.isEmpty() == command.isEmpty())
-            throw new IllegalArgumentException("Interaction without exactly one action graph or command");
+        String station = spec.text("town-kind", "");
+        int forms = (graph.isEmpty() ? 0 : 1) + (command.isEmpty() ? 0 : 1) + (station.isEmpty() ? 0 : 1);
+        if (forms != 1)
+            throw new IllegalArgumentException("Interaction needs exactly one action graph, command or station");
+        if (!station.isEmpty()) {
+            station(spec, station);
+            return;
+        }
         if (graph.isEmpty()) return;
         try {
             SceneActions.parse(graph);
         } catch (java.io.IOException invalid) {
             throw new IllegalArgumentException("Invalid interaction action graph", invalid);
         }
+    }
+
+    /** A native prop station carries its own dialog data; the catalogue order is the wire order. */
+    private static void station(SceneContent.Spec spec, String kind) {
+        if (!TownCatalog.SCENE_STATION_KINDS.contains(kind))
+            throw new IllegalArgumentException("Unsupported scene station kind " + kind);
+        if (!Set.of("NORMAL", "SPRITE").contains(spec.text("station-group", "NORMAL")))
+            throw new IllegalArgumentException("Unsupported scene station group");
+        String raw = spec.text("station-recipes", "");
+        boolean catalog = kind.equals("OpenCatalogCrafter") || kind.equals("OpenGuildCatalogCrafter");
+        if (raw.isEmpty()) return;
+        if (!catalog) throw new IllegalArgumentException("Only a catalogue station carries recipes");
+        var seen = new HashSet<String>();
+        for (String recipe : raw.split(",", -1)) {
+            if (recipe.isBlank() || !seen.add(recipe))
+                throw new IllegalArgumentException("Invalid scene station recipe list");
+        }
+        if (seen.size() > 256) throw new IllegalArgumentException("Too many scene station recipes");
     }
 
     /** A native {@code ForceClientAction}: the knight's press forces one controller command. */

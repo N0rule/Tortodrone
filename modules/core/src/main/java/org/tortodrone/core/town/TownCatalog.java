@@ -108,6 +108,35 @@ public final class TownCatalog {
             "OpenHarnessInstaller",
             "OpenArsenal");
 
+    /** Craft-station kinds a native scene prop can serve on its own; shops and depots need a
+     *  prepared catalogue row, so those stay actor-bound. */
+    public static final Set<String> SCENE_STATION_KINDS = Set.of(
+            "OpenCrafter",
+            "OpenCatalogCrafter",
+            "OpenGuildCatalogCrafter",
+            "OpenUnbinder",
+            "OpenAccessorizer",
+            "OpenVariantMaker");
+
+    /** The station a native prop interaction serves, or null when the entry is a graph/command. */
+    public static Station sceneStation(org.tortodrone.core.world.SceneContent.Spec spec) {
+        String kind = spec.text("town-kind", "");
+        if (!SCENE_STATION_KINDS.contains(kind)
+                || !spec.text("interaction-graph", "").isEmpty()
+                || !spec.text("interaction-command", "").isEmpty()) return null;
+        String recipes = spec.text("station-recipes", "");
+        return new Station(
+                spec.text("config", ""),
+                kind,
+                spec.text("station-type", ""),
+                spec.text("station-group", "NORMAL"),
+                spec.text("station-name", "~"),
+                spec.text("station-title", "~"),
+                spec.text("station-model", ""),
+                spec.text("description", ""),
+                recipes.isEmpty() ? List.of() : List.of(recipes.split(",")));
+    }
+
     public record Station(
             String actor,
             String kind,

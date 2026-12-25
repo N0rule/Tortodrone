@@ -960,8 +960,8 @@ public final class GfTestProbe {
             // The kill can land long after the monster was confirmed, so the client gets its own
             // window from the moment the server reports the body dead, not from phase entry.
             deathAt = now;
-            System.out.println("DEATH: server hp reached " + hp + " after "
-                    + (now - phaseAt) / 1_000_000L + " ms, waiting for the client");
+            System.out.println("DEATH: server hp reached " + hp + " after " + (now - phaseAt) / 1_000_000L
+                    + " ms, waiting for the client");
         }
         if (hp > 0 || (!sawActivity && now - deathAt < 2_000_000_000L)) return;
         if (!sawActivity)

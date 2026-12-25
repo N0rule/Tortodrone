@@ -509,6 +509,10 @@ public final class SceneSimulation {
     public synchronized String entryCommand(String entryKey) {
         return entities.controllerCommand(entryKey);
     }
+    /** The prepared behaviour of one addressed prop entry, or null when it is not a prop. */
+    public synchronized SceneContent.Spec entrySpecification(String entryKey) {
+        return entities.entrySpecification(entryKey);
+    }
     /** The published state of one live actor, for a source that has to name it on the wire. */
     public synchronized ActorState actor(int id) {
         return entities.actor(id);

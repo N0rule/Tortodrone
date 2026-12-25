@@ -85,9 +85,78 @@ public final class SceneInteractionTest {
                 "a prop with a ForceClientAction answers its authored command");
 
         loaderRefusals();
+        stationBindings();
         System.out.println(
                 "PASS: native prop interaction prompt, entry target, authored graph and conversation delivery"
                         + " (synthetic geometry)");
+    }
+
+    /** A native craft station is a prop: its own action data is the dialog, not a graph. */
+    private static void stationBindings() throws Exception {
+        var fields = new TreeMap<String, String>();
+        fields.put("kind", "SceneInteraction");
+        fields.put("config", "Shop/Sanctuary/Alchemy Shrine");
+        fields.put("source-key", "41");
+        fields.put("handler-index", "0");
+        fields.put("interaction-action", "Interact");
+        fields.put("interaction-expansion", "0");
+        fields.put("town-kind", "OpenCatalogCrafter");
+        fields.put("station-group", "NORMAL");
+        fields.put("station-recipes", "Armor/Snarbolax Coat,Helm/Snarbolax Cap,Armor/Almirian Crusader Armor");
+        fields.put("radius", ".49");
+        fields.put("shape", "Circle");
+        fields.put("x", "3");
+        fields.put("y", "8.5");
+        fields.put("rotation", "0");
+        var spec = new SceneContent.Spec(fields);
+        var station = org.tortodrone.core.town.TownCatalog.sceneStation(spec);
+        check(station != null, "a native prop station resolves to a station");
+        check(
+                station.actor().equals("Shop/Sanctuary/Alchemy Shrine")
+                        && station.kind().equals("OpenCatalogCrafter")
+                        && station.recipes()
+                                .equals(List.of(
+                                        "Armor/Snarbolax Coat", "Helm/Snarbolax Cap", "Armor/Almirian Crusader Armor")),
+                "the station keeps the native catalogue order the client indexes");
+        check(
+                station.name().equals("~") && station.title().equals("~"),
+                "an unlocalised station uses the native no-text sentinel");
+        check(
+                org.tortodrone.core.town.TownCatalog.sceneStation(new SceneContent.Spec(Map.of(
+                                "town-kind", "OpenShop",
+                                "config", "Shop/Test")))
+                        == null,
+                "a shop prop is not served without a prepared catalogue row");
+
+        var properties = new Properties();
+        properties.setProperty("format", "1");
+        properties.setProperty("layout-sha256", "fixture");
+        properties.setProperty("entries", "0");
+        fields.forEach((k, v) -> properties.setProperty("entry.0." + k, v));
+        var loaded = SceneContent.load(properties, "fixture");
+        check(
+                loaded.entries().size() == 1
+                        && loaded.entries()
+                                .getFirst()
+                                .spec()
+                                .text("town-kind", "")
+                                .equals("OpenCatalogCrafter"),
+                "the prepared format keeps a station entry and its catalogue");
+        for (var refusal : List.of(
+                Map.of("interaction-graph", "{\"kind\":\"conversation\",\"id\":\"x\"}"),
+                Map.of("town-kind", "OpenWorkshop"),
+                Map.of("station-recipes", "Armor/One,Armor/One"))) {
+            var broken = new Properties();
+            broken.putAll(properties);
+            refusal.forEach((k, v) -> broken.setProperty("entry.0." + k, v));
+            boolean refused = false;
+            try {
+                SceneContent.load(broken, "fixture");
+            } catch (java.io.IOException expected) {
+                refused = true;
+            }
+            check(refused, "an invalid prop station is refused: " + refusal);
+        }
     }
 
     /** The prepared format refuses an incomplete or non-executable interaction point. */
