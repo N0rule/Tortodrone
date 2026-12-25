@@ -179,6 +179,68 @@ public final class PartyRegistry {
         enterSoloGate(member, "Opening missions currently require a private solo party");
     }
 
+    /** Pin the party through a mission start: solo attempts keep one seat, private/create
+     *  attempts admit the whole current party and keep their join settings for the run. */
+    public synchronized <T> T missionGate(
+            Member member, int oid, org.tortodrone.core.mission.MissionRun.Mode mode, GateTransaction<T> transaction)
+            throws IOException {
+        require(member);
+        var party = member.party;
+        if (party.oid != oid) throw new IOException("Party membership changed");
+        if (party.automatic) throw new IOException("Training groups cannot start missions");
+        if (mode == org.tortodrone.core.mission.MissionRun.Mode.SOLO && party.members.size() != 1)
+            throw new IOException("Missions need a solo party; leave your party first");
+        return transaction.commit();
+    }
+
+    /** The current members of the party about to enter one shared mission, or a refusal. */
+    public synchronized List<Member> missionMembers(
+            Member member, int oid, org.tortodrone.core.mission.MissionRun.Mode mode) throws IOException {
+        require(member);
+        var party = member.party;
+        if (party.oid != oid) throw new IOException("Party membership changed");
+        if (party.automatic) throw new IOException("Training groups cannot start missions");
+        if (mode == org.tortodrone.core.mission.MissionRun.Mode.SOLO && party.members.size() != 1)
+            throw new IOException("Missions need a solo party; leave your party first");
+        for (var candidate : party.members)
+            if (!candidate.town || candidate.health.current() <= 0)
+                throw new IOException("Every party member must be healthy and in town");
+        return List.copyOf(party.members);
+    }
+
+    /** Mark the party as committed to one mission instance; the mode fixes the join policy. */
+    public synchronized void enterMission(Member member, int oid, org.tortodrone.core.mission.MissionRun.Mode mode)
+            throws IOException {
+        require(member);
+        var party = member.party;
+        if (party.oid != oid) throw new IOException("Party membership changed");
+        if (mode == org.tortodrone.core.mission.MissionRun.Mode.SOLO) {
+            enterSoloGate(member, "Missions need a solo party; leave your party first");
+            return;
+        }
+        invalidate(member);
+        party.shared = true;
+        if (mode == org.tortodrone.core.mission.MissionRun.Mode.PRIVATE) {
+            party.inviteOnly = true;
+            party.allowFriends = party.allowGuild = true;
+        }
+        party.revision++;
+        publish(party);
+    }
+
+    /** Queue the shared mission start to every other member; each session travels itself. */
+    public synchronized void beginMission(
+            Member leader, int oid, int instanceOid, org.tortodrone.core.world.ScenePortals.Entrance entrance)
+            throws IOException {
+        require(leader);
+        var party = leader.party;
+        if (party.oid != oid) throw new IOException("Party membership changed");
+        for (var member : party.members)
+            if (member != leader)
+                member.endpoint.accept(
+                        new org.tortodrone.core.party.PartyView.MissionStart(oid, instanceOid, entrance));
+    }
+
     private void enterSoloGate(Member member, String error) throws IOException {
         require(member);
         var party = member.party;

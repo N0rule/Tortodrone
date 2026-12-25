@@ -5,12 +5,17 @@ import org.tortodrone.core.world.SceneCatalogView;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
 
-/** Server-issued solo mission attempt and its ordered floors.
+/** Server-issued mission attempt and its ordered floors.
  *
  * <p>The route is fixed when the attempt starts. Each floor carries the native entry that
  * completes it and the authored entrance the party appears through. Settlement happens once,
  * on the final floor; earlier floors only report and travel onward. The opening gate is the
  * same shape with one floor and a pinned return town.
+ *
+ * <p>The board's party mode is part of the attempt: {@link Mode#SOLO} is a private instance
+ * for one knight, {@link Mode#PRIVATE} admits the party but no matchmaking, and
+ * {@link Mode#CREATE} opens the party the stock client asked to form. The mode is fixed with
+ * the route so a later party change cannot turn a solo attempt into a shared one.
  */
 public record MissionRun(
         String missionId,
@@ -21,9 +26,21 @@ public record MissionRun(
         int partyOid,
         String difficulty,
         org.tortodrone.core.world.MapScene destination,
-        ScenePortals.Entrance arrival) {
+        ScenePortals.Entrance arrival,
+        Mode mode) {
     public static final List<String> DIFFICULTIES = List.of("EASY", "MEDIUM", "HARD");
     public static final int MAX_FLOORS = 64;
+
+    /** The board's four party choices; {@code JOIN} is answered before a run exists. */
+    public enum Mode {
+        SOLO,
+        PRIVATE,
+        CREATE
+    }
+
+    public boolean solo() {
+        return mode == Mode.SOLO;
+    }
 
     /** One authored floor, the entry key of its completing elevator and its arrival point. */
     public record Floor(
@@ -46,6 +63,7 @@ public record MissionRun(
         Objects.requireNonNull(floors);
         Objects.requireNonNull(destination);
         Objects.requireNonNull(arrival);
+        Objects.requireNonNull(mode);
         if (missionId.isBlank() || missionId.length() > 128) throw new IllegalArgumentException("Invalid mission id");
         if (gateId < 0) throw new IllegalArgumentException("Invalid mission gate id");
         if (floors.isEmpty() || floors.size() > MAX_FLOORS)
@@ -70,7 +88,8 @@ public record MissionRun(
                 partyOid,
                 difficulty,
                 gate.destination(),
-                gate.arrival());
+                gate.arrival(),
+                Mode.SOLO);
     }
 
     /** An imported gate route whose every floor scene, elevator exit and entrance is present.
@@ -82,6 +101,18 @@ public record MissionRun(
             int partyOid,
             String difficulty,
             org.tortodrone.core.world.MapScene home) {
+        return route(gate, catalog, worldId, partyOid, difficulty, home, Mode.SOLO);
+    }
+
+    /** The same route with the board's chosen party mode fixed for the attempt. */
+    public static MissionRun route(
+            MissionGates.Gate gate,
+            SceneCatalogView catalog,
+            int worldId,
+            int partyOid,
+            String difficulty,
+            org.tortodrone.core.world.MapScene home,
+            Mode mode) {
         Objects.requireNonNull(gate);
         Objects.requireNonNull(catalog);
         Objects.requireNonNull(home);
@@ -104,7 +135,7 @@ public record MissionRun(
         }
         if (!playable) return null;
         return new MissionRun(
-                gate.missionId(), gate.gateId(), floors, 0, worldId, partyOid, difficulty, home, spawn(home));
+                gate.missionId(), gate.gateId(), floors, 0, worldId, partyOid, difficulty, home, spawn(home), mode);
     }
 
     /** The entry keys of the scene's own completing elevators. */
@@ -159,7 +190,7 @@ public record MissionRun(
     public MissionRun advance() {
         if (lastFloor()) throw new IllegalStateException("The final mission floor has no successor");
         return new MissionRun(
-                missionId, gateId, floors, floor + 1, worldId, partyOid, difficulty, destination, arrival);
+                missionId, gateId, floors, floor + 1, worldId, partyOid, difficulty, destination, arrival, mode);
     }
 
     /** Native NextFloor on this floor's authored completing elevator. The elevator is a placed

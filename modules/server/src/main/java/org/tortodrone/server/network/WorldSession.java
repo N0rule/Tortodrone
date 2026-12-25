@@ -669,6 +669,27 @@ final class WorldSession implements AutoCloseable {
         runtime.retireScene(runtime.scene().oid());
     }
 
+    /** A party leader's shared mission start arrives through the party mailbox; this session
+     *  still owns its own preflight, profile and forced move. */
+    synchronized boolean enterPartyMission(PartyView.MissionStart start) throws IOException {
+        if (isClosed()
+                || !selected()
+                || !sceneEntered()
+                || !sceneSubscribed()
+                || sceneTravelPending()
+                || deferredMovePending()
+                || inReadyRoom()
+                || currentScene().map().kind().equals("level")) return false;
+        var instance = scenes.instanceByOid(start.instanceOid());
+        if (instance == null || instance.run() == null || instance.run().partyOid() != start.partyOid()) return false;
+        if (!scenes.authorized(instance, currentProfile().worldId(), partyMember)) return false;
+        if (instance.map() != instance.run().source()) return false;
+        beginForcedTravel(instance, start.entrance());
+        Short receiver = forcedReceiverValue();
+        if (receiver != null) responder.send(() -> responder.codec().forceScene(responder.oid(), receiver, instance));
+        return true;
+    }
+
     void resetReferences() {
         flags.resetReferences();
     }
@@ -1191,6 +1212,15 @@ final class WorldSession implements AutoCloseable {
     /** Cross-session friend follow only reads the peer's stable party seat under its own monitor. */
     synchronized PartyRegistry.Member partyMemberSnapshot() {
         return partyMember;
+    }
+
+    /** The actor ids the shared party ride must contain; a solo party returns just this knight. */
+    synchronized Set<Integer> partyActorIds() throws IOException {
+        var member = partyMember;
+        if (member == null) return Set.of();
+        return scenes.parties().view(member).members().stream()
+                .map(p -> p.worldId())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     void subscribeInteriorParty(short message) throws IOException {

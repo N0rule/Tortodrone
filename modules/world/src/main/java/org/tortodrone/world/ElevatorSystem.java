@@ -81,7 +81,10 @@ final class ElevatorSystem {
     /** The session calls this only after its floor report/preflight succeeds. */
     boolean drop(SceneEntities.ElevatorTrip trip, boolean returning, int stamp) {
         var e = trip == null ? null : scene.entity(trip.source().id());
-        if (e == null || e.trip != trip || !e.elevatorOffered || e.state != 2 || !control.valid(trip)) return false;
+        if (e == null || e.trip != trip || !e.elevatorOffered || !control.valid(trip)) return false;
+        // A shared party ride is dropped once; later members see the same drop in progress.
+        if (e.state == 3 || e.state == 4) return true;
+        if (e.state != 2) return false;
         e.elevatorDrop = stamp;
         state(e, returning ? 4 : 3, stamp);
         return true;

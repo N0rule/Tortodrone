@@ -3,7 +3,6 @@ package org.tortodrone.server.network;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.tortodrone.character.CharacterStore;
 import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.world.ActorState;
@@ -230,9 +229,7 @@ final class SessionRuntime {
             if (scene.run() != null
                     && (!session.sceneRegistry()
                                     .authorized(scene, session.currentProfile().worldId(), session.partyMember())
-                            || !membership.authorizeElevator(
-                                    scene.run().exitKey(),
-                                    Set.of(session.currentProfile().worldId()))))
+                            || !membership.authorizeElevator(scene.run().exitKey(), session.partyActorIds())))
                 throw new IOException("Opening mission exit is unavailable");
             session.clearArrivalComlink();
             for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))

@@ -156,6 +156,7 @@ public final class CombatRenderingCheck {
     private boolean partyMissionOnly;
     private Confirm partyCapConfirm, partyMissionConfirm;
     private boolean partyMissionStarted;
+    private boolean partyMissionPrivate;
     private long partyNextInviteAt;
     private final Map<String, Long> partyInvites = new HashMap<>();
     private boolean partyHudPassed;
@@ -5138,29 +5139,51 @@ public final class CombatRenderingCheck {
                             "shadow_beast",
                             com.threerings.projectx.dungeon.data.DungeonCodes.Difficulty.MEDIUM,
                             true,
-                            false,
-                            false,
+                            partyMissionPrivate,
+                            partyMissionPrivate,
                             partyMissionConfirm);
             partyMissionStarted = true;
             started = now;
-            System.out.println("CHECK: mission start requested with " + (partyBots + 1) + " knights in the party");
+            System.out.println((partyMissionPrivate ? "CHECK: private" : "CHECK: solo")
+                    + " mission start requested with " + (partyBots + 1) + " knights in the party");
             return;
         }
         if (!partyMissionConfirm.done) {
             if (now - started > 20_000_000_000L) throw new AssertionError("A mission start with a party got no answer");
             return;
         }
-        if (partyMissionConfirm.reason == null)
-            throw new AssertionError(
-                    "A party start was accepted: party missions now work, so this scenario needs updating");
-        if (!partyMissionConfirm.reason.contains("solo party"))
-            throw new AssertionError("Unexpected party start refusal: " + partyMissionConfirm.reason);
-        capture("party-mission-refused");
+        if (!partyMissionPrivate) {
+            if (partyMissionConfirm.reason == null)
+                throw new AssertionError("A solo start with a multi-knight party was accepted");
+            if (!partyMissionConfirm.reason.contains("solo party"))
+                throw new AssertionError("Unexpected solo party refusal: " + partyMissionConfirm.reason);
+            capture("party-mission-solo-refused");
+            System.out.println("CHECK: a solo start answered \"" + partyMissionConfirm.reason + "\"");
+            partyMissionPrivate = true;
+            partyMissionStarted = false;
+            return;
+        }
+        if (partyMissionConfirm.reason != null)
+            throw new AssertionError("A private party start was refused: " + partyMissionConfirm.reason);
+        if (app.GQ() == null) return;
+        var view = new View(app.GQ());
+        if (view.sceneId() != 351) {
+            if (now - started > 30_000_000_000L)
+                throw new AssertionError("The shared party lobby did not load; current scene=" + view.sceneId());
+            return;
+        }
+        var shared = app.Hq().Ds();
+        if (!(shared instanceof com.threerings.projectx.dungeon.data.MissionPartyObject mission))
+            throw new AssertionError("The shared party scene did not serve MissionPartyObject: "
+                    + (shared == null ? "null" : shared.getClass().getName()));
+        if (!"shadow_beast".equals(mission.missionId))
+            throw new AssertionError("Shared party mission id mismatch: " + mission.missionId);
+        capture("party-mission-shared-lobby");
         finishImages();
         passed = done = true;
-        System.out.println("PASS: " + (partyBots + 1)
-                + "-knight party in the stock client, the next invitation refused, and the mission start answered \""
-                + partyMissionConfirm.reason + "\"");
+        System.out.println(
+                "PASS: " + (partyBots + 1) + "-knight party in the stock client, the next invitation refused, "
+                        + "the solo start refused, and a private start reached the shared Shadow Beast lobby");
         app.shutdown();
     }
 

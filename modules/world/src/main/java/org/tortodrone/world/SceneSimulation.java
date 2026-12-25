@@ -365,19 +365,29 @@ public final class SceneSimulation {
                                 && m.movement.activity() != TownMovement.RESURRECT)
                         .map(m -> m.appearance.id())
                         .collect(java.util.stream.Collectors.toSet());
-                return living.equals(new HashSet<>(trip.members()))
-                        && trip.members().stream().allMatch(id -> {
-                            var member = members.get(id);
-                            return allowed(member, trip) && member.elevatorTrip == trip && member.movement.inTransit();
-                        });
+                var departed = trip.departed();
+                for (int id : trip.members()) {
+                    if (departed.contains(id)) continue;
+                    var member = members.get(id);
+                    if (member == null
+                            || !living.contains(id)
+                            || !allowed(member, trip)
+                            || member.elevatorTrip != trip
+                            || !member.movement.inTransit()) return false;
+                }
+                // A walk-in may share the scene, but it is not part of the authored ride.
+                return trip.members().containsAll(living);
             }
 
             @Override
             public boolean advance(SceneEntities.ElevatorTrip trip, int stamp) {
-                if (!valid(trip) || trip.members().stream().anyMatch(id -> members.get(id).activeFloorAdvance != null))
+                if (!valid(trip)
+                        || trip.members().stream()
+                                .anyMatch(id -> members.get(id) != null && members.get(id).activeFloorAdvance != null))
                     return false;
                 for (int id : trip.members()) {
                     var member = members.get(id);
+                    if (member == null) continue;
                     var request = new FloorAdvanceRequest(++member.floorSequence, trip.source(), stamp);
                     member.activeFloorAdvance = member.pendingFloorAdvance = request;
                 }

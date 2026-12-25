@@ -137,6 +137,10 @@ final class PartyHandler {
                     responder.send(() -> responder.codec().chat(chat.partyOid(), chat.message()));
                 return;
             }
+            if (event instanceof PartyView.MissionStart start) {
+                if (session.sceneRegistry().parties().owns(member, start.partyOid())) session.enterPartyMission(start);
+                return;
+            }
             refreshLocked();
         }
     }

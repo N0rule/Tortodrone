@@ -45,8 +45,9 @@
 #                   authored landing to spawn the shell's Bullet part
 #   party-mission   headless party knights join the real client until the party is
 #                   full (--party-bots, seven by default), a further invitation must
-#                   hit the admission cap, and a mission start with that party must
-#                   answer with the solo-party refusal
+#                   hit the admission cap, a solo start must answer with the
+#                   solo-party refusal, and a private start must open the shared
+#                   Shadow Beast lobby
 #   manual          disposable server + fullscreen interactive client, auto-logged
 #                   in; only for the owner, close the game window to end the session
 #   list            print the scenarios

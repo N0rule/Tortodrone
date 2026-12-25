@@ -56,6 +56,17 @@ public final class SceneEntities implements SceneWeapons.Targets {
         public int started() {
             return started;
         }
+
+        /** Members that settled this ride and left the scene; the trip stays valid for the rest. */
+        private final java.util.Set<Integer> departed = new java.util.HashSet<>();
+
+        void depart(int member) {
+            departed.add(member);
+        }
+
+        java.util.Set<Integer> departed() {
+            return departed;
+        }
     }
 
     private final ElevatorSystem elevatorSystem = new ElevatorSystem(this);

@@ -5,6 +5,7 @@ import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.SceneChat;
 import org.tortodrone.core.world.SceneHealth;
+import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.core.world.SceneStatus;
 
 /** Party events and read views shared by the live registry and the wire codec. */
@@ -18,13 +19,21 @@ public final class PartyView {
      *  per knight and no client-side limit was measured, so this is a sanity bound, not a drawn one. */
     public static final int MAX_CAPACITY = 64;
 
-    public sealed interface Event permits Refresh, Invitation, Chat {}
+    public sealed interface Event permits Refresh, Invitation, Chat, MissionStart {}
 
     public record Refresh() implements Event {}
 
     public record Invitation(int partyOid, List<String> names, int inviter, boolean add) implements Event {}
 
     public record Chat(int partyOid, SceneChat.Message message) implements Event {}
+
+    /** The leader started one shared mission; the receiving session installs and travels itself. */
+    public record MissionStart(int partyOid, int instanceOid, ScenePortals.Entrance entrance) implements Event {
+        public MissionStart {
+            if (partyOid < 1 || instanceOid < 1) throw new IllegalArgumentException("Invalid mission party");
+            java.util.Objects.requireNonNull(entrance);
+        }
+    }
 
     public record Participant(
             int playerOid,

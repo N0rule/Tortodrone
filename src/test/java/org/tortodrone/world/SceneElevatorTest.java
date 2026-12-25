@@ -115,17 +115,33 @@ public final class SceneElevatorTest {
                             && !second.ownsFloorAdvance(request)
                             && !foreign.ownsFloorAdvance(request),
                     "requests are per-member and per-instance despite identical entry/actor numbers");
+            int[] payouts = {0};
+            check(
+                    first.settleSoloFloor(request, () -> {
+                                payouts[0]++;
+                                return Boolean.TRUE;
+                            })
+                            && second.settleSoloFloor(other, () -> {
+                                payouts[0]++;
+                                return Boolean.TRUE;
+                            }),
+                    "each party member pays its own NextFloor request");
             try {
-                first.settleSoloFloor(request, () -> Boolean.TRUE);
-                throw new AssertionError("Cooperative ride settled as solo");
+                first.settleSoloFloor(request, () -> {
+                    payouts[0]++;
+                    return Boolean.TRUE;
+                });
+                throw new AssertionError("Duplicate cooperative payout accepted");
             } catch (java.io.IOException expected) {
             }
+            check(payouts[0] == 2, "the shared ride cannot pay one member twice");
             check(
                     !foreign.cancelFloorAdvance(request)
                             && !second.dropElevator(request, false)
                             && first.dropElevator(request, false)
-                            && !first.dropElevator(request, false),
-                    "only the owning request starts one drop; replays cannot reset its clock");
+                            && second.dropElevator(other, false)
+                            && first.dropElevator(request, false),
+                    "only the owning request starts one drop; the shared drop is idempotent");
             check(
                     state(simulation.snapshot()) == 2 || state(simulation.snapshot()) == 3,
                     "drop state publishes on the simulation boundary");
@@ -136,20 +152,29 @@ public final class SceneElevatorTest {
             await(
                     simulation,
                     frames,
-                    s -> first.elevatorReady(request),
+                    s -> first.elevatorReady(request) && second.elevatorReady(other),
                     "native drop waits 2400 ms before settlement/travel may proceed");
             check(
                     first.takeFloorAdvance() == null && second.takeFloorAdvance() == null,
                     "ride cannot offer duplicate completion work");
-            second.close();
+            int[] commits = {0};
             check(
-                    !first.ownsFloorAdvance(request) && !second.ownsFloorAdvance(other),
-                    "disconnect cancels the entire owned ride and both requests");
+                    second.settleSoloElevator(other, () -> ++commits[0]) == 1
+                            && first.ownsFloorAdvance(request)
+                            && !second.ownsFloorAdvance(other),
+                    "a settled member departs while the shared ride stays owned for the rest");
+            second.close();
             Thread.sleep(100);
             check(
-                    state(simulation.snapshot()) == 0,
-                    "a changed roster cannot silently reuse the previous party's grant");
+                    first.ownsFloorAdvance(request)
+                            && (state(simulation.snapshot()) == 3 || state(simulation.snapshot()) == 4),
+                    "a settled departure never cancels the surviving party's ride");
+            check(
+                    first.settleSoloElevator(request, () -> ++commits[0]) == 2 && !first.ownsFloorAdvance(request),
+                    "the last member commits and retires the shared ride");
+            check(commits[0] == 2, "each member's elevator transaction committed once");
             first.revokeElevator();
+            Thread.sleep(2);
             check(intent(first, (float) Math.PI, 1), "cancelled ride releases the surviving pawn");
             walk(first, simulation, frames, 21, -3, (float) Math.PI);
             check(first.authorizeElevator("2930"), "a fresh server preflight may retry");
@@ -158,9 +183,9 @@ public final class SceneElevatorTest {
             check(
                     retry.sequence() > request.sequence() && !first.ownsFloorAdvance(request),
                     "retry gets a fresh generation; stale settlement never revives");
-            int[] payouts = {0};
+            int[] retryPayouts = {0};
             try {
-                foreign.settleSoloFloor(retry, () -> ++payouts[0]);
+                foreign.settleSoloFloor(retry, () -> ++retryPayouts[0]);
                 throw new AssertionError("Foreign payout accepted");
             } catch (java.io.IOException expected) {
             }
@@ -172,28 +197,30 @@ public final class SceneElevatorTest {
             } catch (java.io.IOException expected) {
             }
             check(
-                    first.ownsFloorAdvance(retry) && first.settleSoloFloor(retry, () -> ++payouts[0]) == 1,
+                    first.ownsFloorAdvance(retry) && first.settleSoloFloor(retry, () -> ++retryPayouts[0]) == 1,
                     "payout failure is retryable; native NextFloor commits before any drop");
             try {
-                first.settleSoloFloor(retry, () -> ++payouts[0]);
+                first.settleSoloFloor(retry, () -> ++retryPayouts[0]);
                 throw new AssertionError("Duplicate payout accepted");
             } catch (java.io.IOException expected) {
             }
             var report = new FloorReport(first, retry, SceneClock.now());
             check(
-                    report.valid() && payouts[0] == 1 && !first.elevatorReady(retry),
+                    report.valid() && retryPayouts[0] == 1 && !first.elevatorReady(retry),
                     "paid request remains owned and frozen for its report/drop phases");
             int voted = SceneClock.now();
             check(
                     report.report(false, voted) && report.votedOrTimedOut(voted) && !report.ready(voted),
                     "physical elevator owns the leave delay; portal reports retain their existing delay");
-            int[] commits = {0};
+            int[] retryCommits = {0};
             try {
-                first.settleSoloElevator(retry, () -> ++commits[0]);
+                first.settleSoloElevator(retry, () -> ++retryCommits[0]);
                 throw new AssertionError("Premature settlement accepted");
             } catch (java.io.IOException expected) {
             }
-            check(commits[0] == 0 && first.dropElevator(retry, true), "premature preflight performs no storage work");
+            check(
+                    retryCommits[0] == 0 && first.dropElevator(retry, true),
+                    "premature preflight performs no storage work");
             await(simulation, frames, s -> first.elevatorReady(retry), "solo return drop becomes ready");
             try {
                 first.settleSoloElevator(retry, () -> {
@@ -206,14 +233,14 @@ public final class SceneElevatorTest {
                     first.ownsFloorAdvance(retry) && first.elevatorReady(retry),
                     "failed transaction preserves an owned retryable ride");
             check(
-                    first.settleSoloElevator(retry, () -> ++commits[0]) == 1 && !first.ownsFloorAdvance(retry),
+                    first.settleSoloElevator(retry, () -> ++retryCommits[0]) == 1 && !first.ownsFloorAdvance(retry),
                     "successful commit retires ride before another completion can enter");
             try {
-                first.settleSoloElevator(retry, () -> ++commits[0]);
+                first.settleSoloElevator(retry, () -> ++retryCommits[0]);
                 throw new AssertionError("Duplicate commit accepted");
             } catch (java.io.IOException expected) {
             }
-            check(commits[0] == 1, "duplicate completion cannot execute storage twice");
+            check(retryCommits[0] == 1, "duplicate completion cannot execute storage twice");
             Thread.sleep(100);
             check(
                     !intent(first, 0, 1) && state(simulation.snapshot()) == 4,

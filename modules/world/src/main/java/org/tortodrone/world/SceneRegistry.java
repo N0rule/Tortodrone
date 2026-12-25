@@ -529,7 +529,9 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
             org.tortodrone.core.LockOrder.exit();
         }
     }
-    /** Allocate only an authenticated private party's sourced mission floor. */
+    /** Allocate the shared mission floor for the authenticated party, or reuse the exact
+     *  attempt an earlier member already installed. Histories are keyed by party so every
+     *  member of one party travels into the same instance. */
     public synchronized Instance startRun(MissionRun run, int worldId, PartyRegistry.Member member) throws IOException {
         if (run == null
                 || run.worldId() != worldId
@@ -538,35 +540,50 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
                 || run.source() != catalog.scene(run.source().id())
                 || !run.destination().town()) throw new IOException("Invalid mission route owner");
         var view = parties.view(member);
-        return parties.soloGate(member, view.oid(), () -> {
-            var key = new InteriorKey(run.source().id(), worldId);
-            if (interiors.containsKey(key) || interiorOids.isEmpty())
-                throw new IOException("Mission instance is unavailable");
+        if (view.oid() != run.partyOid()) throw new IOException("Party membership changed");
+        var worlds = view.members().stream().map(p -> p.worldId()).toList();
+        return parties.missionGate(member, view.oid(), run.mode(), () -> {
+            var key = new InteriorKey(run.source().id(), -run.partyOid());
+            var existing = interiors.get(key);
+            if (existing != null) {
+                if (!sameAttempt(existing.run(), run))
+                    throw new IOException("Your party is already in another mission");
+                interiorLeases.get(existing).addAll(worlds);
+                return existing;
+            }
+            if (interiorOids.isEmpty()) throw new IOException("Mission instance is unavailable");
             // Construct before changing party state or consuming a reusable place OID.
             var created = monitor(new Instance(interiorOids.getFirst(), 0, run.source(), 0, null, run));
             created.simulation().limits(simulation);
             created.simulation().fires(fires);
             created.simulation().petFires(petFires);
             created.simulation().town(town);
-            parties.enterOpening(member);
+            parties.enterMission(member, run.partyOid(), run.mode());
             interiorOids.removeFirst();
             interiors.put(key, created);
-            interiorLeases.put(created, new HashSet<>(Set.of(worldId)));
+            interiorLeases.put(created, new HashSet<>(worlds));
             return created;
         });
     }
-    /** Allocate the next floor of an owned run; the current floor is released on arrival. */
+    /** Allocate the next floor of the shared run; an earlier member's allocation is reused. */
     public synchronized Instance advanceRun(MissionRun run, int worldId, PartyRegistry.Member member)
             throws IOException {
-        if (run == null || run.lastFloor() || run.worldId() != worldId || member == null || member.worldId != worldId)
+        if (run == null || run.lastFloor() || member == null || member.worldId != worldId)
             throw new IOException("Invalid mission route owner");
         var next = run.advance();
         if (next.source() != catalog.scene(next.source().id())) throw new IOException("Invalid mission route floor");
         var view = parties.view(member);
-        return parties.soloGate(member, view.oid(), () -> {
-            var key = new InteriorKey(next.source().id(), worldId);
-            if (interiors.containsKey(key) || interiorOids.isEmpty())
-                throw new IOException("Mission instance is unavailable");
+        if (view.oid() != run.partyOid()) throw new IOException("Party membership changed");
+        var worlds = view.members().stream().map(p -> p.worldId()).toList();
+        return parties.missionGate(member, view.oid(), run.mode(), () -> {
+            var key = new InteriorKey(next.source().id(), -next.partyOid());
+            var existing = interiors.get(key);
+            if (existing != null) {
+                if (!sameAttempt(existing.run(), next)) throw new IOException("Mission instance is unavailable");
+                interiorLeases.get(existing).addAll(worlds);
+                return existing;
+            }
+            if (interiorOids.isEmpty()) throw new IOException("Mission instance is unavailable");
             var created = monitor(new Instance(interiorOids.getFirst(), 0, next.source(), 0, null, next));
             created.simulation().limits(simulation);
             created.simulation().fires(fires);
@@ -574,9 +591,27 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
             created.simulation().town(town);
             interiorOids.removeFirst();
             interiors.put(key, created);
-            interiorLeases.put(created, new HashSet<>(Set.of(worldId)));
+            interiorLeases.put(created, new HashSet<>(worlds));
             return created;
         });
+    }
+    /** The live private mission/template interior with this OID, or null when it was released. */
+    public synchronized Instance instanceByOid(int oid) {
+        for (var instance : interiors.values()) if (instance.oid() == oid) return instance;
+        for (var copies : instances.values()) for (var instance : copies) if (instance.oid() == oid) return instance;
+        return null;
+    }
+
+    private static boolean sameAttempt(MissionRun a, MissionRun b) {
+        return a != null
+                && b != null
+                && a.missionId().equals(b.missionId())
+                && a.gateId() == b.gateId()
+                && a.floor() == b.floor()
+                && a.partyOid() == b.partyOid()
+                && a.mode() == b.mode()
+                && a.difficulty().equals(b.difficulty())
+                && a.source() == b.source();
     }
     /** The imported gate definition for a rank mission, or null when it is not importable. */
     public MissionGates.Gate gate(String missionId) {
@@ -585,10 +620,17 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     /** A playable run for the mission, or null when any floor is missing from the bundle.
      *  Gate-conversation missions wait for their lobby conversation semantics. */
     public MissionRun missionRoute(String missionId, int worldId, int partyOid, String difficulty) {
+        return missionRoute(missionId, worldId, partyOid, difficulty, MissionRun.Mode.SOLO);
+    }
+
+    public MissionRun missionRoute(
+            String missionId, int worldId, int partyOid, String difficulty, MissionRun.Mode mode) {
         var entry = missions.mission(missionId);
         if (entry == null || !entry.requirement().type().equals("gate")) return null;
         var gate = gates.gate(missionId);
-        return gate == null ? null : MissionRun.route(gate, catalog, worldId, partyOid, difficulty, catalog.entry());
+        return gate == null
+                ? null
+                : MissionRun.route(gate, catalog, worldId, partyOid, difficulty, catalog.entry(), mode);
     }
     /** Imported gates whose whole route is present; the opening gate keeps its pinned card. */
     public List<MissionGates.Gate> availableGates() {
@@ -601,9 +643,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     }
 
     public boolean authorized(Instance scene, int world, PartyRegistry.Member member) {
-        if (scene.run() != null)
-            return scene.run().worldId() == world
-                    && parties.owns(member, scene.run().partyOid());
+        if (scene.run() != null) return parties.owns(member, scene.run().partyOid());
         if (scene.partyOwner() == 0) return true;
         try {
             return parties.owner(member, world) == scene.partyOwner();

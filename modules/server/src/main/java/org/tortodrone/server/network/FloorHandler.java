@@ -2,7 +2,6 @@ package org.tortodrone.server.network;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Set;
 import org.tortodrone.core.world.FloorAdvanceRequest;
 import org.tortodrone.core.world.SceneElevator;
 import org.tortodrone.core.world.ScenePortals;
@@ -160,9 +159,10 @@ final class FloorHandler {
                     OpeningMissionStore.Settlement settled;
                     try {
                         settled = scenes.parties()
-                                .soloGate(
+                                .missionGate(
                                         session.partyMember(),
                                         run.partyOid(),
+                                        run.mode(),
                                         () -> session.membership()
                                                 .settleSoloFloor(
                                                         request,
@@ -229,9 +229,10 @@ final class FloorHandler {
                 } else {
                     // Earlier floors only ride onward; the mission settles once on its last floor.
                     scenes.parties()
-                            .soloGate(
+                            .missionGate(
                                     session.partyMember(),
                                     run.partyOid(),
+                                    run.mode(),
                                     () -> session.membership().settleSoloFloor(request, () -> Boolean.TRUE));
                     openingAdvance = null;
                 }
@@ -239,10 +240,7 @@ final class FloorHandler {
                 openingDropStarted = false;
                 int party = session.partyOid();
                 responder.send(() -> responder.codec().openingFloorReport(party));
-            } else
-                session.membership()
-                        .authorizeElevator(
-                                run.exitKey(), Set.of(session.currentProfile().worldId()));
+            } else session.membership().authorizeElevator(run.exitKey(), session.partyActorIds());
         }
         return finishOpening(stamp);
     }
@@ -282,9 +280,10 @@ final class FloorHandler {
         }
         try {
             scenes.parties()
-                    .soloGate(
+                    .missionGate(
                             session.partyMember(),
                             run.partyOid(),
+                            run.mode(),
                             () -> session.membership().settleSoloElevator(request, () -> Boolean.TRUE));
         } catch (IOException failure) {
             // The destination floor was allocated for this session but never installed as its
