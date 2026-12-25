@@ -476,15 +476,12 @@ public final class MissionCatalog {
         return List.copyOf(all);
     }
     /** Archive `MissionManager.promotionFor`: the lowest production rank pair at or above the
-     * knight's own that still holds an unfinished card on this knight's A/B branch. */
+     * knight's own that still holds an unfinished card on this knight's A/B branch. The branch
+     * predicate matches the client's {@code Rank.d}, so a retired card cannot hold a rank open. */
     public int[] promotionFor(KnightProgress progress, Set<String> completed) {
         int[] best = null;
         for (Entry entry : missions.values()) {
-            if (!entry.rankMission()
-                    || !entry.deployment().equals("PRODUCTION")
-                    || entry.support()
-                    || entry.rank() > 10) continue;
-            if (!entry.test().isEmpty() && entry.inTest) continue;
+            if (!drawnByClient(entry) || entry.rank() > 10) continue;
             if (comparison(entry.rank(), entry.subrank(), progress.rank(), progress.subrank()) < 0
                     || completed.contains(entry.id())) continue;
             if (best == null || comparison(entry.rank(), entry.subrank(), best[0], best[1]) < 0)

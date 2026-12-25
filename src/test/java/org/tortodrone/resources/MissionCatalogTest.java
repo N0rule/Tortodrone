@@ -264,6 +264,16 @@ public final class MissionCatalogTest {
                         && !missions.eligible("first_contact_b", havenRank, Set.of())
                         && missions.eligible("first_contact_b", havenRank, Set.of("first_contact_b")),
                 "a completed opening card replays from Haven while its first attempt stays at its stage");
+        // Promotion follows the client's visible-card branch (Rank.d). The retired 2.1 card
+        // cannot keep the pair open once every deployed card there is complete.
+        var done21 = new TreeSet<>(List.of("laboratory_visit", "pumping_up", "reporting_duty", "welcome_to_haven"));
+        check(
+                Arrays.equals(
+                                missions.promotionFor(
+                                        new org.tortodrone.core.character.KnightProgress(2, 1, 0), done21),
+                                new int[] {2, 2})
+                        && !done21.contains("go_shopping"),
+                "a retired card does not hold the 2.1 rank pair open");
 
         // Every rank pair, not only 2.2: board order and prerequisite gating stay uniform.
         var pairs = new TreeSet<String>();
