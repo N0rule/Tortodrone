@@ -4,4 +4,12 @@ entrances:
     facing: 90
     x: 0.5
     y: -0.5
-portals: {}
+  from_pvp_arena:
+    id: 9
+    facing: 90
+    x: 18.0
+    y: -13.0
+portals:
+  to_pvp_arena:
+    destination: pvp_arena
+    entrance: from_combat_lab

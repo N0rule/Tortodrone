@@ -286,7 +286,7 @@ See [Development](docs/development.md) and [Contributing](CONTRIBUTING.md) for f
 | **Administration** | Supported: console and WebUI for accounts, knights, inventory, economy, News, monitoring, lifecycle controls, and read-only guild inspection. |
 | **Missions** | Partial: stock catalogue, mission bar, and gate map; the Shadow Beast route runs floor-by-floor with room progress and one settlement. Other imported routes stay hidden until their scenes/lobbies/semantics exist. |
 | **Guilds** | Partial: formation, invites, roster/ranks, record log, energy well, expansions, and theme/environment settings. Guild hall scenes, hall editor, storage, and guild shop are not served yet. |
-| **PvP & Arcade** | Not implemented: no arenas, teams, scoring, or cabinet minigames. The bundled Arcade is an ordinary town scene. |
+| **PvP & Arcade** | Partial: a scripted test arena (`test/pvp_arena` 1501) reached from the combat lab offers free-for-all friendly fire and spawn pads; teams, scoring, match lifecycle, and Lockdown classes are not implemented. The bundled Arcade remains an ordinary town scene. |
 
 Imported definitions do not imply full gameplay or visual parity. See [Content](docs/content.md), the [item support inventory](docs/data/item-support.csv), and the [box support inventory](docs/data/box-support.csv).
 

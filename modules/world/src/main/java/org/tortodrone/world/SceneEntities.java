@@ -253,6 +253,16 @@ public final class SceneEntities implements SceneWeapons.Targets {
         return random;
     }
 
+    /** A live generator carrying the given actor tag, or null when the scene authors none. */
+    SceneEntity randomTagged(String tag) {
+        var tagged = new ArrayList<SceneEntity>();
+        for (var entity : entityValues())
+            if (entity.destroyed == Integer.MAX_VALUE
+                    && entity.kind.equals("Generator")
+                    && Arrays.asList(entity.spec.text("tags", "").split(",")).contains(tag)) tagged.add(entity);
+        return tagged.isEmpty() ? null : tagged.get(random.nextInt(tagged.size()));
+    }
+
     List<SceneEntity> candidatesNear(float minX, float minY, float maxX, float maxY) {
         return collisions.candidates(minX, minY, maxX, maxY);
     }

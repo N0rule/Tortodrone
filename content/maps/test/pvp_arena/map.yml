@@ -1,0 +1,6 @@
+id: 1501
+name: PvP Arena
+type: test
+zone: haven
+defaultSpawn: level_start
+instances: 1

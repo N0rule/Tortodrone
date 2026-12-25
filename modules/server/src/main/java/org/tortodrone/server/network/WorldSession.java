@@ -156,9 +156,10 @@ final class WorldSession implements AutoCloseable {
         if (scene.map().town())
             return new SessionPresence.FriendPresence(
                     scene.map().name(), scene.map().zone(), scene.oid());
-        // Training rooms and the shared pre-mission lobby are party-shared; Laboratory and Hall of
-        // Heroes stay per-world. A mission lobby is joinable only while its party is still open.
-        boolean shared = (scene.map().kind().equals("training") || scene.missionLobby())
+        // Training rooms, deployed test scenes and the shared pre-mission lobby are party-shared;
+        // Laboratory and Hall of Heroes stay per-world. A mission lobby is joinable only while its
+        // party is still open.
+        boolean shared = (scene.map().training() || scene.missionLobby())
                 && scenes.parties().owner(partyMember, profile.worldId()) != 0;
         boolean joinable = shared && (view.automatic() || !view.inviteOnly() || view.allowFriends());
         return new SessionPresence.FriendPresence(

@@ -14,7 +14,7 @@ public final class StockTools {
     public static void main(String[] args) throws Exception {
         if (args.length < 2)
             throw new IllegalArgumentException(
-                    "Usage: java scripts/build/StockTools.java previews|items|weapons|fires|fire-compact|equipment|item-use|scene|test-arena|monster-roster|monster-catalog|monster-bodies|haven|town|town-check|recipes|craft-check|probes-compile game-directory [arguments]");
+                    "Usage: java scripts/build/StockTools.java previews|items|weapons|fires|fire-compact|equipment|item-use|scene|test-arena|pvp-arena|monster-roster|monster-catalog|monster-bodies|haven|town|town-check|recipes|craft-check|probes-compile game-directory [arguments]");
         Path project = Path.of("").toAbsolutePath();
         if (args[0].equals("fire-compact")) {
             if (args.length != 3)
@@ -526,6 +526,15 @@ public final class StockTools {
                 fixture = "TestArenaScene";
                 fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
                 sources.add(project.resolve("scripts/compat/TestArenaScene.java"));
+            }
+            case "pvp-arena" -> {
+                if (args.length != 5)
+                    throw new IllegalArgumentException(
+                            "pvp-arena expects game-directory map-folder stock-training-scene.dat"
+                                    + " stock-outdoor-scene.dat");
+                fixture = "PvpArenaScene";
+                fixtureArgs.addAll(Arrays.asList(args).subList(2, args.length));
+                sources.add(project.resolve("scripts/compat/PvpArenaScene.java"));
             }
             case "scene" -> {
                 // Positional count, ignoring the flags a map source may add.

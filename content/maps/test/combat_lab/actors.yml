@@ -117,8 +117,8 @@ actors:
     town-kind: OpenAccessorizer
     town-station: Shop/Haven/Parts/Accessorizer, Idle
   gftest_unbinder:
-    x: -12
-    y: -12
+    x: -14.4
+    y: -10
     is-static: false
     shape: Circle
     radius: 0.75
@@ -138,8 +138,8 @@ actors:
     town-kind: OpenUnbinder
     town-station: Character/NPC/Haven/Services/Punch and Vice/Vice
   gftest_variant_maker:
-    x: -6
-    y: -12
+    x: -10.3
+    y: -10
     is-static: false
     shape: Circle
     radius: 0.75
@@ -159,8 +159,8 @@ actors:
     town-kind: OpenVariantMaker
     town-station: Character/NPC/Haven/Services/Punch and Vice/Punch
   gftest_crafter:
-    x: 0
-    y: -12
+    x: -6.2
+    y: -10
     is-static: false
     shape: Circle
     radius: 1
@@ -180,8 +180,8 @@ actors:
     town-kind: OpenCrafter
     town-station: Shop/Haven/Alchemy
   gftest_catalog_crafter:
-    x: 6
-    y: -12
+    x: -2.1
+    y: -10
     is-static: false
     shape: Circle
     radius: 1
@@ -201,8 +201,8 @@ actors:
     town-kind: OpenCatalogCrafter
     town-station: Shop/Haven/Alchemy, Battle Sprites
   gftest_guild_crafter:
-    x: 12
-    y: -12
+    x: 2
+    y: -10
     is-static: false
     shape: Circle
     radius: 1
@@ -221,6 +221,60 @@ actors:
     facing: -90
     town-kind: OpenGuildCatalogCrafter
     town-station: Shop/Haven/Alchemy, Hunter's Lodge
+  gftest_event_crafter:
+    x: 6.1
+    y: -10
+    is-static: false
+    shape: Circle
+    radius: 1
+    bounds-min-x: -1
+    bounds-max-x: 1
+    bounds-min-y: -1
+    bounds-max-y: 1
+    collision-flags: 8
+    description: Shop/Haven/Alchemy Machine, Event
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 6
+    tags: ''
+    minimap-icon: ui/minimap/vendor_alchemy.png
+    facing: -90
+    town-kind: OpenCatalogCrafter
+    town-station: Shop/Haven/Alchemy, Event
+  gftest_harvester_crafter:
+    x: 10.2
+    y: -10
+    is-static: false
+    shape: Circle
+    radius: 1
+    bounds-min-x: -1
+    bounds-max-x: 1
+    bounds-min-y: -1
+    bounds-max-y: 1
+    collision-flags: 8
+    description: Shop/Shroud of Apocrea Event/Alchemy Obelisk
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 0
+    tags: ''
+    minimap-icon: ui/minimap/vendor_alchemy.png
+    facing: -90
+    town-kind: OpenCatalogCrafter
+    town-station: Shop/Haven/Alchemy, Harvester
+  gftest_krogmo:
+    x: 14.3
+    y: -10
+    collision-flags: 0
+    description: Krogmo
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0.5
+    interaction-radius: 0.4
+    town-kind: OpenCatalogCrafter
+    town-station: scene.2.placed.5184
+    interaction-area: true
+    minimap-icon: ui/minimap/vendor_alchemy.png
   gftest_heal_pad:
     x: -18
     y: 3
@@ -269,7 +323,7 @@ actors:
     child.tags: ''
   gftest_respawn_pad:
     x: -18
-    y: -6
+    y: -8
     is-static: true
     shape: Rectangle
     width: 1
@@ -291,11 +345,11 @@ actors:
     child.bounds-max-y: 0.4
     child.collision-flags: 16
     child.is-static: true
-    child.pickup-item: Pickup/Vial/Fire Vial
-    child.pickup-transient: true
     child.vacuum-expansion: 0.6
     child.vacuum-speed: 8
     child.tags: ''
+    child.pickup-item: Pickup/Vial/Fire Vial
+    child.pickup-transient: true
   gftest_door:
     x: 18
     y: -3
@@ -332,8 +386,8 @@ actors:
     state.1.tag: _door 2
     tags: _button 1
   gftest_crate:
-    x: 15
-    y: -6
+    x: 11.5
+    y: -5.5
     is-static: true
     shape: Rectangle
     width: 1
@@ -349,33 +403,1206 @@ actors:
     damage-mask: 3
     facing: -90
     tags: ''
-  gftest_dummy_jelly:
+  gftest_sanctuary:
+    bounds-max-x: 2
+    bounds-max-y: 1.8
+    bounds-min-x: -2
+    bounds-min-y: -3.25
+    interaction-action: Interact
+    interaction-expansion: 0
+    facing: -90
+    shape: Compound
+    station-group: NORMAL
+    station-recipes: Armor/Snarbolax Coat,Helm/Snarbolax Cap,Armor/Ice Queen Mail,Helm/Ice Queen Crown,Armor/Mercurial Demo Suit,Helm/Mercurial Demo Helm,Armor/Heavenly Iron Armor,Helm/Heavenly Iron Helm,Armor/Arcane Salamander Suit,Helm/Arcane Salamander Mask,Armor/Almirian Crusader Armor,Helm/Almirian Crusader Helm
+    town-kind: OpenCatalogCrafter
+    x: -19.5
+    y: -10
+  gallery_ultra_fire_vial:
+    x: -15.4
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Fire Vial
+    child.pickup-transient: true
+  gallery_ultra_freeze_vial:
+    x: -13
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Freeze Vial
+    child.pickup-transient: true
+  gallery_ultra_shock_vial:
+    x: -10.599999
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Shock Vial
+    child.pickup-transient: true
+  gallery_ultra_poison_vial:
+    x: -8.199999
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Poison Vial
+    child.pickup-transient: true
+  gallery_ultra_sleep_vial:
+    x: -5.799999
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Sleep Vial
+    child.pickup-transient: true
+  gallery_ultra_stun_vial:
+    x: -3.3999996
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Stun Vial
+    child.pickup-transient: true
+  gallery_ultra_curse_vial:
+    x: -0.99999905
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Vial/Ultra Curse Vial
+    child.pickup-transient: true
+  gallery_fire_barrier_ultra:
+    x: 1.4000015
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra
+    child.pickup-transient: true
+  gallery_freeze_barrier_ultra:
+    x: 3.8000011
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra
+    child.pickup-transient: true
+  gallery_shock_barrier_ultra:
+    x: 6.200001
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra
+    child.pickup-transient: true
+  gallery_poison_barrier_ultra:
+    x: 8.6
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra
+    child.pickup-transient: true
+  gallery_health_capsule:
+    x: 11.000002
+    y: 13.2
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Health Capsule
+    child.pickup-transient: true
+  gallery_super_health_capsule:
+    x: -15.4
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Super Health Capsule
+    child.pickup-transient: true
+  gallery_ultra_health_capsule:
+    x: -13
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Ultra Health Capsule
+    child.pickup-transient: true
+  gallery_remedy_capsule:
+    x: -10.599999
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Remedy Capsule
+    child.pickup-transient: true
+  gallery_attack_booster:
+    x: -8.199999
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Buffs/Attack Booster
+    child.pickup-transient: true
+  gallery_defense_booster:
+    x: -5.799999
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Buffs/Defense Booster
+    child.pickup-transient: true
+  gallery_orbital_line:
+    x: -3.3999996
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Orbital Line
+    child.pickup-transient: true
+  gallery_blazing_speed:
+    x: -0.99999905
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Blazing Speed
+    child.pickup-transient: true
+  gallery_shadow_espresso:
+    x: 1.4000015
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Shadow Espresso
+    child.pickup-transient: true
+  gallery_cursed_idol:
+    x: 3.8000011
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Cursed Idol
+    child.pickup-transient: true
+  gallery_mecha_knight_kit:
+    x: 6.200001
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Mecha Knight Kit
+    child.pickup-transient: true
+  gallery_artillery_beacon:
+    x: 8.6
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Artillery Beacon
+    child.pickup-transient: true
+  gallery_auto_turret_kit:
+    x: 11.000002
+    y: -13.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Pickup/Capsule/Auto Turret Kit
+    child.pickup-transient: true
+  gallery_heart_3:
+    x: 20.8
+    y: 11.4
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-heal: 120
+    child.failure-effect: Player/Max Health
+  gallery_vitapod_30:
+    x: 20.8
+    y: 9
+    is-static: true
+    shape: Rectangle
+    width: 1
+    height: 1
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    collision-flags: 0
+    facing: -90
+    delay: 5000
+    warning: 0
+    tags: ''
+    child.shape: Circle
+    child.radius: 0.4
+    child.bounds-min-x: -0.4
+    child.bounds-min-y: -0.4
+    child.bounds-max-x: 0.4
+    child.bounds-max-y: 0.4
+    child.collision-flags: 16
+    child.is-static: true
+    child.vacuum-expansion: 0.6
+    child.vacuum-speed: 8
+    child.tags: ''
+    child.pickup-item: Gear/Dungeon/Vitapod/Health +30
+    child.pickup-transient: false
+    child.pickup-equip-slot: 12
+  gftest_hazard_fire:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: B2
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 6
+    shape: Point
+    tags: ''
+    up-time: 4
+    warn-time: 1
+    x: -21.5
+    y: 1
+  gftest_hazard_freeze:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: B
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 4
+    shape: Point
+    tags: ''
+    up-time: 4
+    warn-time: 1
+    x: -18.5
+    y: 1
+  gftest_hazard_poison:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: A
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 0
+    shape: Point
+    tags: ''
+    up-time: 4
+    warn-time: 1
+    x: -21.5
+    y: -2
+  gftest_hazard_shock:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: A2
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 2
+    shape: Point
+    tags: ''
+    up-time: 4
+    warn-time: 1
+    x: -18.5
+    y: -2
+  gftest_spikes_a:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: A
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 0
+    shape: Point
+    tags: _trap 1
+    up-time: 4
+    warn-time: 1
+    x: 14.5
+    y: -2
+  gftest_spikes_b:
+    bounds-max-x: 0
+    bounds-max-y: 0
+    bounds-min-x: 0
+    bounds-min-y: 0
+    collision-flags: 0
+    cycle: B2
+    down-time: 3
+    facing: -90.00000250447816
+    hazard-refractory: 500
+    is-static: true
+    offset: 0
+    shape: Point
+    tags: _trap 1
+    up-time: 4
+    warn-time: 1
+    x: 16.5
+    y: -2
+  gftest_bramble:
+    hazard-refractory: 0
+    facing: -90.00000250447816
+    sensor-mask: 65535
+    state-key: '1468:0'
+    x: -21.5
+    y: -5
+  gftest_laser:
+    bounds-max-x: 3.4
+    bounds-max-y: 1.3
+    bounds-min-x: -3.4
+    bounds-min-y: -0.49999997
+    collision-flags: 1
+    collision-mask: 1
+    is-static: true
+    facing: -179.99997768819966
+    shape: Transformed
+    tags: ''
+    x: 21
+    y: 5
+  gftest_rocket_block:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 2
+    collision-mask: 2
+    cycle: A
+    down-time: 3
+    height: 1
+    is-static: true
+    offset: 0
+    facing: -90.00000250447816
+    shape: Rectangle
+    tags: fireblock_a
+    up-time: 4
+    warn-time: 1
+    width: 1
+    x: 12.5
+    y: 6
+  gftest_gold_key:
+    actionable-signal: gold_unlock
+    bounds-max-x: 0.2
+    bounds-max-y: 0.2
+    bounds-min-x: -0.2
+    bounds-min-y: -0.2
+    can-throw: false
+    collision-flags: 1
+    collision-mask: 7
+    description: Dungeon/Lift Objects/Gold Key
+    explode-on-impact: false
+    fall-speed: 3
+    fuse: 5000
+    is-static: true
+    radius: 0.2
+    facing: 44.9999978371445
+    shape: Circle
+    snap-tag: ''
+    speed: 6
+    tags: ''
+    throw-time: 500
+    thrown-collision-flags: 512
+    thrown-collision-mask: 1
+    x: 13.5
+    y: -1.5
+  gftest_gold_door:
+    bounds-max-x: 0.5
+    bounds-max-y: 1.5
+    bounds-min-x: -0.5
+    bounds-min-y: -1.5
+    collision-flags: 1
+    collision-mask: 1
+    door-lock: gold
+    door-speed: 500
+    height: 3
+    is-static: true
+    facing: -90.00000250447816
+    shape: Rectangle
+    start-open: false
+    tags: _gold_door
+    width: 1
+    x: 16
+    y: -4.5
+  gftest_pressure_plate:
+    append-tags: :pressureplate
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    facing: -90.00000250447816
+    is-static: true
+    pressure-tag: (Heavy)
+    radius: 0.4
+    shape: Circle
+    state.0.signal: RESET
+    state.0.tag: _trap 1
+    state.2.signal: TOGGLE
+    state.2.tag: _trap 1
+    switch-mode: pressure
+    tags: _plate 2
+    x: 13.5
+    y: -4.5
+  gftest_lever:
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    state.0.signal: toggle
+    state.0.tag: _trap 1
+    state.1.signal: toggle
+    state.1.tag: _trap 1
+    switch-cooldown: 1500
+    switch-mode: damage-toggle
+    tags: _lever 1
+    width: 1
+    x: 17
+    y: -7
+  gftest_mineral_crimsonite_node:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    damage-mask: 3
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 18.4
+    y: 6.6
+  gftest_mineral_dark_matter_node:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    damage-mask: 3
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 18.4
+    y: 4.2
+  gftest_mineral_luminite_node:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    damage-mask: 3
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 18.4
+    y: 1.7999997
+  gftest_mineral_moonstone_node:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    damage-mask: 3
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 18.4
+    y: -0.6000004
+  gftest_mineral_valestone_node:
+    block-damage: true
+    block-hits: 3
+    bounds-max-x: 0.5
+    bounds-max-y: 0.5
+    bounds-min-x: -0.5
+    bounds-min-y: -0.5
+    collision-flags: 1
+    damage-mask: 3
+    facing: -90.00000250447816
+    height: 1
+    is-static: true
+    shape: Rectangle
+    tags: ''
+    width: 1
+    x: 18.4
+    y: -3.0000005
+  gftest_brazier_1:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    facing: -90.00000250447816
+    is-static: true
+    radius: 0.4
+    shape: Circle
+    tags: ''
+    x: -22
+    y: 13
+  gftest_brazier_2:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    facing: -90.00000250447816
+    is-static: true
+    radius: 0.4
+    shape: Circle
+    tags: ''
+    x: 22
+    y: 13
+  gftest_brazier_3:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    facing: -90.00000250447816
+    is-static: true
+    radius: 0.4
+    shape: Circle
+    tags: ''
+    x: -22
+    y: -14
+  gftest_brazier_4:
+    bounds-max-x: 0.4
+    bounds-max-y: 0.4
+    bounds-min-x: -0.4
+    bounds-min-y: -0.4
+    collision-flags: 0
+    facing: -90.00000250447816
+    is-static: true
+    radius: 0.4
+    shape: Circle
+    tags: ''
+    x: 12.5
+    y: -14
+  gftest_bag_beast:
+    x: -15
+    y: 3.5
+    facing: -90
+    health: 2000
+  gftest_bag_construct:
     x: -9
-    y: 3
+    y: 3.5
     facing: -90
     health: 2000
-    monster-type: royal_jelly
-  gftest_dummy_soldier:
+  gftest_bag_fiend:
     x: -3
-    y: 3
+    y: 3.5
     facing: -90
     health: 2000
-    monster-type: almirian_crusader
-  gftest_dummy_cube:
+  gftest_bag_gremlin:
     x: 3
-    y: 3
+    y: 3.5
     facing: -90
     health: 2000
-    monster-type: jelly_cube
-  gftest_dummy_puppy:
+  gftest_bag_slime:
     x: 9
-    y: 3
+    y: 3.5
     facing: -90
     health: 2000
-    monster-type: rocket_puppy
-  gftest_dummy_endurance:
-    x: 0
-    y: 7
+  gftest_bag_undead:
+    x: 15
+    y: 3.5
     facing: -90
-    health: 50000
-    monster-type: royal_jelly
+    health: 2000
+  gftest_zoo_beast:
+    x: -21.5
+    y: 14
+    facing: -90
+    health: 3000
+    monster-type: dust_bunny
+  gftest_zoo_construct:
+    x: -18.5
+    y: 14
+    facing: -90
+    health: 3000
+    monster-type: rocket_puppy
+  gftest_zoo_fiend:
+    x: -21.5
+    y: 11
+    facing: -90
+    health: 3000
+    monster-type: devilite
+  gftest_zoo_gremlin:
+    x: -18.5
+    y: 11
+    facing: -90
+    health: 3000
+    monster-type: gremlin_knocker
+  gftest_zoo_slime:
+    x: -21.5
+    y: 8
+    facing: -90
+    health: 3000
+    monster-type: jelly_cube
+  gftest_zoo_undead:
+    x: -18.5
+    y: 8
+    facing: -90
+    health: 3000
+    monster-type: spookat

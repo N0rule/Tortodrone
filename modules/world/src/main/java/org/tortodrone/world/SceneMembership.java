@@ -28,6 +28,9 @@ import org.tortodrone.core.world.WeaponCatalog;
  *  public operation revalidates membership and runs under the simulation monitor. */
 public final class SceneMembership implements AutoCloseable {
     private static final int DROP_FLIGHT_MILLIS = 400;
+    /** Actor tag on authored respawn pads that replace the PvP in-place auto-respawn. */
+    static final String PVP_SPAWN_TAG = "pvp-spawn";
+
     final SceneSimulation scene;
     ActorState appearance;
     final TownMovement movement;
@@ -460,6 +463,11 @@ public final class SceneMembership implements AutoCloseable {
         if (health.alive()) {
             if (movement.dead()) {
                 movement.resurrect(stamp);
+                // Authored PvP respawn pads replace the in-place auto-respawn: a dead knight
+                // returns at one of the pads chosen at random. Spark revives never reach here
+                // because they resurrect before this tick.
+                var pad = scene.entities.randomTagged(PVP_SPAWN_TAG);
+                if (pad != null) movement.teleport(pad.x, pad.y, pad.rotation, stamp);
                 if (!health.takeQuietRevival()) {
                     scene.weapons.effect(
                             new org.tortodrone.core.character.StarterCatalog.Model("Player/Emergency Rez", Map.of()),

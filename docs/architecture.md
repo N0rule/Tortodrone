@@ -97,7 +97,7 @@ The storage-reaching paths (`TownStore.revive`, `TownStore.useItem`, `OpeningMis
 
 **Supported / partial:** Haven towns and supported interiors, persistent inventory/consumables/instant/spawn-actor/lift items, authored equipment/combat, Training parties and friend travel, shops/crafting/forge/Depot/Auction House/Exchange, mail, trading, inspection, chat/emotes, stock mission catalogue with mission bar/gate map and the Shadow Beast route, guilds (formation, roster with `last_session`, invites, ranks, `GuildLogPage` record, energy well, expansions, upkeep, theme/environment storage), and console/WebUI administration.
 
-**Not implemented:** guild hall scenes/editor/storage/shop (hall scene IDs stay 0), general dungeon mission routes/live objective progress, random vendor rotations, Forge bonus probabilities, PvP/arenas, and Arcade play. Imported content never proves gameplay support.
+**Not implemented:** guild hall scenes/editor/storage/shop (hall scene IDs stay 0), general dungeon mission routes/live objective progress, random vendor rotations, Forge bonus probabilities, general PvP matchmaking (teams, scoring, Lockdown classes), and Arcade play. Imported content never proves gameplay support.
 
 ## Source-of-truth and dependency hygiene
 

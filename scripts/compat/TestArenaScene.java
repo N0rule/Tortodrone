@@ -1,4 +1,6 @@
 import com.threerings.config.ConfigReference;
+import com.threerings.tudey.config.ActionConfig;
+import com.threerings.tudey.config.AreaConfig;
 import com.threerings.tudey.config.PlaceableConfig;
 import com.threerings.tudey.config.TileConfig;
 import com.threerings.tudey.data.TudeySceneModel;
@@ -11,6 +13,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,15 +22,15 @@ import java.util.TreeMap;
  * Authoring tool: builds the custom combat-lab test arena from scratch.
  *
  * <p>The scene is generated, never copied: the only stock inputs are the client's configuration
- * names (tiles, placeables, scene globals, station actors, monster types) and a stock training
- * scene used as the environment and scene-config template. Geometry, station placement, dummy
- * placement, entry IDs, spawn and every map file are produced here so the result stays
- * reproducible and obviously hand-built.
+ * names (tiles, placeables, scene globals, station actors, monster types) and stock scene bindings
+ * for the practice mechanics, hazards, minerals and gallery pads. Geometry, placement, entry IDs,
+ * spawn and every map file are produced here so the result stays reproducible and obviously
+ * hand-built.
  *
  * <p>The arena carries every town station kind the graphical regression drives, in two rows of
  * ordinary map actors, so a station case runs on this one map instead of travelling to Haven. A
- * row of passive catalogue monsters gives a manual tester something to hit: they have no
- * acquire-distance, so the engine never starts a pursuit and each one stays where it is placed.
+ * row of passive Training Bag actors gives a manual tester one body per monster family, a pickup
+ * gallery shows the max-tier consumables, and the wings hold the hazard, trap and key stations.
  */
 public final class TestArenaScene {
     private static final int SCENE_ID = 1500;
@@ -36,35 +39,69 @@ public final class TestArenaScene {
     // room to move in every direction. Tile (0,-1) is a centre-cross plate, one step off the exact
     // four-tile corner.
     private static final float SPAWN_X = 0.5f, SPAWN_Y = -0.5f, SPAWN_FACING = 90f;
-    // Two service rows: the walking-side stations open a modal town dialog, the far row carries
-    // the crafting and service counters. Six bodies on the north row leave a three-unit staging
-    // gap between neighbours; the south row spaces five bodies six units apart.
-    private static final float NORTH_Y = 11f, SOUTH_Y = -12f;
+    // North row: the walking-side stations open a modal town dialog. South row: the alchemy line,
+    // every stock machine plus the Sanctuary shrine. Six bodies on the north row leave a
+    // three-unit staging gap between neighbours; the eight south counters are four units apart.
+    private static final float NORTH_Y = 11f;
     private static final float[] NORTH_X = {-15f, -9f, -3f, 3f, 9f, 15f};
-    private static final float[] SOUTH_X = {-12f, -6f, 0f, 6f, 12f};
-    // Four passive catalogue bodies on the north side of the centre cross. They sit off the x=0
-    // corridor and away from every station approach, so a manual tester can reach them but they
-    // never block a run. The endurance body further north takes a long sweep without dying.
-    private static final float DUMMY_Y = 3f;
-    private static final float[] DUMMY_X = {-9f, -3f, 3f, 9f};
-    private static final float DUMMY_HEALTH = 2000f;
-    private static final float ENDURANCE_X = 0f, ENDURANCE_Y = 7f, ENDURANCE_HEALTH = 50000f;
+    private static final float SOUTH_Y = -10f;
+    private static final float[] SOUTH_X = {-14.4f, -10.3f, -6.2f, -2.1f, 2f, 6.1f, 10.2f, 14.3f};
+    private static final float SANCTUARY_X = -19.5f, SANCTUARY_Y = -10f;
+    // Six passive Training Bags, one per family, on a marked plinth north of the centre cross.
+    private static final float BAG_Y = 3.5f;
+    private static final float[] BAG_X = {-15f, -9f, -3f, 3f, 9f, 15f};
+    private static final float BAG_HEALTH = 2000f;
+    // The pickup gallery: two rows of twelve pads, 2.4 units apart, plus the Heart, Vitapod and
+    // mineral column on the east walk.
+    private static final float GALLERY_NORTH_Y = 13.2f, GALLERY_SOUTH_Y = -13.4f;
+    private static final float GALLERY_X0 = -15.4f, GALLERY_STEP = 2.4f;
+    private static final int GALLERY_ROW = 12;
+    private static final float EXTRA_X = 20.8f;
+    private static final float HEART_Y = 11.4f, VITAPOD_Y = 9f, MINERAL_Y = 6.6f;
     // Pads and the mechanics corner occupy the side lanes, clear of both station rows:
     // west service lane, east service lane, then the door and its button south of the dummies.
     private static final float HEAL_PAD_X = -18f, HEAL_PAD_Y = 3f;
-    private static final float RESPAWN_PAD_X = -18f, RESPAWN_PAD_Y = -6f;
+    private static final float RESPAWN_PAD_X = -18f, RESPAWN_PAD_Y = -8f;
     private static final float DAMAGE_PAD_X = 18f, DAMAGE_PAD_Y = 3f;
     private static final float DOOR_X = 18f, DOOR_Y = -3f, BUTTON_X = 18f, BUTTON_Y = -8f;
-    private static final float CRATE_X = 15f, CRATE_Y = -6f;
+    private static final float CRATE_X = 11.5f, CRATE_Y = -5.5f;
+    // West wing: status hazards and the monster zoo. East wing: the trap and key corridor.
+    private static final float[][] FLOOR_HAZARDS = {{-21.5f, 1f}, {-18.5f, 1f}, {-21.5f, -2f}, {-18.5f, -2f}};
+    private static final float BRAMBLE_X = -21.5f, BRAMBLE_Y = -5f;
+    private static final float LASER_X = 21f, LASER_Y = 5f;
+    private static final float ROCKET_X = 12.5f, ROCKET_Y = 6f;
+    private static final float SPIKE_A_X = 14.5f, SPIKE_B_X = 16.5f, SPIKE_Y = -2f;
+    private static final String SPIKE_TAG = "_trap 1";
+    private static final float KEY_X = 13.5f, KEY_Y = -1.5f;
+    private static final float LOCKED_DOOR_X = 16f, LOCKED_DOOR_Y = -4.5f;
+    private static final float PLATE_X = 13.5f, PLATE_Y = -4.5f;
+    private static final float LEVER_X = 17f, LEVER_Y = -7f;
+    private static final float[][] ZOO = {
+        {-21.5f, 14f}, {-18.5f, 14f}, {-21.5f, 11f}, {-18.5f, 11f}, {-21.5f, 8f}, {-18.5f, 8f}
+    };
     // A native Switch delta carries its scene-entry key as an int, just like a stock placed
-    // switch, so the authored button uses a numeric source-key instead of its readable id.
-    private static final String BUTTON_ENTRY = "9001";
+    // switch, so the authored button and the shrine use numeric source-keys instead of readable
+    // ids.
+    private static final String BUTTON_ENTRY = "9001", SHRINE_ENTRY = "9200";
+    // The lab's south-east exit: a Haven elevator hull with a portal sensor over it, feeding the
+    // arena. The arrival anchor sits one step north so a returning knight walks off the platform
+    // into the lab. Portal tags follow the stock convention: the area's Portal action names the
+    // destination entrance, and the destination marker carries the same name as its Tag.
+    private static final float ELEVATOR_X = 21f, ELEVATOR_Y = -13f;
+    private static final float ARRIVAL_X = 18f, ARRIVAL_Y = -13f, ARRIVAL_FACING = 90f;
+    private static final int ARENA_SCENE_ID = 1501;
+    private static final String ARENA_PORTAL = "to_pvp_arena",
+            ARENA_ENTRANCE = "from_pvp_arena",
+            REGION_TAG = "to_pvp_arena";
     private static final String FLOOR = "Clockworks/Floor, base/";
     private static final String WALL = "Clockworks/Wall/Blue panel x1 0";
     private static final String[] WALL_VARIANTS = {"1", "2", "3", "4"};
+    private static final String TRAINING_MAP = "training/advanced_training";
 
     private static Method indexMethod;
     private static Method setTileMethod;
+    private static Path projectContent;
+    private static final Map<String, Map<String, Object>> STOCK_BINDINGS = new LinkedHashMap<>();
 
     private TestArenaScene() {}
 
@@ -73,6 +110,8 @@ public final class TestArenaScene {
             throw new IllegalArgumentException(
                     "Usage: TestArenaScene game-directory map-folder stock-training-scene.dat");
         Path game = Path.of(args[0]), folder = Path.of(args[1]), template = Path.of(args[2]);
+        projectContent =
+                folder.toAbsolutePath().normalize().getParent().getParent().getParent();
         var manager = NativeConfig.load(game);
         var stock = (TudeySceneModel) com.threerings.export.util.b.e(Files.readAllBytes(template));
         stock.init(manager);
@@ -112,21 +151,39 @@ public final class TestArenaScene {
         scene.h(start);
         if (start.vP() <= 0) throw new IOException("Level start portal received no entry id");
 
+        var arrival = new TudeySceneModel.PlaceableEntry();
+        arrival.placeable = new ConfigReference<PlaceableConfig>("Dynamic/Portal/Destination", "Tag", ARENA_ENTRANCE);
+        arrival.transform = new com.threerings.math.Transform3D(
+                new com.threerings.math.Vector3f(ARRIVAL_X, ARRIVAL_Y, 0f), new com.threerings.math.Quaternion());
+        placeableDefaults(arrival);
+        scene.h(arrival);
+        if (arrival.vP() <= 0) throw new IOException("Arrival anchor received no entry id");
+
+        var elevator = new TudeySceneModel.PlaceableEntry();
+        elevator.placeable = new ConfigReference<PlaceableConfig>("Dynamic/Elevator/Haven");
+        elevator.transform = new com.threerings.math.Transform3D(
+                new com.threerings.math.Vector3f(ELEVATOR_X, ELEVATOR_Y, 0f), new com.threerings.math.Quaternion());
+        placeableDefaults(elevator);
+        scene.h(elevator);
+
+        Portal portal =
+                addPortal(scene, ELEVATOR_X, ELEVATOR_Y, 2.4f, 2.4f, ARENA_SCENE_ID, REGION_TAG, ARENA_ENTRANCE);
+
         Path nativeDir = folder.resolve("native");
         Files.createDirectories(nativeDir);
         Files.createDirectories(folder.resolve("npcs"));
         byte[] layout = com.threerings.export.util.b.d(scene, false);
         Files.write(nativeDir.resolve("scene.dat"), layout);
-        Files.writeString(nativeDir.resolve("bindings.json"), bindings(), StandardCharsets.UTF_8);
+        Files.writeString(nativeDir.resolve("bindings.json"), bindings(portal), StandardCharsets.UTF_8);
         Files.writeString(
                 nativeDir.resolve("metadata.properties"), metadata(layout, nativeDir), StandardCharsets.UTF_8);
         Files.writeString(folder.resolve("map.yml"), mapYaml(), StandardCharsets.UTF_8);
-        Files.writeString(folder.resolve("portals.yml"), portalsYaml(start.vP()), StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve("portals.yml"), portalsYaml(start.vP(), arrival.vP()), StandardCharsets.UTF_8);
         writeActors(folder.resolve("actors.yml"));
         System.out.println("PASS: authored scene=" + SCENE_ID + " tiles=" + tiles + " start=" + start.vP()
                 + " spawn=" + SPAWN_X + "," + SPAWN_Y + " stations="
-                + stations().size() + " dummies="
-                + monsters().size() + " globals="
+                + stations().size() + " bags=" + bags().size() + " zoo=" + zoo().size() + " gallery="
+                + galleryItems().size() + " placed=" + placedActors().size() + " globals="
                 + globals(scene) + " entries=" + scene.amA().size());
     }
 
@@ -138,8 +195,8 @@ public final class TestArenaScene {
 
     /**
      * Deterministic arena pattern: walled perimeter, trim border, a two-tile centre cross, a
-     * two-tile promenade under each station row and a small pad under every dummy. Everything
-     * else is plain base floor, so the eye reads the walking lanes without tile noise.
+     * two-tile promenade under each station row and a small plinth under every functional zone.
+     * Everything else is plain base floor, so the eye reads the walking lanes without tile noise.
      */
     private static String tileAt(int x, int y) {
         if (x == MIN_X || x == MAX_X || y == MIN_Y || y == MAX_Y)
@@ -150,9 +207,13 @@ public final class TestArenaScene {
         if (axisX && axisY) return FLOOR + "Floor Plates, three";
         if (axisX || axisY) return FLOOR + "Floor Plate 01";
         if ((y == NORTH_Y || y == NORTH_Y + 1) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
-        if ((y == SOUTH_Y || y == SOUTH_Y - 1) && Math.abs(x) <= 14) return FLOOR + "Floor Plate 01";
-        for (float dummy : DUMMY_X)
-            if (Math.abs(x - dummy) <= 1 && Math.abs(y - DUMMY_Y) <= 1) return FLOOR + "Floor Plate 01";
+        if ((y == SOUTH_Y || y == SOUTH_Y - 1) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
+        if ((y == 3 || y == 4) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
+        if ((y >= 12 && y <= 14) && x >= -16 && x <= 12) return FLOOR + "Floor Plate 01";
+        if ((y >= -14 && y <= -12) && x >= -16 && x <= 12) return FLOOR + "Floor Plate 01";
+        if (x >= 20 && x <= 22 && y >= -4 && y <= 12) return FLOOR + "Floor Plate 01";
+        if (x >= -23 && x <= -17 && y >= -6 && y <= 15) return FLOOR + "Floor Plate 01";
+        if (x >= 13 && x <= 18 && y >= -8 && y <= 0) return FLOOR + "Floor Plate 01";
         return FLOOR + "Base 0" + (1 + Math.floorMod(x * 31 + y * 17, 4));
     }
 
@@ -258,7 +319,7 @@ public final class TestArenaScene {
                 NORTH_Y,
                 .45f,
                 .66f));
-        // South row: smiths and machines, matching their Haven placement around the plaza.
+        // South row: the alchemy line, every stock machine plus Event, Harvester and Krogmo.
         list.add(circleStation(
                 "gftest_unbinder",
                 "Character/NPC/Haven/Services/Punch and Vice/Vice",
@@ -324,6 +385,48 @@ public final class TestArenaScene {
                 SOUTH_Y,
                 1f,
                 6f));
+        list.add(circleStation(
+                "gftest_event_crafter",
+                "Shop/Haven/Alchemy, Event",
+                "Agent",
+                "com.threerings.tudey.data.actor.Agent",
+                "OpenCatalogCrafter",
+                "Shop/Haven/Alchemy, Event",
+                "Shop/Haven/Alchemy Machine, Event",
+                "ui/minimap/vendor_alchemy.png",
+                SOUTH_X[5],
+                SOUTH_Y,
+                1f,
+                6f));
+        list.add(circleStation(
+                "gftest_harvester_crafter",
+                "Shop/Haven/Alchemy, Harvester",
+                "Agent",
+                "com.threerings.tudey.data.actor.Agent",
+                "OpenCatalogCrafter",
+                "Shop/Haven/Alchemy, Harvester",
+                "Shop/Shroud of Apocrea Event/Alchemy Obelisk",
+                "ui/minimap/vendor_alchemy.png",
+                SOUTH_X[6],
+                SOUTH_Y,
+                1f,
+                0f));
+        list.add(interactStation(
+                "gftest_krogmo",
+                "OpenCatalogCrafter",
+                "scene.2.placed.5184",
+                "Krogmo",
+                SOUTH_X[7],
+                SOUTH_Y,
+                circle(.85f),
+                -1.5707964f,
+                extras(
+                        "interaction-area",
+                        true,
+                        "interaction-offset-y",
+                        .5,
+                        "minimap-icon",
+                        "ui/minimap/vendor_alchemy.png")));
         return list;
     }
 
@@ -447,58 +550,76 @@ public final class TestArenaScene {
         return fields;
     }
 
-    /** One placed dummy monster: catalogue type id, stock actor config, placement and health. */
+    /** One placed monster: catalogue type id (or null for a Training Bag), config, placement. */
     private record Monster(String id, String type, String config, float radius, float x, float y, float health) {}
 
-    private static List<Monster> monsters() {
+    private static List<Monster> bags() {
+        String base = "Character/NPC/Advanced Training Gym/Training Bag/Training Bag, ";
+        return List.of(
+                new Monster("gftest_bag_beast", null, base + "Beast", 1f, BAG_X[0], BAG_Y, BAG_HEALTH),
+                new Monster("gftest_bag_construct", null, base + "Construct", 1f, BAG_X[1], BAG_Y, BAG_HEALTH),
+                new Monster("gftest_bag_fiend", null, base + "Fiend", 1f, BAG_X[2], BAG_Y, BAG_HEALTH),
+                new Monster("gftest_bag_gremlin", null, base + "Gremlin", 1f, BAG_X[3], BAG_Y, BAG_HEALTH),
+                new Monster("gftest_bag_slime", null, base + "Slime", 1f, BAG_X[4], BAG_Y, BAG_HEALTH),
+                new Monster("gftest_bag_undead", null, base + "Undead", 1f, BAG_X[5], BAG_Y, BAG_HEALTH));
+    }
+
+    private static List<Monster> zoo() {
         return List.of(
                 new Monster(
-                        "gftest_dummy_jelly",
-                        "royal_jelly",
-                        "Character/NPC/Monster/Boss/Royal Jelly (v2)/Royal Jelly (Stage 3)",
-                        1.5f,
-                        DUMMY_X[0],
-                        DUMMY_Y,
-                        DUMMY_HEALTH),
-                new Monster(
-                        "gftest_dummy_soldier",
-                        "almirian_crusader",
-                        "Character/NPC/Monster/Undead/Soldier/Soldier of Almire/Soldier of Almire",
-                        .667f,
-                        DUMMY_X[1],
-                        DUMMY_Y,
-                        DUMMY_HEALTH),
-                new Monster(
-                        "gftest_dummy_cube",
-                        "jelly_cube",
-                        "Character/NPC/Monster/Slime/Jelly/Jelly Cube/Jelly Cube 1",
+                        "gftest_zoo_beast",
+                        "dust_bunny",
+                        "Character/NPC/Monster/Beast/Dust Bunny/Dust Bunny/Dust Bunny 1",
                         .4f,
-                        DUMMY_X[2],
-                        DUMMY_Y,
-                        DUMMY_HEALTH),
+                        ZOO[0][0],
+                        ZOO[0][1],
+                        3000f),
                 new Monster(
-                        "gftest_dummy_puppy",
+                        "gftest_zoo_construct",
                         "rocket_puppy",
                         "Character/NPC/Monster/Construct/Rocket Puppy/Rocket Puppy/Rocket Puppy 1",
                         .45f,
-                        DUMMY_X[3],
-                        DUMMY_Y,
-                        DUMMY_HEALTH),
+                        ZOO[1][0],
+                        ZOO[1][1],
+                        3000f),
                 new Monster(
-                        "gftest_dummy_endurance",
-                        "royal_jelly",
-                        "Character/NPC/Monster/Boss/Royal Jelly (v2)/Royal Jelly (Stage 3)",
-                        1.5f,
-                        ENDURANCE_X,
-                        ENDURANCE_Y,
-                        ENDURANCE_HEALTH));
+                        "gftest_zoo_fiend",
+                        "devilite",
+                        "Character/NPC/Monster/Fiend/Devilite/Devilite/Devilite 1",
+                        .5f,
+                        ZOO[2][0],
+                        ZOO[2][1],
+                        3000f),
+                new Monster(
+                        "gftest_zoo_gremlin",
+                        "gremlin_knocker",
+                        "Character/NPC/Monster/Gremlin/Knocker/Knocker/Knocker 1",
+                        .5f,
+                        ZOO[3][0],
+                        ZOO[3][1],
+                        3000f),
+                new Monster(
+                        "gftest_zoo_slime",
+                        "jelly_cube",
+                        "Character/NPC/Monster/Slime/Jelly/Jelly Cube/Jelly Cube 1",
+                        .4f,
+                        ZOO[4][0],
+                        ZOO[4][1],
+                        3000f),
+                new Monster(
+                        "gftest_zoo_undead",
+                        "spookat",
+                        "Character/NPC/Monster/Undead/Spookat/Spookat/Spookat 1",
+                        .4f,
+                        ZOO[5][0],
+                        ZOO[5][1],
+                        3000f));
     }
 
-    /**
-     * One authored non-station actor: a stock config plus the native keys that are not editable
-     * (child bindings and exported action graphs) and the fields a map author can edit.
-     */
-    private record Placed(
+    /** One authored non-station actor: fixed native keys plus the editable field values. */
+    private record Placed(String id, Map<String, Object> fixed, Map<String, Object> fields) {}
+
+    private static Placed authored(
             String id,
             String config,
             String nativeKind,
@@ -506,18 +627,130 @@ public final class TestArenaScene {
             int handlerIndex,
             String shape,
             Float rotation,
-            Map<String, Object> fixed,
-            Map<String, Object> fields) {}
+            Map<String, Object> fixedExtras,
+            Map<String, Object> fields) {
+        var fixed = new LinkedHashMap<String, Object>();
+        fixed.put("config", config);
+        fixed.put("handler-index", Integer.toString(handlerIndex));
+        fixed.put("kind", nativeKind);
+        fixed.put("native-type", nativeType);
+        fixed.put("source-key", id);
+        fixed.put("source-shape", shape);
+        if (rotation != null) fixed.put("rotation", Float.toString(rotation));
+        fixed.putAll(fixedExtras);
+        return new Placed(id, fixed, fields);
+    }
+
+    /** A stock actor copied verbatim from an imported scene binding, only moved in the lab. */
+    private static Placed stock(String id, String map, String config, float x, float y, String sourceKey)
+            throws IOException {
+        return stock(id, map, config, x, y, sourceKey, Map.of());
+    }
+
+    private static Placed stock(
+            String id, String map, String config, float x, float y, String sourceKey, Map<String, Object> edits)
+            throws IOException {
+        var bindings = stockBindings(map);
+        var actors = map(bindings.get("actors"), "actors");
+        String key = null;
+        for (var entry : actors.entrySet())
+            if (config.equals(map(entry.getValue(), "actor").get("config"))) {
+                key = entry.getKey();
+                break;
+            }
+        if (key == null) throw new IOException("Stock actor not found: " + map + " / " + config);
+        var fixed = new LinkedHashMap<>(map(actors.get(key), "actor"));
+        fixed.put("source-key", sourceKey == null ? id : sourceKey);
+        var values = new LinkedHashMap<String, Object>();
+        Object defaults = map(bindings.getOrDefault("actorDefaults", Map.of()), "defaults")
+                .get(key);
+        if (defaults != null) values.putAll(map(defaults, "defaults"));
+        Path actorsYaml = projectContent.resolve("maps").resolve(map).resolve("actors.yml");
+        if (Files.isRegularFile(actorsYaml)) {
+            var yml = org.tortodrone.core.Yaml.read(actorsYaml);
+            var editsYaml = map(yml.getOrDefault("actors", Map.of()), "actors");
+            Object override = editsYaml.get(key);
+            if (override == null) {
+                var aliases = map(bindings.getOrDefault("actorAliases", Map.of()), "aliases");
+                for (var alias : aliases.entrySet())
+                    if (key.equals(alias.getValue())) {
+                        override = editsYaml.get(alias.getKey());
+                        break;
+                    }
+            }
+            if (override != null) values.putAll(map(override, "actor values"));
+        }
+        values.put("x", x);
+        values.put("y", y);
+        values.putAll(edits);
+        var allowed = map(bindings.get("actorFields"), "actor fields");
+        var types = map(bindings.get("actorTypes"), "actor types");
+        var names = list(allowed.get(key), "actor fields " + key);
+        var schema = new LinkedHashMap<String, Object>();
+        var sourceTypes = types.get(key) == null ? Map.of() : map(types.get(key), "actor types");
+        for (Object name : names) {
+            String field = (String) name;
+            schema.put(field, sourceTypes.getOrDefault(field, "text"));
+        }
+        for (String field : values.keySet())
+            if (!schema.containsKey(field)) throw new IOException("Copied field is not editable: " + id + "." + field);
+        return new Placed(id, fixed, values);
+    }
+
+    private static Map<String, Object> stockBindings(String map) throws IOException {
+        var cached = STOCK_BINDINGS.get(map);
+        if (cached != null) return cached;
+        Path file = projectContent.resolve("maps").resolve(map).resolve("native/bindings.json");
+        var parsed = map(org.tortodrone.core.Json.parseCatalog(Files.readString(file)), "bindings " + map);
+        STOCK_BINDINGS.put(map, parsed);
+        return parsed;
+    }
+
+    private static Map<String, Object> map(Object value, String where) throws IOException {
+        return org.tortodrone.core.Yaml.map(value, where);
+    }
+
+    private static List<?> list(Object value, String where) throws IOException {
+        return org.tortodrone.core.Yaml.list(value, where);
+    }
+
+    /** One row of the checked-in gallery table. */
+    private record GalleryItem(String config, String model) {}
+
+    private static List<GalleryItem> galleryItems() throws IOException {
+        Path file = projectContent.resolve("maps/test/combat_lab/gallery-items.json");
+        var root = map(org.tortodrone.core.Json.parseCatalog(Files.readString(file)), "gallery items");
+        var items = new ArrayList<GalleryItem>();
+        for (Object raw : list(root.get("items"), "gallery items")) {
+            var item = map(raw, "gallery item");
+            items.add(new GalleryItem(
+                    org.tortodrone.core.Yaml.text(item.get("config"), "gallery config"),
+                    org.tortodrone.core.Yaml.text(item.get("model"), "gallery model")));
+        }
+        if (items.size() != 24) throw new IOException("The gallery table must carry exactly 24 configs");
+        return items;
+    }
 
     /**
-     * The pad and mechanics corner. Every binding, shape and field value is copied from the stock
-     * scene that uses it: the heal pad and respawn pad from {@code advanced_training}, the damage
-     * pad from the same scene, the door and its timed button from {@code advanced_training}, and
-     * the breakable crate from {@code crash_site}. The placements are the only authored values.
+     * The lab's placed actors. Practice pads, hazards, traps, minerals and decor are copied from
+     * the stock scene that uses them; the gallery pads are Respawn Pad generators whose
+     * {@code child.pickup-item} is the real gallery config and whose visible model is the closest
+     * stock pickup actor, because the client ships only nine pickup actors.
      */
+    private static List<Placed> placedActors() throws IOException {
+        var list = new ArrayList<Placed>();
+        list.addAll(mechanics());
+        list.add(sanctuary());
+        list.addAll(galleryPads());
+        list.addAll(stockHazards());
+        list.addAll(minerals());
+        list.addAll(decor());
+        return list;
+    }
+
     private static List<Placed> mechanics() {
         var list = new ArrayList<Placed>();
-        list.add(new Placed(
+        list.add(authored(
                 "gftest_heal_pad",
                 "Dynamic/Misc/Heal Pad",
                 "Original",
@@ -527,24 +760,41 @@ public final class TestArenaScene {
                 -1.5707964f,
                 extras("heal-action", HEAL_ACTION),
                 fields(
-                        "x", HEAL_PAD_X,
-                        "y", HEAL_PAD_Y,
-                        "is-static", true,
-                        "shape", "Rectangle",
-                        "width", 1f,
-                        "height", 1f,
-                        "bounds-min-x", -.5f,
-                        "bounds-min-y", -.5f,
-                        "bounds-max-x", .5f,
-                        "bounds-max-y", .5f,
-                        "collision-flags", 0,
-                        "collision-mask", 0,
-                        "facing", -90f,
-                        "heal", 40,
-                        "heal-interval", 1f,
-                        "heal-pad", true,
-                        "tags", "")));
-        list.add(new Placed(
+                        "x",
+                        HEAL_PAD_X,
+                        "y",
+                        HEAL_PAD_Y,
+                        "is-static",
+                        true,
+                        "shape",
+                        "Rectangle",
+                        "width",
+                        1f,
+                        "height",
+                        1f,
+                        "bounds-min-x",
+                        -.5f,
+                        "bounds-min-y",
+                        -.5f,
+                        "bounds-max-x",
+                        .5f,
+                        "bounds-max-y",
+                        .5f,
+                        "collision-flags",
+                        0,
+                        "collision-mask",
+                        0,
+                        "facing",
+                        -90f,
+                        "heal",
+                        40,
+                        "heal-interval",
+                        1f,
+                        "heal-pad",
+                        true,
+                        "tags",
+                        "")));
+        list.add(authored(
                 "gftest_damage_pad",
                 "Dynamic/Misc/Damage Pad",
                 "Generator",
@@ -562,34 +812,61 @@ public final class TestArenaScene {
                         "child.native-type", "com.threerings.projectx.dungeon.data.actor.Block",
                         "child.source-shape", rectangle(1, 1)),
                 fields(
-                        "x", DAMAGE_PAD_X,
-                        "y", DAMAGE_PAD_Y,
-                        "is-static", true,
-                        "shape", "Rectangle",
-                        "width", 1f,
-                        "height", 1f,
-                        "bounds-min-x", -.5f,
-                        "bounds-min-y", -.5f,
-                        "bounds-max-x", .5f,
-                        "bounds-max-y", .5f,
-                        "collision-flags", 0,
-                        "facing", -90f,
-                        "delay", 5000,
-                        "warning", 2000,
-                        "tags", "",
-                        "child.width", 1f,
-                        "child.height", 1f,
-                        "child.bounds-min-x", -.5f,
-                        "child.bounds-min-y", -.5f,
-                        "child.bounds-max-x", .5f,
-                        "child.bounds-max-y", .5f,
-                        "child.block-damage", true,
-                        "child.collision-flags", 1,
-                        "child.damage-mask", 0,
-                        "child.is-static", true,
-                        "child.shape", "Rectangle",
-                        "child.tags", "")));
-        list.add(new Placed(
+                        "x",
+                        DAMAGE_PAD_X,
+                        "y",
+                        DAMAGE_PAD_Y,
+                        "is-static",
+                        true,
+                        "shape",
+                        "Rectangle",
+                        "width",
+                        1f,
+                        "height",
+                        1f,
+                        "bounds-min-x",
+                        -.5f,
+                        "bounds-min-y",
+                        -.5f,
+                        "bounds-max-x",
+                        .5f,
+                        "bounds-max-y",
+                        .5f,
+                        "collision-flags",
+                        0,
+                        "facing",
+                        -90f,
+                        "delay",
+                        5000,
+                        "warning",
+                        2000,
+                        "tags",
+                        "",
+                        "child.width",
+                        1f,
+                        "child.height",
+                        1f,
+                        "child.bounds-min-x",
+                        -.5f,
+                        "child.bounds-min-y",
+                        -.5f,
+                        "child.bounds-max-x",
+                        .5f,
+                        "child.bounds-max-y",
+                        .5f,
+                        "child.block-damage",
+                        true,
+                        "child.collision-flags",
+                        1,
+                        "child.damage-mask",
+                        0,
+                        "child.is-static",
+                        true,
+                        "child.shape",
+                        "Rectangle",
+                        "child.tags",
+                        "")));
+        list.add(authored(
                 "gftest_respawn_pad",
                 "Dynamic/Misc/Respawn Pad",
                 "Generator",
@@ -599,43 +876,16 @@ public final class TestArenaScene {
                 -1.5707964f,
                 extras(
                         "config.argument.Actor", "model|" + MODEL_FIRE_VIAL,
-                        "config.argument.Damage", "data|{\"arguments\":{\"value\":{\"type\":\"null\"}},\"name\":\"content-argument\"}",
+                        "config.argument.Damage",
+                                "data|{\"arguments\":{\"value\":{\"type\":\"null\"}},\"name\":\"content-argument\"}",
                         "config.argument.Delay", "int|5000",
                         "config.argument.Warning", "int|0",
                         "child.config", MODEL_FIRE_VIAL,
                         "child.kind", "Pickup",
                         "child.native-type", "com.threerings.projectx.dungeon.data.actor.Pickup",
                         "child.source-shape", circle(.4f)),
-                fields(
-                        "x", RESPAWN_PAD_X,
-                        "y", RESPAWN_PAD_Y,
-                        "is-static", true,
-                        "shape", "Rectangle",
-                        "width", 1f,
-                        "height", 1f,
-                        "bounds-min-x", -.5f,
-                        "bounds-min-y", -.5f,
-                        "bounds-max-x", .5f,
-                        "bounds-max-y", .5f,
-                        "collision-flags", 0,
-                        "facing", -90f,
-                        "delay", 5000,
-                        "warning", 0,
-                        "tags", "",
-                        "child.shape", "Circle",
-                        "child.radius", .4f,
-                        "child.bounds-min-x", -.4f,
-                        "child.bounds-min-y", -.4f,
-                        "child.bounds-max-x", .4f,
-                        "child.bounds-max-y", .4f,
-                        "child.collision-flags", 16,
-                        "child.is-static", true,
-                        "child.pickup-item", "Pickup/Vial/Fire Vial",
-                        "child.pickup-transient", true,
-                        "child.vacuum-expansion", .6f,
-                        "child.vacuum-speed", 8f,
-                        "child.tags", "")));
-        list.add(new Placed(
+                padFields(RESPAWN_PAD_X, RESPAWN_PAD_Y, "Pickup/Vial/Fire Vial", true, extras())));
+        list.add(authored(
                 "gftest_door",
                 "Door/Iron Gate/Trigger 3",
                 "Door",
@@ -648,22 +898,37 @@ public final class TestArenaScene {
                         "config.argument.Tag", "string|_door 2",
                         "config.argument.Variant", "string|Normal"),
                 fields(
-                        "x", DOOR_X,
-                        "y", DOOR_Y,
-                        "is-static", true,
-                        "shape", "Rectangle",
-                        "width", 1f,
-                        "height", 3f,
-                        "bounds-min-x", -.5f,
-                        "bounds-min-y", -1.5f,
-                        "bounds-max-x", .5f,
-                        "bounds-max-y", 1.5f,
-                        "collision-flags", 1,
-                        "door-speed", 500,
-                        "facing", -90f,
-                        "start-open", false,
-                        "tags", "_door 2")));
-        list.add(new Placed(
+                        "x",
+                        DOOR_X,
+                        "y",
+                        DOOR_Y,
+                        "is-static",
+                        true,
+                        "shape",
+                        "Rectangle",
+                        "width",
+                        1f,
+                        "height",
+                        3f,
+                        "bounds-min-x",
+                        -.5f,
+                        "bounds-min-y",
+                        -1.5f,
+                        "bounds-max-x",
+                        .5f,
+                        "bounds-max-y",
+                        1.5f,
+                        "collision-flags",
+                        1,
+                        "door-speed",
+                        500,
+                        "facing",
+                        -90f,
+                        "start-open",
+                        false,
+                        "tags",
+                        "_door 2")));
+        list.add(authored(
                 "gftest_button",
                 "Dynamic/Switch/Button/Timed",
                 "Switch",
@@ -678,25 +943,43 @@ public final class TestArenaScene {
                         "config.argument.Delay", "int|15000",
                         "config.argument.Tag", "string|_button 1"),
                 fields(
-                        "x", BUTTON_X,
-                        "y", BUTTON_Y,
-                        "is-static", true,
-                        "shape", "Circle",
-                        "radius", .4f,
-                        "bounds-min-x", -.4f,
-                        "bounds-min-y", -.4f,
-                        "bounds-max-x", .4f,
-                        "bounds-max-y", .4f,
-                        "collision-flags", 0,
-                        "facing", -90f,
-                        "switch-mode", "button",
-                        "switch-delay", 15000,
-                        "state.0.signal", "",
-                        "state.0.tag", "",
-                        "state.1.signal", "open",
-                        "state.1.tag", "_door 2",
-                        "tags", "_button 1")));
-        list.add(new Placed(
+                        "x",
+                        BUTTON_X,
+                        "y",
+                        BUTTON_Y,
+                        "is-static",
+                        true,
+                        "shape",
+                        "Circle",
+                        "radius",
+                        .4f,
+                        "bounds-min-x",
+                        -.4f,
+                        "bounds-min-y",
+                        -.4f,
+                        "bounds-max-x",
+                        .4f,
+                        "bounds-max-y",
+                        .4f,
+                        "collision-flags",
+                        0,
+                        "facing",
+                        -90f,
+                        "switch-mode",
+                        "button",
+                        "switch-delay",
+                        15000,
+                        "state.0.signal",
+                        "",
+                        "state.0.tag",
+                        "",
+                        "state.1.signal",
+                        "open",
+                        "state.1.tag",
+                        "_door 2",
+                        "tags",
+                        "_button 1")));
+        list.add(authored(
                 "gftest_crate",
                 "Block/Breakable/Haven",
                 "Block",
@@ -706,29 +989,344 @@ public final class TestArenaScene {
                 -1.5707964f,
                 extras(),
                 fields(
-                        "x", CRATE_X,
-                        "y", CRATE_Y,
-                        "is-static", true,
-                        "shape", "Rectangle",
-                        "width", 1f,
-                        "height", 1f,
-                        "bounds-min-x", -.5f,
-                        "bounds-min-y", -.5f,
-                        "bounds-max-x", .5f,
-                        "bounds-max-y", .5f,
-                        "block-damage", true,
-                        "collision-flags", 1,
-                        "collision-mask", 0,
-                        "damage-action", "destroy",
-                        "damage-mask", 3,
-                        "facing", -90f,
-                        "tags", "")));
+                        "x",
+                        CRATE_X,
+                        "y",
+                        CRATE_Y,
+                        "is-static",
+                        true,
+                        "shape",
+                        "Rectangle",
+                        "width",
+                        1f,
+                        "height",
+                        1f,
+                        "bounds-min-x",
+                        -.5f,
+                        "bounds-min-y",
+                        -.5f,
+                        "bounds-max-x",
+                        .5f,
+                        "bounds-max-y",
+                        .5f,
+                        "block-damage",
+                        true,
+                        "collision-flags",
+                        1,
+                        "collision-mask",
+                        0,
+                        "damage-action",
+                        "destroy",
+                        "damage-mask",
+                        3,
+                        "facing",
+                        -90f,
+                        "tags",
+                        "")));
+        return list;
+    }
+
+    /** The Sanctuary shrine keeps its native compound interaction and its twelve recipes. */
+    private static Placed sanctuary() throws IOException {
+        return stock(
+                "gftest_sanctuary",
+                "level/sanctuary",
+                "Shop/Sanctuary/Alchemy Shrine",
+                SANCTUARY_X,
+                SANCTUARY_Y,
+                SHRINE_ENTRY,
+                extras("facing", -90));
+    }
+
+    private static List<Placed> galleryPads() throws IOException {
+        var list = new ArrayList<Placed>();
+        int index = 0;
+        for (var item : galleryItems()) {
+            float x = GALLERY_X0 + GALLERY_STEP * (index % GALLERY_ROW);
+            float y = index < GALLERY_ROW ? GALLERY_NORTH_Y : GALLERY_SOUTH_Y;
+            list.add(itemPad("gallery_" + slug(item.config()), item.config(), item.model(), x, y, true, extras()));
+            index++;
+        }
+        // Heart 3: the native heart pickup heals 120 and reports the max-health failure effect.
+        list.add(itemPad(
+                "gallery_heart_3",
+                null,
+                "Item/Consumable/Hearts/Heart 3",
+                EXTRA_X,
+                HEART_Y,
+                false,
+                extras("child.pickup-heal", 120, "child.failure-effect", "Player/Max Health")));
+        // Vitapod +30: gear in the vitapod slot (12). The capsule model is a visible stand-in.
+        list.add(itemPad(
+                "gallery_vitapod_30",
+                "Gear/Dungeon/Vitapod/Health +30",
+                "Item/Pickups/Capsule/Health Capsule",
+                EXTRA_X,
+                VITAPOD_Y,
+                false,
+                extras("child.pickup-equip-slot", 12)));
+        return list;
+    }
+
+    /**
+     * One gallery pad. The stock Respawn Pad regenerates its visible pickup every five seconds;
+     * {@code pickup-item} carries the real gallery config even when the model is only the closest
+     * stock stand-in.
+     */
+    private static Placed itemPad(
+            String id,
+            String item,
+            String model,
+            float x,
+            float y,
+            boolean transientPickup,
+            Map<String, Object> childExtras) {
+        var fixed = new LinkedHashMap<String, Object>();
+        fixed.put("config.argument.Actor", "model|" + modelReference(model));
+        fixed.put(
+                "config.argument.Damage",
+                "data|{\"arguments\":{\"value\":{\"type\":\"null\"}},\"name\":\"content-argument\"}");
+        fixed.put("config.argument.Delay", "int|5000");
+        fixed.put("config.argument.Warning", "int|0");
+        fixed.put("child.config", model);
+        fixed.put("child.kind", "Pickup");
+        fixed.put("child.native-type", "com.threerings.projectx.dungeon.data.actor.Pickup");
+        fixed.put("child.source-shape", circle(.4f));
+        var fields = padFields(x, y, item, transientPickup, childExtras);
+        return authored(
+                id,
+                "Dynamic/Misc/Respawn Pad",
+                "Generator",
+                "com.threerings.projectx.dungeon.data.actor.Generator",
+                0,
+                rectangle(1, 1),
+                -1.5707964f,
+                fixed,
+                fields);
+    }
+
+    private static Map<String, Object> padFields(
+            float x, float y, String item, boolean transientPickup, Map<String, Object> childExtras) {
+        var fields = fields(
+                "x",
+                x,
+                "y",
+                y,
+                "is-static",
+                true,
+                "shape",
+                "Rectangle",
+                "width",
+                1f,
+                "height",
+                1f,
+                "bounds-min-x",
+                -.5f,
+                "bounds-min-y",
+                -.5f,
+                "bounds-max-x",
+                .5f,
+                "bounds-max-y",
+                .5f,
+                "collision-flags",
+                0,
+                "facing",
+                -90f,
+                "delay",
+                5000,
+                "warning",
+                0,
+                "tags",
+                "",
+                "child.shape",
+                "Circle",
+                "child.radius",
+                .4f,
+                "child.bounds-min-x",
+                -.4f,
+                "child.bounds-min-y",
+                -.4f,
+                "child.bounds-max-x",
+                .4f,
+                "child.bounds-max-y",
+                .4f,
+                "child.collision-flags",
+                16,
+                "child.is-static",
+                true,
+                "child.vacuum-expansion",
+                .6f,
+                "child.vacuum-speed",
+                8f,
+                "child.tags",
+                "");
+        if (item != null) {
+            fields.put("child.pickup-item", item);
+            fields.put("child.pickup-transient", transientPickup);
+        }
+        fields.putAll(childExtras);
+        return fields;
+    }
+
+    private static List<Placed> stockHazards() throws IOException {
+        var list = new ArrayList<Placed>();
+        String[] floors = {
+            "Dynamic/Traps and Hazards/Floor/Fire",
+            "Dynamic/Traps and Hazards/Floor/Freeze",
+            "Dynamic/Traps and Hazards/Floor/Poison",
+            "Dynamic/Traps and Hazards/Floor/Shock"
+        };
+        String[] names = {"fire", "freeze", "poison", "shock"};
+        for (int i = 0; i < floors.length; i++)
+            list.add(stock(
+                    "gftest_hazard_" + names[i],
+                    TRAINING_MAP,
+                    floors[i],
+                    FLOOR_HAZARDS[i][0],
+                    FLOOR_HAZARDS[i][1],
+                    null));
+        // The shared trap-cycle table marks A and B2 as inverses, so the pair alternates.
+        list.add(stockSpikes("gftest_spikes_a", TRAINING_MAP, SPIKE_A_X, SPIKE_Y, "A"));
+        list.add(stockSpikes("gftest_spikes_b", TRAINING_MAP, SPIKE_B_X, SPIKE_Y, "B2"));
+        list.add(stock(
+                "gftest_bramble",
+                "level/shadow_wildwoods_path",
+                "Dynamic/Hazards/Bramble thicket/Bramble 3x3, 01",
+                BRAMBLE_X,
+                BRAMBLE_Y,
+                null));
+        list.add(stock(
+                "gftest_laser",
+                "level/ironclaw_workshop",
+                "Dynamic/Traps and Hazards/Laser Objects/Roarmulus Laser (always on)",
+                LASER_X,
+                LASER_Y,
+                null));
+        list.add(stock(
+                "gftest_rocket_block",
+                "level/final_test",
+                "Dynamic/Traps and Hazards/Rocket Block/Fire Block",
+                ROCKET_X,
+                ROCKET_Y,
+                null));
+        list.addAll(trapCorridor());
+        return list;
+    }
+
+    /** The spike trap whose stock binding already carries the requested cycle. */
+    private static Placed stockSpikes(String id, String map, float x, float y, String cycle) throws IOException {
+        var bindings = stockBindings(map);
+        var actors = map(bindings.get("actors"), "actors");
+        for (var entry : actors.entrySet()) {
+            var actor = map(entry.getValue(), "actor");
+            if (!"Dynamic/Traps and Hazards/Floor/Spikes".equals(actor.get("config"))) continue;
+            if (!String.valueOf(actor.get("config.argument.Cycle")).endsWith("|" + cycle)) continue;
+            // The shared trap-cycle preset owns duration and offset; the stock binding is only
+            // a carrier, so the requested cycle must be written into the editable values.
+            return stock(id, map, "Dynamic/Traps and Hazards/Floor/Spikes", x, y, null, extras("cycle", cycle));
+        }
+        throw new IOException("No stock spike trap carries cycle " + cycle);
+    }
+
+    private static List<Placed> trapCorridor() throws IOException {
+        var list = new ArrayList<Placed>();
+        list.add(stock(
+                "gftest_gold_key",
+                "level/shadow_wildwoods_ruins",
+                "Dynamic/Lift Objects/Gold Key",
+                KEY_X,
+                KEY_Y,
+                null));
+        list.add(stock(
+                "gftest_gold_door",
+                "level/shadow_wildwoods_ruins",
+                "Door/Iron Gate/Gold 3",
+                LOCKED_DOOR_X,
+                LOCKED_DOOR_Y,
+                null,
+                extras("tags", "_gold_door")));
+        list.add(stock(
+                "gftest_pressure_plate",
+                TRAINING_MAP,
+                "Dynamic/Switch/Pressure Plate/Base",
+                PLATE_X,
+                PLATE_Y,
+                "9100",
+                extras(
+                        "tags", "_plate 2",
+                        "state.0.signal", "RESET",
+                        "state.0.tag", SPIKE_TAG,
+                        "state.2.signal", "TOGGLE",
+                        "state.2.tag", SPIKE_TAG)));
+        list.add(stock(
+                "gftest_lever",
+                TRAINING_MAP,
+                "Dynamic/Switch/Lever/Damage Toggle",
+                LEVER_X,
+                LEVER_Y,
+                "9101",
+                extras(
+                        "tags", "_lever 1",
+                        "state.0.signal", "toggle",
+                        "state.0.tag", SPIKE_TAG,
+                        "state.1.signal", "toggle",
+                        "state.1.tag", SPIKE_TAG)));
+        return list;
+    }
+
+    private static List<Placed> minerals() throws IOException {
+        String[] configs = {
+            "Block/Mineral/Crimsonite Node",
+            "Block/Mineral/Dark Matter Node",
+            "Block/Mineral/Luminite Node",
+            "Block/Mineral/Moonstone Node",
+            "Block/Mineral/Valestone Node"
+        };
+        var list = new ArrayList<Placed>();
+        for (int i = 0; i < configs.length; i++)
+            list.add(stock(
+                    "gftest_mineral_"
+                            + configs[i]
+                                    .substring(configs[i].lastIndexOf('/') + 1)
+                                    .toLowerCase()
+                                    .replace(' ', '_'),
+                    "town/arcade",
+                    configs[i],
+                    EXTRA_X - 2.4f,
+                    MINERAL_Y - 2.4f * i,
+                    null));
+        return list;
+    }
+
+    private static List<Placed> decor() throws IOException {
+        var list = new ArrayList<Placed>();
+        float[][] spots = {{-22f, 13f}, {22f, 13f}, {-22f, -14f}, {12.5f, -14f}};
+        for (int i = 0; i < spots.length; i++)
+            list.add(stock(
+                    "gftest_brazier_" + (i + 1),
+                    "level/hall_of_heroes",
+                    "Dynamic/Breakable Objects/Castle/Brazier, ground",
+                    spots[i][0],
+                    spots[i][1],
+                    null,
+                    extras("collision-flags", 0)));
         return list;
     }
 
     /** Insertion-ordered field map; {@link Map#of} caps at ten pairs and has no stable order. */
     private static Map<String, Object> fields(Object... pairs) {
         return extras(pairs);
+    }
+
+    private static String slug(String config) {
+        return config.substring(config.lastIndexOf('/') + 1)
+                .toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+    }
+
+    private static String modelReference(String model) {
+        return "{\"arguments\":{},\"name\":\"" + model + "\"}";
     }
 
     /** Stock {@code ConfigReference} spelling for the damage pad's spawned block. */
@@ -787,7 +1385,7 @@ public final class TestArenaScene {
         return value instanceof Number ? "number" : value instanceof Boolean ? "boolean" : "text";
     }
 
-    private static String bindings() throws IOException {
+    private static String bindings(Portal portal) throws IOException {
         var actors = new LinkedHashMap<String, Object>();
         var fields = new LinkedHashMap<String, Object>();
         var types = new LinkedHashMap<String, Object>();
@@ -806,17 +1404,8 @@ public final class TestArenaScene {
             for (var field : station.fields().entrySet()) schema.put(field.getKey(), fieldType(field.getValue()));
             types.put(station.id(), schema);
         }
-        for (var placed : mechanics()) {
-            var fixed = new LinkedHashMap<String, Object>();
-            fixed.put("config", placed.config());
-            fixed.put("handler-index", Integer.toString(placed.handlerIndex()));
-            fixed.put("kind", placed.nativeKind());
-            fixed.put("native-type", placed.nativeType());
-            fixed.put("source-key", placed.id());
-            fixed.put("source-shape", placed.shape());
-            if (placed.rotation() != null) fixed.put("rotation", Float.toString(placed.rotation()));
-            fixed.putAll(placed.fixed());
-            actors.put(placed.id(), fixed);
+        for (var placed : placedActors()) {
+            actors.put(placed.id(), placed.fixed());
             fields.put(placed.id(), new ArrayList<>(placed.fields().keySet()));
             var schema = new LinkedHashMap<String, Object>();
             for (var field : placed.fields().entrySet()) schema.put(field.getKey(), fieldType(field.getValue()));
@@ -843,36 +1432,111 @@ public final class TestArenaScene {
         root.put("actorTypes", types);
         root.put("actors", actors);
         root.put("npcs", Map.of());
-        root.put("portalAliases", Map.of());
-        root.put("portals", Map.of());
+        root.put("portalAliases", Map.of(ARENA_PORTAL, Integer.toString(portal.id())));
+        root.put(
+                "portals",
+                Map.of(Integer.toString(portal.id()), Map.of("shape", "polygon", "vertices", portal.vertices())));
         root.put("entranceAngles", Map.of());
         root.put("mechanicFields", List.of());
-        root.put("mechanics", Map.of());
-        // The arena uses the same practice rules as a training hall, so it opts into the
-        // shared combat table (player base health, masks, gear, monster impulse levels) and the
-        // native status defaults. Without these a hand-authored map would fall back to 1 HP.
-        root.put("shared", List.of("combat", "statuses"));
+        root.put("mechanics", mechanicsRows());
+        // The arena uses the same practice rules as a training hall, so it opts into the shared
+        // combat table (player base health, masks, gear, monster impulse levels) and the native
+        // status defaults. Its traps reference the shared trap cycles.
+        root.put("shared", List.of("combat", "statuses", "trap-cycles"));
         root.put("testScene", true);
         return org.tortodrone.core.Json.stringify(root) + "\n";
+    }
+
+    /** Copy only the 24 gallery item rows from the stock training hall, keeping their indices. */
+    private static Map<String, Object> mechanicsRows() throws IOException {
+        var source = map(stockBindings(TRAINING_MAP).get("mechanics"), "mechanics");
+        var rows = new LinkedHashMap<String, Object>();
+        var indices = new LinkedHashSet<String>();
+        for (var item : galleryItems()) {
+            String index = null;
+            for (var entry : source.entrySet()) {
+                String key = entry.getKey();
+                if (key.startsWith("item.")
+                        && key.endsWith(".config")
+                        && item.config().equals(entry.getValue())) {
+                    index = key.split("\\.")[1];
+                    break;
+                }
+            }
+            if (index == null) throw new IOException("No stock item row for gallery config " + item.config());
+            for (var entry : source.entrySet())
+                if (entry.getKey().startsWith("item." + index + ".")) rows.put(entry.getKey(), entry.getValue());
+            indices.add(index);
+        }
+        rows.put("items", String.join(",", indices));
+        return rows;
+    }
+
+    private static List<Monster> monsters() {
+        var all = new ArrayList<Monster>();
+        all.addAll(bags());
+        all.addAll(zoo());
+        return all;
     }
 
     private static void writeActors(Path file) throws IOException {
         var actors = new LinkedHashMap<String, Object>();
         for (var station : stations()) actors.put(station.id(), station.fields());
-        for (var placed : mechanics()) actors.put(placed.id(), placed.fields());
+        for (var placed : placedActors()) actors.put(placed.id(), placed.fields());
         for (var monster : monsters()) {
             var fields = new LinkedHashMap<String, Object>();
             fields.put("x", monster.x());
             fields.put("y", monster.y());
             fields.put("facing", -90);
             fields.put("health", monster.health());
-            fields.put("monster-type", monster.type());
+            if (monster.type() != null) fields.put("monster-type", monster.type());
             actors.put(monster.id(), fields);
         }
         var root = new LinkedHashMap<String, Object>();
         root.put("actors", actors);
         Files.deleteIfExists(file);
         org.tortodrone.core.Yaml.write(file, root);
+    }
+
+    private record Portal(int id, String vertices) {}
+
+    /** Author the native portal sensor and return its scene entry id plus polygon geometry. */
+    private static Portal addPortal(
+            TudeySceneModel scene,
+            float centerX,
+            float centerY,
+            float width,
+            float height,
+            int destination,
+            String areaTag,
+            String entrance)
+            throws Exception {
+        var area = new TudeySceneModel.AreaEntry();
+        var tagged = new ActionConfig.TaggedPortal();
+        tagged.tag = entrance;
+        area.area = new ConfigReference<AreaConfig>(
+                "Portals/Portal", "Scene ID", destination, "Tag", areaTag, "Portal", tagged);
+        float halfWidth = width / 2, halfHeight = height / 2;
+        area.vertices = new TudeySceneModel.Vertex[] {
+            vertex(centerX - halfWidth, centerY - halfHeight),
+            vertex(centerX - halfWidth, centerY + halfHeight),
+            vertex(centerX + halfWidth, centerY + halfHeight),
+            vertex(centerX + halfWidth, centerY - halfHeight)
+        };
+        if (!scene.h(area)) throw new IOException("Refused portal area");
+        int id = ((Number) area.getKey()).intValue();
+        String vertices = (centerX - halfWidth) + "," + (centerY + halfHeight) + ";"
+                + (centerX + halfWidth) + "," + (centerY + halfHeight) + ";"
+                + (centerX + halfWidth) + "," + (centerY - halfHeight) + ";"
+                + (centerX - halfWidth) + "," + (centerY - halfHeight);
+        return new Portal(id, vertices);
+    }
+
+    private static TudeySceneModel.Vertex vertex(float x, float y) {
+        var vertex = new TudeySceneModel.Vertex();
+        vertex.x = x;
+        vertex.y = y;
+        return vertex;
     }
 
     private static String metadata(byte[] layout, Path nativeDir) throws Exception {
@@ -902,14 +1566,22 @@ public final class TestArenaScene {
                 + "instances: 1\n";
     }
 
-    private static String portalsYaml(int startId) {
+    private static String portalsYaml(int startId, int arrivalId) {
         return "entrances:\n"
                 + "  level_start:\n"
                 + "    id: " + startId + "\n"
                 + "    facing: " + (int) SPAWN_FACING + "\n"
                 + "    x: " + SPAWN_X + "\n"
                 + "    y: " + SPAWN_Y + "\n"
-                + "portals: {}\n";
+                + "  " + ARENA_ENTRANCE + ":\n"
+                + "    id: " + arrivalId + "\n"
+                + "    facing: " + (int) ARRIVAL_FACING + "\n"
+                + "    x: " + ARRIVAL_X + "\n"
+                + "    y: " + ARRIVAL_Y + "\n"
+                + "portals:\n"
+                + "  " + ARENA_PORTAL + ":\n"
+                + "    destination: pvp_arena\n"
+                + "    entrance: from_combat_lab\n";
     }
 
     private static String sha256(byte[] data) throws Exception {

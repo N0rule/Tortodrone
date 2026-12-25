@@ -47,21 +47,42 @@ public final class CombatLabMechanicsTest {
                 "gftest_variant_maker",
                 "gftest_crafter",
                 "gftest_catalog_crafter",
-                "gftest_guild_crafter"))
-            check(sources.contains(key), "the combat lab authors the " + key + " station");
+                "gftest_guild_crafter",
+                "gftest_event_crafter",
+                "gftest_harvester_crafter",
+                "gftest_krogmo")) check(sources.contains(key), "the combat lab authors the " + key + " station");
+        check(
+                content.entries().stream()
+                        .anyMatch(e -> e.spec().text("config", "").equals("Shop/Sanctuary/Alchemy Shrine")),
+                "the combat lab authors the Sanctuary alchemy shrine");
     }
 
     private static void authoredDummies(SceneEntities world) {
         var monsters = world.entityValues().stream()
                 .filter(e -> e.kind.equals("Monster"))
                 .toList();
-        check(monsters.size() == 5, "the combat lab has four catalogue dummies plus the endurance dummy");
+        check(monsters.size() == 12, "the combat lab has six training bags and six zoo monsters");
+        var bags = monsters.stream()
+                .filter(e -> e.spec.text("config", "").contains("Training Bag"))
+                .toList();
+        check(bags.size() == 6, "the lab authors every training bag family once");
         check(
-                monsters.stream().anyMatch(e -> e.spec.integer("health", 0) == 50_000),
-                "the endurance dummy keeps its 50,000 authored health");
+                bags.stream().allMatch(e -> e.spec.integer("health", 0) == 2000),
+                "every training bag keeps its authored 2,000 health");
+        var zoo = monsters.stream()
+                .filter(e -> e.spec.text("config", "").contains("/Monster/"))
+                .toList();
+        check(zoo.size() == 6, "the monster zoo has six catalogue monsters");
         check(
-                monsters.stream().filter(e -> e.spec.integer("health", 0) != 50_000).count() == 4,
-                "the catalogue dummies keep their catalogue health");
+                zoo.stream().allMatch(e -> e.spec.integer("health", 0) == 3000),
+                "every zoo monster keeps its authored 3,000 health");
+        check(
+                zoo.stream()
+                                .map(e -> e.spec.text("config", ""))
+                                .collect(java.util.stream.Collectors.toSet())
+                                .size()
+                        == 6,
+                "the zoo places six distinct stock monster configs");
     }
 
     private static void authoredIcons(SceneContent content) {
@@ -71,9 +92,7 @@ public final class CombatLabMechanicsTest {
             if (!icon.isEmpty()) icons.add(icon);
         }
         for (String icon : List.of(
-                "ui/minimap/vendor_auction.png",
-                "ui/minimap/vendor_traininghall.png",
-                "ui/minimap/supply_depot.png"))
+                "ui/minimap/vendor_auction.png", "ui/minimap/vendor_traininghall.png", "ui/minimap/supply_depot.png"))
             check(icons.contains(icon), "the combat lab station uses the stock minimap icon " + icon);
     }
 
@@ -100,7 +119,11 @@ public final class CombatLabMechanicsTest {
                 .findFirst()
                 .orElseThrow();
         check(
-                count(world, e -> e.kind.equals("Block") && e.spec.text("config", "").equals(DAMAGE_BLOCK)) == 1,
+                count(
+                                world,
+                                e -> e.kind.equals("Block")
+                                        && e.spec.text("config", "").equals(DAMAGE_BLOCK))
+                        == 1,
                 "the damage pad spawns its unbreakable block on scene load");
 
         var hits = new ArrayList<SceneEntities.PlayerHit>();
@@ -111,15 +134,17 @@ public final class CombatLabMechanicsTest {
         check(
                 hits.stream().anyMatch(h -> h.actor() == player.id() && h.damage() != null),
                 "a knight standing on the damage pad takes its authored generated damage");
-        check(
-                pad.nextGeneration == stamp + 5000,
-                "blocked generation reschedules the damage pad by its native delay");
+        check(pad.nextGeneration == stamp + 5000, "blocked generation reschedules the damage pad by its native delay");
 
         world.advance(stamp + 1, List.of());
         world.generate(pad, stamp + 1);
         check(hits.size() == 1, "the damage pad only damages when a knight is on it at a generation tick");
         check(
-                count(world, e -> e.kind.equals("Block") && e.spec.text("config", "").equals(DAMAGE_BLOCK)) == 2,
+                count(
+                                world,
+                                e -> e.kind.equals("Block")
+                                        && e.spec.text("config", "").equals(DAMAGE_BLOCK))
+                        == 2,
                 "the damage pad spawns its block after the delayed retry");
         check(pad.nextGeneration == 0, "a successful generation clears the damage pad schedule");
     }
@@ -138,7 +163,8 @@ public final class CombatLabMechanicsTest {
 
     private static void buttonOpensDoor(SceneEntities world, int stamp) {
         var button = world.entityValues().stream()
-                .filter(e -> e.kind.equals("Switch") && e.spec.text("switch-mode", "").equals("button"))
+                .filter(e -> e.kind.equals("Switch")
+                        && e.spec.text("switch-mode", "").equals("button"))
                 .findFirst()
                 .orElseThrow();
         var door = world.entityValues().stream()
@@ -153,7 +179,8 @@ public final class CombatLabMechanicsTest {
 
     private static void crateBreaks(SceneEntities world, int stamp) {
         var crate = world.entityValues().stream()
-                .filter(e -> e.kind.equals("Block") && e.spec.text("damage-action", "").equals("destroy"))
+                .filter(e -> e.kind.equals("Block")
+                        && e.spec.text("damage-action", "").equals("destroy"))
                 .findFirst()
                 .orElseThrow();
         int id = crate.id;

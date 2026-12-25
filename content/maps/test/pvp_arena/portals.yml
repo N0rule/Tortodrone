@@ -1,0 +1,15 @@
+entrances:
+  level_start:
+    id: 9
+    facing: 90
+    x: 0.5
+    y: 0.5
+  from_combat_lab:
+    id: 10
+    facing: 90
+    x: 0.0
+    y: -13.0
+portals:
+  to_combat_lab:
+    destination: combat_lab
+    entrance: from_pvp_arena
