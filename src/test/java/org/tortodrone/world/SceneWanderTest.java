@@ -14,6 +14,7 @@ public final class SceneWanderTest {
         constantWander();
         uniformAgentWander();
         pausesBeforeWalking();
+        authoredAgentWander();
         System.out.println(
                 "PASS: native idle wander, turn/speed integration, body collision, deterministic clock/random source, scene isolation, agent wander, uniform intervals, rotation pauses and invalid-policy refusal");
     }
@@ -92,6 +93,28 @@ public final class SceneWanderTest {
             moved |= Math.hypot(actor.x(), actor.y()) > .2;
         }
         check(moved, "a native agent with authored wander moves in the scene tick");
+        var withoutTurnRate = new HashMap<>(fields);
+        withoutTurnRate.remove("turn-rate");
+        try {
+            SceneWander.read(new SceneContent.Spec(withoutTurnRate));
+            throw new AssertionError("Agent wander without a stock turn rate was accepted");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    private static void authoredAgentWander() throws Exception {
+        var content = org.tortodrone.resources.ContentManager.load(java.nio.file.Path.of("."));
+        int agents = 0;
+        for (var scene : content.scenes().scenes())
+            for (var entry : scene.content().entries()) {
+                var spec = entry.spec();
+                if (!spec.text("kind", "").equals("Agent")) continue;
+                var wander = SceneWander.read(spec);
+                if (wander == null) continue;
+                agents++;
+                check(wander.turnRate() > 0, "every authored Agent wander carries the stock turn rate");
+            }
+        check(agents == 46, "all 46 authored Snipe agents carry a valid native wander policy");
     }
 
     private static void pausesBeforeWalking() throws Exception {

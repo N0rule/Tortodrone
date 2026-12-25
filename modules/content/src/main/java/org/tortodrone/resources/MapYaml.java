@@ -203,13 +203,13 @@ public final class MapYaml {
             for (String field : values.keySet())
                 if (!names.contains(field)
                         && !(monsterActor && field.equals("monster-type"))
-                        && !(wanderActor && field.startsWith("wander.")))
+                        && !(wanderActor && (field.startsWith("wander.") || field.equals("turn-rate"))))
                     throw new IOException(folder + ": unknown or immutable actor field " + id + "." + field);
             var types = new LinkedHashMap<>(
                     map(map(bindings.get("actorTypes"), "actor types").get(id), "actor types " + id));
             if (wanderActor)
                 for (String field : values.keySet())
-                    if (field.startsWith("wander."))
+                    if (field.startsWith("wander.") || field.equals("turn-rate"))
                         types.putIfAbsent(field, field.equals("wander.kind") ? "text" : "number");
             for (var value : values.entrySet()) {
                 String field = value.getKey();

@@ -1203,6 +1203,7 @@ actors:
     wander.pre-rotation-pause-max: 4000
     wander.post-rotation-pause-min: 0
     wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646
     x: -7.5
     y: -12.5
   dynamic_misc_respawn_pad_1456_0:
@@ -1592,6 +1593,7 @@ actors:
     wander.pre-rotation-pause-max: 4000
     wander.post-rotation-pause-min: 0
     wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646
     x: 15.5
     y: 0.5
   dynamic_misc_heal_pad_1954_0:

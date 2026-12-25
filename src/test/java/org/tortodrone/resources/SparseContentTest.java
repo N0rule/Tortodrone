@@ -107,7 +107,21 @@ public final class SparseContentTest {
                 // Authored Snipe idle motion is a deliberate additive import; the actor YAML
                 // check below pins its exact IDs and values. Keep the inherited scene
                 // baseline independent of it.
-                historical.keySet().removeIf(raw -> raw.toString().matches("entry\\.[^.]++\\.wander\\..+"));
+                var snipeActors = new HashSet<String>();
+                for (var actor :
+                        Yaml.map(binding.get("actors"), "native actors").entrySet()) {
+                    var values = Yaml.map(actor.getValue(), "native actor");
+                    if ("Agent".equals(values.get("kind"))
+                            && String.valueOf(values.get("config")).contains("Snipe"))
+                        snipeActors.add(actor.getKey().toString());
+                }
+                historical.keySet().removeIf(raw -> {
+                    String key = raw.toString();
+                    return key.matches("entry\\.[^.]++\\.wander\\..+")
+                            || key.startsWith("entry.")
+                                    && key.endsWith(".turn-rate")
+                                    && snipeActors.contains(key.substring(6, key.length() - 10));
+                });
                 // The tudey elevation scale is a deliberate additive shared constant: the
                 // 0078b50 baseline predates the shared combat table. ThrownLiftFloorTest pins
                 // the value and the lift z it produces, so keep it out of the scene baseline.
@@ -178,14 +192,14 @@ public final class SparseContentTest {
                 if (map.getKey().toString().equals("1")) expectedEdits.put("base_2", Map.of("facing", 0));
                 if (map.getKey().toString().equals("30893"))
                     expectedEdits.put("companion_cube_1_1", Map.of("monster-type", "companion_cube"));
-                // Haven's and the training hall's native Agent birds carry the measured
-                // Snipe wander; no other actor may carry an override.
+                // Native Agent birds in Haven, the Bazaar, the Garrison and the training
+                // halls carry the measured Snipe wander; no other actor may carry an override.
                 var nativeActors = Yaml.map(binding.get("actors"), "native actors");
                 for (var actor : nativeActors.entrySet()) {
                     var values = Yaml.map(actor.getValue(), "native actor");
                     if ("Agent".equals(values.get("kind"))
                             && String.valueOf(values.get("config")).contains("Snipe"))
-                        expectedEdits.put(actor.getKey(), snipeWander());
+                        expectedEdits.put(actor.getKey(), snipeWander(String.valueOf(values.get("config"))));
                 }
                 check(
                         edits.equals(expectedEdits),
@@ -270,7 +284,7 @@ public final class SparseContentTest {
         }
     }
 
-    private static Map<String, Object> snipeWander() {
+    private static Map<String, Object> snipeWander(String config) {
         return Map.of(
                 "wander.kind",
                 "uniform-circle",
@@ -287,7 +301,9 @@ public final class SparseContentTest {
                 "wander.post-rotation-pause-min",
                 0,
                 "wander.post-rotation-pause-max",
-                4000);
+                4000,
+                "turn-rate",
+                config.contains(", Fly") ? 10.471975 : 8.726646);
     }
 
     private static String hash(Properties p) throws Exception {

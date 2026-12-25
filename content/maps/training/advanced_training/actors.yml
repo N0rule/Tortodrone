@@ -11,6 +11,7 @@ actors:
     wander.pre-rotation-pause-max: 4000
     wander.post-rotation-pause-min: 0
     wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646
   character_npc_snipe_unique_snipe_walk_sweatband_1950_0:
     wander.kind: uniform-circle
     wander.radius: 100
@@ -20,3 +21,4 @@ actors:
     wander.pre-rotation-pause-max: 4000
     wander.post-rotation-pause-min: 0
     wander.post-rotation-pause-max: 4000
+    turn-rate: 8.726646
