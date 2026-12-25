@@ -306,10 +306,12 @@ public final class SessionCodec extends WireWriter {
             org.tortodrone.core.character.OpeningCompletion receipt,
             java.util.List<org.tortodrone.core.mission.MissionCatalog.Grant> rewards,
             int prestige,
+            boolean replaced,
             boolean immediate,
             long created)
             throws IOException {
-        return missionCodec.missionSettlement(oid, before, after, receipt, rewards, prestige, immediate, created);
+        return missionCodec.missionSettlement(
+                oid, before, after, receipt, rewards, prestige, replaced, immediate, created);
     }
 
     public byte[] exchange(short messageId, org.tortodrone.core.town.ExchangeState.Book book) throws IOException {

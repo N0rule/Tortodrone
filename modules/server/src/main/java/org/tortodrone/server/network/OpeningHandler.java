@@ -329,6 +329,7 @@ final class OpeningHandler {
                             settled.completion(),
                             session.sceneRegistry().missions().grants(missionId),
                             session.sceneRegistry().missions().prestige(missionId),
+                            settled.replaced(),
                             true,
                             dialog));
             responder.send(() ->

@@ -98,6 +98,7 @@ public final class SessionCodecFeaturesTest {
                 new OpeningCompletion("m.synthetic_mission", 1_700_000_000_000L, "HARD"),
                 List.of(),
                 10,
+                false,
                 true,
                 1_700_000_000_001L));
         eventEnvelope(settlementWire, settlement, "CompoundEvent", 7);
@@ -170,6 +171,50 @@ public final class SessionCodecFeaturesTest {
         check(settlement.readBoolean(), "settlement new-rank flag");
         check(settlementWire.string(settlement).equals("ui/icon/difficulty/hard.png"), "settlement icon");
         TestWire.end(settlement);
+
+        // A daily prestige repeat rewrites an entry the knight already holds; the client's own
+        // DSet refuses duplicate keys, so the completion must arrive as an update.
+        var repeatWire = new TestWire();
+        var repeat = repeatWire.frame(new MissionCodec(new WireContext(), CATALOG)
+                .missionSettlement(
+                        7,
+                        before,
+                        after,
+                        new OpeningCompletion("m.synthetic_mission", 1_700_000_100_000L, "MEDIUM"),
+                        List.of(),
+                        10,
+                        true,
+                        true,
+                        1_700_000_100_001L));
+        eventEnvelope(repeatWire, repeat, "CompoundEvent", 7);
+        check(
+                repeatWire.type(repeat).equals(WireTypes.ARRAY_LIST) && repeat.readInt() == 6,
+                "repeat settlement compound events");
+        check(
+                repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("rank")
+                        && repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.RankPair"),
+                "repeat settlement rank event");
+        repeat.readInt();
+        repeat.readInt();
+        for (String attribute : List.of("prestige", "progressFlags")) {
+            check(
+                    repeatWire.type(repeat).equals(TestWire.DOB + "AttributeChangedEvent")
+                            && repeat.readInt() == 7
+                            && repeatWire.string(repeat).equals(attribute)
+                            && repeatWire.type(repeat).equals("java.lang.Integer"),
+                    "repeat settlement " + attribute + " event");
+            repeat.readInt();
+        }
+        check(
+                repeatWire.type(repeat).equals(TestWire.DOB + "EntryUpdatedEvent")
+                        && repeat.readInt() == 7
+                        && repeatWire.string(repeat).equals("completedMissions")
+                        && repeatWire.type(repeat).equals("com.threerings.projectx.mission.data.MissionCompletion")
+                        && repeatWire.string(repeat).equals("m.synthetic_mission")
+                        && repeat.readLong() == 1_700_000_100_000L,
+                "a repeated receipt updates the client's completion entry instead of duplicating it");
     }
 
     private static void knight() throws Exception {

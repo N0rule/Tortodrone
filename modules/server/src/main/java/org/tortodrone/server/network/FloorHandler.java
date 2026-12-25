@@ -211,6 +211,7 @@ final class FloorHandler {
                                         scenes.missions().grants(gateMission),
                                         scenes.missions().prestige(gateMission),
                                         false,
+                                        false,
                                         dialog));
                         responder.send(() -> responder
                                 .codec()

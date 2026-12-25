@@ -44,10 +44,14 @@ public final class OpeningMissionStore {
         inventory = new TownStore(database, items, town);
     }
 
+    /** {@code first} marks a paid settlement (replays return the stored receipt unpaid);
+     *  {@code replaced} marks a receipt the knight already held, so the client must update
+     *  its own {@code completedMissions} entry instead of adding a duplicate. */
     public record Settlement(
             WorldProfile profile,
             OpeningCompletion completion,
             boolean first,
+            boolean replaced,
             Set<String> memories,
             Map<String, KnightObjective.State> objectives) {
         public Settlement {
@@ -228,6 +232,7 @@ public final class OpeningMissionStore {
                         profile,
                         receipt,
                         false,
+                        false,
                         KnightMemories.load(c, profile.worldId()),
                         KnightObjectives.load(c, profile.worldId()));
             }
@@ -290,7 +295,7 @@ public final class OpeningMissionStore {
                 s.setLong(4, profile.revision());
                 if (s.executeUpdate() != 1) throw new IOException("Mission revision changed");
             }
-            return firstSettlement(c, account, knight, auth, receipt, memories, objectives);
+            return firstSettlement(c, account, knight, auth, receipt, false, memories, objectives);
         });
     }
     /** First completion only: every native receipt it qualifies. */
@@ -300,13 +305,14 @@ public final class OpeningMissionStore {
             int knight,
             long auth,
             OpeningCompletion receipt,
+            boolean replaced,
             Set<String> memories,
             Map<String, KnightObjective.State> objectives)
             throws SQLException, IOException {
         var after = WorldProfiles.load(c, account, knight, auth);
         after = AccountAchievements.reconcile(
                 c, after, items, after.progress().tutorialComplete() ? 32 : 0, System.currentTimeMillis());
-        return new Settlement(after, receipt, true, memories, objectives);
+        return new Settlement(after, receipt, true, replaced, memories, objectives);
     }
 
     private static int difficultyBand(String difficulty) {
@@ -393,7 +399,7 @@ public final class OpeningMissionStore {
                 s.setLong(4, profile.revision());
                 if (s.executeUpdate() != 1) throw new IOException("Mission revision changed");
             }
-            return firstSettlement(c, account, knight, auth, receipt, memories, objectives);
+            return firstSettlement(c, account, knight, auth, receipt, stored != null, memories, objectives);
         });
     }
     /** MissionManager.verifyExchangeItems over the served exchanges: every handed item must

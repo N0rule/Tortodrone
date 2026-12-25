@@ -346,6 +346,7 @@ final class ConversationHandler {
                             settled.completion(),
                             session.sceneRegistry().missions().grants(terminalId),
                             session.sceneRegistry().missions().prestige(terminalId),
+                            false,
                             immediate,
                             dialog));
             responder.send(() -> responder

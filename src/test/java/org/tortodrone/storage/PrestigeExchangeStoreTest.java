@@ -53,6 +53,7 @@ public final class PrestigeExchangeStoreTest {
                             && settled.completion().completed() == NOW
                             && settled.completion().difficulty().equals("MEDIUM"),
                     "a scheduled prestige exchange completes with a fixed MEDIUM receipt");
+            check(!settled.replaced(), "the first turn-in adds a new completion entry");
             check(
                     settled.profile().progress().prestige() == before.progress().prestige() + 20,
                     "the mission's own LOW band is credited");
@@ -83,6 +84,7 @@ public final class PrestigeExchangeStoreTest {
                             && repeated.profile().progress().prestige()
                                     == yesterday.progress().prestige() + 20,
                     "a receipt before today's PST midnight allows the next daily turn-in");
+            check(repeated.replaced(), "the next day's turn-in replaces the entry the knight already holds");
 
             int lowAccount = db.create("PrestigeLow", protection, false);
             var low = new CharacterStore(db, lowAccount, "PrestigeLow", content.items());
