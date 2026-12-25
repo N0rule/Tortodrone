@@ -5165,8 +5165,7 @@ public final class CombatRenderingCheck {
         }
         if (partyMissionConfirm.reason != null)
             throw new AssertionError("A private party start was refused: " + partyMissionConfirm.reason);
-        if (app.GQ() == null) return;
-        var view = new View(app.GQ());
+        if (view == null) return;
         if (view.sceneId() != 351) {
             if (now - started > 30_000_000_000L)
                 throw new AssertionError("The shared party lobby did not load; current scene=" + view.sceneId());
