@@ -147,6 +147,18 @@ public final class GfTestServer {
             p.put("maxHp", health == null ? 0 : health.maximum());
             p.put("x", actor.x());
             p.put("y", actor.y());
+            p.put("rotation", actor.rotation());
+            var member = instance.simulation().members.get(actor.id());
+            if (member != null) {
+                p.put("flags", member.movement.inputFlags());
+                p.put("petSkill", member.pet.skill);
+                p.put("petLastInput", member.pet.lastInput);
+                p.put("shield", member.pet.shield);
+                p.put("shieldMax", member.pet.shieldMaximum);
+                var conditions = new ArrayList<String>();
+                for (var condition : member.status().conditions()) conditions.add(condition.name());
+                p.put("status", conditions);
+            }
             players.add(p);
         }
         var out = new LinkedHashMap<String, Object>();
@@ -280,14 +292,21 @@ public final class GfTestServer {
         var instance = active(integer(request, "id", 1500));
         if (instance == null) return text("\"ok\":false,\"error\":\"scene is not active\"");
         org.tortodrone.core.world.InteractionState interaction;
+        String sourceKey = "";
         synchronized (instance.simulation()) {
             var member = instance.simulation().members.get(integer(request, "world", 0));
             if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
             interaction = member.actor().interaction();
+            // An actor prompt names the content entry that spawned it, so a test case can prove
+            // the stock prompt is its own station and not a neighbour inside the same area.
+            var entity =
+                    interaction == null ? null : instance.simulation().entities.entity(interaction.actorId());
+            if (entity != null) sourceKey = entity.binding.key();
         }
         if (interaction == null) return ok("prompt", null);
         var value = new LinkedHashMap<String, Object>();
         value.put("actor", interaction.actorId());
+        value.put("key", sourceKey);
         value.put("entry", interaction.entryKey() == null ? "" : interaction.entryKey());
         value.put("action", interaction.action());
         value.put(

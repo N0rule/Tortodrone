@@ -42,7 +42,7 @@ public final class GfTestPlan {
     public static List<Case> all(Path content, List<Map<String, Object>> liveStations, boolean full) {
         var cases = new ArrayList<Case>();
         // Everything runs in the authored test scene: the weapons, monster and sprite cases use
-        // its open floor, and the station row on the same map supplies the live service checks.
+        // its open floor, and the station layout on the same map supplies the live service checks.
         cases.addAll(weapons(content, full));
         cases.addAll(monsters(content, full));
         cases.addAll(sprites(content, full));
@@ -101,7 +101,7 @@ public final class GfTestPlan {
 
     /**
      * One live station per kind by default, every deployed station with {@code --full}. The
-     * fixture reads the authored station row in the test scene, so coordinates are real scene
+     * fixture reads the authored station layout in the test scene, so coordinates are real scene
      * placements and no Haven trip is needed.
      */
     public static List<Case> stations(List<Map<String, Object>> live, boolean full) {
@@ -258,29 +258,145 @@ public final class GfTestPlan {
         }
     }
 
-    /** Three base battle sprites by default; every deployed sprite config with {@code --full}. */
+    /**
+     * Three base battle sprites by default; every deployed sprite config with {@code --full}.
+     *
+     * <p>Each case carries the effect its stock fire graph actually has, because the seeded sprite
+     * has no power ranks or ultimate and always fires the {@code |0|0|NORMAL} graph. The probe
+     * then requires the matching authoritative result instead of only a rendered pose: direct
+     * damage, a monster status, a knight status or the Angelic Aura shield.
+     */
     public static List<Case> sprites(Path content, boolean full) throws UncheckedIOException {
         try {
             var all = list(Yaml.read(content.resolve("town/sprites.yml")).get("sprites"), "sprites");
-            var configs = new ArrayList<String>();
+            var defs = new LinkedHashMap<String, Map<String, Object>>();
             for (Object raw : all) {
-                String config = String.valueOf(map(raw, "sprite").get("config"));
-                boolean base = !config.contains(",");
-                if (base || full) configs.add(config);
+                var def = map(raw, "sprite");
+                defs.put(String.valueOf(def.get("config")), def);
             }
+            var fires = FireCatalog.load(content.resolve("_internal/pet-fires.json.gz"));
             var cases = new ArrayList<Case>();
-            for (String config : configs)
-                for (int skill = 1; skill <= 3; skill++) {
+            for (var entry : defs.entrySet()) {
+                String config = entry.getKey();
+                boolean base = !config.contains(",");
+                if (!base && !full) continue;
+                var skills = list(entry.getValue().get("skills"), "sprite skills " + config);
+                for (int skill = 1; skill <= skills.size(); skill++) {
                     String id = "sprite-" + slug(config) + "-skill-" + skill;
                     var data = new LinkedHashMap<String, Object>();
                     data.put("config", config);
                     data.put("skill", skill);
-                    cases.add(new Case(id, "sprites", "sprite", config + " skill " + skill, data, null));
+                    var skillData = map(skills.get(skill - 1), "sprite skill " + config + " " + skill);
+                    String attack = String.valueOf(
+                            list(skillData.get("attacks"), "sprite attacks").get(0));
+                    var fire = fires.find(attack + "|0|0|NORMAL", KnightCombat.NORMAL);
+                    String skip = null;
+                    if (fire == null) skip = "No exported sprite fire graph for " + attack;
+                    else {
+                        var effect = classifySprite(fire);
+                        data.put("attack", attack);
+                        data.put("effect", effect.kind());
+                        if (effect.condition() != null) data.put("condition", effect.condition());
+                    }
+                    cases.add(new Case(id, "sprites", "sprite", config + " skill " + skill, data, skip));
                 }
+            }
             return cases;
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
         }
+    }
+
+    /** What a sprite skill's stock fire graph does, so the probe can require a real result. */
+    private record SpriteEffect(String kind, String condition) {}
+
+    private static SpriteEffect classifySprite(FireCatalog.AttackFire attack) {
+        var scan = new SpriteScan();
+        for (var ref : attack.fireRefs()) scan.walk(ref.action());
+        if (scan.shield) return new SpriteEffect("shield", null);
+        if (scan.heal) return new SpriteEffect("heal", null);
+        if (scan.selfStatus != null) return new SpriteEffect("self-status", scan.selfStatus);
+        if (scan.status != null) return new SpriteEffect("status", scan.status);
+        if (scan.damage) return new SpriteEffect("damage", null);
+        return new SpriteEffect("none", null);
+    }
+
+    /** Walks every action, including the detonation and timers of emitted projectiles. */
+    private static final class SpriteScan {
+        boolean shield, heal, damage;
+        String selfStatus, status;
+
+        void walk(FireCatalog.Action action) {
+            if (action == null) return;
+            switch (action.kind()) {
+                case START_SPRITE_SHIELD -> shield = true;
+                case HEAL -> heal = true;
+                case APPLY_STATUS -> {
+                    if (selfStatus == null
+                            && action.config() != null
+                            && action.config().arguments().get("reference")
+                                    instanceof org.tortodrone.core.character.StarterCatalog.Model model)
+                        selfStatus = model.name();
+                }
+                case DAMAGE_REGION, DAMAGE_TARGET -> {
+                    String condition = statusCondition(action.config());
+                    if (condition != null) {
+                        if (status == null) status = condition;
+                    } else damage = true;
+                }
+                default -> {}
+            }
+            for (var child : action.children()) walk(child);
+            var actor = action.actor();
+            if (actor != null) {
+                walk(actor.detonation());
+                for (var timer : actor.timers()) walk(timer.action());
+            }
+        }
+    }
+
+    /**
+     * The status a {@code DamageConfig$Status} applies, or null for ordinary damage. A compound
+     * that carries only status parts (Caustic Quills' quill + poison) is a status effect; one with
+     * a real damage part (Firebolt's sword hit) stays a damage effect even if it also rolls a status.
+     */
+    private static String statusCondition(org.tortodrone.core.character.StarterCatalog.Model model) {
+        if (model == null) return null;
+        if (!(model.arguments().get("damage") instanceof FireCatalog.DataValue damage)) return null;
+        if (damage.type().endsWith("$Compound")) {
+            Object raw = org.tortodrone.core.world.SceneDamage.field(damage, "damages");
+            if (!(raw instanceof FireCatalog.ListValue list) || list.values().isEmpty()) return null;
+            for (Object child : list.values())
+                if (!(child instanceof FireCatalog.DataValue part)
+                        || !part.type().endsWith("$Status")) return null;
+            return statusConditionOf(list.values().getFirst());
+        }
+        if (!damage.type().endsWith("$Status")) return null;
+        return statusConditionOf(damage);
+    }
+
+    private static String statusConditionOf(Object raw) {
+        if (!(raw instanceof FireCatalog.DataValue damage)) return "status";
+        String name = "status";
+        for (var field : damage.fields())
+            if (field.name().equals("statusCondition")
+                    && field.value() instanceof org.tortodrone.core.character.StarterCatalog.Model ref)
+                name = ref.name();
+        // A depth-scaled status resolves to its depth-0 condition at this scene's depth.
+        for (var field : damage.fields())
+            if (field.name().equals("statusData")
+                    && field.value() instanceof FireCatalog.DataValue data
+                    && data.type().endsWith("$DepthScaled")) {
+                Object conditions = org.tortodrone.core.world.SceneDamage.field(data, "conditions");
+                if (conditions instanceof FireCatalog.ListValue list)
+                    for (Object child : list.values()) {
+                        Object condition = org.tortodrone.core.world.SceneDamage.field(child, "statusCondition");
+                        if (condition instanceof org.tortodrone.core.character.StarterCatalog.Model ref)
+                            return ref.name();
+                        break;
+                    }
+            }
+        return name;
     }
 
     /** A deterministic canonical representation of a combat block: maps sorted by key. */

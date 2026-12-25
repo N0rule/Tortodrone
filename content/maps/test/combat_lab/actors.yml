@@ -1,8 +1,7 @@
 actors:
-  gftest_catalog_crafter:
-    x: -10
-    y: 10.5
-    facing: -90
+  gftest_shop:
+    x: -9
+    y: 11
     is-static: false
     shape: Circle
     radius: 1
@@ -11,40 +10,40 @@ actors:
     bounds-min-y: -1
     bounds-max-y: 1
     collision-flags: 8
-    description: Shop/Haven/Alchemy Machine
+    description: Shop/Haven/Swords
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4
-    town-kind: OpenCatalogCrafter
-    town-station: Shop/Haven/Alchemy, Battle Sprites
-    speed: 6
+    speed: 0.66
     tags: ''
-    minimap-icon: ui/minimap/vendor_alchemy.png
-  gftest_crafter:
-    x: -5
-    y: 10.5
+    minimap-icon: ui/minimap/vendor_weapons.png
     facing: -90
+    town-kind: OpenShop
+    town-station: Shop/Haven/Swords
+  gftest_harness:
+    x: -3
+    y: 11
     is-static: false
     shape: Circle
-    radius: 1
-    bounds-min-x: -1
-    bounds-max-x: 1
-    bounds-min-y: -1
-    bounds-max-y: 1
+    radius: 0.6
+    bounds-min-x: -0.6
+    bounds-max-x: 0.6
+    bounds-min-y: -0.6
+    bounds-max-y: 0.6
     collision-flags: 8
-    description: Shop/Haven/Alchemy Machine
+    description: Shop/Lab/Sprite Harnesses
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4
-    town-kind: OpenCrafter
-    town-station: Shop/Haven/Alchemy
-    speed: 6
+    speed: 0.66
     tags: ''
-    minimap-icon: ui/minimap/vendor_alchemy.png
+    minimap-icon: ui/minimap/vendor_sprite.png
+    facing: -90
+    town-kind: OpenHarnessInstaller
+    town-station: Shop/Haven/Harness Installer
   gftest_depot:
-    x: 0
-    y: 10.5
-    facing: -90
+    x: 3
+    y: 11
     is-static: false
     shape: Circle
     radius: 1
@@ -57,36 +56,27 @@ actors:
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4
-    town-kind: OpenDepot
-    town-station: Shop/Haven/Exchange
     speed: 0.66
     tags: ''
     minimap-icon: ui/minimap/vendor_energy.png
-  gftest_quartermaster:
-    x: 5
-    y: 10.5
     facing: -90
-    is-static: false
-    shape: Circle
-    radius: 0.6
-    bounds-min-x: -0.6
-    bounds-max-x: 0.6
-    bounds-min-y: -0.6
-    bounds-max-y: 0.6
-    collision-flags: 8
-    description: Shop/Haven/Spiral Quartermaster
+    town-kind: OpenDepot
+    town-station: Shop/Haven/Exchange
+  gftest_arsenal:
+    x: -15
+    y: 11
+    collision-flags: 0
+    description: Dungeon/Arsenal
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4
-    town-kind: OpenDepot
-    town-station: Shop/Haven/Spiral Quartermaster
-    speed: 0.66
-    tags: ''
-    minimap-icon: ui/minimap/vendor_depot.png
+    town-kind: OpenArsenal
+    town-station: scene.294.placed.1955
+    arsenal-zone: true
+    interaction-area: true
   gftest_auction:
-    x: 10
-    y: 10.5
-    facing: -90
+    x: 15
+    y: 11
     is-static: false
     shape: Circle
     radius: 1
@@ -99,7 +89,158 @@ actors:
     interaction-offset-x: 0.7
     interaction-offset-y: 0
     interaction-radius: 0.4
-    town-kind: OpenAuction
-    town-station: scene.1.placed.3733
     speed: 0.66
     tags: ''
+    facing: -90
+    town-kind: OpenAuction
+    town-station: scene.1.placed.3733
+  gftest_accessorizer:
+    x: 9
+    y: 11
+    is-static: false
+    shape: Circle
+    radius: 0.45
+    bounds-min-x: -0.45
+    bounds-max-x: 0.45
+    bounds-min-y: -0.45
+    bounds-max-y: 0.45
+    collision-flags: 8
+    description: Shop/Haven/Accessorizer
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 0.66
+    tags: ''
+    minimap-icon: ui/minimap/vendor_bechamel.png
+    facing: -90
+    town-kind: OpenAccessorizer
+    town-station: Shop/Haven/Parts/Accessorizer, Idle
+  gftest_unbinder:
+    x: -12
+    y: -12
+    is-static: false
+    shape: Circle
+    radius: 0.75
+    bounds-min-x: -0.75
+    bounds-max-x: 0.75
+    bounds-min-y: -0.75
+    bounds-max-y: 0.75
+    collision-flags: 8
+    description: Shop/Haven/Vice
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 0
+    tags: ''
+    minimap-icon: ui/minimap/vendor_wrench.png
+    facing: -90
+    town-kind: OpenUnbinder
+    town-station: Character/NPC/Haven/Services/Punch and Vice/Vice
+  gftest_variant_maker:
+    x: -6
+    y: -12
+    is-static: false
+    shape: Circle
+    radius: 0.75
+    bounds-min-x: -0.75
+    bounds-max-x: 0.75
+    bounds-min-y: -0.75
+    bounds-max-y: 0.75
+    collision-flags: 8
+    description: Shop/Haven/Punch
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 0
+    tags: ''
+    minimap-icon: ui/minimap/vendor_anvil.png
+    facing: -90
+    town-kind: OpenVariantMaker
+    town-station: Character/NPC/Haven/Services/Punch and Vice/Punch
+  gftest_crafter:
+    x: 0
+    y: -12
+    is-static: false
+    shape: Circle
+    radius: 1
+    bounds-min-x: -1
+    bounds-max-x: 1
+    bounds-min-y: -1
+    bounds-max-y: 1
+    collision-flags: 8
+    description: Shop/Haven/Alchemy Machine
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 6
+    tags: ''
+    minimap-icon: ui/minimap/vendor_alchemy.png
+    facing: -90
+    town-kind: OpenCrafter
+    town-station: Shop/Haven/Alchemy
+  gftest_catalog_crafter:
+    x: 6
+    y: -12
+    is-static: false
+    shape: Circle
+    radius: 1
+    bounds-min-x: -1
+    bounds-max-x: 1
+    bounds-min-y: -1
+    bounds-max-y: 1
+    collision-flags: 8
+    description: Shop/Haven/Alchemy Machine
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 6
+    tags: ''
+    minimap-icon: ui/minimap/vendor_alchemy.png
+    facing: -90
+    town-kind: OpenCatalogCrafter
+    town-station: Shop/Haven/Alchemy, Battle Sprites
+  gftest_guild_crafter:
+    x: 12
+    y: -12
+    is-static: false
+    shape: Circle
+    radius: 1
+    bounds-min-x: -1
+    bounds-max-x: 1
+    bounds-min-y: -1
+    bounds-max-y: 1
+    collision-flags: 8
+    description: Shop/Guild Hall/Hunter Alchemy Machine
+    interaction-offset-x: 0.7
+    interaction-offset-y: 0
+    interaction-radius: 0.4
+    speed: 6
+    tags: ''
+    minimap-icon: ui/minimap/vendor_alchemy.png
+    facing: -90
+    town-kind: OpenGuildCatalogCrafter
+    town-station: Shop/Haven/Alchemy, Hunter's Lodge
+  gftest_dummy_jelly:
+    x: -9
+    y: 3
+    facing: -90
+    health: 2000
+    monster-type: royal_jelly
+  gftest_dummy_soldier:
+    x: -3
+    y: 3
+    facing: -90
+    health: 2000
+    monster-type: almirian_crusader
+  gftest_dummy_cube:
+    x: 3
+    y: 3
+    facing: -90
+    health: 2000
+    monster-type: jelly_cube
+  gftest_dummy_puppy:
+    x: 9
+    y: 3
+    facing: -90
+    health: 2000
+    monster-type: rocket_puppy

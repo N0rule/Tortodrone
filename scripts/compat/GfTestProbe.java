@@ -29,7 +29,7 @@ import org.tortodrone.core.world.KnightCombat;
  * Stock-client driver for the {@code gftest} graphical scenario.
  *
  * <p>The probe logs the unmodified client into the disposable fixture server, walks the committed
- * test scene {@code test/combat_lab} (its own combat lab plus the station row), and drives every
+ * test scene {@code test/combat_lab} (its own combat lab plus the station layout), and drives every
  * case through the client's own input or native service call. PASS requires the authoritative
  * server state and the rendered client state
  * to agree; a FAIL records the case, a screenshot, the matching client/server log lines, resets the
@@ -85,10 +85,19 @@ public final class GfTestProbe {
     private long hpBefore;
     private double hpBeforeValue;
     private long damageAt;
+    private long deathAt;
     private long settledAt;
     private boolean projectilesInFlight;
     private int attempts;
     private int skill;
+    private boolean spriteFired, spriteSawClient, spriteSawServer, spriteSawCommand;
+    private int spriteMaxActivity, spritePressActivity;
+    private long spritePollAt, spriteTraceAt;
+    private String spriteTrace = "";
+    private double spriteTargetHealth;
+    private Set<String> spriteTargetStatus = Set.of();
+    private Set<String> spritePlayerStatus = Set.of();
+    private long spriteShield;
     private boolean sawActivity, sawAnimation, sawNewActor, sawMonsterReaction;
     private boolean sawHurt, sawServerHurt;
     private float monsterX, monsterY;
@@ -117,6 +126,10 @@ public final class GfTestProbe {
     private static final String DUMMY_MONSTER = "Monster/Slime/Boss/Royal Jelly";
 
     private static final float DUMMY_HEALTH = 5000f;
+
+    /** A Royal Jelly's 1.5 body radius still contains the knight at this distance, so the
+     *  sprite's small source-centred status region connects without standing the target far off. */
+    private static final float SPRITE_REACH = 1.2f;
 
     private static final float[][] STATION_DIRECTIONS = {
         {0, 1}, {0, -1}, {1, 0}, {-1, 0}, {.7071f, .7071f}, {-.7071f, .7071f}, {.7071f, -.7071f}, {-.7071f, -.7071f}
@@ -311,8 +324,19 @@ public final class GfTestProbe {
         stationTry = 0;
         spawnIds = new int[0];
         attempts = 0;
+        spriteFired = false;
+        spriteSawClient = spriteSawServer = spriteSawCommand = false;
+        spriteMaxActivity = 0;
+        spritePressActivity = -1;
+        spritePollAt = 0;
+        spriteTraceAt = 0;
+        spriteTargetHealth = 0;
+        spriteTargetStatus = Set.of();
+        spritePlayerStatus = Set.of();
+        spriteShield = 0;
         sawActivity = sawAnimation = sawNewActor = sawMonsterReaction = false;
         sawHurt = sawServerHurt = false;
+        deathAt = 0;
         seenActors.clear();
         seenActors.addAll(authoritative.keySet());
         flags(0);
@@ -347,7 +371,7 @@ public final class GfTestProbe {
             case "monster" -> 40;
             case "damage" -> 40;
             case "death" -> 45;
-            case "sprite" -> 35;
+            case "sprite" -> 50;
             default -> 40;
         };
     }
@@ -570,7 +594,12 @@ public final class GfTestProbe {
             }
             dialogWindows = windowClasses();
             stationTry = 0;
-            if (!stationApproach(stationTry, x, y)) return;
+            // A station body can be large (the Arsenal zone, the auction capsule) or sit near a
+            // wall, so a staging point that the authoritative collision refuses is normal. Skip
+            // to the next cardinal or diagonal approach instead of retrying the same one.
+            while (stationTry < STATION_DIRECTIONS.length && !stationApproach(stationTry, x, y)) stationTry++;
+            if (stationTry >= STATION_DIRECTIONS.length)
+                throw new AssertionError("No walkable approach to station " + key + " at " + x + "," + y);
             phase = 1;
             phaseAt = now;
             return;
@@ -588,14 +617,12 @@ public final class GfTestProbe {
                 phaseAt = now;
                 return;
             }
-            if (now - phaseAt < 4_000_000_000L) return;
+            if (now - phaseAt < 2_500_000_000L) return;
             moveToward(0, 0, false);
-            stationTry++;
+            // The prompt never appeared here; walk in from the next approach that the collision
+            // accepts. Directions the shape refuses are skipped, not retried.
+            while (++stationTry < STATION_DIRECTIONS.length && !stationApproach(stationTry, x, y)) {}
             if (stationTry < STATION_DIRECTIONS.length) {
-                if (!stationApproach(stationTry, x, y)) {
-                    stationTry--;
-                    return;
-                }
                 phaseAt = now;
                 return;
             }
@@ -929,7 +956,14 @@ public final class GfTestProbe {
         long hp = (long) number(player, "hp");
         if (clientActivity == DYING || clientActivity == DEAD) sawActivity = true;
         if (serverActivity == DYING || serverActivity == DEAD) sawServerHurt = true;
-        if (hp > 0 || (!sawActivity && now - phaseAt < 2_000_000_000L)) return;
+        if (hp <= 0 && deathAt == 0) {
+            // The kill can land long after the monster was confirmed, so the client gets its own
+            // window from the moment the server reports the body dead, not from phase entry.
+            deathAt = now;
+            System.out.println("DEATH: server hp reached " + hp + " after "
+                    + (now - phaseAt) / 1_000_000L + " ms, waiting for the client");
+        }
+        if (hp > 0 || (!sawActivity && now - deathAt < 2_000_000_000L)) return;
         if (!sawActivity)
             throw new AssertionError("Server reports a dead knight but the client never showed DYING or DEAD (activity="
                     + clientActivity + ")");
@@ -1078,6 +1112,9 @@ public final class GfTestProbe {
         skill = integer(active.data(), "skill", 1);
         if (phase == 0) {
             if (!ensureScene(TEST_SCENE, now)) return;
+            control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
+            if (!anchorKnight(now)) return;
             int id = 0;
             for (var sprite : app.Dp().sprites) if (sprite.PF().getName().equals(config)) id = sprite.vP();
             if (id == 0) throw new AssertionError("Seeded battle sprite " + config + " is missing");
@@ -1096,14 +1133,31 @@ public final class GfTestProbe {
             int sprite = 0;
             for (var owned : app.Dp().sprites) if (owned.PF().getName().equals(config)) sprite = owned.vP();
             if (sprite == 0 || app.Dp().equippedSprite != sprite) return;
-            var pet = clientPet();
-            if (pet == null) {
+            if (clientPet() == null) {
                 if (now - phaseAt > 6_000_000_000L)
                     throw new AssertionError("Equipped sprite has no native SpriteActor");
                 return;
             }
             var own = own();
             if (own == null) return;
+            // A Royal Jelly body is wide enough to contain the knight at SPRITE_REACH, so the
+            // small source-centred status regions still reach it while projectiles have a target.
+            spawnIds = spawnMonster(DUMMY_MONSTER, own.tQ().x, own.tQ().y + SPRITE_REACH, DUMMY_HEALTH, true);
+            attempts = 0;
+            phase = 2;
+            phaseAt = now;
+            return;
+        }
+        if (phase == 2) {
+            var own = own();
+            if (own == null) throw new AssertionError("Sprite case lost the knight");
+            var monster = serverActor(spawnIds[0]);
+            var rendered = view().gk(spawnIds[0]);
+            if (monster == null || rendered == null || rendered.acL().getConfig() == null) {
+                if (now - phaseAt > 6_000_000_000L)
+                    throw new AssertionError("Sprite target " + DUMMY_MONSTER + " never reached the stock client");
+                return;
+            }
             // A sprite command is refused while the knight still plays an attack or cooldown pose
             // from the previous case; wait for the idle frame instead of pressing into it.
             if (own.amN() != 0) {
@@ -1112,56 +1166,177 @@ public final class GfTestProbe {
                             "Knight stayed busy in activity " + own.amN() + " before sprite skill " + skill);
                 return;
             }
+            var pet = clientPet();
+            if (pet == null) return;
+            var player = serverPlayer();
+            spriteTargetHealth = healthValue(monster);
+            spriteTargetStatus = new LinkedHashSet<>(strings(monster.get("status")));
+            spritePlayerStatus = player == null ? Set.of() : new LinkedHashSet<>(strings(player.get("status")));
+            spriteShield = player == null ? 0 : (long) number(player, "shield");
+            spriteFired = false;
+            spriteSawClient = false;
+            spriteSawServer = false;
+            spriteSawCommand = false;
+            spriteMaxActivity = 0;
+            spriteTrace = "";
+            spriteTraceAt = 0;
+            spritePressActivity = player == null ? -1 : integer(player, "activity", 0);
+            spritePollAt = 0;
             resetSpriteCooldown(pet);
             control(Map.of("cmd", "pet", "id", TEST_SCENE, "world", world));
+            moveNorth(false);
             spritePress(skill);
             pressAt = now;
-            phase = 2;
-            return;
-        }
-        if (phase == 2) {
-            if (now - pressAt < 160_000_000L) return;
-            spriteRelease();
             phase = 3;
-            phaseAt = now;
             return;
         }
         if (phase == 3) {
-            var pet = clientPet();
-            int activity = pet == null ? 0 : pet.amN();
-            var server = serverPet(skill);
-            var rendered = pet == null ? null : view().gk(pet.vP());
-            if (activity == skill
-                    && server
-                    && rendered != null
-                    && rendered.acL().getConfig() != null) {
-                if (captureCase()) capture("sprite-" + slug(config) + "-skill-" + skill);
-                passCase("server replicated sprite skill " + skill + " and the client rendered " + config);
-                return;
-            }
-            if (now - phaseAt > 1_200_000_000L && attempts < 3) {
-                // A late pose or a missed release can swallow one press; release, clear the
-                // shared recharge again and retry through the same stock key handler.
-                attempts++;
-                spriteRelease();
-                flags(0);
-                var retry = clientPet();
-                if (retry != null) resetSpriteCooldown(retry);
-                control(Map.of("cmd", "pet", "id", TEST_SCENE, "world", world));
-                phase = 4;
-                phaseAt = now;
-                return;
-            }
-            if (now - phaseAt > 5_000_000_000L)
-                throw new AssertionError("Sprite skill " + skill + " did not converge: client activity=" + activity
-                        + " server=" + server + " rendered=" + (rendered != null));
+            if (now - pressAt < 160_000_000L) return;
+            spriteRelease();
+            phase = 4;
+            phaseAt = now;
             return;
         }
         if (phase == 4) {
+            var pet = clientPet();
+            var rendered = pet == null ? null : view().gk(pet.vP());
+            int activity = pet == null ? 0 : pet.amN();
+            spriteMaxActivity = Math.max(spriteMaxActivity, activity);
+            if (activity == skill) spriteSawClient = true;
+            if (now - spritePollAt > 100_000_000L) {
+                spritePollAt = now;
+                var player = serverPlayer();
+                if (player != null) {
+                    serverPlayerActivity = integer(player, "activity", 0);
+                    if (InputBits.spriteSkill(integer(player, "flags", 0)) == skill) spriteSawCommand = true;
+                }
+                if (serverPet(skill)) spriteSawServer = true;
+            }
+            if (!spriteFired
+                    && spriteSawClient
+                    && spriteSawServer
+                    && rendered != null
+                    && rendered.acL().getConfig() != null) spriteFired = true;
+            if (now - pressAt <= 1_500_000_000L && now - spriteTraceAt > 180_000_000L) {
+                // Sample the in-flight projectiles before the retry clears them.
+                spriteTraceAt = now;
+                if (spriteTrace.length() < 2_000)
+                    spriteTrace += "(" + ((now - pressAt) / 1_000_000) + "ms) " + actorTrace() + " | ";
+            }
+            // Give the stock projectile or status application the moment it needs to land before
+            // reading the authoritative result.
+            if (now - pressAt < 900_000_000L) return;
+            String effect = spriteEffectObserved();
+            if (spriteFired && effect != null) {
+                if (captureCase()) capture("sprite-" + slug(config) + "-skill-" + skill);
+                passCase("server replicated sprite skill " + skill + " (" + effectKind() + ")"
+                        + (effect.isEmpty() ? "" : ", " + effect)
+                        + " and the client rendered " + config);
+                return;
+            }
+            if (now - phaseAt > 3_500_000_000L && attempts < 3) {
+                // A late pose or a missed release can swallow one press; release, clear both the
+                // shared recharge and the target, then retry through the same stock key handler.
+                attempts++;
+                spriteRelease();
+                flags(0);
+                control(Map.of("cmd", "clear", "id", TEST_SCENE));
+                phase = 5;
+                phaseAt = now;
+                return;
+            }
+            if (now - phaseAt > 6_000_000_000L)
+                throw new AssertionError("Sprite skill " + skill + " did not converge: clientPose="
+                        + spriteMaxActivity + " client=" + spriteSawClient + " server=" + spriteSawServer
+                        + " command=" + spriteSawCommand + " effect=" + effectKind() + " observed="
+                        + spriteObserved() + " pressActivity=" + spritePressActivity + " activity="
+                        + serverPlayerActivity + " trace=" + spriteTrace);
+            return;
+        }
+        if (phase == 5) {
             if (now - phaseAt < 400_000_000L) return;
-            spritePress(skill);
-            pressAt = now;
+            var own = own();
+            if (own == null) return;
+            spawnIds = spawnMonster(DUMMY_MONSTER, own.tQ().x, own.tQ().y + SPRITE_REACH, DUMMY_HEALTH, true);
             phase = 2;
+            phaseAt = now;
+        }
+    }
+
+    private String effectKind() {
+        return String.valueOf(active.data().getOrDefault("effect", "none"));
+    }
+
+    /**
+     * The authoritative result the plan classified from the skill's stock fire graph, described
+     * from the same snapshot that decides it. Null means the effect has not happened yet.
+     */
+    private String spriteEffectObserved() throws Exception {
+        String effect = effectKind();
+        if ((effect.equals("damage") || effect.equals("status")) && spawnIds.length == 0) return null;
+        switch (effect) {
+            case "damage" -> {
+                var monster = serverActor(spawnIds[0]);
+                if (monster != null && healthValue(monster) >= spriteTargetHealth - 1e-9) return null;
+                return "target health " + percent(spriteTargetHealth) + " to "
+                        + (monster == null ? "gone" : percent(healthValue(monster)));
+            }
+            case "status" -> {
+                var monster = serverActor(spawnIds[0]);
+                if (monster == null) return null;
+                var conditions = strings(monster.get("status"));
+                String expected = String.valueOf(active.data().getOrDefault("condition", ""));
+                var added = new LinkedHashSet<>(conditions);
+                added.removeAll(spriteTargetStatus);
+                if (!expected.isEmpty() ? !conditions.contains(expected) : added.isEmpty()) return null;
+                return "target status " + conditions;
+            }
+            case "self-status" -> {
+                var player = serverPlayer();
+                if (player == null) return null;
+                var conditions = strings(player.get("status"));
+                String expected = String.valueOf(active.data().getOrDefault("condition", ""));
+                var added = new LinkedHashSet<>(conditions);
+                added.removeAll(spritePlayerStatus);
+                if (!expected.isEmpty() ? !conditions.contains(expected) : added.isEmpty()) return null;
+                return "knight status " + conditions;
+            }
+            case "shield" -> {
+                var player = serverPlayer();
+                if (player == null || number(player, "shield") <= spriteShield) return null;
+                return "knight shield " + (long) number(player, "shield");
+            }
+            default -> {
+                return "";
+            }
+        }
+    }
+
+    /** What the target shows right now, for a failed sprite-effect diagnosis. */
+    private String spriteObserved() throws Exception {
+        switch (effectKind()) {
+            case "damage" -> {
+                var monster = spawnIds.length == 0 ? null : serverActor(spawnIds[0]);
+                return "target health " + percent(spriteTargetHealth) + " to "
+                        + (monster == null ? "gone" : percent(healthValue(monster)));
+            }
+            case "status" -> {
+                var monster = spawnIds.length == 0 ? null : serverActor(spawnIds[0]);
+                return "target status " + (monster == null ? List.of() : strings(monster.get("status")))
+                        + " health " + percent(spriteTargetHealth) + " to "
+                        + (monster == null ? "gone" : percent(healthValue(monster)));
+            }
+            case "self-status" -> {
+                var player = serverPlayer();
+                return "knight status " + (player == null ? List.of() : strings(player.get("status")));
+            }
+            case "shield" -> {
+                var player = serverPlayer();
+                return "knight shield " + (player == null ? 0 : (long) number(player, "shield"));
+            }
+            default -> {
+                return effectKind().equals("none") ? "no server-side effect" : "";
+            }
         }
     }
 
@@ -1417,7 +1592,8 @@ public final class GfTestProbe {
                 || published.isEmpty()
                 || !action.getClass().getSimpleName().equals(published)) return false;
         if (prompt instanceof com.threerings.tudey.data.EntityKey.Actor actor)
-            return integer(value, "actor", 0) == actor.vP();
+            return integer(value, "actor", 0) == actor.vP()
+                    && String.valueOf(value.get("key")).equals(key);
         if (prompt instanceof com.threerings.tudey.data.EntityKey.Entry entry)
             return String.valueOf(entry.getKey()).equals(String.valueOf(value.get("entry")));
         return false;
@@ -1551,6 +1727,49 @@ public final class GfTestProbe {
                 if (raw instanceof Map<?, ?> map && KNIGHT.equals(String.valueOf(map.get("name"))))
                     return stringMap(map);
         return null;
+    }
+
+    /** Compact positions of the live combat actors, for a failed sprite-effect diagnosis. */
+    private String actorTrace() throws Exception {
+        var snapshot = control(Map.of("cmd", "snapshot", "id", TEST_SCENE));
+        var out = new StringBuilder();
+        if (snapshot.get("players") instanceof List<?> players)
+            for (Object raw : players)
+                if (raw instanceof Map<?, ?> map && KNIGHT.equals(String.valueOf(map.get("name")))) {
+                    var player = stringMap(map);
+                    out.append("knight@")
+                            .append(fmt(number(player, "x")))
+                            .append(',')
+                            .append(fmt(number(player, "y")))
+                            .append(" rot=")
+                            .append(fmt(number(player, "rotation")))
+                            .append(" | ");
+                }
+        if (snapshot.get("actors") instanceof List<?> actors)
+            for (Object raw : actors)
+                if (raw instanceof Map<?, ?> map) {
+                    var actor = stringMap(map);
+                    String kind = String.valueOf(actor.getOrDefault("kind", ""));
+                    boolean projectile = Boolean.TRUE.equals(actor.get("projectile"));
+                    if (!kind.equals("Monster") && !kind.equals("Bullet") && !kind.equals("Bomb") && !projectile)
+                        continue;
+                    if (kind.isEmpty()) kind = "shot";
+                    if (!out.isEmpty()) out.append(' ');
+                    out.append(kind)
+                            .append('#')
+                            .append(integer(actor, "id", 0))
+                            .append('@')
+                            .append(fmt(number(actor, "x")))
+                            .append(',')
+                            .append(fmt(number(actor, "y")))
+                            .append('=')
+                            .append(String.valueOf(actor.getOrDefault("config", "")))
+                            .append(" hp=")
+                            .append(fmt(healthValue(actor)))
+                            .append(" st=")
+                            .append(actor.getOrDefault("status", List.of()));
+                }
+        return out.toString();
     }
 
     private Map<String, Object> serverActor(int id) throws Exception {
@@ -1891,6 +2110,11 @@ public final class GfTestProbe {
     private static int integer(Map<String, Object> map, String key, int fallback) {
         Object value = map.get(key);
         return value instanceof Number number ? number.intValue() : fallback;
+    }
+
+    /** Monster health is published normalized, so a report shows it as a percentage. */
+    private static String percent(double value) {
+        return String.format(Locale.ROOT, "%.2f%%", value * 100);
     }
 
     private static String slug(String value) {
