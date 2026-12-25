@@ -129,11 +129,18 @@ final class OpeningHandler {
                 try {
                     String missionId = (String) args.getFirst();
                     int band = ((EnumValue) args.get(1)).ordinal();
+                    // Method 12 is the board's "join a party" request: the third argument is
+                    // false and the fourth is the caller's auto-create preference. Method 2
+                    // starts a run with (solo, friends-only, guild-only): the board sends
+                    // (true, false, false) for solo, (true, true, true) for private and
+                    // (false, false, false) when the auto-create prompt was accepted.
+                    boolean solo = Boolean.TRUE.equals(args.get(2));
+                    boolean friends = Boolean.TRUE.equals(args.get(3));
+                    boolean guild = method == 2 && Boolean.TRUE.equals(args.get(4));
                     if (band < 0
                             || band > 2
-                            || !Boolean.TRUE.equals(args.get(2))
-                            || method == 2
-                                    && (!Boolean.FALSE.equals(args.get(3)) || !Boolean.FALSE.equals(args.get(4))))
+                            || method == 12 && solo
+                            || method == 2 && !(solo && friends == guild || !solo && !friends && !guild))
                         throw new IOException("m.internal_error");
                     String difficulty = List.of("EASY", "MEDIUM", "HARD").get(band);
                     if (method == 2 && sameGateStart(missionId, difficulty, listener.requestId())) {
@@ -154,7 +161,12 @@ final class OpeningHandler {
                         start = run.entrance();
                     }
                     if (method == 12) {
-                        responder.result(listener.requestId(), Boolean.TRUE, session.currentProfile());
+                        // Missions run in one private instance, so no party is open to join.
+                        // The stock client reads false as "nothing to join" and offers its own
+                        // "auto-create a party?" prompt, whose accept sends the method 2 create
+                        // start below. Replying true would claim a party was joined and leave
+                        // the board waiting for a move that never comes.
+                        responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
                         return true;
                     }
                     beginMissionRun(run, start, listener.requestId());
