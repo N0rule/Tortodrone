@@ -68,6 +68,9 @@ public final class SessionDecoder {
 
     public record Registration(String code, short id) {}
 
+    /** The stock party finder's stable party address: node name (one server) plus party OID. */
+    public record PartyKey(String node, int partyOid) {}
+
     public record Listener(String type, short requestId) {}
 
     /** A decoded renderer color; the argument map values are otherwise unused. */
@@ -302,6 +305,9 @@ public final class SessionDecoder {
             case "com.threerings.projectx.dungeon.util.DamageSummary$DamageType" -> enumeration(in, type, 5);
             case "com.threerings.projectx.auction.data.Search" -> auctionSearch(in, depth);
             case "com.threerings.projectx.uplink.data.SentMail" -> sentMail(in, depth);
+            // Party finder join: the suggestion's own key, streamed as declared fields (a
+            // nullable node Name then the party OID).
+            case "com.threerings.projectx.dungeon.data.PartyKey" -> new PartyKey(string(in), in.readInt());
             // The native create-knight call streams the player's Steam friend hints as
             // List<Tuple<Long,String>>. A StreamableTuple field carries its own class record.
             case WireTypes.STREAMABLE_TUPLE -> {

@@ -152,19 +152,17 @@ final class WorldSession implements AutoCloseable {
     }
     /** The native friend list's Join affordance is driven by this presence. */
     SessionPresence.FriendPresence presence(PartyView.View view) throws IOException {
-        if (runtime.scene().map().town())
+        var scene = runtime.scene();
+        if (scene.map().town())
             return new SessionPresence.FriendPresence(
-                    runtime.scene().map().name(),
-                    runtime.scene().map().zone(),
-                    runtime.scene().oid());
-        // Only Training rooms are party-shared; Laboratory and Hall of Heroes stay per-world.
-        boolean shared = runtime.scene().map().kind().equals("training")
+                    scene.map().name(), scene.map().zone(), scene.oid());
+        // Training rooms and the shared pre-mission lobby are party-shared; Laboratory and Hall of
+        // Heroes stay per-world. A mission lobby is joinable only while its party is still open.
+        boolean shared = (scene.map().kind().equals("training") || scene.missionLobby())
                 && scenes.parties().owner(partyMember, profile.worldId()) != 0;
         boolean joinable = shared && (view.automatic() || !view.inviteOnly() || view.allowFriends());
         return new SessionPresence.FriendPresence(
-                runtime.scene().map().name(),
-                runtime.scene().map().zone(),
-                joinable ? runtime.scene().oid() : 0);
+                scene.map().name(), scene.map().zone(), joinable ? scene.oid() : 0);
     }
 
     void partyPresence(PartyView.View view) throws IOException {
@@ -1232,6 +1230,24 @@ final class WorldSession implements AutoCloseable {
     /** Cross-session friend follow only reads the peer's stable party seat under its own monitor. */
     synchronized PartyRegistry.Member partyMemberSnapshot() {
         return partyMember;
+    }
+
+    /** The board's matchmaking join needs a live, healthy session that can be force-moved. */
+    synchronized boolean matchmakingReady() throws IOException {
+        if (isClosed()
+                || !selected()
+                || inReadyRoom()
+                || forcedReceiverValue() == null
+                || sceneTravelPending()
+                || deferredMovePending()
+                || !sceneEntered()
+                || !sceneSubscribed()
+                || currentScene().map().kind().equals("level")
+                || membership() == null
+                || membership().health().current() <= 0
+                || tradeHandler().active()) return false;
+        reloadProfile();
+        return true;
     }
 
     /** The actor ids the shared party ride must contain; a solo party returns just this knight. */

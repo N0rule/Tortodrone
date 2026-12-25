@@ -6,6 +6,7 @@ import java.util.*;
 import org.tortodrone.character.*;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.core.mission.MissionRun;
 import org.tortodrone.core.party.PartyView;
 import org.tortodrone.core.world.SceneHealth;
 import org.tortodrone.core.world.SceneStatus;
@@ -22,6 +23,7 @@ public class PartyCompatibility {
         var alice = knight("Party-Alice");
         var bob = knight("Party-Bob");
         var events = new ArrayList<PartyView.Event>();
+        var codec = new SessionCodec();
         try (var a = registry.join(1001, alice, profile(1), e -> {});
                 var b = registry.join(1002, bob, profile(2), events::add)) {
             var before = registry.view(a);
@@ -30,7 +32,6 @@ public class PartyCompatibility {
                     .filter(e -> e instanceof PartyView.Invitation i && i.add())
                     .findFirst()
                     .orElseThrow();
-            var codec = new SessionCodec();
             var bytes = new ByteArrayOutputStream();
             Harness.append(bytes, HandshakeCodec.response((short) 1, "0123456789abcdef0123456789abcdef"));
             Harness.append(bytes, HandshakeCodec.authenticationResponse((short) 2, true, "synthetic", "Fixture"));
@@ -102,8 +103,87 @@ public class PartyCompatibility {
             if (!player.notifications.isEmpty() || input.available() != 0)
                 throw new AssertionError("Native notification removal or framing differs");
         }
+        // A shared pre-mission lobby is the one mission scene where the stock client keeps its
+        // native invite controls: memberLimit, restricted and inviteOnly drive /invite and the
+        // party panel. Read them back from a real MissionPartyObject instead of our writer.
+        var missions = SceneRegistry.create(org.tortodrone.resources.ContentManager.load(Path.of(".")));
+        try (var carol = missions.parties().join(1003, knight("Party-Carol"), profile(3), e -> {})) {
+            var view = missions.parties().view(carol);
+            var route = missions.missionRoute("shadow_beast", 3, view.oid(), "EASY", MissionRun.Mode.CREATE);
+            if (route == null) throw new AssertionError("The bundled Shadow Beast route is not playable");
+            var lobby = missions.startRun(route, 3, carol);
+            try {
+                // A new stream needs its own symbol table; the probe codec above already interned
+                // these classes, and reusing it would emit bare codes the reader cannot resolve.
+                var missionCodec = new SessionCodec();
+                var bytes = new ByteArrayOutputStream();
+                Harness.append(bytes, HandshakeCodec.response((short) 1, "0123456789abcdef0123456789abcdef"));
+                Harness.append(bytes, HandshakeCodec.authenticationResponse((short) 2, true, "synthetic", "Fixture"));
+                Harness.append(
+                        bytes, missionCodec.party((short) 5, missions.parties().view(carol), lobby));
+                var input = new com.threerings.io.v(new ByteArrayInputStream(bytes.toByteArray()));
+                input.qt();
+                input.qt();
+                var mission = (MissionPartyObject) ((ObjectResponse<?>) input.qt()).yC();
+                if (!"shadow_beast".equals(mission.missionId)
+                        || mission.memberLimit <= 1
+                        || mission.restricted
+                        || mission.inviteOnly
+                        || !mission.allowFriends
+                        || !mission.allowGuild
+                        || !mission.SH())
+                    throw new AssertionError("Native open mission lobby controls differ: limit=" + mission.memberLimit
+                            + " restricted=" + mission.restricted + " inviteOnly=" + mission.inviteOnly
+                            + " friends=" + mission.allowFriends + " guild=" + mission.allowGuild);
+
+                // The Activities party finder reads one list of PartySuggestion records. Each row
+                // repeats the party key inside Whereabouts$Party, and every streamed object carries
+                // its own class record, so read the whole row back with the stock reader.
+                var suggestionCodec = new SessionCodec();
+                var suggestionRow = new PartyView.Suggestion(
+                        view.oid(), "shadow_beast", "EASY", route.gateId(), 1, 0, 1, 4, "Party-Carol", 0, false);
+                var suggestionBytes = new ByteArrayOutputStream();
+                Harness.append(suggestionBytes, HandshakeCodec.response((short) 1, "0123456789abcdef0123456789abcdef"));
+                Harness.append(
+                        suggestionBytes,
+                        HandshakeCodec.authenticationResponse((short) 2, true, "synthetic", "Fixture"));
+                Harness.append(
+                        suggestionBytes,
+                        suggestionCodec.partySuggestions((short) 5, (short) 21, List.of(suggestionRow)));
+                var suggestionInput = new com.threerings.io.v(new ByteArrayInputStream(suggestionBytes.toByteArray()));
+                suggestionInput.qt();
+                suggestionInput.qt();
+                var suggestionResponse = (com.threerings.presents.dobj.InvocationResponseEvent)
+                        ((EventNotification) suggestionInput.qt()).yB();
+                var suggestionArgs = suggestionResponse.yv();
+                @SuppressWarnings("unchecked")
+                var suggestions = (List<com.threerings.projectx.social.data.PartySuggestion>) suggestionArgs[0];
+                if (suggestions.size() != 1) throw new AssertionError("Native suggestion count differs");
+                var suggestion = suggestions.getFirst();
+                var whereabouts = suggestion.whereabouts();
+                if (suggestion.key().partyOid != view.oid()
+                        || suggestion.key().node != null
+                        || !suggestion.leader().toString().equals("Party-Carol")
+                        || whereabouts.key.partyOid != view.oid()
+                        || whereabouts.key.node != null
+                        || !"shadow_beast".equals(whereabouts.name)
+                        || whereabouts.difficulty != DungeonCodes.Difficulty.EASY
+                        || whereabouts.gateId != route.gateId()
+                        || whereabouts.depth != 1
+                        || whereabouts.members != 1
+                        || whereabouts.limit != 4
+                        || whereabouts.friend != null
+                        || whereabouts.guildId != 0
+                        || whereabouts.inviteOnly
+                        || !whereabouts.SH()
+                        || suggestionInput.available() != 0)
+                    throw new AssertionError("Native party suggestion layout differs");
+            } finally {
+                missions.release(lobby, 3);
+            }
+        }
         System.out.println(
-                "PASS: stock party invitation, LevelPartyObject, capacity/leader, ordered member/vitals/heat join and leave, native positive heat update/peer retention, peer health and notification removal");
+                "PASS: stock party invitation, LevelPartyObject, capacity/leader, ordered member/vitals/heat join and leave, native positive heat update/peer retention, peer health and notification removal, and an open mission lobby");
     }
 
     private static Knight knight(String name) {

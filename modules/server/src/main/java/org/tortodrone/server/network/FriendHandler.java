@@ -90,12 +90,10 @@ final class FriendHandler {
         // object (not the global invocation object), so anything without the global oid is not a
         // friend request and must fall through to the chat dispatcher instead of being rejected.
         // Current SocialMarshaller: 1 request, 2 party suggestions, 3 join friend, 4 join secret,
-        // 6 looking-for-group, 8 unfriend. The two this handler does not serve belong to the party
-        // and trade dispatchers: 5 is c(PartyKey, listener), a party-suggestion join, and 7 is
-        // a(String, int, listener), the invitation response.
+        // 5 join a suggestion, 6 looking-for-group, 8 unfriend, 7 the invitation response.
         if (request.oid() != SessionCodec.INVOCATION_OID
                 || request.service() != SessionCodec.SOCIAL_SERVICE
-                || !Set.of(1, 2, 3, 4, 6, 8).contains(method)) return false;
+                || !Set.of(1, 2, 3, 4, 5, 6, 8).contains(method)) return false;
         var args = request.arguments();
         boolean result = method == 2;
         if (args.isEmpty()
@@ -114,6 +112,8 @@ final class FriendHandler {
                         && args.get(0) instanceof Integer
                         && args.get(1) instanceof List<?> names
                         && names.size() <= 256;
+            // joinSuggestion: the row's PartyKey, decoded as its two declared fields.
+            case 5 -> args.size() == 2 && args.get(0) instanceof SessionDecoder.PartyKey;
             case 3, 8 -> args.size() == 2 && args.get(0) instanceof String;
             // joinOrSpectate: the secret is PlayerObject.Nq(), spectate is carried but unobserved.
             case 4 -> args.size() == 3 && args.get(0) instanceof String && args.get(1) instanceof Boolean;
@@ -129,13 +129,20 @@ final class FriendHandler {
         if (!valid) throw new SessionDecoder.Rejected("Invalid friend-list arguments");
         try {
             if (result) {
-                responder.send(
-                        () -> responder.codec().invocationResult(responder.oid(), listener.requestId(), List.of()));
+                // The Activities feed asks for joinable parties and names the leaders it already
+                // shows, so the answer must not repeat them. The client fills up to eleven rows.
+                var excluded = new java.util.HashSet<String>();
+                for (var name : (List<?>) args.get(1)) if (name instanceof String text) excluded.add(text);
+                var rows = session.sceneRegistry().lobbySuggestions(11).stream()
+                        .filter(row -> !excluded.contains(row.leader()))
+                        .toList();
+                responder.send(() -> responder.codec().partySuggestions(responder.oid(), listener.requestId(), rows));
                 return true;
             }
             switch (method) {
                 case 3 -> joinFriend((String) args.get(0));
                 case 4 -> joinBySecret((String) args.get(0), (Boolean) args.get(1));
+                case 5 -> joinSuggestion((SessionDecoder.PartyKey) args.get(0));
                 case 6 ->
                     session.setLookingForGroup((Boolean) args.get(0), (org.tortodrone.core.wire.EnumValue) args.get(1));
                 case 8 -> removeFriend((String) args.get(0));
@@ -180,6 +187,32 @@ final class FriendHandler {
             followIntoInterior(location, peerMember, true);
         }
     }
+    /** Native method 5: join the Activities party finder row the player clicked. The key's node is
+     *  null for this single server, like the party-invite notification, so the party OID selects it. */
+    private void joinSuggestion(SessionDecoder.PartyKey key) throws IOException {
+        var member = session.partyMember();
+        if (member == null || !session.matchmakingReady()) throw new IOException("m.internal_error");
+        int worldId = session.currentProfile().worldId();
+        var lobby = session.sceneRegistry().joinLobby(key.partyOid(), worldId, member);
+        if (lobby == null)
+            throw new IOException(
+                    session.sceneRegistry().parties().exists(key.partyOid()) ? "m.party_full" : "m.party_dissolved");
+        try {
+            // Announce the new party identity while this counts as a travel, so the queued party
+            // refresh cannot see a changed party during the pending lobby move and send the
+            // knight back to a safe town before the lobby portal completes.
+            session.refreshPartyForTravel();
+            if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                    lobby.run().partyOid(), lobby.oid(), lobby.run().entrance())))
+                throw new IOException("m.internal_error");
+        } catch (IOException | RuntimeException failed) {
+            session.sceneRegistry().parties().abandon(member);
+            session.sceneRegistry().release(lobby, worldId);
+            if (failed instanceof IOException io) throw io;
+            throw new IOException("m.internal_error", failed);
+        }
+    }
+
     /** Native method 3: the per-session join secret authorizes travel without a friendship. */
     private void joinBySecret(String secret, boolean spectate) throws IOException {
         synchronized (session) {
@@ -247,7 +280,9 @@ final class FriendHandler {
                 .anyMatch(p -> p.worldId() != session.currentProfile().worldId()
                         && friends.stream().anyMatch(f -> f.world() == p.worldId()));
     }
-    /** Follows a friend into a shared Training party room, rolling the party seat back if travel fails. */
+    /** Follows a friend into a shared Training party room or an open mission lobby, rolling the
+     *  party seat back if travel fails. A mission lobby has its own per-party place, so it is
+     *  entered through the run instance instead of an admin travel to a map id. */
     private void followIntoInterior(
             AdminHandler.AdminLocation location, org.tortodrone.world.PartyRegistry.Member peerMember, boolean friend)
             throws IOException {
@@ -255,8 +290,16 @@ final class FriendHandler {
         try {
             joined = session.sceneRegistry().parties().joinParty(session.partyMember(), peerMember, friend);
             session.refreshPartyForTravel();
-            if (session.currentScene() != location.scene())
-                session.adminHandler().travel(location);
+            var scene = location.scene();
+            if (scene.hasMission()) {
+                if (!scene.missionLobby()) throw new IOException("That party is in a mission");
+                session.sceneRegistry().admitRun(scene, session.currentProfile().worldId(), session.partyMember());
+                if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                        scene.run().partyOid(), scene.oid(), scene.run().entrance())))
+                    throw new IOException("m.internal_error");
+                return;
+            }
+            if (session.currentScene() != scene) session.adminHandler().travel(location);
         } catch (IOException | RuntimeException failed) {
             if (joined)
                 try {

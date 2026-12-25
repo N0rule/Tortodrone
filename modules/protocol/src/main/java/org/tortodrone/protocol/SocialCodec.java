@@ -125,6 +125,52 @@ public final class SocialCodec extends WireWriter {
         });
     }
 
+    /** The Activities party finder's suggestion rows.
+     *
+     * <p>{@code SocialMarshaller.a(int, Name[], Result<List<PartySuggestion>>)} answers with one
+     * list argument. Every row is a record ({@code key}, {@code leader}, {@code whereabouts}) and
+     * every field is a nullable streamed object, so each carries its own class record exactly like
+     * the stock writer. {@code Whereabouts$Party} writes its declared fields in order; the party
+     * key repeats inside both so a client can match the row to the live party. */
+    public byte[] partySuggestions(
+            int clientOid, short requestId, List<org.tortodrone.core.party.PartyView.Suggestion> rows)
+            throws IOException {
+        return frame(out -> {
+            eventHeader(out, "InvocationResponseEvent", clientOid);
+            out.writeShort(requestId);
+            out.writeByte(1);
+            out.writeBoolean(true);
+            out.writeInt(1);
+            type(out, WireTypes.ARRAY_LIST);
+            out.writeInt(rows.size());
+            for (var row : rows) {
+                type(out, "com.threerings.projectx.social.data.PartySuggestion");
+                partyKey(out, row.partyOid());
+                name(out, row.leader());
+                type(out, "com.threerings.projectx.social.data.Whereabouts$Party");
+                partyKey(out, row.partyOid());
+                string(out, row.missionId());
+                type(out, WireTypes.DIFFICULTY);
+                out.writeByte(row.band());
+                out.writeInt(row.gateId());
+                out.writeByte(row.depth());
+                out.writeInt(row.wedgeIndex());
+                out.writeInt(row.members());
+                out.writeInt(row.limit());
+                name(out, null);
+                out.writeInt(row.guildId());
+                out.writeBoolean(row.inviteOnly());
+            }
+        });
+    }
+
+    /** A party key is streamed by its declared fields: a nullable node name then the party OID. */
+    private void partyKey(java.io.DataOutputStream out, int partyOid) throws IOException {
+        type(out, "com.threerings.projectx.dungeon.data.PartyKey");
+        string(out, null);
+        out.writeInt(partyOid);
+    }
+
     public byte[] listResult(int oid, short requestId, List<String> values) throws IOException {
         return frame(out -> {
             eventHeader(out, "InvocationResponseEvent", oid);

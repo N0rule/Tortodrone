@@ -74,6 +74,11 @@ public final class PartyRegistry {
         int nextOrder;
         boolean shared, automatic;
         boolean inviteOnly, allowFriends, allowGuild;
+        /** The board mode of the run this party committed to, or null before a mission. */
+        org.tortodrone.core.mission.MissionRun.Mode missionMode;
+        /** True while the party still admits matchmaking joins in its pre-mission lobby. */
+        boolean lobbyOpen;
+
         final LinkedHashSet<Member> members = new LinkedHashSet<>();
 
         Party(int oid) {
@@ -220,12 +225,38 @@ public final class PartyRegistry {
         }
         invalidate(member);
         party.shared = true;
+        party.missionMode = mode;
+        party.lobbyOpen = mode != org.tortodrone.core.mission.MissionRun.Mode.SOLO;
         if (mode == org.tortodrone.core.mission.MissionRun.Mode.PRIVATE) {
             party.inviteOnly = true;
+            party.allowFriends = party.allowGuild = true;
+        } else {
+            // The board's public choice is "Create Public Party": any member may invite and the
+            // lobby stays open until the party descends. Only a leader's later change closes it.
+            party.inviteOnly = false;
             party.allowFriends = party.allowGuild = true;
         }
         party.revision++;
         publish(party);
+    }
+
+    /** The lobby is closed once any member's elevator leaves it; late joins would miss the run. */
+    public synchronized void lockLobby(int partyOid) {
+        var party = findParty(partyOid);
+        if (party != null) party.lobbyOpen = false;
+    }
+
+    /** Whether a party with this OID still has an online member. */
+    public synchronized boolean exists(int partyOid) {
+        return findParty(partyOid) != null;
+    }
+
+    private Party findParty(int partyOid) {
+        for (var member : online.values()) {
+            var party = member.party;
+            if (party != null && party.oid == partyOid) return party;
+        }
+        return null;
     }
 
     /** Queue the shared mission start to every other member; each session travels itself. */
@@ -247,6 +278,8 @@ public final class PartyRegistry {
         if (party.automatic || party.members.size() != 1) throw new IOException(error);
         // An offline social peer must not regain this now-private tutorial seat.
         detached.values().removeIf(claim -> claim.party == party);
+        party.missionMode = org.tortodrone.core.mission.MissionRun.Mode.SOLO;
+        party.lobbyOpen = false;
         if (party.inviteOnly && !party.allowFriends && !party.allowGuild && !party.shared) return;
         invalidate(member);
         party.inviteOnly = true;
@@ -453,11 +486,48 @@ public final class PartyRegistry {
         publish(party);
         return true;
     }
+
+    /** The stock party finder row for an open public lobby: its leader, occupancy and privacy.
+     *  Returns null once the party is closed, full or gone, so it can no longer be offered. */
+    public synchronized Lobby lobby(int partyOid) {
+        var party = findParty(partyOid);
+        if (party == null || party.automatic || party.inviteOnly) return null;
+        if (party.missionMode != org.tortodrone.core.mission.MissionRun.Mode.CREATE || !party.lobbyOpen) return null;
+        if (party.members.size() >= capacity) return null;
+        var leader = party.members.iterator().next();
+        return new Lobby(party.oid, leader.knight.name(), party.members.size(), capacity);
+    }
+
+    /** A joinable public lobby as the finder shows it. */
+    public record Lobby(int partyOid, String leader, int members, int limit) {}
+
+    /** Matchmaking join: the board's "Join Party" admits the caller into one open public lobby.
+     *  Only a party the board opened with {@code CREATE} and that has not descended qualifies. */
+    public synchronized boolean joinOpenLobby(Member joiner, int partyOid) throws IOException {
+        require(joiner);
+        var party = findParty(partyOid);
+        if (party == null || party == joiner.party) return false;
+        if (party.inviteOnly) return false;
+        if (party.missionMode != org.tortodrone.core.mission.MissionRun.Mode.CREATE || !party.lobbyOpen) return false;
+        if (party.members.size() >= capacity) return false;
+        var current = joiner.party;
+        if (current.members.size() > 1 && !current.automatic) throw new IOException("Leave your current party first");
+        invalidate(joiner);
+        remove(joiner, false);
+        joiner.party = party;
+        joiner.order = party.nextOrder++;
+        party.members.add(joiner);
+        party.revision++;
+        publish(party);
+        return true;
+    }
+
     /** Roll back a follow that could not complete its travel. */
     public synchronized void abandon(Member member) throws IOException {
         require(member);
         remove(member, true);
     }
+
     /** Open/private party controls; only the player leader owns them. */
     public synchronized void setInviteOnly(Member caller, boolean inviteOnly) throws IOException {
         requireLeader(caller);

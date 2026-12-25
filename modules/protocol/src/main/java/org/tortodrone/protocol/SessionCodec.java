@@ -356,6 +356,12 @@ public final class SessionCodec extends WireWriter {
         return socialCodec.invocationResult(clientOid, requestId, result);
     }
 
+    public byte[] partySuggestions(
+            int clientOid, short requestId, java.util.List<org.tortodrone.core.party.PartyView.Suggestion> rows)
+            throws IOException {
+        return socialCodec.partySuggestions(clientOid, requestId, rows);
+    }
+
     public byte[] tellSucceeded(int clientOid, short requestId) throws IOException {
         return socialCodec.tellSucceeded(clientOid, requestId);
     }

@@ -148,13 +148,41 @@ final class OpeningHandler {
                     if (band < 0 || band > 2 || method == 2 && mode == null) throw new IOException("m.internal_error");
                     String difficulty = List.of("EASY", "MEDIUM", "HARD").get(band);
                     if (method == 12) {
-                        // Missions run in one shared party instance, but the stock client's
-                        // matchmaking join has no published party to choose from. The stock
-                        // client reads false as "nothing to join" and offers its own
-                        // "auto-create a party?" prompt, whose accept sends the method 2 create
-                        // start above. Replying true would claim a party was joined and leave
-                        // the board waiting for a move that never comes.
-                        responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
+                        // The board's "Join Party": the stock client sends this only when the
+                        // player chose to join an existing party, and reads false as "nothing to
+                        // join" to offer its own auto-create prompt. A match here joins one open
+                        // public lobby instead, exactly like accepting its invitation.
+                        try {
+                            var member = session.partyMember();
+                            if (member == null) throw new IOException("m.internal_error");
+                            if (!session.matchmakingReady()) {
+                                responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
+                                return true;
+                            }
+                            int worldId = session.currentProfile().worldId();
+                            var lobby = session.sceneRegistry().joinOpenLobby(missionId, difficulty, worldId, member);
+                            if (lobby == null) {
+                                responder.result(listener.requestId(), Boolean.FALSE, session.currentProfile());
+                                return true;
+                            }
+                            try {
+                                // Announce the joined party as part of this travel, exactly like
+                                // following an invitation, so a queued refresh cannot force the
+                                // knight back to town while the lobby portal is pending.
+                                session.refreshPartyForTravel();
+                                if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                                        lobby.run().partyOid(),
+                                        lobby.oid(),
+                                        lobby.run().entrance()))) throw new IOException("m.internal_error");
+                            } catch (IOException | RuntimeException failed) {
+                                session.sceneRegistry().parties().abandon(member);
+                                session.sceneRegistry().release(lobby, worldId);
+                                throw failed;
+                            }
+                            responder.result(listener.requestId(), Boolean.TRUE, session.currentProfile());
+                        } catch (IOException failure) {
+                            responder.failure(listener.requestId(), failure.getMessage());
+                        }
                         return true;
                     }
                     if (sameGateStart(missionId, difficulty, listener.requestId())) {

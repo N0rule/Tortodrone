@@ -328,10 +328,13 @@ final class PartyHandler {
                     throw new IOException("Finish the tutorial before changing parties");
                 if (operation && !session.sceneRegistry().parties().owns(session.partyMember(), request.oid()))
                     throw new IOException("Party membership changed");
-                // Native `restricted` hides the invite control on a mission party, so a request
-                // can only be a stale client; a late joiner would miss the run's member snapshot.
-                if (operation && request.method() == 2 && session.currentScene().hasMission())
-                    throw new IOException("m.internal_error");
+                // Native `restricted` hides the invite control once the party leaves its authored
+                // lobby, so a request there can only be a stale client; a late joiner would miss
+                // the run's member snapshot. In the shared lobby the party is still open.
+                if (operation
+                        && request.method() == 2
+                        && session.currentScene().hasMission()
+                        && !session.currentScene().missionLobby()) throw new IOException("m.internal_error");
                 session.charactersStore()
                         .worldProfile(
                                 session.selectedKnight().name(), session.authRevision(), session.currentProfile());
@@ -361,7 +364,9 @@ final class PartyHandler {
     }
 
     /** An accepted invitation follows the inviter into the party's instance, the way the stock
-     *  client's friend join does; a destination that cannot be entered rolls the new seat back. */
+     *  client's friend join does; a destination that cannot be entered rolls the new seat back.
+     *  A shared mission lobby is entered through the run's own instance, since its place id is
+     *  allocated per party rather than per map. */
     private void followInviter(PartyRegistry.Member inviter) throws IOException {
         var peer = SessionDirectory.activeSession(inviter.worldId);
         AdminHandler.AdminLocation location;
@@ -374,10 +379,18 @@ final class PartyHandler {
             throw new IOException("This party invitation is no longer valid", unavailable);
         }
         try {
-            if (location.scene().hasMission()) throw new IOException("That party is in a mission");
+            var scene = location.scene();
+            if (scene.hasMission() && !scene.missionLobby()) throw new IOException("That party is in a mission");
             synchronized (session) {
-                if (session.currentScene() == location.scene()) return;
+                if (session.currentScene() == scene) return;
                 session.refreshPartyForTravel();
+            }
+            if (scene.hasMission()) {
+                session.sceneRegistry().admitRun(scene, session.currentProfile().worldId(), session.partyMember());
+                if (!session.enterPartyMission(new org.tortodrone.core.party.PartyView.MissionStart(
+                        scene.run().partyOid(), scene.oid(), scene.run().entrance())))
+                    throw new IOException("m.internal_error");
+                return;
             }
             session.adminHandler().travel(location);
         } catch (IOException | RuntimeException failed) {

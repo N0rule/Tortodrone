@@ -3,6 +3,7 @@ package org.tortodrone.core.party;
 import java.util.List;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.core.mission.MissionRun;
 import org.tortodrone.core.world.SceneChat;
 import org.tortodrone.core.world.SceneHealth;
 import org.tortodrone.core.world.ScenePortals;
@@ -71,6 +72,39 @@ public final class PartyView {
             boolean allowGuild) {
         public View {
             members = List.copyOf(members);
+        }
+    }
+
+    /** One open public lobby the stock Activities party finder may list and join.
+     *
+     * <p>The client's {@code PartySuggestion} carries the party key, the leader and the
+     * {@code Whereabouts$Party} row (mission, difficulty, gate, depth, occupancy). The party key's
+     * node is null, exactly like the party-invite notification, because this server is one node
+     * and joins are matched by party OID. */
+    public record Suggestion(
+            int partyOid,
+            String missionId,
+            String difficulty,
+            int gateId,
+            int depth,
+            int wedgeIndex,
+            int members,
+            int limit,
+            String leader,
+            int guildId,
+            boolean inviteOnly) {
+        public Suggestion {
+            if (partyOid < 1 || missionId == null || missionId.isBlank() || leader == null || leader.isBlank())
+                throw new IllegalArgumentException("Invalid party suggestion");
+            if (!MissionRun.DIFFICULTIES.contains(difficulty))
+                throw new IllegalArgumentException("Invalid party suggestion difficulty");
+            if (gateId < 0 || depth < 0 || wedgeIndex < 0 || members < 1 || limit < 1 || guildId < 0)
+                throw new IllegalArgumentException("Invalid party suggestion row");
+        }
+
+        /** The stock {@code DungeonCodes.Difficulty} ordinal carried by the suggestion. */
+        public int band() {
+            return MissionRun.DIFFICULTIES.indexOf(difficulty);
         }
     }
 
