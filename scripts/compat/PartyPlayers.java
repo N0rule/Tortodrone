@@ -59,6 +59,12 @@ public final class PartyPlayers {
         Path data = Path.of(args[2]).toAbsolutePath().normalize();
         if (count < 1 || count > NAMES.length) throw new IllegalArgumentException("Unsupported player count " + count);
         Files.createDirectories(captures);
+        // The seeded accounts and the in-process server share this directory's private schema;
+        // without the property the packaged server would open the default shared "tortodrone"
+        // schema and reject the real client's seeded login.
+        System.setProperty(
+                "tortodrone.storage.schema",
+                org.tortodrone.storage.StorageConfig.forDirectory(data).schema());
         System.out.println("HEADLESS: " + count + " in-process players will follow the real client");
         Thread server =
                 new Thread(() -> Server.main(new String[] {"--nogui", "--skip-client-assets"}), "fixture-server");
