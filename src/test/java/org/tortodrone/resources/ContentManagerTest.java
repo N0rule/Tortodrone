@@ -18,7 +18,7 @@ public final class ContentManagerTest {
     public static void main(String[] args) throws Exception {
         var baseline = ContentManager.load(Path.of("."));
         check(
-                baseline.scenes().scenes().size() == 19
+                baseline.scenes().scenes().size() == 24
                         && baseline.items().entries().size() == 9687,
                 "all verified maps and items retained");
         var opening = org.tortodrone.world.SceneRegistry.create(baseline).tutorial();
@@ -39,7 +39,7 @@ public final class ContentManagerTest {
                 baseline.scenes().scenes().stream()
                                 .mapToInt(s -> s.portals().triggers().size())
                                 .sum()
-                        == 18,
+                        == 20,
                 "all directed stock portals retained");
         var training = baseline.scenes().scene(294);
         var konway = training.content().conversations().get("Character/NPC/Advanced Training Gym/Greeter");

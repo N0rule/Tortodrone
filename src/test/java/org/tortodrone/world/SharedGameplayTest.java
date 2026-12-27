@@ -8,7 +8,6 @@ import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneContent;
-import org.tortodrone.core.world.ScenePortals;
 import org.tortodrone.resources.SceneCatalog;
 
 /** Shared-instance knockback, combat occlusion and independent ignitable oil patches. */
@@ -22,7 +21,7 @@ public final class SharedGameplayTest {
         barrier(map);
         oil(map);
         System.out.println(
-                "PASS: revive knockback, knight collision, thin barrier occlusion, oil stacking/ignition/expiry and instance isolation");
+                "PASS: revive knockback, impulse pass-through, thin barrier occlusion, oil stacking/ignition/expiry and instance isolation");
     }
 
     private static SceneContent.Spec monster() {
@@ -76,16 +75,9 @@ public final class SharedGameplayTest {
         world.advance(1400, occupants);
         var bumped = world.actor(monster);
         check(bumped.x() > initial.x(), "Emergency Revive pushes nearby enemies away");
-        check(
-                bumped.x() <= peer.x() - .2f - ScenePortals.PAWN_RADIUS + .001f,
-                "radial knockback cannot push a monster into another knight");
+        check(bumped.x() > peer.x(), "native impulse carries the monster through a knight standing in its path");
         check(peerImpulses.isEmpty(), "revive monster mask never knocks a cooperative knight back");
         check(unrelated.actor(monster).x() == initial.x(), "another instance retains its own monster pose");
-        var leaving = List.of(owner);
-        world.advance(1450, leaving);
-        world.reviveImpulse(owner, 1450);
-        world.advance(1850, leaving);
-        check(world.actor(monster).x() > peer.x(), "departed knight leaves no stale collision body");
         var far = world(map, new SceneContent.Entry("far", 9, -12.5f, 0, monster()));
         far.advance(1000, List.of(owner));
         far.reviveImpulse(owner, 1000);

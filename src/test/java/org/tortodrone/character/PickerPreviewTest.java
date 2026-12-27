@@ -11,6 +11,7 @@ import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.resources.ContentManager;
 import org.tortodrone.storage.Database;
 
 /** The character picker must render each knight's currently equipped appearance. */
@@ -18,12 +19,12 @@ public final class PickerPreviewTest {
     public static void main(String[] args) throws Exception {
         Path directory = Files.createTempDirectory("tortodrone-picker-test-");
         try {
-            try (var accounts =
-                    new AccountStore(directory, false, org.tortodrone.core.character.ItemCatalog.starter())) {
+            var catalog = ContentManager.load(Path.of(".")).items();
+            try (var accounts = new AccountStore(directory, false, catalog)) {
                 accounts.create("Alice", "alice-password".toCharArray());
             }
             var db = new Database(directory, false);
-            CharacterStore store = new CharacterStore(db, 1, "Alice");
+            CharacterStore store = new CharacterStore(db, 1, "Alice", catalog);
             List<List<org.tortodrone.core.character.RosterEntry>> published = new ArrayList<>();
             store.subscribe(published::add, published::add);
             Knight knight = store.create(choices("Picker-Knight"));

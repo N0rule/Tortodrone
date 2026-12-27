@@ -274,14 +274,12 @@ public final class SessionTest {
     private static void sessionRejected(Request operation, String reason) throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try (ServerSocket listener = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-            Future<String> result = executor.submit(() -> {
+            List<String> logs = new ArrayList<>();
+            Future<Void> result = executor.submit(() -> {
                 try (Socket socket = listener.accept()) {
-                    ClientSession.run(
-                            socket, new HandshakeCodec(), 1, "127.0.0.1", listener.getLocalPort(), ignored -> {});
-                    return "Unexpected accepted session";
-                } catch (SessionDecoder.Rejected rejected) {
-                    return rejected.getMessage();
+                    ClientSession.run(socket, new HandshakeCodec(), 1, "127.0.0.1", listener.getLocalPort(), logs::add);
                 }
+                return null;
             });
             try (Socket socket = new Socket(listener.getInetAddress(), listener.getLocalPort())) {
                 socket.setSoTimeout(3000);
@@ -289,9 +287,20 @@ public final class SessionTest {
                 wire.bootstrap(wire.frame(socket.getInputStream()), socket.getPort());
                 TestWire.Writer writer = new TestWire.Writer();
                 writer.send(socket.getOutputStream(), out -> operation.write(writer, out));
-                TestWire.check(socket.getInputStream().read() == -1, "invalid mutation disconnect");
+                writer.send(socket.getOutputStream(), out -> writer.message(out, "PingRequest", 30));
+                var pong = wire.frame(socket.getInputStream());
+                TestWire.check(
+                        wire.type(pong).equals(TestWire.NET + "PongResponse") && pong.readShort() == 30,
+                        "dispatch rejection keeps the session alive");
+                TestWire.check(pong.readLong() > 0 && pong.readInt() >= 0, "pong timestamp");
+                TestWire.end(pong);
+                writer.send(socket.getOutputStream(), out -> writer.message(out, "LogoffRequest", 31));
+                TestWire.check(socket.getInputStream().read() == -1, "clean logoff after rejected mutation");
             }
-            TestWire.check(result.get(3, TimeUnit.SECONDS).equals(reason), "session ownership rejection reason");
+            result.get(3, TimeUnit.SECONDS);
+            TestWire.check(
+                    logs.stream().anyMatch(line -> line.equals("Request refused; reason=" + reason)),
+                    "session ownership rejection reason: " + logs);
         } finally {
             executor.shutdownNow();
         }

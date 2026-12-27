@@ -26,8 +26,8 @@ public final class SceneCatalogTest {
             copy(org.tortodrone.support.ContentFixture.path("maps"), maps);
             var catalog = SceneCatalog.load(maps);
             check(
-                    catalog.scenes().size() == 19 && catalog.entry().id() == 1,
-                    "all 19 bundled scenes load without installed game");
+                    catalog.scenes().size() == 24 && catalog.entry().id() == 1,
+                    "all 24 bundled scenes load without installed game");
             check(
                     catalog.scene(294).image().equals("traininghall.jpg"),
                     "Training loading screen uses its native background");
@@ -39,8 +39,8 @@ public final class SceneCatalogTest {
                     catalog.scenes().stream()
                                     .mapToInt(s -> s.portals().triggers().size())
                                     .sum()
-                            == 18,
-                    "twelve town links plus six interior transitions connect the seven Haven scenes");
+                            == 20,
+                    "all directed stock portal transitions remain connected");
             var laboratory = catalog.scene(30893);
             var heroes = catalog.scene(318);
             check(

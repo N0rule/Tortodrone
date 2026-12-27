@@ -102,14 +102,7 @@ public final class LocalAuthenticationTest {
                     var logs = new ArrayList<String>();
                     try (var socket = listener.accept()) {
                         socket.setSoTimeout(5000);
-                        try {
-                            SecureHandshake.run(socket, key.getPrivate(), logs::add, true);
-                            check(!malformed, "malformed steam report accepted");
-                        } catch (org.tortodrone.protocol.SessionDecoder.Rejected rejected) {
-                            check(
-                                    malformed && rejected.getMessage().equals("Invalid steam client report"),
-                                    "malformed steam reports are rejected");
-                        }
+                        SecureHandshake.run(socket, key.getPrivate(), logs::add, true);
                     }
                     return logs;
                 });
@@ -141,9 +134,45 @@ public final class LocalAuthenticationTest {
                                             5,
                                             "java.lang.String",
                                             (out) -> out.writeUTF("not-a-report"));
-                                    return;
+                                } else {
+                                    // Stock friend-invite shape (method 4) carries a confirm listener and must fail
+                                    // natively.
+                                    writer.send(socket.getOutputStream(), out -> {
+                                        writer.message(out, "ForwardEventRequest", 54);
+                                        writer.type(out, TestWire.DOB + "InvocationRequestEvent");
+                                        out.writeInt(3);
+                                        out.writeInt(SessionCodec.STEAM_SERVICE);
+                                        out.writeByte(4);
+                                        out.writeBoolean(true);
+                                        out.writeInt(2);
+                                        writer.type(out, "java.util.List");
+                                        out.writeInt(0);
+                                        writer.type(out, TestWire.INV + "ConfirmMarshaller");
+                                        out.writeShort(21);
+                                    });
+                                    var failure = wire.frame(socket.getInputStream());
+                                    check(
+                                            wire.type(failure).equals(TestWire.NET + "EventNotification")
+                                                    && failure.readShort() == -1,
+                                            "steam failure callback envelope");
+                                    check(
+                                            wire.type(failure).equals(TestWire.DOB + "InvocationResponseEvent"),
+                                            "steam failure callback type");
+                                    check(
+                                            failure.readInt() == oid
+                                                    && failure.readShort() == 21
+                                                    && failure.readByte() == 0,
+                                            "steam failure callback ownership and correlation");
+                                    check(
+                                            failure.readBoolean()
+                                                    && failure.readInt() == 1
+                                                    && ((String) wire.object(failure))
+                                                            .contains("Steam features are not available"),
+                                            "steam requests fail natively");
+                                    TestWire.end(failure);
                                 }
-                                // Both reports must leave the session alive.
+                                // Both the malformed dispatch refusal and the valid reports must
+                                // leave the session alive and able to log off cleanly.
                                 writer.send(socket.getOutputStream(), out -> writer.message(out, "PingRequest", 53));
                                 var pong = wire.frame(socket.getInputStream());
                                 check(
@@ -152,41 +181,6 @@ public final class LocalAuthenticationTest {
                                 pong.readLong();
                                 pong.readInt();
                                 TestWire.end(pong);
-                                // Stock friend-invite shape (method 4) carries a confirm listener and must fail
-                                // natively.
-                                writer.send(socket.getOutputStream(), out -> {
-                                    writer.message(out, "ForwardEventRequest", 54);
-                                    writer.type(out, TestWire.DOB + "InvocationRequestEvent");
-                                    out.writeInt(3);
-                                    out.writeInt(SessionCodec.STEAM_SERVICE);
-                                    out.writeByte(4);
-                                    out.writeBoolean(true);
-                                    out.writeInt(2);
-                                    writer.type(out, "java.util.List");
-                                    out.writeInt(0);
-                                    writer.type(out, TestWire.INV + "ConfirmMarshaller");
-                                    out.writeShort(21);
-                                });
-                                var failure = wire.frame(socket.getInputStream());
-                                check(
-                                        wire.type(failure).equals(TestWire.NET + "EventNotification")
-                                                && failure.readShort() == -1,
-                                        "steam failure callback envelope");
-                                check(
-                                        wire.type(failure).equals(TestWire.DOB + "InvocationResponseEvent"),
-                                        "steam failure callback type");
-                                check(
-                                        failure.readInt() == oid
-                                                && failure.readShort() == 21
-                                                && failure.readByte() == 0,
-                                        "steam failure callback ownership and correlation");
-                                check(
-                                        failure.readBoolean()
-                                                && failure.readInt() == 1
-                                                && ((String) wire.object(failure))
-                                                        .contains("Steam features are not available"),
-                                        "steam requests fail natively");
-                                TestWire.end(failure);
                                 writer.send(socket.getOutputStream(), out -> writer.message(out, "LogoffRequest", 55));
                             });
                 }
@@ -195,6 +189,11 @@ public final class LocalAuthenticationTest {
                 check(
                         logs.stream().anyMatch(s -> s.contains("Steam client alias assigned; accountId=1")),
                         "steam alias assignment is logged");
+                check(
+                        logs.stream().anyMatch(s -> s.equals("Request refused; reason=Invalid steam client report"))
+                                == malformed,
+                        "malformed steam reports are refused without ending the session");
+                check(logs.stream().anyMatch(s -> s.equals("Client logged off")), "steam session logs off cleanly");
                 check(
                         logs.stream().noneMatch(s -> s.contains(TestClient.passwordHash("tortodrone"))),
                         "steam alias path retains secret-free logs");
@@ -268,14 +267,7 @@ public final class LocalAuthenticationTest {
                     var logs = new ArrayList<String>();
                     try (var socket = listener.accept()) {
                         socket.setSoTimeout(5000);
-                        try {
-                            SecureHandshake.run(socket, key.getPrivate(), logs::add, true);
-                            check(!foreign, "foreign diagnostic target accepted");
-                        } catch (org.tortodrone.protocol.SessionDecoder.Rejected rejected) {
-                            check(
-                                    foreign && rejected.getMessage().equals("Invalid invocation target"),
-                                    "hardware target ownership remains enforced");
-                        }
+                        SecureHandshake.run(socket, key.getPrivate(), logs::add, true);
                     }
                     return logs;
                 });
@@ -305,8 +297,7 @@ public final class LocalAuthenticationTest {
                                 writer.type(out, "java.lang.Float");
                                 out.writeFloat(1.25f);
                             });
-                        if (!foreign)
-                            writer.send(socket.getOutputStream(), out -> writer.message(out, "LogoffRequest", 31));
+                        writer.send(socket.getOutputStream(), out -> writer.message(out, "LogoffRequest", 31));
                     });
                 }
                 var logs = result.get(5, TimeUnit.SECONDS);
@@ -316,6 +307,14 @@ public final class LocalAuthenticationTest {
                                         .count()
                                 == (foreign ? 0 : 1),
                         "native hardware dispatch logs once and refuses foreign targets");
+                check(
+                        logs.stream()
+                                        .anyMatch(s -> s.equals(
+                                                foreign
+                                                        ? "Request refused; reason=Invalid invocation target"
+                                                        : "Client logged off"))
+                                && (foreign || !logs.contains("Request refused; reason=Invalid invocation target")),
+                        "foreign diagnostic target is refused without ending the session");
                 if (!foreign)
                     check(
                             logs.stream()

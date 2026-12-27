@@ -4,8 +4,8 @@ import static org.tortodrone.world.TownMovement.HURT;
 
 import com.threerings.projectx.client.ProjectXApp;
 import com.threerings.projectx.data.actor.Knight;
-import com.threerings.projectx.item.config.ItemConfig;
 import com.threerings.projectx.dungeon.data.actor.Dungeoneer;
+import com.threerings.projectx.item.config.ItemConfig;
 import com.threerings.tudey.data.actor.Actor;
 import com.threerings.tudey.dobj.SceneDeltaEvent;
 import java.awt.image.BufferedImage;
@@ -325,8 +325,8 @@ public final class GfTestProbe {
                     weapon.chargeTime = target;
                     changed++;
                 }
-        System.out.println("CHARGE: compressed " + changed + " client weapon configs to " + target
-                + " ms for the gftest sandbox");
+        System.out.println(
+                "CHARGE: compressed " + changed + " client weapon configs to " + target + " ms for the gftest sandbox");
     }
 
     private void startRun(long now) throws Exception {
@@ -358,7 +358,8 @@ public final class GfTestProbe {
         int chargeOverride = Integer.getInteger("tortodrone.gftest.charge-ms", 0);
         if (chargeOverride > 0)
             for (var value : cases)
-                if (Boolean.TRUE.equals(value.data().get("charge"))) value.data().put("chargeMs", chargeOverride);
+                if (Boolean.TRUE.equals(value.data().get("charge")))
+                    value.data().put("chargeMs", chargeOverride);
         if (cases.isEmpty())
             throw new AssertionError("gftest plan is empty (--only=" + only + ", stations=" + stations.size() + ")");
         started = true;
@@ -794,8 +795,7 @@ public final class GfTestProbe {
                 return;
             }
             if (tradeListener.reason != null)
-                throw new AssertionError("The " + tradeData.get("type") + " service refused: "
-                        + tradeListener.reason);
+                throw new AssertionError("The " + tradeData.get("type") + " service refused: " + tradeListener.reason);
             phase = 7;
             phaseAt = now;
         }
@@ -842,8 +842,7 @@ public final class GfTestProbe {
             var buys = com.google.common.collect.HashMultiset.<Integer>create();
             buys.add(integer(chosen, "index", 0), 1);
             ((com.threerings.projectx.shop.data.ShopDialogInfo) dialog)
-                    .shopService
-                    .a(buys, com.google.common.collect.HashMultiset.<Long>create(), listener);
+                    .shopService.a(buys, com.google.common.collect.HashMultiset.<Long>create(), listener);
             return listener;
         }
         if (type.equals("craft")) {
@@ -853,14 +852,12 @@ public final class GfTestProbe {
                     if (raw instanceof Map<?, ?> map) {
                         String config = String.valueOf(stringMap(map).get("config"));
                         long id = itemId(tradeBefore, config);
-                        if (id == 0)
-                            throw new AssertionError("The grinder profile has no " + config + " ingredient");
+                        if (id == 0) throw new AssertionError("The grinder profile has no " + config + " ingredient");
                         ids.add(id);
                     }
             var listener = new CraftTrade();
             ((com.threerings.projectx.craft.data.CrafterDialogInfo) dialog)
-                    .craftService
-                    .a(
+                    .craftService.a(
                             integer(tradeData, "index", 0),
                             ids.stream().mapToLong(Long::longValue).toArray(),
                             false,
@@ -873,9 +870,7 @@ public final class GfTestProbe {
             if (id == 0) throw new AssertionError("The grinder profile has no " + config);
             tradeData.put("id", id);
             var listener = new CraftTrade();
-            ((com.threerings.projectx.craft.data.UnbindDialogInfo) dialog)
-                    .craftService
-                    .c(id, 0, listener);
+            ((com.threerings.projectx.craft.data.UnbindDialogInfo) dialog).craftService.c(id, 0, listener);
             return listener;
         }
         throw new AssertionError("Unknown trade type " + type);
@@ -950,8 +945,7 @@ public final class GfTestProbe {
             for (Object raw : items)
                 if (raw instanceof Map<?, ?> map) {
                     var item = stringMap(map);
-                    if (config.equals(String.valueOf(item.get("config"))))
-                        return longValue(item, "id");
+                    if (config.equals(String.valueOf(item.get("config")))) return longValue(item, "id");
                 }
         return 0;
     }
@@ -1054,8 +1048,7 @@ public final class GfTestProbe {
         if (phase == 2 || phase == 5) {
             var target = serverActor(spawnIds[0]);
             if (target == null || view().gk(spawnIds[0]) == null) {
-                if (now - phaseAt > 6_000_000_000L)
-                    throw new AssertionError("The mask dummy never reached both sides");
+                if (now - phaseAt > 6_000_000_000L) throw new AssertionError("The mask dummy never reached both sides");
                 return;
             }
             if (own().amN() != 0) return;
@@ -1165,8 +1158,8 @@ public final class GfTestProbe {
             // The native curse marks carried weapons; the equipped one must be among them or an
             // attack would never injure its bearer.
             if (!cursed.contains(String.valueOf(item)))
-                throw new AssertionError("The stock curse marked " + cursed + ", not the equipped " + config + " (#"
-                        + item + ")");
+                throw new AssertionError(
+                        "The stock curse marked " + cursed + ", not the equipped " + config + " (#" + item + ")");
             hpBefore = (long) number(ready, "hp");
             moveNorth(false);
             flags(InputBits.ACTION);
@@ -1184,8 +1177,8 @@ public final class GfTestProbe {
                 if (own().amN() != 0) return;
                 capture("system-curse-use");
                 control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
-                passCase("the stock curse on " + config + " damaged its bearer on use (health " + hpBefore + " to "
-                        + hp + ")");
+                passCase("the stock curse on " + config + " damaged its bearer on use (health " + hpBefore + " to " + hp
+                        + ")");
                 return;
             }
             if (now - phaseAt > 5_000_000_000L)
@@ -1218,7 +1211,8 @@ public final class GfTestProbe {
             if (!Boolean.TRUE.equals(reply.get("ok")))
                 throw new AssertionError("Fixture refused the authored status: " + reply.get("error"));
             if (!conditions(reply).contains(String.valueOf(data.get("status"))))
-                throw new AssertionError("The authored " + data.get("status") + " did not land: " + reply.get("status"));
+                throw new AssertionError(
+                        "The authored " + data.get("status") + " did not land: " + reply.get("status"));
             var player = serverPlayer();
             if (player == null) return;
             hpBefore = (long) number(player, "hp");
@@ -1232,13 +1226,13 @@ public final class GfTestProbe {
         if (hp < hpBefore) {
             capture("system-player-status");
             control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
-            passCase("the authored " + data.get("status") + " burned the knight on its own cadence (health "
-                    + hpBefore + " to " + hp + ")");
+            passCase("the authored " + data.get("status") + " burned the knight on its own cadence (health " + hpBefore
+                    + " to " + hp + ")");
             return;
         }
         if (now - phaseAt > 5_000_000_000L)
-            throw new AssertionError("The authored " + data.get("status") + " never damaged the knight (health " + hp
-                    + ")");
+            throw new AssertionError(
+                    "The authored " + data.get("status") + " never damaged the knight (health " + hp + ")");
     }
 
     /**
@@ -1253,11 +1247,7 @@ public final class GfTestProbe {
             control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
             if (!anchorKnight(now)) return;
             spawnIds = spawnMonster(
-                    DUMMY_MONSTER,
-                    (float) number(data, "from-x"),
-                    (float) number(data, "from-y"),
-                    2000,
-                    true);
+                    DUMMY_MONSTER, (float) number(data, "from-x"), (float) number(data, "from-y"), 2000, true);
             phase = 1;
             phaseAt = now;
             return;
@@ -1299,14 +1289,16 @@ public final class GfTestProbe {
                     + String.format(Locale.ROOT, "%.2f", moved) + " units");
         if (x > wallFace)
             throw new AssertionError("The native impulse carried the lane dummy through the static wall (x="
-                    + String.format(Locale.ROOT, "%.2f", x) + ", wall face " + String.format(Locale.ROOT, "%.2f", wallFace)
+                    + String.format(Locale.ROOT, "%.2f", x) + ", wall face "
+                    + String.format(Locale.ROOT, "%.2f", wallFace)
                     + ")");
         // The Royal Jelly dummy's authored body radius keeps its center one body width from the
         // face, so a genuine stop sits at the face minus that radius, not merely short of it.
         float contact = wallFace - LANE_BODY_RADIUS;
         if (x < contact - 0.4f)
             throw new AssertionError("The lane dummy stopped short of the static wall (x="
-                    + String.format(Locale.ROOT, "%.2f", x) + ", body contact " + String.format(Locale.ROOT, "%.2f", contact)
+                    + String.format(Locale.ROOT, "%.2f", x) + ", body contact "
+                    + String.format(Locale.ROOT, "%.2f", contact)
                     + ")");
         capture("system-impulse");
         control(Map.of("cmd", "clear", "id", TEST_SCENE));
@@ -1340,7 +1332,8 @@ public final class GfTestProbe {
                 ? field(dungeoneer, "_weapon").get(dungeoneer)
                 : null;
         return weapon == null
-                || config.equals(((com.threerings.projectx.item.data.Item) weapon).c(app).getName());
+                || config.equals(
+                        ((com.threerings.projectx.item.data.Item) weapon).c(app).getName());
     }
 
     private static List<String> conditions(Map<String, Object> reply) {
@@ -1429,8 +1422,8 @@ public final class GfTestProbe {
                 if (chargeStartedAt == 0) {
                     if (own.amN() == KnightCombat.CHARGE) chargeStartedAt = now;
                     else if (now - pressAt > 2_000_000_000L)
-                        throw new AssertionError("Stock charge never started for " + active.target()
-                                + " (activity=" + own.amN() + ")");
+                        throw new AssertionError(
+                                "Stock charge never started for " + active.target() + " (activity=" + own.amN() + ")");
                     return;
                 }
                 long required = 1_000_000L * integer(active.data().get("chargeMs"), 2000);
@@ -2144,10 +2137,10 @@ public final class GfTestProbe {
         long fail = results.stream().filter(r -> r.status().equals("FAIL")).count();
         System.out.println("SUMMARY: pass=" + pass + " fail=" + fail + " skip=" + skip + " total=" + results.size());
         for (var result : results)
-            if (result.status().equals("SKIP")) System.out.println("SKIPPED: " + result.id() + " :: " + result.detail());
+            if (result.status().equals("SKIP"))
+                System.out.println("SKIPPED: " + result.id() + " :: " + result.detail());
         results.stream()
-                .sorted(Comparator.comparingLong(
-                                (CaseResult r) -> caseDurations.getOrDefault(r.id(), 0L))
+                .sorted(Comparator.comparingLong((CaseResult r) -> caseDurations.getOrDefault(r.id(), 0L))
                         .reversed())
                 .limit(5)
                 .forEach(r -> System.out.println(
@@ -2198,7 +2191,10 @@ public final class GfTestProbe {
         var rows = new ArrayList<Map<String, Object>>();
         for (var result : results) {
             var row = new LinkedHashMap<String, Object>();
-            var plan = cases.stream().filter(c -> c.id().equals(result.id())).findFirst().orElse(null);
+            var plan = cases.stream()
+                    .filter(c -> c.id().equals(result.id()))
+                    .findFirst()
+                    .orElse(null);
             row.put("id", result.id());
             row.put("group", result.group());
             if (plan != null) {
@@ -2422,8 +2418,7 @@ public final class GfTestProbe {
         try {
             reply = control(command);
         } catch (IOException refused) {
-            throw new AssertionError(
-                    "Fixture refused " + config + " at " + x + "," + y + ": " + refused.getMessage());
+            throw new AssertionError("Fixture refused " + config + " at " + x + "," + y + ": " + refused.getMessage());
         }
         if (!(reply.get("ids") instanceof List<?> list) || list.isEmpty())
             throw new AssertionError("Fixture spawned no actor for " + config);

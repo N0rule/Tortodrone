@@ -10,6 +10,7 @@ import org.tortodrone.core.world.ActorState;
 import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.KnightCombat;
 import org.tortodrone.core.world.SceneClock;
+import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.resources.ContentManager;
 
 /**
@@ -26,7 +27,23 @@ public final class VortexSuctionTest {
 
     public static void main(String[] args) throws Exception {
         var map = ContentManager.load(Path.of(".")).scenes().scene(1500);
-        var world = new SceneEntities(map.content(), map.collision());
+        var dummySpec = new SceneContent.Spec(java.util.Map.of(
+                "native-type",
+                "Monster",
+                "config",
+                "Monster/Fixture",
+                "health",
+                "50000",
+                "radius",
+                "1.5",
+                "damage-mask",
+                "3",
+                "collision-flags",
+                "8",
+                "collision-mask",
+                "79"));
+        var content = map.content().withEntries(List.of(new SceneContent.Entry("vortex_dummy", 0, 7, 0, dummySpec)));
+        var world = new SceneEntities(content, map.collision());
         var weapons = new SceneWeapons(map.collision());
         weapons.staticCollision(map.staticCollision());
         weapons.targets(new Targets(world));
@@ -35,7 +52,7 @@ public final class VortexSuctionTest {
                 .filter(e -> e.kind.equals("Monster") && e.spec.integer("health", 0) == 50_000)
                 .findFirst()
                 .orElseThrow();
-        check(dummy.spec.integer("damage-mask", 0) == 3, "the authored dummy accepts the vortex flags");
+        check(dummy.spec.integer("damage-mask", 0) == 3, "the synthetic dummy accepts the vortex flags");
 
         var fires = FireCatalog.load(Path.of(".").resolve("content/_internal/fires.json.gz"));
         var entry = fires.find(VORTEX, KnightCombat.CHARGED);
@@ -74,8 +91,10 @@ public final class VortexSuctionTest {
         }
 
         check(dummy.health < health, "the authored vortex blast damaged the dummy");
-        check(closest < 1f, "the vortex suction carries the dummy to the bomb center through the knight (closest "
-                + String.format(Locale.ROOT, "%.3f", closest) + " from 2.000)");
+        check(
+                closest < 1f,
+                "the vortex suction carries the dummy to the bomb center through the knight (closest "
+                        + String.format(Locale.ROOT, "%.3f", closest) + " from 2.000)");
         System.out.println("PASS: stock Graviton Vortex implode chain pulls a monster into the planted bomb");
     }
 
@@ -104,13 +123,7 @@ public final class VortexSuctionTest {
         }
 
         public void damage(
-                StarterCatalog.Model region,
-                float x,
-                float y,
-                float rotation,
-                int stamp,
-                int owner,
-                Object shape) {
+                StarterCatalog.Model region, float x, float y, float rotation, int stamp, int owner, Object shape) {
             world.damage(region, x, y, rotation, stamp, owner, shape);
         }
 

@@ -11,6 +11,7 @@ import org.tortodrone.core.character.Currency;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.resources.ContentManager;
 import org.tortodrone.storage.Database;
 
 /** Independent stores race through PostgreSQL, with exact audit/revision/rollback acceptance. */
@@ -19,7 +20,7 @@ public final class AdministrationTest {
         Path root = Files.createTempDirectory("tortodrone-administration-");
         var stack = new ItemCatalog.Entry(
                 "Material/Test", 10, "Material", "m.test", 0, true, WorldProfile.Slot.OTHER, false, Map.of());
-        var entries = new ArrayList<>(ItemCatalog.starter().entries());
+        var entries = new ArrayList<>(ContentManager.load(Path.of(".")).items().entries());
         entries.add(stack);
         var catalog = new ItemCatalog(entries);
         try (var accounts = new AccountStore(root, false, catalog)) {

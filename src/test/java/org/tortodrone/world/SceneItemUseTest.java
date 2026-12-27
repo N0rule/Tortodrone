@@ -236,7 +236,12 @@ public final class SceneItemUseTest {
             fixture.hit(damage(100, false));
             fixture.member.health.condition(
                     new StarterCatalog.Model("Curse", Map.of("Chance", 1f, "Power", 100, "Duration", 20000)),
-                    map.content().statuses().get("Curse").model("data").arguments().get("data"),
+                    map.content()
+                            .statuses()
+                            .get("Curse")
+                            .model("data")
+                            .arguments()
+                            .get("data"),
                     SceneClock.now());
             check(
                     fixture.member.status().cursedItems().contains(carried.id()),

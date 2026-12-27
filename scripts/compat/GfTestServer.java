@@ -364,15 +364,7 @@ public final class GfTestServer {
             if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
             var damage = new org.tortodrone.core.world.FireCatalog.DataValue(
                     "com.threerings.projectx.dungeon.config.DamageConfig$Normal",
-                    Map.of(
-                            "flags",
-                            1,
-                            "amount",
-                            (float) amount,
-                            "shouldReact",
-                            true,
-                            "majorReact",
-                            false));
+                    Map.of("flags", 1, "amount", (float) amount, "shouldReact", true, "majorReact", false));
             wounded = member.health.damage(damage, org.tortodrone.core.world.SceneClock.now());
             hp = member.health.state().current();
         }
@@ -452,14 +444,7 @@ public final class GfTestServer {
                             new org.tortodrone.core.world.FireCatalog.DataValue(
                                     org.tortodrone.core.WireTypes.VECTOR2F, Map.of("x", x, "y", y))));
             var model = new org.tortodrone.core.character.StarterCatalog.Model(
-                    "ImpartImpulse",
-                    Map.of(
-                            "region",
-                            region,
-                            "impulse",
-                            value,
-                            "flags",
-                            integer(request, "flags", 3)));
+                    "ImpartImpulse", Map.of("region", region, "impulse", value, "flags", integer(request, "flags", 3)));
             instance.simulation().entities.impulse(model, entity.x, entity.y, 0, SceneClock.now(), 0);
         }
         return text("\"ok\":true");

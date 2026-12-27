@@ -777,10 +777,7 @@ public final class CombatRenderingCheck {
         for (var weapon : GfTestPlan.weapons(content, false))
             if (!weapon.skipped()) grants.add(String.valueOf(weapon.data().get("item")));
         grants.addAll(List.of(
-                "Gear/Armor/Spiral Culet (Blue)",
-                "Gear/Shield/Proto Shield",
-                "Gear/Shield/Defender",
-                UNBIND_ARMOR));
+                "Gear/Armor/Spiral Culet (Blue)", "Gear/Shield/Proto Shield", "Gear/Shield/Defender", UNBIND_ARMOR));
         var spriteConfigs = new ArrayList<String>();
         for (var sprite : GfTestPlan.sprites(content, true)) {
             String config = String.valueOf(sprite.data().get("config"));
@@ -816,8 +813,8 @@ public final class CombatRenderingCheck {
                     -1,
                     profile.revision());
             new org.tortodrone.storage.Database(data, false).write(c -> {
-                try (var s = c.prepareStatement(
-                        "UPDATE inventory_items SET bound=1, bind_on_equip=0, equipped_slot=NULL"
+                try (var s =
+                        c.prepareStatement("UPDATE inventory_items SET bound=1, bind_on_equip=0, equipped_slot=NULL"
                                 + " WHERE world_id=? AND item_id=?")) {
                     s.setInt(1, profile.worldId());
                     s.setLong(2, boundArmor.id());

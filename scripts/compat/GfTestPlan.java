@@ -146,8 +146,7 @@ public final class GfTestPlan {
                 "system",
                 "curse",
                 curseItem,
-                new LinkedHashMap<>(Map.of(
-                        "item", curseItem, "status", "Curse", "power", 100, "duration", 20000)),
+                new LinkedHashMap<>(Map.of("item", curseItem, "status", "Curse", "power", 100, "duration", 20000)),
                 null));
         cases.add(new Case(
                 "system-player-status",
@@ -195,7 +194,9 @@ public final class GfTestPlan {
     private static Map<String, Object> lane(Path content) {
         try {
             var actors = map(
-                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml")).get("actors"), "actors");
+                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml"))
+                            .get("actors"),
+                    "actors");
             for (var entry : actors.entrySet()) {
                 var actor = map(entry.getValue(), "actor");
                 if (!Boolean.FALSE.equals(actor.get("start-open"))) continue;
@@ -221,7 +222,9 @@ public final class GfTestPlan {
     private static Map<String, Object> healPad(Path content) {
         try {
             var actors = map(
-                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml")).get("actors"), "actors");
+                    Yaml.read(content.resolve("maps/test/combat_lab/actors.yml"))
+                            .get("actors"),
+                    "actors");
             for (var entry : actors.entrySet()) {
                 var actor = map(entry.getValue(), "actor");
                 if (Boolean.TRUE.equals(actor.get("heal-pad"))) {
@@ -297,8 +300,7 @@ public final class GfTestPlan {
                         "crowns",
                         25));
             case "gftest_unbinder" ->
-                new LinkedHashMap<>(Map.of(
-                        "type", "unbind", "item", "Gear/Armor/Cobalt Armor", "energy", 200));
+                new LinkedHashMap<>(Map.of("type", "unbind", "item", "Gear/Armor/Cobalt Armor", "energy", 200));
             default -> null;
         };
     }
@@ -344,8 +346,8 @@ public final class GfTestPlan {
                         .add(key);
             var cases = new ArrayList<Case>();
             for (var group : groups.values()) {
-                String category =
-                        String.valueOf(map(items.get(group.getFirst()), "weapon " + group.getFirst()).get("category"));
+                String category = String.valueOf(map(items.get(group.getFirst()), "weapon " + group.getFirst())
+                        .get("category"));
                 // Bombs have no quick attacks: a tap resolves to INCOMPLETE, so their only
                 // stock action is a held charge. Even the default plan charges them.
                 boolean mainCharged = full || "Bomb".equalsIgnoreCase(category);
@@ -372,8 +374,7 @@ public final class GfTestPlan {
                 // A group keeps its normal case and gains a second, charged case when a
                 // sibling owns an exported CHARGED graph; --full already charges the main one.
                 if (!full && !mainCharged) {
-                    String charged = choose(
-                            group, items, bindings, legacy, fireActivities, KnightCombat.CHARGED);
+                    String charged = choose(group, items, bindings, legacy, fireActivities, KnightCombat.CHARGED);
                     if (charged != null)
                         cases.add(weaponCase(
                                 "weapon-" + slug(charged) + "-charge",
@@ -444,7 +445,8 @@ public final class GfTestPlan {
         // exist and its largest impulse records the authored shove. A weapon-level pull is not
         // asserted here: the bomb implosions are point-blank and their own Shock spasm makes the
         // stock engine drop the impulse, so the deterministic pull proof is the impulse case.
-        var scan = scanWeapon(fires, String.valueOf(binding.get("config")), charge ? KnightCombat.CHARGED : KnightCombat.NORMAL);
+        var scan = scanWeapon(
+                fires, String.valueOf(binding.get("config")), charge ? KnightCombat.CHARGED : KnightCombat.NORMAL);
         if (scan.flags != 0) data.put("flags", scan.flags);
         if (scan.impulse > 0) data.put("impulse", scan.impulse);
         data.put("siblings", siblings);
@@ -471,8 +473,8 @@ public final class GfTestPlan {
             if (action == null) return;
             var config = action.config();
             if (config != null) {
-                if (action.kind() == FireCatalog.Kind.DAMAGE_REGION
-                        || action.kind() == FireCatalog.Kind.DAMAGE_TARGET) flags |= damageFlags(config.arguments().get("damage"));
+                if (action.kind() == FireCatalog.Kind.DAMAGE_REGION || action.kind() == FireCatalog.Kind.DAMAGE_TARGET)
+                    flags |= damageFlags(config.arguments().get("damage"));
                 Object raw = config.arguments().get("impulse");
                 if (raw instanceof FireCatalog.DataValue impulse) {
                     Object translation = org.tortodrone.core.world.SceneDamage.field(impulse, "translation");

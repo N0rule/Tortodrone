@@ -18,8 +18,17 @@ import org.tortodrone.resources.ContentRegistry;
  */
 public final class MapEnemyCoverageTest {
     private static final String TRAINING_CUBE = "Character/NPC/Advanced Training Gym/Training Cube";
+    private static final String TRAINING_BAG_PREFIX = "Character/NPC/Advanced Training Gym/Training Bag/";
     private static final String SPIRAL_KNIGHT =
             "Character/Scripted/Missions/Tutorial/Final Test/Knight Squad/Spiral Knight";
+    private static final String FERON = "Character/Scripted/Missions/Tutorial/Final Test/Knight Squad/Feron";
+    private static final String FINAL_TEST_SCORCHER_INTRO =
+            "Character/Scripted/Missions/Tutorial/Final Test/Mini Boss/Intro/Scorcher, Intro Conversation";
+    private static final String FINAL_TEST_SCORCHER_BATTLE =
+            "Character/Scripted/Missions/Tutorial/Final Test/Mini Boss/Battle/Scorcher, Battle Conversation";
+    private static final String FINAL_TEST_RENDON_INTRO =
+            "Character/Scripted/Missions/Tutorial/Final Test/Mini Boss/Intro/Rendon, Intro Conversation";
+    private static final String ARTIFACT_RHENDON = "Character/NPC/Companions/Knights/Unique/Rhendon (Artifact)";
     private static final String SCORCHER =
             "Character/Scripted/Missions/Tutorial/Ancient Generator/Mini Boss/Scorcher, Intro Conversation";
     private static final String SNARBOLAX_PART = "Character/NPC/Monster/Boss/Snarbolax/Parts/Snarbolax, Watcher";
@@ -30,7 +39,7 @@ public final class MapEnemyCoverageTest {
         var content = ContentManager.load(Path.of("."));
         var catalog = MonsterCatalog.load(Path.of("content/monsters"));
         var scenes = content.scenes().scenes();
-        check(scenes.size() == 19, "all nineteen shipped scenes load");
+        check(scenes.size() == 24, "all twenty-four shipped scenes load");
         var totals = new TreeMap<String, Integer>();
         for (var scene : scenes) {
             var placements = placements(scene);
@@ -39,7 +48,9 @@ public final class MapEnemyCoverageTest {
                 String config = placement.config();
                 if (scene.id() == 398) totals.merge(config, 1, Integer::sum);
                 if (config.equals(TRAINING_CUBE)) {
-                    check(scene.id() == 294, "training cubes stay in Advanced Training");
+                    check(
+                            scene.id() == 294 || scene.id() == 28906,
+                            "training cubes stay in Advanced Training and its Pumping Up mission");
                     check(
                             placement.fields().get("child.attack").equals("0")
                                     && placement.fields().get("child.health").equals("30"),
@@ -50,14 +61,20 @@ public final class MapEnemyCoverageTest {
                                     && cubeTypes.getFirst().id().equals("shufflebot")
                                     && cubeTypes.getFirst().supported(),
                             "the gym cube is the supported Shufflebot actor");
+                } else if (config.startsWith(TRAINING_BAG_PREFIX)) {
+                    check(scene.id() == 1500, "combat lab training bags stay in the test lab");
+                    check(
+                            placement.fields().get("health").equals("2000"),
+                            "combat lab training bag keeps its authored 2,000 health");
+                    check(resolve(catalog, config).isEmpty(), "a training bag is not a spawnable monster type");
                 } else if (config.equals(SPIRAL_KNIGHT)) {
                     check(
-                            scene.id() == 398
+                            (scene.id() == 398 || scene.id() == 314)
                                     && placements.stream()
                                                     .filter(p -> p.config().equals(SPIRAL_KNIGHT))
                                                     .count()
-                                            == 6,
-                            "the six scripted tutorial allies stay in Crash Site");
+                                            == (scene.id() == 398 ? 6 : 3),
+                            "the scripted tutorial allies stay in Crash Site and Final Test");
                     check(resolve(catalog, config).isEmpty(), "the scripted ally is not a spawnable monster type");
                 } else if (config.equals(SNARBOLAX_PART)) {
                     // Snarbolax parts are authored live boss pieces on its mission floors, not
@@ -72,18 +89,28 @@ public final class MapEnemyCoverageTest {
                                     == (scene.id() == 380 ? 3 : scene.id() == 382 ? 2 : 1),
                             "each Shadow Wildwoods floor keeps its authored Snarbolax part count");
                     check(resolve(catalog, config).isEmpty(), "a boss part is not a spawnable monster type");
+                } else if (config.equals(ARTIFACT_RHENDON)) {
+                    check(scene.id() == 314, "the scripted Artifact companion stays in Final Test");
+                    check(resolve(catalog, config).isEmpty(), "a mission companion is not a spawnable monster type");
                 } else if (config.startsWith("Character/Scripted/")) {
                     check(
-                            scene.id() == 398 || scene.id() == 337,
+                            scene.id() == 398 || scene.id() == 337 || scene.id() == 314,
                             "scripted story actors stay in their authored mission scene: " + config);
                     if (scene.id() == 398)
                         check(
                                 config.startsWith("Character/Scripted/Missions/Tutorial/Crashsite/"),
                                 "Crash Site mini-boss knights keep their authored identities: " + config);
-                    else
+                    else if (scene.id() == 337)
                         check(
                                 config.equals(SCORCHER),
                                 "the Ancient Generator intro mini-boss keeps its scripted identity: " + config);
+                    else
+                        check(
+                                config.equals(FERON)
+                                        || config.equals(FINAL_TEST_SCORCHER_INTRO)
+                                        || config.equals(FINAL_TEST_SCORCHER_BATTLE)
+                                        || config.equals(FINAL_TEST_RENDON_INTRO),
+                                "Final Test keeps Feron, the two Scorcher conversations and Rendon's intro: " + config);
                     check(resolve(catalog, config).isEmpty(), "a scripted story actor is not a spawnable monster type");
                 } else {
                     var types = resolve(catalog, config);
@@ -113,8 +140,19 @@ public final class MapEnemyCoverageTest {
                 check(
                         placements.size() == 23,
                         "Crash Site keeps fourteen hostile spawns and nine scripted story actors");
-            if (scene.id() == 294)
-                check(placements.size() == 11, "Advanced Training keeps eleven authored training dummies");
+            if (scene.id() == 294 || scene.id() == 28906)
+                check(
+                        placements.size() == 11,
+                        "Advanced Training (" + scene.id() + ") keeps eleven authored training dummies");
+            if (scene.id() == 1500)
+                check(
+                        placements.size() == 12
+                                && placements.stream()
+                                                .filter(p -> p.config().startsWith(TRAINING_BAG_PREFIX))
+                                                .count()
+                                        == 6,
+                        "the combat lab keeps six training bags and six zoo monsters");
+            if (scene.id() == 1501) check(placements.isEmpty(), "the PvP arena has no hostile placements");
             if (scene.id() == 30893)
                 check(expectedTypes.equals(Set.of("companion_cube")), "Laboratory carries only the Companion Cube");
         }
@@ -131,7 +169,7 @@ public final class MapEnemyCoverageTest {
         embeddedScheduling(content.scenes().scene(398), catalog);
         reachableLevels(content);
         System.out.println(
-                "PASS: 19 maps audited; Crash Site, Advanced Training and the Rescue Camp keep authored placements, Laboratory is catalogue-expanded and ordinary towns/Hall of Heroes/Mission Lobby stay empty");
+                "PASS: 24 maps audited; Crash Site, Advanced Training and the Rescue Camp keep authored placements, Laboratory is catalogue-expanded and ordinary towns/Hall of Heroes/Mission Lobby stay empty");
     }
 
     /**

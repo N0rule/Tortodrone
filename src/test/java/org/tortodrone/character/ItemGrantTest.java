@@ -10,13 +10,15 @@ import org.tortodrone.account.AccountStore;
 import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
+import org.tortodrone.resources.ContentManager;
 import org.tortodrone.storage.Database;
 
 /** Owns disposable state: multi-item storage, transactional grants, permission/identity checks. */
 public final class ItemGrantTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-item-grants-");
-        try (var accounts = new AccountStore(home, false, org.tortodrone.core.character.ItemCatalog.starter())) {
+        var catalog = ContentManager.load(Path.of(".")).items();
+        try (var accounts = new AccountStore(home, false, catalog)) {
             accounts.create("Staff", "staff-password".toCharArray(), true);
             accounts.create("Alice", "alice-password".toCharArray());
             var db = new Database(home, false);
@@ -77,9 +79,9 @@ public final class ItemGrantTest {
             var workers = Executors.newFixedThreadPool(2);
             try {
                 for (var future : workers.invokeAll(List.<Callable<WorldProfile>>of(
-                        () -> new AccountStore(home, false, org.tortodrone.core.character.ItemCatalog.starter())
+                        () -> new AccountStore(home, false, catalog)
                                 .grantItems("Alice", knight.name(), entry.config(), 2, -1, -1),
-                        () -> new AccountStore(home, false, org.tortodrone.core.character.ItemCatalog.starter())
+                        () -> new AccountStore(home, false, catalog)
                                 .grantItems("Alice", knight.name(), entry.config(), 2, -1, -1)))) future.get();
             } finally {
                 workers.shutdownNow();

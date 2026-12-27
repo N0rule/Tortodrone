@@ -9,13 +9,14 @@ import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.FireCatalog;
+import org.tortodrone.resources.ContentManager;
 import org.tortodrone.server.ItemCommands;
 
 public final class ItemCatalogTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-item-catalog-");
         try {
-            var catalog = ItemCatalog.starter();
+            var catalog = ContentManager.load(Path.of(".")).items();
             Path file = home.resolve("catalog.json");
             ItemCatalog.write(file, catalog.entries());
             var loaded = ItemCatalog.load(file);

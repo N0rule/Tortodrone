@@ -11,9 +11,9 @@ import java.util.concurrent.*;
 import org.tortodrone.account.Passwords;
 import org.tortodrone.character.*;
 import org.tortodrone.core.character.Currency;
-import org.tortodrone.core.character.ItemCatalog;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.protocol.*;
+import org.tortodrone.resources.ContentManager;
 import org.tortodrone.storage.Database;
 import org.tortodrone.world.SceneRegistry;
 
@@ -21,22 +21,15 @@ public final class PlayerTradeSessionTest {
     public static void main(String[] args) throws Exception {
         Path home = Files.createTempDirectory("tortodrone-trade-session-");
         try {
+            var items = ContentManager.load(Path.of(".")).items();
             var db = new Database(home, true);
             var protection = new Passwords.Protection(new byte[16], new byte[32]);
             int alice = db.create("Alice", protection, false), bob = db.create("Bob", protection, false);
-            var as = new CharacterStore(db, alice, "Alice");
-            var bs = new CharacterStore(db, bob, "Bob");
+            var as = new CharacterStore(db, alice, "Alice", items);
+            var bs = new CharacterStore(db, bob, "Bob", items);
             as.create(choices("Alice-Knight"));
             bs.create(choices("Bob-Knight"));
-            db.grantItems(
-                    "Alice",
-                    "Alice-Knight",
-                    alice,
-                    -1,
-                    ItemCatalog.starter().require("Weapon/Sword/Proto Sword"),
-                    1,
-                    -1,
-                    -1);
+            db.grantItems("Alice", "Alice-Knight", alice, -1, items.require("Weapon/Sword/Proto Sword"), 1, -1, -1);
             db.currency("Bob", "Bob-Knight", bob, -1, Currency.CROWNS, 20);
             long item = db.worldProfile(alice, 1, 1).items().stream()
                     .filter(i -> !i.starter())
@@ -57,8 +50,8 @@ public final class PlayerTradeSessionTest {
             var sb = new RecordingSocket();
             try (var oa = new SessionOutput(sa);
                     var ob = new SessionOutput(sb);
-                    var a = new WorldSession(sa, as, oa, new SessionCodec(), 1102, 1, m -> {});
-                    var b = new WorldSession(sb, bs, ob, new SessionCodec(), 1104, 1, m -> {})) {
+                    var a = new WorldSession(sa, as, oa, new SessionCodec(items), 1102, 1, m -> {});
+                    var b = new WorldSession(sb, bs, ob, new SessionCodec(items), 1104, 1, m -> {})) {
                 ready(a, "Alice-Knight");
                 ready(b, "Bob-Knight");
                 a.tradeInvocation(rpc(sceneOid, 6, 6, "Bob-Knight", confirm()));

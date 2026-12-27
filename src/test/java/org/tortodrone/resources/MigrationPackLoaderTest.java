@@ -23,7 +23,7 @@ public final class MigrationPackLoaderTest {
                     registry.packs().stream().anyMatch(p -> p.id().equals("vanilla")),
                     "default selection resolves vanilla");
             check(
-                    registry.scenes().scenes().size() == 19
+                    registry.scenes().scenes().size() == 24
                             && registry.scenes().entry().id() == 1,
                     "all stock scenes and the authored entry load");
             check(
@@ -68,7 +68,7 @@ public final class MigrationPackLoaderTest {
         selection(deployment, "vanilla,addon", "disabled");
         ContentRegistry loaded = MigrationPackLoader.load(deployment);
         check(
-                loaded.scenes().scenes().size() == 20
+                loaded.scenes().scenes().size() == 25
                         && loaded.scenes().scene(905).id() == 905,
                 "an explicitly enabled additive scene joins the vanilla catalog");
         check(
@@ -101,7 +101,7 @@ public final class MigrationPackLoaderTest {
         expectFailure(
                 () -> MigrationPackLoader.load(wrongProvider), "override must name the current resource provider");
         check(
-                baseline.scenes().scenes().size() == 19,
+                baseline.scenes().scenes().size() == 24,
                 "resolving another deployment leaves the published baseline immutable");
     }
 

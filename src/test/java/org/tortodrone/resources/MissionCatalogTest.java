@@ -32,7 +32,7 @@ public final class MissionCatalogTest {
                 "prestige/crown properties are retained");
 
         var comlinks = baseline.comlinks();
-        check(comlinks.size() == 34, "every rank conversation mission has comlink dialogue");
+        check(comlinks.size() == 35, "every rank conversation mission has comlink dialogue");
         var shoppingAgain = comlinks.get("shopping_again");
         check(
                 shoppingAgain != null

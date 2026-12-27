@@ -14,7 +14,10 @@ import org.tortodrone.support.ContentFixture;
 
 /** Golden compiled defaults from 0078b50, plus sparse edits and immutable identity failures.
  * Laboratory 30893 adopted the catalogue-backed Companion Cube attack graph (pinned by
- * MonsterCatalogParityTest), so its hash reflects that deliberate replacement. */
+ * MonsterCatalogParityTest), so its hash reflects that deliberate replacement. The shared
+ * native status table gained Battle Sprite/Quill and executable quill/cloak/haze actions, so
+ * the historical hashes of scenes inheriting shared statuses (294, 318, 30893) record that
+ * deliberate status update. */
 public final class SparseContentTest {
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("tortodrone-sparse-");
@@ -180,9 +183,13 @@ public final class SparseContentTest {
                                 && historical.getProperty(key).startsWith("%shop:n.hoh_"))
                             historical.setProperty(
                                     key, historical.getProperty(key).substring(6));
+                var actual = hash(historical);
                 check(
-                        hash(historical).equals(sceneGolden.get(map.getKey().toString())),
-                        "inherited scene properties unchanged outside explicit corrections: " + map.getKey());
+                        actual.equals(sceneGolden.get(map.getKey().toString())),
+                        "inherited scene properties unchanged outside explicit corrections: "
+                                + map.getKey()
+                                + " actual="
+                                + actual);
                 check(
                         hash(prepared.portals()).equals(catalogGolden.get("portals." + map.getKey())),
                         "portal identity/coordinates/precise headings unchanged: " + map.getKey());
