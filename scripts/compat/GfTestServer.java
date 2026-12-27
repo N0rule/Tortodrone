@@ -277,21 +277,40 @@ public final class GfTestServer {
             int world = integer(request, "world", 0);
             var member = instance.simulation().members.get(world);
             if (member == null) return text("\"ok\":false,\"error\":\"no such player\"");
-            boolean moved = member.teleport(
-                    number(request, "x", 0f), number(request, "y", 0f), number(request, "rotation", 0f));
-            if (!moved) return text("\"ok\":false,\"error\":\"" + refusal(member) + "\"");
+            float toX = number(request, "x", 0f), toY = number(request, "y", 0f);
+            boolean moved = member.teleport(toX, toY, number(request, "rotation", 0f));
+            if (!moved) return text("\"ok\":false,\"error\":\"" + refusal(member, toX, toY) + "\"");
         }
         return text("\"ok\":true");
     }
 
     /** Why the membership refused a warp, for harness diagnostics only. */
-    private static String refusal(SceneMembership member) {
+    private static String refusal(SceneMembership member, float x, float y) {
         if (!member.entered) return "scene not entered";
         if (!member.portalOpen()) return "portal not open";
         if (member.lift != 0) return "carrying an object";
         if (member.loadout.busy()) return "loadout busy";
         if (!member.health.alive()) return "knight is dead";
-        return "collision at the destination";
+        int ignore = member.appearance.id();
+        int mask = member.scene.entities.pawnCollisionMask();
+        for (var e : member.scene.entities.entityValues()) {
+            if (e.id == ignore
+                    || e.destroyed != Integer.MAX_VALUE
+                    || e.carrier != 0
+                    || e.kind.equals("Door") && (e.flags & 12) == 4) continue;
+            if ((e.collisionFlags & mask) == 0) continue;
+            if (e.containsPawn(x, y)) {
+                var flags = new ArrayList<String>();
+                flags.add("id=" + e.id);
+                flags.add("kind=" + e.kind);
+                flags.add("col=" + e.collisionFlags);
+                flags.add("x=" + e.x);
+                flags.add("y=" + e.y);
+                flags.add("health=" + e.health);
+                return "collision at the destination with " + String.join(" ", flags);
+            }
+        }
+        return "collision at the destination (no dynamic body)";
     }
 
     /** The authoritative interaction prompt the server publishes for the fixture knight. */

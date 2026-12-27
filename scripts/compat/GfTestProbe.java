@@ -57,6 +57,7 @@ public final class GfTestProbe {
     private Socket control;
     private BufferedReader controlIn;
     private BufferedWriter controlOut;
+    private String lastRefusal = "";
 
     private final Map<Integer, Actor> authoritative = new LinkedHashMap<>();
     private final Set<Integer> seenActors = new HashSet<>();
@@ -447,7 +448,7 @@ public final class GfTestProbe {
             case "monster" -> 40;
             case "damage" -> 40;
             case "death" -> 45;
-            case "sprite" -> 50;
+            case "sprite" -> value.data().get("chance") instanceof Number ? 150 : 50;
             case "heal-pad" -> 30;
             case "charge-config" -> 20;
             case "masks" -> 45;
@@ -1346,6 +1347,9 @@ public final class GfTestProbe {
         if (phase == 0) {
             if (!ensureScene(TEST_SCENE, now)) return;
             control(Map.of("cmd", "clear", "id", TEST_SCENE));
+            // The Ban Stick's authored charged blast also kills its wielder (mask 3), so each
+            // weapon case starts from a live, full-health knight just like the other cases.
+            control(Map.of("cmd", "heal", "id", TEST_SCENE, "world", world, "amount", 100000));
             if (!anchorKnight(now)) return;
             String config = String.valueOf(active.data().get("item"));
             long id = findItemId(config);
@@ -1929,9 +1933,12 @@ public final class GfTestProbe {
                         + " and the client rendered " + config);
                 return;
             }
-            if (now - phaseAt > 3_500_000_000L && attempts < 3) {
-                // A late pose or a missed release can swallow one press; release, clear both the
-                // shared recharge and the target, then retry through the same stock key handler.
+            long window = spriteWindowNanos(active);
+            int maxAttempts = spriteAttempts(active);
+            if (now - pressAt > window && attempts + 1 < maxAttempts) {
+                // A late pose, a missed release or an authored status chance roll can lose one
+                // press; release, clear both the shared recharge and the target, then retry
+                // through the same stock key handler.
                 attempts++;
                 spriteRelease();
                 flags(0);
@@ -1940,8 +1947,9 @@ public final class GfTestProbe {
                 phaseAt = now;
                 return;
             }
-            if (now - phaseAt > 6_000_000_000L)
-                throw new AssertionError("Sprite skill " + skill + " did not converge: clientPose="
+            if (now - pressAt > window + 2_500_000_000L)
+                throw new AssertionError("Sprite skill " + skill + " did not converge after "
+                        + (attempts + 1) + "/" + maxAttempts + " attempts: clientPose="
                         + spriteMaxActivity + " client=" + spriteSawClient + " server=" + spriteSawServer
                         + " command=" + spriteSawCommand + " effect=" + effectKind() + " observed="
                         + spriteObserved() + " pressActivity=" + spritePressActivity + " activity="
@@ -1960,6 +1968,24 @@ public final class GfTestProbe {
 
     private String effectKind() {
         return String.valueOf(active.data().getOrDefault("effect", "none"));
+    }
+
+    /** An authored status roll below 1 can miss a cast; deterministic skills do not retry for it. */
+    private static long spriteWindowNanos(GfTestPlan.Case value) {
+        return value.data().get("chance") instanceof Number ? 5_000_000_000L : 3_500_000_000L;
+    }
+
+    /** Total attempts for a sprite case, enough retries that every probabilistic cast missing is
+     *  under 1e-4 (19 attempts for Firestorm's three 15% Area rolls per cast). */
+    private static int spriteAttempts(GfTestPlan.Case value) {
+        if (!(value.data().get("chance") instanceof Number raw)) return 4;
+        double chance = Math.max(0, Math.min(1, raw.doubleValue()));
+        int rolls = Math.max(1, integer(value.data(), "rolls", 1));
+        double perCast = 1 - Math.pow(1 - chance, rolls);
+        if (perCast <= 0) return 4;
+        if (perCast >= 1) return 4;
+        int needed = (int) Math.ceil(Math.log(1e-4) / Math.log(1 - perCast));
+        return Math.min(20, Math.max(4, needed));
     }
 
     /**
@@ -2354,8 +2380,10 @@ public final class GfTestProbe {
     private boolean tryTeleport(float x, float y, float rotation) throws Exception {
         try {
             teleport(x, y, rotation);
+            lastRefusal = "";
             return true;
         } catch (java.io.IOException refused) {
+            lastRefusal = refused.getMessage();
             return false;
         }
     }
@@ -2384,7 +2412,8 @@ public final class GfTestProbe {
     private boolean anchorKnight(long now) throws Exception {
         if (tryTeleport(ANCHOR_X, ANCHOR_Y, 0f)) return true;
         if (now - caseAt > 3_000_000_000L)
-            throw new AssertionError("Fixture refused the authored combat-lab entrance " + ANCHOR_X + "," + ANCHOR_Y);
+            throw new AssertionError("Fixture refused the authored combat-lab entrance " + ANCHOR_X + "," + ANCHOR_Y
+                    + (lastRefusal.isEmpty() ? "" : " (" + lastRefusal + ")"));
         return false;
     }
 

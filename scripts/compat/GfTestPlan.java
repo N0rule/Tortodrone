@@ -605,6 +605,12 @@ public final class GfTestPlan {
                         data.put("attack", attack);
                         data.put("effect", effect.kind());
                         if (effect.condition() != null) data.put("condition", effect.condition());
+                        // A stock status roll can miss; carry the authored chance (and the number
+                        // of status applications found in the graph) so the probe can retry.
+                        if (effect.chance() < 1) {
+                            data.put("chance", (float) effect.chance());
+                            data.put("rolls", Math.max(1, effect.rolls()));
+                        }
                     }
                     cases.add(new Case(id, "sprites", "sprite", config + " skill " + skill, data, skip));
                 }
@@ -616,23 +622,25 @@ public final class GfTestPlan {
     }
 
     /** What a sprite skill's stock fire graph does, so the probe can require a real result. */
-    private record SpriteEffect(String kind, String condition) {}
+    private record SpriteEffect(String kind, String condition, double chance, int rolls) {}
 
     private static SpriteEffect classifySprite(FireCatalog.AttackFire attack) {
         var scan = new SpriteScan();
         for (var ref : attack.fireRefs()) scan.walk(ref.action());
-        if (scan.shield) return new SpriteEffect("shield", null);
-        if (scan.heal) return new SpriteEffect("heal", null);
-        if (scan.selfStatus != null) return new SpriteEffect("self-status", scan.selfStatus);
-        if (scan.status != null) return new SpriteEffect("status", scan.status);
-        if (scan.damage) return new SpriteEffect("damage", null);
-        return new SpriteEffect("none", null);
+        if (scan.shield) return new SpriteEffect("shield", null, 1, 0);
+        if (scan.heal) return new SpriteEffect("heal", null, 1, 0);
+        if (scan.selfStatus != null) return new SpriteEffect("self-status", scan.selfStatus, 1, 0);
+        if (scan.status != null) return new SpriteEffect("status", scan.status, scan.chance, Math.max(1, scan.rolls));
+        if (scan.damage) return new SpriteEffect("damage", null, 1, 0);
+        return new SpriteEffect("none", null, 1, 0);
     }
 
     /** Walks every action, including the detonation and timers of emitted projectiles. */
     private static final class SpriteScan {
         boolean shield, heal, damage;
         String selfStatus, status;
+        double chance = 1;
+        int rolls;
 
         void walk(FireCatalog.Action action) {
             if (action == null) return;
@@ -650,6 +658,8 @@ public final class GfTestPlan {
                     String condition = statusCondition(action.config());
                     if (condition != null) {
                         if (status == null) status = condition;
+                        rolls++;
+                        chance = Math.min(chance, statusChance(action.config()));
                     } else damage = true;
                 }
                 default -> {}
@@ -705,6 +715,46 @@ public final class GfTestPlan {
                     }
             }
         return name;
+    }
+
+    /** The authored roll chance of the status a {@code DamageConfig$Status} applies; 1 when absent. */
+    private static double statusChance(org.tortodrone.core.character.StarterCatalog.Model model) {
+        if (model == null) return 1;
+        if (!(model.arguments().get("damage") instanceof FireCatalog.DataValue damage)) return 1;
+        if (damage.type().endsWith("$Compound")) {
+            Object raw = org.tortodrone.core.world.SceneDamage.field(damage, "damages");
+            if (!(raw instanceof FireCatalog.ListValue list) || list.values().isEmpty()) return 1;
+            return statusChanceOf(list.values().getFirst());
+        }
+        if (!damage.type().endsWith("$Status")) return 1;
+        return statusChanceOf(damage);
+    }
+
+    private static double statusChanceOf(Object raw) {
+        if (!(raw instanceof FireCatalog.DataValue damage)) return 1;
+        for (var field : damage.fields())
+            if (field.name().equals("statusCondition")
+                    && field.value() instanceof org.tortodrone.core.character.StarterCatalog.Model ref) {
+                if (ref.arguments().get("Chance") instanceof Number chance) return chance.doubleValue();
+                break;
+            }
+        for (var field : damage.fields())
+            if (field.name().equals("statusData") && field.value() instanceof FireCatalog.DataValue data) {
+                Object chance = org.tortodrone.core.world.SceneDamage.field(data, "chance");
+                if (chance instanceof Number number) return number.doubleValue();
+                if (data.type().endsWith("$DepthScaled")) {
+                    Object conditions = org.tortodrone.core.world.SceneDamage.field(data, "conditions");
+                    if (conditions instanceof FireCatalog.ListValue list)
+                        for (Object child : list.values()) {
+                            Object condition = org.tortodrone.core.world.SceneDamage.field(child, "statusCondition");
+                            if (condition instanceof org.tortodrone.core.character.StarterCatalog.Model ref) {
+                                if (ref.arguments().get("Chance") instanceof Number number) return number.doubleValue();
+                            }
+                            break;
+                        }
+                }
+            }
+        return 1;
     }
 
     /** A deterministic canonical representation of a combat block: maps sorted by key. */
