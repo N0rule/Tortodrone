@@ -2958,19 +2958,19 @@ public final class CombatRenderingCheck {
     /** Non-null only once the mailbox list label left m.loading: "" is the native empty inbox. */
     private String readyRoomInbox(Object window) throws Exception {
         if (window == null) return null;
-        Object uplink = field(window, "aRa").get(window);
+        Object uplink = field(window, "aRb").get(window);
         if (uplink == null) return null;
-        Object panel = field(uplink, "aQY").get(uplink);
+        Object panel = field(uplink, "aQZ").get(uplink);
         if (panel == null) return null;
         var messages = field(panel, "_msgs").get(panel);
-        var label = (com.threerings.opengl.gui.Label) field(panel, "cdJ").get(panel);
+        var label = (com.threerings.opengl.gui.Label) field(panel, "cdL").get(panel);
         if (label == null) return null;
-        Object empty = messages.getClass().getMethod("cP", String.class).invoke(messages, "m.empty_inbox");
+        Object empty = messages.getClass().getMethod("cT", String.class).invoke(messages, "m.empty_inbox");
         String text = label.getText();
         if (text == null
-                || text.equals(messages.getClass().getMethod("cP", String.class).invoke(messages, "m.loading")))
+                || text.equals(messages.getClass().getMethod("cT", String.class).invoke(messages, "m.loading")))
             return null;
-        int count = ((Map<?, ?>) field(panel, "cdK").get(panel)).size();
+        int count = ((Map<?, ?>) field(panel, "cdM").get(panel)).size();
         return text.equals(empty) && count == 0 ? "" : "mail count " + count + " label " + text;
     }
     /** One isolated stock-client scenario: the Ready Room Forge window must forge the heated Proto Sword. */
@@ -3015,8 +3015,8 @@ public final class CombatRenderingCheck {
                 if (now - started > 20_000_000_000L) throw new AssertionError("Ready Room forge window never opened");
                 return;
             }
-            var panel = field(window, "bIN").get(window);
-            var button = field(panel, "bIy").get(panel);
+            var panel = field(window, "bIQ").get(window);
+            var button = field(panel, "bIB").get(panel);
             if (!(Boolean) button.getClass().getMethod("isEnabled").invoke(button)) {
                 if (now - started > 20_000_000_000L)
                     throw new AssertionError("The stock forge button stayed disabled in the Ready Room");
