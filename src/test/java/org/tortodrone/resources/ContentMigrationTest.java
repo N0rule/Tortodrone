@@ -106,6 +106,14 @@ public final class ContentMigrationTest {
                                     "content/maps/training/imported_training/native/import-report.txt"))
                             .contains("Supported actors="),
                     "import reports supported and unresolved behavior explicitly");
+            Path importedMechanics = candidate.resolve("content/maps/training/imported_training/mechanics.yml");
+            check(
+                    !Files.exists(importedMechanics)
+                            || Yaml.map(Yaml.read(importedMechanics).get("properties"), "import mechanics")
+                                    .keySet()
+                                    .stream()
+                                    .noneMatch(k -> k.startsWith("status.")),
+                    "map import keeps effective status defaults out of map-local mechanics");
             failure(() -> MapImport.install(
                     ContentFixture.path("maps/advanced_training"), candidate, "imported_training", null));
             failure(() ->

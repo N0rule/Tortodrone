@@ -92,8 +92,7 @@ public final class MapImport {
                         read(staging.resolve("content/shared/trap-cycles.yml")).get("cycles"), "cycles"));
                 var combat = flat(
                         map(read(staging.resolve("content/shared/combat.yml")).get("properties"), "combat"));
-                var statuses = new LinkedHashMap<>(
-                        map(read(staging.resolve("content/shared/statuses.yml")).get("properties"), "statuses"));
+                var statuses = effectiveStatuses(staging.resolve("content"));
                 Path prepared = staging.resolve("content/maps/" + kind + "/" + name);
                 if (Files.exists(prepared)) ContentMigration.delete(prepared);
                 var exporter = new UnifiedExport(game);
@@ -104,8 +103,7 @@ public final class MapImport {
                         map(read(root.resolve("content/shared/trap-cycles.yml")).get("cycles"), "cycles"));
                 var sharedCombat =
                         flat(map(read(root.resolve("content/shared/combat.yml")).get("properties"), "combat"));
-                var sharedStatuses =
-                        map(read(root.resolve("content/shared/statuses.yml")).get("properties"), "statuses");
+                var sharedStatuses = effectiveStatuses(root.resolve("content"));
                 var local = Files.exists(prepared.resolve("mechanics.yml"))
                         ? new LinkedHashMap<>(
                                 map(read(prepared.resolve("mechanics.yml")).get("properties"), "mechanics"))
@@ -193,6 +191,22 @@ public final class MapImport {
         Files.delete(staticCollision);
         Files.delete(descriptorFile);
         UnifiedExport.store(descriptorFile, descriptor);
+    }
+
+    /** Effective shared status table: native defaults overlaid with the deployment's overrides. */
+    private static LinkedHashMap<String, Object> effectiveStatuses(Path content) throws IOException {
+        var shared = map(read(content.resolve("shared/statuses.yml")).get("properties"), "statuses");
+        Path defaults = content.resolve("_internal/statuses.json");
+        if (!Files.isRegularFile(defaults)) return new LinkedHashMap<>(shared);
+        var nativeValues = map(Json.parseCatalog(Files.readString(defaults)), "native status defaults");
+        var effective = new LinkedHashMap<>(nativeValues);
+        for (var override : shared.entrySet()) {
+            if (!(nativeValues.get(override.getKey()) instanceof Number))
+                throw new IOException("Unknown or immutable status field: " + override.getKey());
+            decimal(override.getValue(), "advanced status override");
+            effective.put(override.getKey(), override.getValue());
+        }
+        return effective;
     }
 
     private static LinkedHashMap<String, Object> flat(Map<String, Object> data) throws IOException {
