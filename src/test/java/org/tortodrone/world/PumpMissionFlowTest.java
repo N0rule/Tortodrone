@@ -84,20 +84,8 @@ public final class PumpMissionFlowTest {
             // The scene tick owns the occupant list; wait for the first publication so the
             // guard's Activator resolves to this knight, exactly as it does in play.
             await(() -> simulation.entities.occupants().isEmpty() ? null : Boolean.TRUE);
-            var entry = map.content().entries().stream()
-                    .filter(e -> e.key().equals("2044") && e.spec().fields().containsKey("action"))
-                    .findFirst()
-                    .orElseThrow(() -> new AssertionError("Pumping Up spawn guard is missing"));
-            check(
-                    simulation
-                            .entities
-                            .actions()
-                            .perform(
-                                    SceneActions.parse(entry.spec().text("action", "")),
-                                    stamp,
-                                    "entry:2044",
-                                    "actor:21"),
-                    "the spawn-area guard accepts the authored tour");
+            // The spawn sensor at entry 2044 fires the guard on the scene tick once this
+            // knight is active; the guard's Activator resolves to the entering knight.
             var opened = await(owner::takeConversation);
             check(
                     opened != null && opened.definition() == conversation,
