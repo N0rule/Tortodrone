@@ -7,6 +7,9 @@ import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -174,6 +177,8 @@ public final class CombatRenderingCheck {
     private final Set<Integer> activities = new TreeSet<>(), renderedActivities = new TreeSet<>();
     private final Set<String> animations = new TreeSet<>();
     private final Set<Integer> capturedProjectiles = new HashSet<>();
+    private final Map<Integer, Actor> projectileCandidates = new HashMap<>();
+    private final Map<Integer, List<com.threerings.config.ConfigReference<?>>> expectedTransients = new HashMap<>();
     private final Set<Integer> previousActors = new HashSet<>();
     private final ExecutorService images = Executors.newSingleThreadExecutor();
     private final List<Future<?>> writes = new ArrayList<>();
@@ -192,6 +197,10 @@ public final class CombatRenderingCheck {
 
     private boolean needleFacingReady, needleNormalSeen, needleChargedSeen;
     private float needleNormalFacing;
+    private boolean actionPositioned;
+    private List<float[]> actionRoute = List.of();
+    private int actionRouteIndex;
+    private long actionPositionStarted;
     private long trainingSince;
     private int konwayActor, konwayRouteIndex;
     private List<float[]> konwayRoute = List.of();
@@ -3843,7 +3852,10 @@ public final class CombatRenderingCheck {
                 System.out.println("CHECK: native Vial hold/throw, DungeonLift flags and faction, one item consumed");
                 var own = authoritative.get(app.Dp().pawnId);
                 var pos = own.tQ();
-                konwayRoute = routeTo(trainingMap, pos.x, pos.y, moveX, moveY + 3);
+                // Return to the open spawn room rather than the narrow corridor north of it:
+                // the desk beyond the corridor can destroy fast projectiles before their view
+                // sprites are configured, while this spot has clear lines north and east.
+                konwayRoute = routeTo(trainingMap, pos.x, pos.y, moveX, moveY);
                 konwayRouteIndex = 0;
                 konwayStarted = now;
                 stage = 33;
@@ -3864,6 +3876,50 @@ public final class CombatRenderingCheck {
                 }
                 moveNorth(view, false);
                 stage = 4;
+                return;
+            }
+            if (stage == 15) {
+                var own = authoritative.get(app.Dp().pawnId);
+                if (own == null) throw new AssertionError("Training rider disappeared while positioning");
+                if (now - actionPositionStarted > 45_000_000_000L)
+                    throw new AssertionError("Native movement did not reach the projectile staging position"
+                            + konwayState(own));
+                if (actionRouteIndex < actionRoute.size()) {
+                    var point = actionRoute.get(actionRouteIndex);
+                    float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
+                    if (Math.hypot(dx, dy) < .30) {
+                        actionRouteIndex++;
+                        moveToward(view, 0, 0, false);
+                    } else moveToward(view, dx, dy, true);
+                    return;
+                }
+                float dx = moveX - own.tQ().x, dy = moveY - own.tQ().y;
+                if (Math.hypot(dx, dy) >= .30) {
+                    moveToward(view, dx, dy, true);
+                    return;
+                }
+                moveToward(view, 0, 0, false);
+                started = now;
+                stage = 16;
+                return;
+            }
+            if (stage == 16) {
+                var action = actions.get(index);
+                boolean north = action.name.equals("blitz-needle");
+                if (north) moveNorth(view, false);
+                else moveEast(view, false);
+                var own = authoritative.get(app.Dp().pawnId);
+                if (own == null) return;
+                float target = north ? (float) (Math.PI / 2) : 0f;
+                float difference = (float) Math.atan2(Math.sin(own.tR() - target), Math.cos(own.tR() - target));
+                if (now - started >= 250_000_000L && Math.abs(difference) <= .12f) {
+                    actionPositioned = true;
+                    stage = 4;
+                    return;
+                }
+                if (now - started > 5_000_000_000L)
+                    throw new AssertionError(action.name + " did not settle at its native firing heading; rotation="
+                            + own.tR() + " target=" + target);
                 return;
             }
             if (stage == 17 && now - started > 700_000_000L) {
@@ -3915,6 +3971,27 @@ public final class CombatRenderingCheck {
                     return;
                 }
                 var action = actions.get(index);
+                if (action.projectile && !actionPositioned) {
+                    if (trainingMap == null)
+                        throw new AssertionError("Training collision map missing before projectile positioning");
+                    var own = authoritative.get(app.Dp().pawnId);
+                    if (own == null) throw new AssertionError("Training rider disappeared before projectile positioning");
+                    actionRoute = walkRoute(
+                            trainingMap,
+                            own.tQ().x,
+                            own.tQ().y,
+                            moveX,
+                            moveY,
+                            (px, py) -> Math.hypot(px - moveX, py - moveY) <= .30,
+                            null);
+                    if (actionRoute == null)
+                        throw new AssertionError("No collision-walkable native route from " + own.tQ()
+                                + " to projectile staging position " + moveX + "," + moveY);
+                    actionRouteIndex = 0;
+                    actionPositionStarted = now;
+                    stage = 15;
+                    return;
+                }
                 if (action.name.equals("blitz-needle-charge") && !needleFacingReady) {
                     moveEast(view, true);
                     started = now;
@@ -3961,6 +4038,8 @@ public final class CombatRenderingCheck {
                 renderedActivities.clear();
                 animations.clear();
                 capturedProjectiles.clear();
+                projectileCandidates.clear();
+                expectedTransients.clear();
                 frames = 0;
                 burstFrames = 0;
                 projectile = false;
@@ -4023,58 +4102,67 @@ public final class CombatRenderingCheck {
                     capture("combuster-bursts-" + burstFrames++);
                 // A held gun press fires normally before entering charge. Only
                 // projectiles born after the required release activity qualify.
-                for (var actor : authoritative.values())
+                // A newly spawned projectile can reach the client before its interpolated
+                // actor time and be removed from the authoritative set while the view sprite is
+                // still being configured, so retain matching candidates across frames.
+                for (var candidate : authoritative.values())
                     if (activities.contains(action.required)
-                            && !previousActors.contains(actor.vP())
-                            && actor.amQ() >= Math.max(actionStamp, requiredStarted)
+                            && requiredStarted != Integer.MAX_VALUE
+                            && !previousActors.contains(candidate.vP())
+                            && candidate.amQ() >= Math.max(actionStamp, requiredStarted)
                             && Set.of("Bullet", "Bomb", "OrbitalBullet", "CompoundOrbitalBullet")
-                                    .contains(actor.getClass().getSimpleName())
-                            && ownedProjectile(actor, action)) {
-                        var sprite = view.gk(actor.vP());
-                        if (sprite != null
-                                && sprite.acL().getConfig() != null
-                                && sprite.acL().isVisible()
-                                && capturedProjectiles.add(actor.vP())) {
-                            if (action.name.startsWith("blitz-needle")) {
-                                var shooter = authoritative.get(app.Dp().pawnId);
-                                float facing = shooter.tR(), shot = actor.tR();
-                                float difference = (float) Math.atan2(Math.sin(shot - facing), Math.cos(shot - facing));
-                                if (needleHeadings.isEmpty()) loadNeedleHeadings();
-                                if (needleHeadings.getOrDefault(action.required, List.of()).stream()
-                                        .noneMatch(band -> Math.abs(Math.atan2(
-                                                        Math.sin(difference - band.rotation()),
-                                                        Math.cos(difference - band.rotation())))
-                                                <= band.variance() / 2 + .035))
-                                    throw new AssertionError(action.name + " projectile rotation " + shot
-                                            + " does not match native controller facing " + facing
-                                            + " and authored spread");
-                                if (action.name.equals("blitz-needle")) {
-                                    needleNormalFacing = facing;
-                                    needleNormalSeen = true;
-                                } else {
-                                    if (!needleNormalSeen
-                                            || Math.abs(Math.atan2(
-                                                            Math.sin(facing - needleNormalFacing),
-                                                            Math.cos(facing - needleNormalFacing)))
-                                                    < .5)
-                                        throw new AssertionError(
-                                                "Blitz Needle normal and charged shots did not use two native controller headings");
-                                    needleChargedSeen = true;
-                                }
-                                System.out.println(
-                                        "CHECK: " + action.name + " projectile rotation matches native facing " + facing
-                                                + " and authored spread");
+                                    .contains(candidate.getClass().getSimpleName())
+                            && ownedProjectile(candidate, action))
+                        projectileCandidates.putIfAbsent(candidate.vP(), (Actor) candidate.copy(null));
+                for (var entry : projectileCandidates.entrySet()) {
+                    int actorId = entry.getKey();
+                    var actor = entry.getValue();
+                    var sprite = view.gk(actorId);
+                    boolean rendered = sprite != null
+                            && sprite.acL().getConfig() != null
+                            && sprite.acL().isVisible();
+                    boolean transientVisible = !rendered && transientRendered(view, actorId, actor);
+                    if ((rendered || transientVisible) && capturedProjectiles.add(actorId)) {
+                        if (action.name.startsWith("blitz-needle")) {
+                            var shooter = authoritative.get(app.Dp().pawnId);
+                            float facing = shooter.tR(), shot = actor.tR();
+                            float difference = (float) Math.atan2(Math.sin(shot - facing), Math.cos(shot - facing));
+                            if (needleHeadings.isEmpty()) loadNeedleHeadings();
+                            if (needleHeadings.getOrDefault(action.required, List.of()).stream()
+                                    .noneMatch(band -> Math.abs(Math.atan2(
+                                                    Math.sin(difference - band.rotation()),
+                                                    Math.cos(difference - band.rotation())))
+                                            <= band.variance() / 2 + .035))
+                                throw new AssertionError(action.name + " projectile rotation " + shot
+                                        + " does not match native controller facing " + facing
+                                        + " and authored spread");
+                            if (action.name.equals("blitz-needle")) {
+                                needleNormalFacing = facing;
+                                needleNormalSeen = true;
+                            } else {
+                                if (!needleNormalSeen
+                                        || Math.abs(Math.atan2(
+                                                        Math.sin(facing - needleNormalFacing),
+                                                        Math.cos(facing - needleNormalFacing)))
+                                                < .5)
+                                    throw new AssertionError(
+                                            "Blitz Needle normal and charged shots did not use two native controller headings");
+                                needleChargedSeen = true;
                             }
-                            projectile = true;
-                            System.out.println("PROJECTILE: " + action.name + " "
-                                    + actor.getClass().getSimpleName() + " " + actor.PF());
-                            // Validate every projectile, but retain representative
-                            // pixels so Needle pellets cannot fill the image-encoding
-                            // queue with a full frame for every projectile.
-                            if (capturedProjectiles.size() <= (rapidOnly ? 1 : 2))
-                                capture(action.name + "-projectile-" + capturedProjectiles.size());
+                            System.out.println(
+                                    "CHECK: " + action.name + " projectile rotation matches native facing " + facing
+                                            + " and authored spread");
                         }
+                        projectile = true;
+                        System.out.println("PROJECTILE: " + action.name + " "
+                                + actor.getClass().getSimpleName() + " " + actor.PF());
+                        // Validate every projectile, but retain representative
+                        // pixels so Needle pellets cannot fill the image-encoding
+                        // queue with a full frame for every projectile.
+                        if (capturedProjectiles.size() <= (rapidOnly ? 1 : 2))
+                            capture(action.name + "-projectile-" + capturedProjectiles.size());
                     }
+                }
                 var server = authoritative.get(app.Dp().pawnId);
                 if (elapsed > action.held + (rapidOnly ? 200 : 2500)
                         && server instanceof Dungeoneer knight
@@ -4107,6 +4195,7 @@ public final class CombatRenderingCheck {
                     System.out.println("CHECK: " + action.name + " server=" + activities + " rendered="
                             + renderedActivities + " animations=" + animations);
                     index++;
+                    actionPositioned = false;
                     stage = 4;
                     return;
                 }
@@ -6810,6 +6899,11 @@ public final class CombatRenderingCheck {
         Object acn() throws Exception {
             return value.getClass().getMethod("Kp").invoke(value);
         }
+
+        com.threerings.opengl.scene.e scene() throws Exception {
+            return (com.threerings.opengl.scene.e)
+                    value.getClass().getMethod("alk").invoke(value);
+        }
     }
 
     private record Sprite(Object value) {
@@ -6863,6 +6957,151 @@ public final class CombatRenderingCheck {
         var animations = (com.threerings.opengl.model.a[])
                 uniqueField(current, com.threerings.opengl.model.a[].class).get(current);
         for (var animation : animations) if (animation != null && animation.isPlaying()) return true;
+        return false;
+    }
+
+    private List<com.threerings.config.ConfigReference<?>> expectedTransients(Actor actor) throws Exception {
+        var expected = new ArrayList<com.threerings.config.ConfigReference<?>>();
+        if (actor.PF() == null) return expected;
+        var manager = app.getConfigManager();
+        var config = manager.a(com.threerings.tudey.config.ActorConfig.class, actor.PF());
+        if (config == null) return expected;
+        var original = config.ah(manager);
+        var spriteConfig = original == null ? null : original.sprite;
+        if (spriteConfig == null) return expected;
+        var visited = new HashSet<String>();
+        if (spriteConfig.creationTransient != null)
+            collectModelTransients(manager, spriteConfig.creationTransient, expected, visited, 0);
+        if (spriteConfig.destructionTransient != null)
+            collectModelTransients(manager, spriteConfig.destructionTransient, expected, visited, 0);
+        if (spriteConfig instanceof com.threerings.projectx.dungeon.config.DungeonActorSpriteConfig.Bullet bullet
+                && bullet.fizzleTransient != null)
+            collectModelTransients(manager, bullet.fizzleTransient, expected, visited, 0);
+        return expected;
+    }
+
+    private static void collectModelTransients(
+            com.threerings.config.ConfigManager manager,
+            com.threerings.config.ConfigReference<?> reference,
+            List<com.threerings.config.ConfigReference<?>> expected,
+            Set<String> visited,
+            int depth)
+            throws Exception {
+        if (reference == null || depth > 6) return;
+        String key = reference.getName() + "|" + reference.lh();
+        if (!visited.add(key)) return;
+        expected.add(reference);
+        Object resolved;
+        try {
+            resolved = manager.a(
+                    com.threerings.opengl.model.config.ModelConfig.class,
+                    (com.threerings.config.ConfigReference<com.threerings.opengl.model.config.ModelConfig>) reference);
+        } catch (Throwable ignored) {
+            return;
+        }
+        if (resolved == null) return;
+        collectNestedModelTransients(
+                manager,
+                resolved,
+                expected,
+                visited,
+                Collections.newSetFromMap(new IdentityHashMap<>()),
+                depth + 1);
+    }
+
+    private static void collectNestedModelTransients(
+            com.threerings.config.ConfigManager manager,
+            Object object,
+            List<com.threerings.config.ConfigReference<?>> expected,
+            Set<String> visited,
+            Set<Object> seen,
+            int depth)
+            throws Exception {
+        if (object == null || depth > 6) return;
+        if (object instanceof Collection<?> collection) {
+            for (var item : collection)
+                collectNestedModelTransients(manager, item, expected, visited, seen, depth + 1);
+            return;
+        }
+        if (object instanceof Map<?, ?> map) {
+            for (var item : map.values())
+                collectNestedModelTransients(manager, item, expected, visited, seen, depth + 1);
+            return;
+        }
+        if (object.getClass().isArray()) {
+            if (object.getClass().getComponentType().isPrimitive()) return;
+            for (int i = 0; i < java.lang.reflect.Array.getLength(object); i++)
+                collectNestedModelTransients(
+                        manager,
+                        java.lang.reflect.Array.get(object, i),
+                        expected,
+                        visited,
+                        seen,
+                        depth + 1);
+            return;
+        }
+        if (object instanceof com.threerings.config.ConfigReference<?>) return;
+        String name = object.getClass().getName();
+        if (name.startsWith("java.")
+                || name.startsWith("javax.")
+                || name.startsWith("com.threerings.math.")
+                || name.startsWith("com.threerings.expr.")
+                || name.startsWith("com.threerings.util.")
+                || name.startsWith("com.threerings.io.")
+                || name.startsWith("com.threerings.editor.")
+                || name.startsWith("com.threerings.config.")
+                || name.startsWith("com.threerings.opengl.renderer.")
+                || name.startsWith("com.samskivert.")
+                || !name.startsWith("com.threerings.")) return;
+        if (!seen.add(object)) return;
+        for (Class<?> type = object.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+            for (var field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) continue;
+                if (field.getName().equals("_configs") || field.getName().equals("parameters")) continue;
+                boolean modelReference = isModelReferenceField(field);
+                field.setAccessible(true);
+                Object value = field.get(object);
+                if (value == null) continue;
+                if (modelReference && value instanceof com.threerings.config.ConfigReference<?> reference)
+                    collectModelTransients(manager, reference, expected, visited, depth + 1);
+                else if (!(value instanceof com.threerings.config.ConfigReference<?>))
+                    collectNestedModelTransients(manager, value, expected, visited, seen, depth + 1);
+            }
+        }
+    }
+
+    private static boolean isModelReferenceField(Field field) {
+        Type type = field.getGenericType();
+        if (!(type instanceof ParameterizedType parameterized)) return false;
+        if (parameterized.getRawType() != com.threerings.config.ConfigReference.class) return false;
+        Type[] arguments = parameterized.getActualTypeArguments();
+        return arguments.length == 1
+                && arguments[0] == com.threerings.opengl.model.config.ModelConfig.class;
+    }
+
+    private boolean transientRendered(View view, int actorId, Actor actor) throws Exception {
+        var expected = expectedTransients.get(actorId);
+        if (expected == null) {
+            expected = expectedTransients(actor);
+            expectedTransients.put(actorId, expected);
+        }
+        if (expected.isEmpty()) return false;
+        var elements = new ArrayList<com.threerings.opengl.scene.SceneElement>();
+        var position = actor.tQ();
+        view.scene()
+                .getElements(
+                        new com.threerings.math.Box(
+                                new com.threerings.math.Vector3f(position.x - 16, position.y - 16, -64),
+                                new com.threerings.math.Vector3f(position.x + 16, position.y + 16, 64)),
+                        elements);
+        for (var element : elements) {
+            if (!element.getClass().getName().equals("com.threerings.opengl.scene.h$a")
+                    || !(element instanceof com.threerings.opengl.model.h model)
+                    || model.getConfig() == null
+                    || !model.isVisible()) continue;
+            Object object = element.getUserObject();
+            for (var reference : expected) if (reference.equals(object)) return true;
+        }
         return false;
     }
 
