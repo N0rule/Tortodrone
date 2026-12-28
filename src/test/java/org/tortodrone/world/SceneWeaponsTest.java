@@ -23,6 +23,7 @@ public final class SceneWeaponsTest {
         reportedWeaponRegressions();
         chargeTargetDamage();
         bulletsPinTheMuzzleFloor();
+        actionCancelDuringAdvanceIsSafe();
         var map = SceneCatalog.load(org.tortodrone.support.ContentFixture.path("maps"))
                 .entry();
         var model = new StarterCatalog.Model("Fixture", Map.of());
@@ -719,6 +720,63 @@ public final class SceneWeaponsTest {
         check(
                 split.relative() && split.rotationVariance() > 0,
                 "secondary Alchemer bounce uses a fan relative to its parent");
+    }
+
+    private static void actionCancelDuringAdvanceIsSafe() throws Exception {
+        var model = new StarterCatalog.Model("Sweep", Map.of());
+        var sweep = new FireCatalog.Action(
+                FireCatalog.Kind.SWEEP_DAMAGE,
+                model,
+                null,
+                "Source",
+                "",
+                "",
+                0,
+                0,
+                0,
+                0,
+                false,
+                0,
+                0,
+                0,
+                0,
+                false,
+                List.of(),
+                "");
+        var fire = new FireCatalog.AttackFire(
+                "Sweep",
+                KnightCombat.NORMAL,
+                model,
+                1,
+                List.of(new FireCatalog.FireRef(model, 0, 0, true, 0, 0, 0, sweep, null)));
+        var weapons = new SceneWeapons(openTerrain());
+        weapons.catalog(new FireCatalog(List.of(fire), Map.of()));
+        var owner = new ActorState(10, 1001, "Fixture", 0, 100, 0, 0, 0, 0, 0, KnightCombat.NORMAL, 100, model);
+        boolean[] swept = new boolean[1];
+        weapons.targets(new SceneWeapons.Targets() {
+            public boolean contact(float x, float y, int ownerId) {
+                return false;
+            }
+
+            public void damage(StarterCatalog.Model region, float x, float y, float rotation, int stamp, int ownerId) {}
+
+            public void sweep(
+                    StarterCatalog.Model region,
+                    float x,
+                    float y,
+                    float rotation,
+                    int stamp,
+                    int ownerId,
+                    Set<Integer> hit) {
+                swept[0] = true;
+                weapons.cancelAttacks(ownerId);
+            }
+        });
+        weapons.attack(10, new KnightCombat.AttackStart("Sweep", KnightCombat.NORMAL, 100, 0, 500));
+        weapons.advance(101, List.of(owner));
+        check(swept[0], "the sweep runs before its owner cancels attacks");
+        weapons.advance(102, List.of(owner));
+        check(weapons.actors().isEmpty(), "canceling a run during its action leaves the scene stable");
     }
 
     private static void fireTracksAttackAnimationSpeed(CollisionMap terrain) {

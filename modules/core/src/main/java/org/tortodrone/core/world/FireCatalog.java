@@ -31,6 +31,7 @@ public final class FireCatalog {
         HEAL,
         CLEAR_STATUS,
         APPLY_STATUS,
+        ACTIVATE_MONSTER,
         START_SPRITE_SHIELD,
         END_SPRITE_SHIELD,
         FAIL,
@@ -138,6 +139,17 @@ public final class FireCatalog {
         }
     }
 
+    /** One native ActivateMonster depth band and its prepared monster fields. */
+    public record MonsterBand(int depth, Map<String, String> fields) {
+        public MonsterBand {
+            if (depth < 0 || depth > 1_000_000) throw new IllegalArgumentException("Invalid monster band depth");
+            fields = Map.copyOf(fields);
+            if (fields.isEmpty() || fields.size() > 1024)
+                throw new IllegalArgumentException("Invalid monster band fields");
+            new SceneActions.Spawn(fields, true);
+        }
+    }
+
     public record ActorSpec(
             String nativeType,
             StarterCatalog.Model config,
@@ -157,7 +169,53 @@ public final class FireCatalog {
             Action startup,
             ActorSpec attachment,
             Action activation,
-            boolean activatesAttachments) {
+            boolean activatesAttachments,
+            Action signal,
+            int signalRefractory) {
+        public ActorSpec(
+                String nativeType,
+                StarterCatalog.Model config,
+                int fuse,
+                float speed,
+                float maxStep,
+                int flags,
+                float offsetX,
+                float offsetY,
+                float height,
+                Action detonation,
+                OrbitSpec orbit,
+                int collisionMask,
+                Object collisionShape,
+                List<ActorTimer> timers,
+                Action shutdown,
+                Action startup,
+                ActorSpec attachment,
+                Action activation,
+                boolean activatesAttachments) {
+            this(
+                    nativeType,
+                    config,
+                    fuse,
+                    speed,
+                    maxStep,
+                    flags,
+                    offsetX,
+                    offsetY,
+                    height,
+                    detonation,
+                    orbit,
+                    collisionMask,
+                    collisionShape,
+                    timers,
+                    shutdown,
+                    startup,
+                    attachment,
+                    activation,
+                    activatesAttachments,
+                    null,
+                    0);
+        }
+
         public ActorSpec(
                 String nativeType,
                 StarterCatalog.Model config,
@@ -319,6 +377,11 @@ public final class FireCatalog {
                     != (orbit != null)) throw new IllegalArgumentException("Orbital native actor metadata mismatch");
             if (orbit != null && orbit.compound() != nativeType.equals("COMPOUND_ORBITAL_BULLET"))
                 throw new IllegalArgumentException("Compound orbital metadata mismatch");
+            time(signalRefractory);
+            if (signal == null && signalRefractory != 0)
+                throw new IllegalArgumentException("Orbital signal refractory without a signal");
+            if (signal != null && !nativeType.equals("ORBITAL"))
+                throw new IllegalArgumentException("Orbital signal requires an orbital actor");
         }
     }
 
@@ -432,9 +495,90 @@ public final class FireCatalog {
                             || !parameter.isEmpty()
                             || !values.isEmpty()))
                 throw new IllegalArgumentException("Invalid deferred scene actor spawn");
+            if (kind == Kind.ACTIVATE_MONSTER) {
+                if (config == null
+                        || !config.name().equals("ActivateMonster")
+                        || !config.arguments().keySet().equals(Set.of("bands"))
+                        || !"Source".equals(targetType)
+                        || actor != null
+                        || !children.isEmpty()
+                        || !facingType.isEmpty()
+                        || !collisionSourceType.isEmpty()
+                        || x != 0
+                        || y != 0
+                        || rotation != 0
+                        || rotationVariance != 0
+                        || count != 0
+                        || steps != 0
+                        || stepSize != 0
+                        || collisionMask != 0
+                        || stopOnFailure
+                        || !parameter.isEmpty()
+                        || !values.isEmpty()) throw new IllegalArgumentException("Invalid monster activation action");
+                monsterBands(config);
+            }
             if (kind == Kind.UNSUPPORTED && unsupportedType.isBlank())
                 throw new IllegalArgumentException("Unsupported action has no type");
         }
+    }
+
+    public static StarterCatalog.Model activateMonsterModel(List<MonsterBand> bands) {
+        if (bands == null || bands.isEmpty() || bands.size() > 256)
+            throw new IllegalArgumentException("Invalid monster activation bands");
+        var values = new ArrayList<Object>();
+        int previous = Integer.MIN_VALUE;
+        for (var band : bands) {
+            Objects.requireNonNull(band);
+            if (band.depth() <= previous) throw new IllegalArgumentException("Unsorted monster activation bands");
+            previous = band.depth();
+            values.add(new DataValue(
+                    "ActivateMonsterBand",
+                    Map.of("depth", band.depth(), "fields", new MapValue(new TreeMap<>(band.fields())))));
+        }
+        return new StarterCatalog.Model(
+                "ActivateMonster",
+                Map.of(
+                        "bands",
+                        new ListValue("com.threerings.projectx.dungeon.config.SpawnTableConfig$DepthEntry", values)));
+    }
+
+    public static List<MonsterBand> monsterBands(Action action) {
+        Objects.requireNonNull(action);
+        if (action.kind() != Kind.ACTIVATE_MONSTER
+                || action.config() == null
+                || !action.config().name().equals("ActivateMonster"))
+            throw new IllegalArgumentException("Not a monster activation action");
+        return monsterBands(action.config());
+    }
+
+    private static List<MonsterBand> monsterBands(StarterCatalog.Model config) {
+        Object raw = config.arguments().get("bands");
+        if (!(raw instanceof ListValue list)
+                || list.values().isEmpty()
+                || list.values().size() > 256) throw new IllegalArgumentException("Invalid monster activation bands");
+        var bands = new ArrayList<MonsterBand>();
+        int previous = Integer.MIN_VALUE;
+        for (Object item : list.values()) {
+            if (!(item instanceof DataValue data) || !data.type().equals("ActivateMonsterBand"))
+                throw new IllegalArgumentException("Invalid monster activation band");
+            Integer depth = null;
+            Map<String, Object> fields = null;
+            for (var field : data.fields()) {
+                if (field.name().equals("depth") && field.value() instanceof Number value) depth = value.intValue();
+                else if (field.name().equals("fields") && field.value() instanceof MapValue map) fields = map.values();
+            }
+            if (depth == null || fields == null) throw new IllegalArgumentException("Invalid monster activation band");
+            var prepared = new TreeMap<String, String>();
+            for (var entry : fields.entrySet()) {
+                if (!(entry.getKey() instanceof String key) || !(entry.getValue() instanceof String value))
+                    throw new IllegalArgumentException("Invalid monster band fields");
+                prepared.put(key, value);
+            }
+            if (depth <= previous) throw new IllegalArgumentException("Unsorted monster activation bands");
+            previous = depth;
+            bands.add(new MonsterBand(depth, prepared));
+        }
+        return List.copyOf(bands);
     }
 
     public record FireRef(
@@ -527,6 +671,7 @@ public final class FireCatalog {
                 indexDetonations(action.actor().detonation(), result);
             }
             indexDetonations(action.actor().shutdown(), result);
+            indexDetonations(action.actor().signal(), result);
             for (var timer : action.actor().timers()) {
                 indexDetonations(timer.action(), result);
                 indexDetonations(timer.endAction(), result);

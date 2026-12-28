@@ -87,7 +87,10 @@ public final class CombatLabGalleryTest {
         check(
                 world.content().items().keySet().containsAll(authored),
                 "every gallery config has its prepared scene item row");
-        var table = pads.stream().filter(e -> e.x < 18).toList();
+        var table = pads.stream()
+                .filter(e -> GALLERY_ITEMS.contains(e.spec.text("child.pickup-item", "")))
+                .toList();
+        check(table.size() == 24, "the gallery table holds the 24 consumable pads");
         check(
                 table.stream().filter(e -> e.y > 0).count() == 12
                         && table.stream().filter(e -> e.y < 0).count() == 12,

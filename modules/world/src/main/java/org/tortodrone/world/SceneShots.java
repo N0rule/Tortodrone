@@ -85,6 +85,8 @@ final class SceneShots {
         int advanced, followId;
         int destroyed = Integer.MAX_VALUE, collided;
         boolean fizzle, returning;
+        final Set<Integer> contacts = new HashSet<>();
+        final Map<Integer, Integer> signalTimes = new java.util.HashMap<>();
 
         Shot(int id, FireCatalog.ActorSpec spec, Pose pose, int created, float x, float y, float rotation) {
             this.id = id;
@@ -328,15 +330,35 @@ final class SceneShots {
             shot.x = home.x() + shot.relativeX;
             shot.y = home.y() + shot.relativeY;
             shot.advanced = end;
-            if (shot.spec.collisionMask() != 0
-                    && targets != null
-                    && targets.contact(
+            if (shot.spec.collisionMask() != 0 && targets != null) {
+                if (shot.spec.signal() != null) {
+                    var current = new HashSet<>(targets.contactActors(
                             shot.x,
                             shot.y,
                             shot.rotation,
                             shot.source.ownerId,
                             shot.spec.collisionShape(),
-                            shot.spec.collisionMask())) destroy(shot, end, false);
+                            shot.spec.collisionMask()));
+                    for (int id : current) {
+                        if (shot.contacts.contains(id)) continue;
+                        int last = shot.signalTimes.getOrDefault(id, Integer.MIN_VALUE);
+                        if (shot.spec.signalRefractory() > 0
+                                && last != Integer.MIN_VALUE
+                                && end - last < shot.spec.signalRefractory()) continue;
+                        shot.signalTimes.put(id, end);
+                        host.execute(shot.spec.signal(), shotPose(shot), end, 0);
+                    }
+                    if (!current.isEmpty()) shot.collided = end;
+                    shot.contacts.clear();
+                    shot.contacts.addAll(current);
+                } else if (targets.contact(
+                        shot.x,
+                        shot.y,
+                        shot.rotation,
+                        shot.source.ownerId,
+                        shot.spec.collisionShape(),
+                        shot.spec.collisionMask())) destroy(shot, end, false);
+            }
             return;
         }
         if (shot.spec.nativeType().equals("BULLET") || shot.spec.nativeType().equals("AGENT")) {

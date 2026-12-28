@@ -46,6 +46,10 @@ final class SceneEntity {
             nextGeneration,
             claim;
     boolean claimTaken, ignited, scriptDestroyed, suction;
+    /** Monster.ALLIED (1024): a party member, faction ally or capsule-summoned helper. */
+    boolean allied;
+
+    int allyOwner;
     int doorIncrements;
     /** Native ThresholdIntersectionCount re-arms only on a fresh intersection crossing. */
     boolean switchOccupied;
@@ -205,6 +209,7 @@ final class SceneEntity {
         victims = targeting == null ? Map.of() : new LinkedHashMap<>();
         config = prepared.config();
         kind = prepared.kind();
+        allied = kind.equals("Monster") && hasAllyTag(spec);
         String type = spec.text("native-type", "");
         int heat = spec.integer("pickup-heat", 0);
         if (heat < 0
@@ -335,6 +340,15 @@ final class SceneEntity {
         return kind.equals("DungeonLift") || kind.equals("Lift");
     }
 
+    private static boolean hasAllyTag(SceneContent.Spec spec) {
+        for (String raw : spec.text("tags", "").split(",")) {
+            String tag = raw.trim();
+            if (tag.equals("party_member") || tag.equals("faction_ally")) return true;
+        }
+        String argument = spec.text("config.argument.Tags", "");
+        return argument.contains("\"party_member\"") || argument.contains("\"faction_ally\"");
+    }
+
     boolean entrySource() {
         return interactive
                 && spec.integer("handler-index", 0) < 0
@@ -352,7 +366,7 @@ final class SceneEntity {
                 y,
                 rotation,
                 direction,
-                flags,
+                flags | (allied ? 1024 : 0),
                 activity,
                 activityStarted,
                 config,

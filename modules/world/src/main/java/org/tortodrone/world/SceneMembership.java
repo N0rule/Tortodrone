@@ -265,8 +265,10 @@ public final class SceneMembership implements AutoCloseable {
                     scene.entities.interaction(movement.x(), movement.y(), movement.rotation(), appearance.id(), lift);
             if (prompt == null) return false;
             if (prompt.action().equals("Lift")) {
-                if (lift != 0 || !movement.lift(stamp)) return false;
-                var taken = scene.entities.takeMineral(prompt.actorId(), actor(), stamp);
+                if (lift != 0) return false;
+                boolean mineralLift = scene.entities.liftableMineral(prompt.actorId());
+                if (!movement.lift(stamp, !mineralLift)) return false;
+                var taken = mineralLift ? scene.entities.takeMineral(prompt.actorId(), actor(), stamp) : null;
                 if (taken != null) {
                     // Native EquipMetaMineral: a second lift tosses the mineral already carried.
                     if (mineral != null) scene.entities.dropMineral(mineral, actor(), stamp);

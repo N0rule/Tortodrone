@@ -374,6 +374,12 @@ public final class SceneEntities implements SceneWeapons.Targets {
         spawns.mineral(block, stamp);
     }
 
+    /** Whether a standing deposit can be lifted into slot 5 by this actor. */
+    boolean liftableMineral(int id) {
+        var e = entities.get(id);
+        return e != null && e.mineral != null && e.destroyed == Integer.MAX_VALUE && e.carrier == 0 && e.flags == 0;
+    }
+
     /** Lift a standing mineral into the knight's slot 5; the actor is consumed. */
     org.tortodrone.core.world.MineralCarry takeMineral(int id, ActorState player, int stamp) {
         var e = entities.get(id);
@@ -427,6 +433,31 @@ public final class SceneEntities implements SceneWeapons.Targets {
 
     boolean activePlayer(int id) {
         return callbacks.activePlayer(id);
+    }
+
+    /** An authenticated occupant in the current scene tick, never an arbitrary numeric id. */
+    boolean isPlayerActor(int id) {
+        for (var player : players) if (player.id() == id) return true;
+        return false;
+    }
+
+    /** Player-side and allied-monster sources never hurt allies; allied monsters never hurt players. */
+    boolean friendlyFire(int owner, SceneEntity source, boolean targetPlayer, int target) {
+        boolean playerSide = isPlayerActor(owner);
+        if (!playerSide && source != null && !source.kind.equals("Monster"))
+            playerSide = (source.kind.equals("Bomb") || liftKind(source.kind))
+                    && (isPlayerActor(source.owner) || isPlayerActor(owner));
+        boolean allySource = source != null && source.kind.equals("Monster")
+                ? source.allied
+                : source == null && entities.containsKey(owner) && entities.get(owner).allied;
+        if (!playerSide && !allySource) return false;
+        if (targetPlayer) return allySource;
+        var victim = entities.get(target);
+        return victim != null && victim.kind.equals("Monster") && victim.allied;
+    }
+
+    boolean friendlyFire(int source, boolean targetPlayer, int target) {
+        return friendlyFire(source, entities.get(source), targetPlayer, target);
     }
 
     boolean pickupEligible(int id, SceneContent.Spec spec) {
@@ -1429,6 +1460,17 @@ public final class SceneEntities implements SceneWeapons.Targets {
     @Override
     public int contactActor(float x, float y, float rotation, int owner, Object shape, int mask) {
         return collisions.contactActor(x, y, rotation, owner, shape, mask);
+    }
+
+    @Override
+    public List<Integer> contactActors(float x, float y, float rotation, int owner, Object shape, int mask) {
+        return collisions.contactActors(x, y, rotation, owner, shape, mask);
+    }
+
+    @Override
+    public boolean activateMonster(
+            List<FireCatalog.MonsterBand> bands, float x, float y, float rotation, int stamp, int owner) {
+        return spawns.activateMonster(bands, x, y, rotation, stamp, owner);
     }
 
     @Override

@@ -25,6 +25,7 @@ public final class CombatLabMechanicsTest {
         authoredStations(map.content());
         authoredIcons(map.content());
         authoredDummies(new SceneEntities(map.content(), map.collision()));
+        bagDamageTypes(new SceneEntities(map.content(), map.collision()), stamp);
         healPad(new SceneEntities(map.content(), map.collision()), stamp);
         damagePad(new SceneEntities(map.content(), map.collision()), stamp);
         respawnPad(new SceneEntities(map.content(), map.collision()));
@@ -83,6 +84,87 @@ public final class CombatLabMechanicsTest {
                                 .size()
                         == 6,
                 "the zoo places six distinct stock monster configs");
+        var bagDefenses = Map.of(
+                "Beast", List.of(20f, 10f, 1420f, 20f),
+                "Construct", List.of(20f, 1420f, 10f, 20f),
+                "Fiend", List.of(20f, 10f, 20f, 1420f),
+                "Gremlin", List.of(20f, 20f, 1420f, 10f),
+                "Slime", List.of(20f, 1420f, 20f, 10f),
+                "Undead", List.of(20f, 20f, 10f, 1420f));
+        check(
+                bags.stream()
+                        .allMatch(e -> e.spec.integer("damage-mask", 0) == 3
+                                && e.spec.flag("show-health", false)
+                                && e.spec.number("speed", -1) == 0
+                                && e.spec.number("targeted-speed", -1) == 0
+                                && e.spec.number("turn-rate", -1) == 0),
+                "every training bag carries the native damagable, passive, visible-health stats");
+        for (var bag : bags) {
+            String family = bag.spec
+                    .text("config", "")
+                    .substring("Character/NPC/Advanced Training Gym/Training Bag/Training Bag, ".length());
+            var expected = bagDefenses.get(family);
+            check(
+                    expected != null
+                            && bag.spec.number("defense.normal", -1) == expected.get(0)
+                            && bag.spec.number("defense.piercing", -1) == expected.get(1)
+                            && bag.spec.number("defense.elemental", -1) == expected.get(2)
+                            && bag.spec.number("defense.shadow", -1) == expected.get(3),
+                    "training bag " + family + " keeps its stock family defenses");
+        }
+    }
+
+    /** Family defense applies through the live damage path: a piercing hit lands on every bag
+     * (they are targetable via damage-mask 3) and scales to each family's native defense. */
+    private static void bagDamageTypes(SceneEntities world, int stamp) {
+        var content = world.content();
+        var expected =
+                Map.of("Beast", 95f, "Construct", 13f, "Fiend", 95f, "Gremlin", 90f, "Slime", 13f, "Undead", 90f);
+        for (var entry : expected.entrySet()) {
+            var bag = bag(world, entry.getKey());
+            float before = bag.health;
+            world.damage(region(typed("Piercing", 100f)), bag.x, bag.y, 0, stamp, 219);
+            float dealt = before - bag.health;
+            check(
+                    Math.abs(dealt - entry.getValue()) < .01f,
+                    "a 100 piercing hit deals " + entry.getValue() + " to the " + entry.getKey() + " training bag (got "
+                            + dealt + ")");
+        }
+        var beast = bag(world, "Beast");
+        float before = beast.health;
+        world.damage(region(typed("Elemental", 100f)), beast.x, beast.y, 0, stamp, 219);
+        check(
+                Math.abs((before - beast.health) - 13f) < .01f,
+                "the Beast bag resists elemental damage with its 1420 defense");
+        before = beast.health;
+        world.damage(region(typed("Shadow", 100f)), beast.x, beast.y, 0, stamp, 219);
+        check(
+                Math.abs((before - beast.health) - 90f) < .01f,
+                "the Beast bag takes 90 from shadow damage against its 20 defense");
+        check(
+                content.entries().stream()
+                        .filter(e -> e.spec().text("config", "").contains("Training Bag"))
+                        .allMatch(e -> e.spec().integer("damage-mask", 0) == 3),
+                "the prepared scene keeps every bag's damage mask");
+    }
+
+    private static SceneEntity bag(SceneEntities world, String family) {
+        return world.entityValues().stream()
+                .filter(e -> e.spec.text("config", "").endsWith("Training Bag, " + family))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("missing training bag " + family));
+    }
+
+    private static FireCatalog.DataValue typed(String type, float amount) {
+        return new FireCatalog.DataValue(
+                "com.threerings.projectx.dungeon.config.DamageConfig$" + type,
+                Map.of("flags", 2, "amount", amount, "shouldReact", true, "majorReact", false));
+    }
+
+    private static StarterCatalog.Model region(FireCatalog.DataValue damage) {
+        return new StarterCatalog.Model(
+                "DamageRegion",
+                Map.of("shape", new FireCatalog.DataValue("Shape$Circle", Map.of("radius", .5f)), "damage", damage));
     }
 
     private static void authoredIcons(SceneContent content) {

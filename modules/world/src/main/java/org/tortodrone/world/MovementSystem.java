@@ -80,6 +80,7 @@ final class MovementSystem {
             }
             if (collideActors
                     && clear
+                    && !mover.allied
                     && (mask & Math.round(scene.content().stats().getOrDefault("player.collision-flags", 2f))) != 0) {
                 for (var player : scene.occupants())
                     if (scene.activePlayer(player.id())) {
@@ -355,6 +356,7 @@ final class MovementSystem {
         float walk = Math.min(
                 (float) Math.hypot(tx - e.x, ty - e.y),
                 e.speed * e.status.state().modifiers().speed() * elapsed);
+        if (walk <= 0) return;
         if (moveEntity(e, e.x + (float) Math.cos(angle) * walk, e.y + (float) Math.sin(angle) * walk)) e.flags |= 4;
         else {
             e.path = List.of();

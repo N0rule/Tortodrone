@@ -200,7 +200,8 @@ public final class FireCatalogCodec {
     }
 
     public static FireCatalog.Action actionJson(String json) throws IOException {
-        return readAction(Json.parse(json, 128), 0, new int[] {0}, false);
+        // Prepared action graphs can carry wide actor field maps, such as capsule spawn bands.
+        return readAction(Json.parse(json, 128, 1024, 262144), 0, new int[] {0}, false);
     }
     /** One streamed native value in the same tagged JSON shape used inside action graphs. */
     public static String valueJson(Object value) throws IOException {
@@ -208,7 +209,7 @@ public final class FireCatalogCodec {
     }
 
     public static Object valueJson(String json) throws IOException {
-        return readValue(Json.parse(json, 128), 0, new int[] {0});
+        return readValue(Json.parse(json, 128, 1024, 262144), 0, new int[] {0});
     }
 
     private static Object orbit(FireCatalog.OrbitSpec o) throws IOException {
@@ -260,6 +261,8 @@ public final class FireCatalogCodec {
         if (a.attachment() != null) m.put("attachment", actor(a.attachment(), depth + 1, n));
         if (a.activation() != null) m.put("activation", actionOrNull(a.activation(), depth + 1, n));
         if (a.activatesAttachments()) m.put("activatesAttachments", true);
+        if (a.signal() != null) m.put("signal", actionOrNull(a.signal(), depth + 1, n));
+        if (a.signalRefractory() != 0) m.put("signalRefractory", a.signalRefractory());
         return m;
     }
 
@@ -392,6 +395,8 @@ public final class FireCatalogCodec {
         extra.put("attachment", null);
         extra.put("activation", null);
         extra.put("activatesAttachments", false);
+        extra.put("signal", null);
+        extra.put("signalRefractory", 0);
         v = defaults(v, true, extra);
         var m = object(
                 v,
@@ -414,7 +419,9 @@ public final class FireCatalogCodec {
                         "startup",
                         "attachment",
                         "activation",
-                        "activatesAttachments"));
+                        "activatesAttachments",
+                        "signal",
+                        "signalRefractory"));
         return new FireCatalog.ActorSpec(
                 text(m.get("nativeType"), 128),
                 readModel(m.get("config"), d + 1, n),
@@ -434,7 +441,9 @@ public final class FireCatalogCodec {
                 readActionOrNull(m.get("startup"), d + 1, n, legacy),
                 readActorOrNull(m.get("attachment"), d + 1, n, legacy),
                 readActionOrNull(m.get("activation"), d + 1, n, legacy),
-                bool(m.get("activatesAttachments")));
+                bool(m.get("activatesAttachments")),
+                readActionOrNull(m.get("signal"), d + 1, n, legacy),
+                integer(m.get("signalRefractory")));
     }
 
     private static List<FireCatalog.ActorTimer> readTimers(Object v, int d, int[] n, boolean legacy)
@@ -644,6 +653,7 @@ public final class FireCatalogCodec {
     }
 
     private static int integer(Object v) throws IOException {
+        if (v instanceof Integer i) return i;
         if (!(v instanceof BigDecimal n)) throw new IOException("Invalid fire integer");
         try {
             return n.intValueExact();

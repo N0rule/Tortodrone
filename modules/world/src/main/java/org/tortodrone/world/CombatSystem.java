@@ -26,31 +26,48 @@ final class CombatSystem {
         engagedAtTickStart = engaged;
     }
 
+    private static boolean targetableMonster(SceneEntity v) {
+        return v.kind.equals("Monster")
+                && v.health > 0
+                && v.destroyed == Integer.MAX_VALUE
+                && v.status.state().modifiers().canBeTargeted();
+    }
+
     List<ActorState> targetCandidates(SceneEntity e, List<ActorState> occupants) {
-        if (e.targeting == null || e.targeting.monsterMask() == 0) return occupants;
         var candidates = new ArrayList<ActorState>();
+        if (e.allied) {
+            int mask = e.targeting == null ? 0 : e.targeting.monsterMask();
+            for (var v : scene.entityValues())
+                if (v != e
+                        && !v.allied
+                        && targetableMonster(v)
+                        && (mask == 0 || (v.spec.integer("damage-mask", 0) & mask) != 0)) candidates.add(v.snapshot());
+            return List.copyOf(candidates);
+        }
+        if (e.targeting == null || e.targeting.monsterMask() == 0) {
+            candidates.addAll(occupants);
+            for (var v : scene.entityValues())
+                if (v != e && v.allied && targetableMonster(v)) candidates.add(v.snapshot());
+            return List.copyOf(candidates);
+        }
         if (e.targeting.includePlayers()
                 && (Math.round(scene.content()
                                         .stats()
                                         .getOrDefault("player.damage-mask", SceneContent.DEFAULT_PLAYER_DAMAGE_MASK))
                                 & e.targeting.monsterMask())
                         != 0) candidates.addAll(occupants);
-        candidates.addAll(scene.entityValues().stream()
-                .filter(v -> v != e
-                        && v.kind.equals("Monster")
-                        && v.health > 0
-                        && v.destroyed == Integer.MAX_VALUE
-                        && v.status.state().modifiers().canBeTargeted()
-                        && (v.spec.integer("damage-mask", 0) & e.targeting.monsterMask()) != 0)
-                .map(SceneEntity::snapshot)
-                .toList());
+        for (var v : scene.entityValues())
+            if (v != e && targetableMonster(v) && (v.spec.integer("damage-mask", 0) & e.targeting.monsterMask()) != 0)
+                candidates.add(v.snapshot());
         return List.copyOf(candidates);
     }
 
     boolean targetActive(ActorState actor) {
-        return actor.entity() != null
-                ? scene.hasEntity(actor.id())
-                : scene.activePlayer(actor.id()) && scene.targetablePlayer(actor.id());
+        if (actor.entity() != null) {
+            var live = scene.entity(actor.id());
+            return live != null && targetableMonster(live);
+        }
+        return scene.activePlayer(actor.id()) && scene.targetablePlayer(actor.id());
     }
 
     private boolean acquireIntersects(SceneEntity e, ActorState target) {
@@ -126,9 +143,9 @@ final class CombatSystem {
             return;
         }
         float nearest = Float.POSITIVE_INFINITY;
-        for (var player : occupants)
-            if (scene.activePlayer(player.id()) && scene.targetablePlayer(player.id()))
-                nearest = Math.min(nearest, (float) Math.hypot(player.x() - e.x, player.y() - e.y));
+        for (var target : targetCandidates(e, occupants))
+            if (targetActive(target))
+                nearest = Math.min(nearest, (float) Math.hypot(target.x() - e.x, target.y() - e.y));
         float radius = e.activationRadius;
         boolean forced = SceneClock.before(stamp, e.engagedUntil);
         if (e.leashRadius > 0
@@ -228,7 +245,7 @@ final class CombatSystem {
             float nearest = distance;
             e.target = 0;
             for (var player : players)
-                if (scene.activePlayer(player.id()) && scene.targetablePlayer(player.id())) {
+                if (targetActive(player)) {
                     float d = (float) Math.hypot(player.x() - e.x, player.y() - e.y);
                     if (d < nearest) {
                         nearest = d;

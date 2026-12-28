@@ -38,10 +38,12 @@ final class StatusSystem {
 
     /** Secondary burn/spasm damage retains its collision mask and excludes the affected source. */
     void pulse(int source, SceneStatus.Pulse pulse, float x, float y, int stamp) {
+        var origin = scene.entity(source);
         if ((pulse.mask() & 1) != 0)
             for (var player : scene.occupants())
                 if (player.id() != source
                         && scene.activePlayer(player.id())
+                        && !scene.friendlyFire(source, origin, true, player.id())
                         && Math.hypot(player.x() - x, player.y() - y) <= pulse.radius() + 2 * ScenePortals.PAWN_RADIUS)
                     scene.damagePlayer(new SceneEntities.PlayerHit(player.id(), pulse.damage(), stamp, source, 1));
         if ((pulse.mask() & 128) != 0) {
@@ -50,6 +52,7 @@ final class StatusSystem {
                 if (target.id != source
                         && target.kind.equals("Monster")
                         && target.health > 0
+                        && !scene.friendlyFire(source, origin, false, target.id)
                         && Math.hypot(target.x - x, target.y - y)
                                 <= pulse.radius() + target.spec.number("radius", 0) + ScenePortals.PAWN_RADIUS) {
                     Object accepted = SceneDamage.prune(pulse.damage(), target.spec.integer("damage-mask", 0));

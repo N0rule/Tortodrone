@@ -183,10 +183,7 @@ public final class SceneItemUseTest {
                     "Remedy removes native status and consumes exactly once");
         }
         try (var fixture = new Fixture(map)) {
-            for (String name : List.of(
-                    "Pickup/Capsule/Artillery Beacon",
-                    "Pickup/Capsule/Orbital Barrier/Fire Barrier",
-                    "Pickup/Capsule/Slime/Luck Potion"))
+            for (String name : List.of("Pickup/Capsule/Slime/Luck Potion"))
                 check(
                         !fixture.member.useItem(-6, map.content().items().get(name)),
                         "stripped or unsupported gameplay graph is refused before consumption: " + name);

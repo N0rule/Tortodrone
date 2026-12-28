@@ -21,8 +21,30 @@ public final class TownMovementTest {
         verify();
         hurt();
         boxes();
+        liftPoses();
         teleport();
         rapidInventory();
+    }
+
+    private static void liftPoses() {
+        var mineral = movement();
+        mineral.resetInput(1000);
+        check(mineral.lift(1000, false), "a mineral pickup starts the native lift pose");
+        check(mineral.activity() == TownMovement.LIFT_POSE, "the rise pose is published first");
+        mineral.advance(1000 + TownMovement.LIFT_MILLIS - 1, 1000 + TownMovement.LIFT_MILLIS - 1);
+        check(mineral.activity() == TownMovement.LIFT_POSE, "the rise holds for its 277 ms animation");
+        mineral.advance(1000 + TownMovement.LIFT_MILLIS, 1000 + TownMovement.LIFT_MILLIS);
+        check(
+                mineral.activity() == 0 && mineral.activityStarted() == 1000 + TownMovement.LIFT_MILLIS,
+                "a mineral carried in slot 5 returns to idle instead of an empty handed carry pose");
+
+        var prop = movement();
+        prop.resetInput(2000);
+        check(prop.lift(2000), "a prop pickup starts the native lift pose");
+        prop.advance(2000 + TownMovement.LIFT_MILLIS, 2000 + TownMovement.LIFT_MILLIS);
+        check(
+                prop.activity() == TownMovement.LIFTED_POSE,
+                "a carried prop settles into the hold pose until thrown or dropped");
     }
 
     private static void teleport() {

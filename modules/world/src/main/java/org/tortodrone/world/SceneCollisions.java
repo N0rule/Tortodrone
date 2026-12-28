@@ -195,6 +195,35 @@ final class SceneCollisions {
         return e != null && e.kind.equals("Monster") && e.health > 0 && e.destroyed == Integer.MAX_VALUE;
     }
 
+    List<Integer> contactActors(float x, float y, float rotation, int owner, Object shape, int mask) {
+        var hits = new ArrayList<Integer>();
+        for (var e : scene.entityValues())
+            if (e.id != owner
+                    && e.carrier == 0
+                    && e.destroyed == Integer.MAX_VALUE
+                    && (e.collisionFlags & mask) != 0
+                    && !(e.kind.equals("Door") && (e.flags & 4) != 0)
+                    && (shape == null || e.shape == null
+                            ? e.spec.contains(e.x, e.y, e.rotation, x, y, 0)
+                            : SceneCollision.overlaps(shape, x, y, rotation, e.shape, e.x, e.y, e.rotation, 0)))
+                hits.add(e.id);
+        var source = scene.entity(owner);
+        int flags = Math.round(scene.content().stats().getOrDefault("player.collision-flags", 4f));
+        if (source != null && (source.kind.equals("Monster") || source.kind.equals("Trap")) && (mask & flags) != 0)
+            for (var player : scene.occupants())
+                if (player.id() != owner
+                        && (shape == null
+                                ? Math.hypot(player.x() - x, player.y() - y) <= ScenePortals.PAWN_RADIUS
+                                : SceneShape.intersects(
+                                        shape,
+                                        (player.x() - x) * (float) Math.cos(rotation)
+                                                + (player.y() - y) * (float) Math.sin(rotation),
+                                        -(player.x() - x) * (float) Math.sin(rotation)
+                                                + (player.y() - y) * (float) Math.cos(rotation),
+                                        ScenePortals.PAWN_RADIUS))) hits.add(player.id());
+        return hits;
+    }
+
     int contactActor(float x, float y, float rotation, int owner, Object shape, int mask) {
         for (var e : scene.entityValues())
             if (e.id != owner

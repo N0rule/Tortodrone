@@ -19,6 +19,7 @@ public final class FireCatalogExport {
     private static final Set<String> NESTED_FIRES = new HashSet<>();
     private static final Set<ConfigReference<ActorConfig>> NESTED_ACTORS = new HashSet<>();
     private static boolean sceneActors;
+    private static boolean itemContext;
     private static final Set<String> SCENE_ACTORS = new HashSet<>();
     private static int actionCount, projectileCount;
     private static int damageRarity;
@@ -167,39 +168,7 @@ public final class FireCatalogExport {
             children.add(preserveHeadings(
                     fresh.children().get(i),
                     i < old.children().size() ? old.children().get(i) : null));
-        var actor = fresh.actor();
-        if (actor != null && old.actor() != null) {
-            var timers = new ArrayList<ActorTimer>();
-            for (int i = 0; i < actor.timers().size(); i++) {
-                var t = actor.timers().get(i);
-                timers.add(new ActorTimer(
-                        t.delay(),
-                        t.interval(),
-                        t.limit(),
-                        preserveHeadings(
-                                t.action(),
-                                i < old.actor().timers().size()
-                                        ? old.actor().timers().get(i).action()
-                                        : null),
-                        t.endAction()));
-            }
-            actor = new ActorSpec(
-                    actor.nativeType(),
-                    actor.config(),
-                    actor.fuse(),
-                    actor.speed(),
-                    actor.maxStep(),
-                    actor.flags(),
-                    actor.offsetX(),
-                    actor.offsetY(),
-                    actor.height(),
-                    actor.detonation(),
-                    actor.orbit(),
-                    actor.collisionMask(),
-                    actor.collisionShape(),
-                    timers,
-                    actor.shutdown());
-        }
+        var actor = preserveHeadings(fresh.actor(), old.actor());
         boolean repairedFan = fresh.actor() != null
                 && fresh.actor().config().name().equals("Bomb/Parts/Shard/Shard Base (Distance Check)")
                 && fresh.relative()
@@ -235,6 +204,46 @@ public final class FireCatalogExport {
                 fresh.unsupportedType(),
                 fresh.parameter(),
                 fresh.values());
+    }
+
+    private static ActorSpec preserveHeadings(ActorSpec fresh, ActorSpec old) {
+        if (fresh == null) return null;
+        if (old == null
+                || !fresh.nativeType().equals(old.nativeType())
+                || !fresh.config().equals(old.config())) return fresh;
+        var timers = new ArrayList<ActorTimer>();
+        for (int i = 0; i < fresh.timers().size(); i++) {
+            var t = fresh.timers().get(i);
+            var prior = i < old.timers().size() ? old.timers().get(i) : null;
+            timers.add(new ActorTimer(
+                    t.delay(),
+                    t.interval(),
+                    t.limit(),
+                    preserveHeadings(t.action(), prior == null ? null : prior.action()),
+                    preserveHeadings(t.endAction(), prior == null ? null : prior.endAction())));
+        }
+        return new ActorSpec(
+                fresh.nativeType(),
+                fresh.config(),
+                fresh.fuse(),
+                fresh.speed(),
+                fresh.maxStep(),
+                fresh.flags(),
+                fresh.offsetX(),
+                fresh.offsetY(),
+                fresh.height(),
+                preserveHeadings(fresh.detonation(), old.detonation()),
+                fresh.orbit(),
+                fresh.collisionMask(),
+                fresh.collisionShape(),
+                timers,
+                preserveHeadings(fresh.shutdown(), old.shutdown()),
+                preserveHeadings(fresh.startup(), old.startup()),
+                preserveHeadings(fresh.attachment(), old.attachment()),
+                preserveHeadings(fresh.activation(), old.activation()),
+                fresh.activatesAttachments(),
+                preserveHeadings(fresh.signal(), old.signal()),
+                fresh.signalRefractory());
     }
 
     private static boolean fragmentation(Action action) {
@@ -428,6 +437,42 @@ public final class FireCatalogExport {
                     List.of(delayed.action == null ? noop() : readAction(manager, delayed.action)),
                     "");
         }
+        if (action instanceof DungeonActionConfig.ActivateMonster activate) {
+            if (action.getClass() != DungeonActionConfig.ActivateMonster.class
+                    || activate.spawnTable == null
+                    || activate.topUp
+                    || activate.warp
+                    || activate.ally
+                    || activate.topLevel
+                    || activate.depthOffset != 0
+                    || activate.rotation != 0
+                    || !activate.relative
+                    || activate.translation == null
+                    || activate.translation.x != 0
+                    || activate.translation.y != 0
+                    || activate.tossDistance != -1
+                    || !(activate.location instanceof TargetConfig.Source)) return unsupported(action);
+            var bands = SceneContentExport.itemMonsterBands(manager, activate.spawnTable);
+            return new Action(
+                    Kind.ACTIVATE_MONSTER,
+                    FireCatalog.activateMonsterModel(bands),
+                    null,
+                    "Source",
+                    "",
+                    "",
+                    0,
+                    0,
+                    0,
+                    0,
+                    true,
+                    0,
+                    0,
+                    0,
+                    0,
+                    false,
+                    List.of(),
+                    "");
+        }
         if (action instanceof DungeonActionConfig.TableSpawn spawn) {
             if (spawn.getClass() != DungeonActionConfig.TableSpawn.class
                     && spawn.getClass() != DungeonActionConfig.TableSpawnRotated.class) return unsupported(action);
@@ -592,6 +637,11 @@ public final class FireCatalogExport {
                     List.of(),
                     "");
         if (action instanceof ActionConfig.Conditional conditional) {
+            if (itemContext
+                    && conditional.condition instanceof ConditionConfig.Tagged tag
+                    && tag.tag.isEmpty()
+                    && conditional.elseAction == null)
+                return conditional.action == null ? noop() : readAction(manager, conditional.action);
             return new Action(
                     Kind.CONDITIONAL,
                     new StarterCatalog.Model("Condition", Map.of("condition", argumentValue(conditional.condition))),
@@ -1473,6 +1523,17 @@ public final class FireCatalogExport {
         result.limiter = source.limiter;
         return argumentValue(result);
     }
+    /** Item graph export also unwraps the retail-empty Tagged guards and keeps item actor handlers. */
+    static Action readItemAction(ConfigManager manager, ActionConfig action) throws Exception {
+        boolean previous = itemContext;
+        itemContext = true;
+        try {
+            return readAction(manager, action);
+        } finally {
+            itemContext = previous;
+        }
+    }
+
     /** Scene-owned entity graphs cannot embed recursive respawn actors in projectile metadata. */
     static Action readSceneAction(ConfigManager manager, ActionConfig action) throws Exception {
         boolean previous = sceneActors;
@@ -1523,11 +1584,21 @@ public final class FireCatalogExport {
             height = floatField(actor, "height");
         } else if (actor instanceof DungeonActorConfig.Orbital o) {
             type = "ORBITAL";
-            fuse = 600000;
+            fuse = itemContext ? itemOrbitalFuse(reference) : 600000;
             speed = o.speed;
             height = o.height;
             orbit = new OrbitSpec(
-                    o.orbitRadius, o.speed, o.startingRotation, 0, 0, 600000, o.follow.name(), false, null, null, null);
+                    o.orbitRadius,
+                    o.speed,
+                    o.startingRotation,
+                    0,
+                    0,
+                    itemContext ? fuse : 600000,
+                    o.follow.name(),
+                    false,
+                    null,
+                    null,
+                    null);
         } else if (actor instanceof ActorConfig.Agent agent && refName.startsWith("Bullet/")) {
             // Legacy mixer carrier: retained speed/startMoving/startup; cleanup time was stripped.
             // The 1700 ms bound is a reconstruction from its replacement disk family, not a live capture.
@@ -1597,14 +1668,52 @@ public final class FireCatalogExport {
         var timers = new ArrayList<ActorTimer>();
         var shutdown = new ArrayList<Action>();
         var startupActions = new ArrayList<Action>();
-        Action activation = null;
+        Action activation = null, orbitalSignal = null;
+        int signalRefractory = 0;
         ActorSpec attachment = null;
         boolean catalyst = refName.startsWith("Bullet/Handgun/Catalyzer/");
-        for (var handler : actor.handlers) {
-            if (handler instanceof HandlerConfig.Startup start) startupActions.add(readAction(manager, start.action));
-            if (catalyst && type.equals("ORBITAL") && handler instanceof HandlerConfig.SignalStart signal)
-                activation = readAction(manager, signal.action);
-        }
+        if (itemContext) {
+            for (var handler : actor.handlers) {
+                if (handler instanceof HandlerConfig.Startup start) {
+                    var action = readAction(manager, start.action);
+                    if (!itemEmptyAction(action)) startupActions.add(action);
+                } else if (handler instanceof HandlerConfig.Shutdown ended) {
+                    var action = readAction(manager, ended.action);
+                    if (!itemEmptyAction(action)) shutdown.add(action);
+                } else if (handler instanceof HandlerConfig.Timer timer) {
+                    Action action = readAction(manager, timer.action);
+                    if (itemEmptyAction(action)) continue;
+                    if (!org.tortodrone.core.world.ItemUseRules.usable(action)) continue;
+                    int interval = Math.max(1, Math.round(timer.interval * 1000));
+                    int delay = Math.max(0, interval + Math.round(timer.offset * 1000));
+                    if (delay > fuse) continue;
+                    int limit = timer.limit > 0
+                            ? Math.min(128, timer.limit)
+                            : Math.max(1, Math.min(128, 1 + (fuse - delay) / interval));
+                    timers.add(new ActorTimer(delay, interval, limit, action, null));
+                } else if (handler instanceof HandlerConfig.BaseIntersection intersection) {
+                    Action hit = intersectionDamage(readAction(manager, intersection.action));
+                    if (hit != null) {
+                        int interval = Math.max(16, (fuse + 126) / 127);
+                        timers.add(new ActorTimer(
+                                0, interval, Math.min(128, 1 + (fuse + interval - 1) / interval), hit, null));
+                    }
+                } else if (handler instanceof HandlerConfig.Signal sig && type.equals("ORBITAL")) {
+                    if (orbitalSignal != null) throw new IOException("Multiple orbital signal handlers");
+                    Action action = readAction(manager, sig.action);
+                    if (!itemEmptyAction(action)) {
+                        orbitalSignal = action;
+                        signalRefractory = Math.max(0, Math.round(sig.refractoryPeriod * 1000));
+                    }
+                }
+            }
+        } else
+            for (var handler : actor.handlers) {
+                if (handler instanceof HandlerConfig.Startup start)
+                    startupActions.add(readAction(manager, start.action));
+                if (catalyst && type.equals("ORBITAL") && handler instanceof HandlerConfig.SignalStart signalStart)
+                    activation = readAction(manager, signalStart.action);
+            }
         if (catalyst && type.equals("ORBITAL")) {
             // Archived Catalyzer combat description: attached tags expire after 20 seconds.
             fuse = 20000;
@@ -1646,13 +1755,14 @@ public final class FireCatalogExport {
                     trail.actor.lh().put(key, reference.lh().get(key));
             timers.add(new ActorTimer(50, 50, 9, readAction(manager, trail), null));
         }
-        for (var handler : actor.handlers)
-            if (handler instanceof HandlerConfig.Shutdown ended) {
-                Action action = readAction(manager, ended.action);
-                if (type.equals("ORBITAL_BULLET") || type.equals("COMPOUND_ORBITAL_BULLET"))
-                    action = orbitalShutdown(action);
-                if (action != null) shutdown.add(action);
-            }
+        if (!itemContext)
+            for (var handler : actor.handlers)
+                if (handler instanceof HandlerConfig.Shutdown ended) {
+                    Action action = readAction(manager, ended.action);
+                    if (type.equals("ORBITAL_BULLET") || type.equals("COMPOUND_ORBITAL_BULLET"))
+                        action = orbitalShutdown(action);
+                    if (action != null) shutdown.add(action);
+                }
         if (refName.equals("Bullet/Sword/Burst Bullet") || refName.equals("Bullet/Sword/Burst Bullet (Obsidian)")) {
             // The stock Timer retains the trail reference/arguments but strips its
             // interval and counter. Local official captures contain five trails
@@ -1808,7 +1918,10 @@ public final class FireCatalogExport {
                     timers.add(new ActorTimer(
                             (int) (seconds * 1000), 0, 1, readAction(manager, signal.action), destroySource()));
         }
-        if (!shardBomb && !refName.equals("Bomb/Parts/Shard/Shard Base (Timer)") && !refName.startsWith("Bullet/Pet/"))
+        if (!itemContext
+                && !shardBomb
+                && !refName.equals("Bomb/Parts/Shard/Shard Base (Timer)")
+                && !refName.startsWith("Bullet/Pet/"))
             for (var handler : actor.handlers) {
                 // Piercing charged bullets exclude monsters from their blocking mask.
                 // Their intersection handler, rather than detonation, deals the hits.
@@ -1861,9 +1974,9 @@ public final class FireCatalogExport {
                     }
                 }
             }
-        if (type.equals("ORBITAL") && reference.lh().get("Duration") instanceof Number duration)
+        if (!itemContext && type.equals("ORBITAL") && reference.lh().get("Duration") instanceof Number duration)
             fuse = Math.max(1, (int) (duration.floatValue() * 1000));
-        if (type.equals("ACTOR") && !timers.isEmpty())
+        if (!itemContext && type.equals("ACTOR") && !timers.isEmpty())
             fuse = timers.stream()
                     .filter(t -> t.action().kind() != Kind.COMPOUND
                             || !t.action().children().isEmpty())
@@ -1930,7 +2043,29 @@ public final class FireCatalogExport {
                                 ""),
                 attachment,
                 activation,
-                catalyst && type.equals("BULLET") && refName.contains("(Charged)"));
+                catalyst && type.equals("BULLET") && refName.contains("(Charged)"),
+                orbitalSignal,
+                signalRefractory);
+    }
+
+    private static int itemOrbitalFuse(ConfigReference<ActorConfig> reference) throws IOException {
+        Object lifetime = reference.lh().get("Lifetime");
+        if (lifetime instanceof Number n) {
+            float seconds = n.floatValue();
+            if (!Float.isFinite(seconds) || seconds <= 0 || seconds > 600)
+                throw new IOException("Invalid item orbital Lifetime: " + lifetime);
+            return Math.max(1, Math.round(seconds * 1000));
+        }
+        if (reference.getName().equals("Orbital/Blazing Speed")) return 6000;
+        if (reference.getName().equals("Orbital/Barrier") || reference.getName().equals("Orbital/Test")) return 8000;
+        throw new IOException("Unsupported item orbital lifetime: " + reference.getName());
+    }
+
+    private static boolean itemEmptyAction(Action action) {
+        if (action == null) return true;
+        if (action.kind() == Kind.COMPOUND)
+            return action.children().stream().allMatch(FireCatalogExport::itemEmptyAction);
+        return false;
     }
     /** Only retained no-op server helpers: never turn an unknown actor into a decoration. */
     private static boolean inertActor(ConfigManager manager, ActorConfig.Original actor) throws Exception {

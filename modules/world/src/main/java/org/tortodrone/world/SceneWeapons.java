@@ -21,6 +21,16 @@ public final class SceneWeapons {
             return 0;
         }
 
+        default List<Integer> contactActors(float x, float y, float rotation, int owner, Object shape, int mask) {
+            int hit = contactActor(x, y, rotation, owner, shape, mask);
+            return hit == 0 ? List.of() : List.of(hit);
+        }
+
+        default boolean activateMonster(
+                List<FireCatalog.MonsterBand> bands, float x, float y, float rotation, int stamp, int owner) {
+            return false;
+        }
+
         default ActorState actor(int id) {
             return null;
         }
@@ -384,14 +394,25 @@ public final class SceneWeapons {
             else if (next.source().actorId == next.source().ownerId && owners.containsKey(next.source().ownerId))
                 execute(next.action(), next.source(), next.stamp(), next.depth(), next.seed());
         }
-        for (var iterator = runs.entrySet().iterator(); iterator.hasNext(); ) {
-            var e = iterator.next();
-            var actor = owners.get(e.getKey());
+        var activeRuns = new ArrayList<>(runs.entrySet());
+        for (var e : activeRuns) {
+            var owner = e.getKey();
+            var list = e.getValue();
+            var actor = owners.get(owner);
             if (actor == null) {
-                iterator.remove();
+                if (runs.get(owner) == list) runs.remove(owner);
                 continue;
             }
-            e.getValue().removeIf(run -> {
+            // Fire actions can start or cancel attacks while a run executes (for example a
+            // breakable actor firing on death). Work from a snapshot and detach finished runs
+            // after execution so the live map and list stay valid.
+            var finished = Collections.newSetFromMap(new IdentityHashMap<Run, Boolean>());
+            boolean detached = false;
+            for (var run : List.copyOf(list)) {
+                if (runs.get(owner) != list) {
+                    detached = true;
+                    break;
+                }
                 // Shield actions execute on the server; the client does not prefire
                 // their guarded effects. A prediction owner would hide the bump VFX.
                 var pose = new Pose(
@@ -434,16 +455,25 @@ public final class SceneWeapons {
                                     pose.ownerId,
                                     run.hit);
                     } else execute(ref.action(), pose, ref.advance() ? Math.max(fired, lastStamp) : fired, 0, fired);
+                    if (runs.get(owner) != list) {
+                        detached = true;
+                        break;
+                    }
                     run.loops[i]++;
                     if (refractory <= 0) run.done[i] = true;
                 }
-                boolean finished = true;
-                for (boolean done : run.done) finished &= done;
-                return finished
+                if (detached) break;
+                boolean done = true;
+                for (boolean flag : run.done) done &= flag;
+                if (done
                         || stamp - run.start.started() >= run.start.clear()
-                        || actor.activityStarted() > run.start.started();
-            });
-            if (e.getValue().isEmpty()) iterator.remove();
+                        || actor.activityStarted() > run.start.started()) finished.add(run);
+            }
+            if (detached) continue;
+            if (runs.get(owner) == list) {
+                list.removeAll(finished);
+                if (list.isEmpty()) runs.remove(owner);
+            }
         }
         shots.advance(stamp);
         effects.removeIf(effect -> stamp - effect.timestamp() > EFFECT_TTL_MILLIS);
@@ -557,6 +587,12 @@ public final class SceneWeapons {
                             stamp);
         }
         if (action.kind() == FireCatalog.Kind.DESTROY_SOURCE) return shots.destroySource(source.actorId, stamp);
+        if (action.kind() == FireCatalog.Kind.ACTIVATE_MONSTER) {
+            if (targets == null) return false;
+            var bands = FireCatalog.monsterBands(action);
+            return !bands.isEmpty()
+                    && targets.activateMonster(bands, source.x, source.y, source.rotation, stamp, source.ownerId);
+        }
         if (action.kind() == FireCatalog.Kind.DAMAGE_REGION) {
             if (targets != null) {
                 float c = (float) Math.cos(source.rotation), s = (float) Math.sin(source.rotation);
@@ -674,7 +710,9 @@ public final class SceneWeapons {
                         spec.startup(),
                         spec.attachment(),
                         spec.activation(),
-                        spec.activatesAttachments());
+                        spec.activatesAttachments(),
+                        spec.signal(),
+                        spec.signalRefractory());
             }
             float rc = (float) Math.cos(rotation), rs = (float) Math.sin(rotation);
             float ox = spec.offsetX() * rc - spec.offsetY() * rs, oy = spec.offsetX() * rs + spec.offsetY() * rc;

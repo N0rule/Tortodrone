@@ -316,6 +316,29 @@ final class SceneSpawns {
                 : new SpawnSource(scene, source, parent.faction, "actor:" + source);
     }
 
+    /** Spawn the highest-depth authored ActivateMonster band at the using actor's pose. */
+    boolean activateMonster(
+            List<FireCatalog.MonsterBand> bands, float x, float y, float rotation, int stamp, int owner) {
+        if (bands == null
+                || bands.isEmpty()
+                || !Float.isFinite(x)
+                || !Float.isFinite(y)
+                || !Float.isFinite(rotation)
+                || scene.entityCount() + scene.pendingCount() >= 4096
+                || scene.nextEntityId() == Integer.MAX_VALUE) return false;
+        FireCatalog.MonsterBand chosen = null;
+        for (var band : bands) if (band.depth() <= scene.depth()) chosen = band;
+        if (chosen == null) return false;
+        var spec = new SceneContent.Spec(chosen.fields());
+        if (!spec.text("kind", "").equals("Monster")
+                || spec.text("native-type", "").isEmpty()) return false;
+        var binding = new SceneContent.Entry("item:" + scene.nextEntityId(), x, y, rotation, spec);
+        var entity = scene.spawn(binding, spec, null, stamp);
+        entity.allied = true;
+        entity.allyOwner = owner;
+        return true;
+    }
+
     boolean sceneActor(String template, float x, float y, float rotation, int stamp, Object source) {
         var spec = scene.content().actorTemplates().get(template);
         if (spec == null

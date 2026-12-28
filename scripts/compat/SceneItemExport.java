@@ -33,18 +33,18 @@ public final class SceneItemExport {
         var actions = new TreeMap<String, Object>();
         var stats = new TreeMap<String, Object>();
         for (var config : itemGroup(manager).kT()) {
-            var original = (ItemConfig.Original) config;
+            if (!(config instanceof ItemConfig.Original original)) continue;
             if (!(original instanceof DungeonItemConfig.Capsule)
                     || config.getConfigId() == 0
-                    || original.getNameKey() == null
-                    || original.getNameKey().isBlank()
+                    || (original.getNameKey() == null || original.getNameKey().isBlank())
+                            && !config.getName().equals("Pickup/Capsule/Orbital Line")
                     || config.getName().contains("/Parts/")
                     || config.getName().contains("/Test/")
                     || config.getName().contains("/Slime/")
                     || config.getName().endsWith("/Base")
                     || config.getName().endsWith(" Base")) continue;
             var nativeAction = ((ItemConfig.ActionItem) original).action;
-            var action = gameplay(readAction(manager, nativeAction));
+            var action = gameplay(readItemAction(manager, nativeAction));
             if (org.tortodrone.world.SceneWeapons.usable(action)) {
                 actions.put(config.getName(), FireCatalog.actionJson(action));
                 var counter = counter(nativeAction);
@@ -232,7 +232,7 @@ public final class SceneItemExport {
 
     private static void writeAction(ConfigManager cm, String prefix, ActionConfig action, Map<String, String> out)
             throws Exception {
-        put(out, prefix + "use-action", FireCatalog.actionJson(readAction(cm, action)));
+        put(out, prefix + "use-action", FireCatalog.actionJson(readItemAction(cm, action)));
         put(out, prefix + "use-effect", modelJson(findFireEffect(action)));
         int healAmount = findHeal(action);
         if (healAmount >= 0) put(out, prefix + "heal", Integer.toString(healAmount));
@@ -255,8 +255,8 @@ public final class SceneItemExport {
         return null;
     }
 
-    private static FireCatalog.Action readAction(ConfigManager cm, ActionConfig action) throws Exception {
-        return FireCatalogExport.readAction(cm, action);
+    private static FireCatalog.Action readItemAction(ConfigManager cm, ActionConfig action) throws Exception {
+        return FireCatalogExport.readItemAction(cm, action);
     }
 
     private static int findHeal(ActionConfig action) throws IOException {

@@ -91,7 +91,8 @@ public final class ItemUseRules {
                     DAMAGE_REGION,
                     SWEEP_DAMAGE,
                     IMPULSE_REGION,
-                    DESTROY_SOURCE -> true;
+                    DESTROY_SOURCE,
+                    ACTIVATE_MONSTER -> true;
             case EMIT_PROJECTILE -> supportedProjectile(action.actor());
             default -> false;
         };
@@ -103,10 +104,12 @@ public final class ItemUseRules {
                         .contains(actor.nativeType())) return false;
         if (actor.nativeType().equals("ORBITAL") && actor.fuse() == ORBITAL_FALLBACK_FUSE) return false;
         if (actor.detonation() != null && !supported(actor.detonation())
-                || actor.shutdown() != null && !supported(actor.shutdown())) return false;
+                || actor.shutdown() != null && !supported(actor.shutdown())
+                || actor.signal() != null && !supported(actor.signal())) return false;
         for (var timer : actor.timers())
             if (!supported(timer.action()) || timer.endAction() != null && !supported(timer.endAction())) return false;
         return actor.detonation() != null && meaningful(actor.detonation())
+                || actor.signal() != null && meaningful(actor.signal())
                 || actor.timers().stream().anyMatch(t -> meaningful(t.action()));
     }
 

@@ -161,6 +161,7 @@ public final class TownMovement {
 
     private Object activityData;
     private boolean publicationPending;
+    private boolean liftHold = true;
     private int animatedItemMillis;
     private java.util.function.IntPredicate throwing = stamp -> false;
 
@@ -169,9 +170,16 @@ public final class TownMovement {
     }
 
     public boolean lift(int stamp) {
+        return lift(stamp, true);
+    }
+
+    /** Start the native lifting pose. A held prop settles into the carry pose; a mineral picked
+     *  straight into slot 5 returns to idle after the 277 ms rise instead of holding empty arms. */
+    public boolean lift(int stamp, boolean hold) {
         if (activity != 0 && activity != INVENTORY && activity != INVENTORY_END
                 || combat != null && !combat.canOverride()) return false;
         if (combat != null) combat.reset(stamp);
+        liftHold = hold;
         setActivity(LIFT_POSE, stamp);
         updateFlags();
         return true;
@@ -559,7 +567,7 @@ public final class TownMovement {
         if (activity == DYING && target - activityStarted >= DYING_MILLIS)
             setActivity(DEAD, activityStarted + DYING_MILLIS);
         if (activity == LIFT_POSE && target - activityStarted >= LIFT_MILLIS)
-            setActivity(LIFTED_POSE, activityStarted + LIFT_MILLIS);
+            setActivity(liftHold ? LIFTED_POSE : 0, activityStarted + LIFT_MILLIS);
         int duration = activity == SPRITE_COMMAND
                 ? SPRITE_COMMAND_MILLIS
                 : activity == ANIMATED_ITEM

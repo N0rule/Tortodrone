@@ -146,6 +146,7 @@ final class DamageSystem {
                                         ? source.owner
                                         : 0;
                 if (hit
+                        && !scene.friendlyFire(owner, source, true, player.id())
                         && damageClear(region, x, y, player.x(), player.y(), owner, player.id())
                         && (hitOnce == null || hitOnce.add(player.id()))) {
                     // One trap action can cover several occupants. Record each
@@ -174,7 +175,9 @@ final class DamageSystem {
             // region geometry. Knights are not scene entities, so an activator that is a party
             // member is resolved here.
             for (var player : scene.occupants())
-                if (player.id() == only && scene.activePlayer(player.id())) {
+                if (player.id() == only
+                        && scene.activePlayer(player.id())
+                        && !scene.friendlyFire(owner, source, true, player.id())) {
                     int sourceId = source == null
                             ? owner
                             : source.kind.equals("Monster")
@@ -192,6 +195,9 @@ final class DamageSystem {
             // region covers its own pawn, and native DungeonLogic excludes the source before the
             // react/impulse pass. An explicit DamageTarget (only != null) still resolves its actor.
             if (only == null && e.id == owner) continue;
+            // Native allied monsters ignore player-side and allied damage, while hostile monster
+            // damage still reaches them through the authored masks. Explicit self-targeting stays.
+            if (e.id != owner && scene.friendlyFire(owner, source, false, e.id)) continue;
             // Native BlockLogic.wasDamaged returns false without a damageAction. A
             // global music block has no physical body or damage reaction to evaluate.
             if (e.kind.equals("Block")
@@ -348,10 +354,12 @@ final class DamageSystem {
                 c = (float) Math.cos(rotation),
                 s = (float) Math.sin(rotation);
         int flags = region.arguments().get("flags") instanceof Number n ? n.intValue() : 1;
+        var source = scene.entity(owner);
         for (var e : scene.entityValues())
             if (e.id != owner
                     && e.kind.equals("Monster")
                     && e.destroyed == Integer.MAX_VALUE
+                    && !scene.friendlyFire(owner, source, false, e.id)
                     && (e.spec.integer("damage-mask", 0) & flags) != 0) {
                 float dx = e.x - x, dy = e.y - y;
                 if (shape instanceof FireCatalog.DataValue
@@ -366,7 +374,9 @@ final class DamageSystem {
                                 .getOrDefault("player.damage-mask", SceneContent.DEFAULT_PLAYER_DAMAGE_MASK)))
                 != 0)
             for (var player : scene.occupants())
-                if (player.id() != owner && scene.activePlayer(player.id())) {
+                if (player.id() != owner
+                        && scene.activePlayer(player.id())
+                        && !scene.friendlyFire(owner, source, true, player.id())) {
                     float dx = player.x() - x, dy = player.y() - y;
                     if (shape instanceof FireCatalog.DataValue
                             ? SceneShape.intersects(

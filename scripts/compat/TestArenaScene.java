@@ -1,9 +1,11 @@
 import com.threerings.config.ConfigReference;
+import com.threerings.projectx.dungeon.config.DungeonActorConfig;
 import com.threerings.tudey.config.ActionConfig;
 import com.threerings.tudey.config.AreaConfig;
 import com.threerings.tudey.config.PlaceableConfig;
 import com.threerings.tudey.config.TileConfig;
 import com.threerings.tudey.data.TudeySceneModel;
+import com.threerings.tudey.util.Coord;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -44,42 +46,46 @@ public final class TestArenaScene {
     // North row: the walking-side stations open a modal town dialog. South row: the alchemy line,
     // every stock machine plus the Sanctuary shrine. Six bodies on the north row leave a
     // three-unit staging gap between neighbours; the eight south counters are four units apart.
-    private static final float NORTH_Y = 11f;
+    private static final float NORTH_Y = 10.5f;
     private static final float[] NORTH_X = {-15f, -9f, -3f, 3f, 9f, 15f};
-    private static final float SOUTH_Y = -10f;
+    private static final float SOUTH_Y = -8f;
     private static final float[] SOUTH_X = {-14.4f, -10.3f, -6.2f, -2.1f, 2f, 6.1f, 10.2f, 14.3f};
-    private static final float SANCTUARY_X = -19.5f, SANCTUARY_Y = -10f;
-    // Six passive Training Bags, one per family, on a marked plinth north of the centre cross.
-    private static final float BAG_Y = 3.5f;
+    private static final float SANCTUARY_X = -19.5f, SANCTUARY_Y = -8f;
+    // Six passive Training Bags, one per family, in their own row between the north stations and
+    // the gallery, with a clear approach lane on both sides.
+    private static final float BAG_Y = 7f;
     private static final float[] BAG_X = {-15f, -9f, -3f, 3f, 9f, 15f};
     private static final float BAG_HEALTH = 2000f;
-    // The pickup gallery: two rows of twelve pads, 2.4 units apart, plus the Heart, Vitapod and
-    // mineral column on the east walk.
-    private static final float GALLERY_NORTH_Y = 13.2f, GALLERY_SOUTH_Y = -13.4f;
-    private static final float GALLERY_X0 = -15.4f, GALLERY_STEP = 2.4f;
+    // The pickup gallery: two centred rows of twelve pads, 2.4 units apart, leaving the middle
+    // crossing open and clear of both station rows and the training bags.
+    private static final float GALLERY_NORTH_Y = 3.5f, GALLERY_SOUTH_Y = -4.5f;
+    private static final float GALLERY_X0 = -13.2f, GALLERY_STEP = 2.4f;
     private static final int GALLERY_ROW = 12;
-    private static final float EXTRA_X = 20.8f;
-    private static final float HEART_Y = 11.4f, VITAPOD_Y = 9f, MINERAL_Y = 6.6f;
-    // Pads and the mechanics corner occupy the side lanes, clear of both station rows:
-    // west service lane, east service lane, then the door and its button south of the dummies.
-    private static final float HEAL_PAD_X = -18f, HEAL_PAD_Y = 3f;
-    private static final float RESPAWN_PAD_X = -18f, RESPAWN_PAD_Y = -8f;
-    private static final float DAMAGE_PAD_X = 18f, DAMAGE_PAD_Y = 3f;
-    private static final float DOOR_X = 18f, DOOR_Y = -3f, BUTTON_X = 18f, BUTTON_Y = -8f;
-    private static final float CRATE_X = 11.5f, CRATE_Y = -5.5f;
-    // West wing: status hazards and the monster zoo. East wing: the trap and key corridor.
-    private static final float[][] FLOOR_HAZARDS = {{-21.5f, 1f}, {-18.5f, 1f}, {-21.5f, -2f}, {-18.5f, -2f}};
-    private static final float BRAMBLE_X = -21.5f, BRAMBLE_Y = -5f;
-    private static final float LASER_X = 21f, LASER_Y = 5f;
-    private static final float ROCKET_X = 12.5f, ROCKET_Y = 6f;
-    private static final float SPIKE_A_X = 14.5f, SPIKE_B_X = 16.5f, SPIKE_Y = -2f;
-    private static final String SPIKE_TAG = "_trap 1";
-    private static final float KEY_X = 13.5f, KEY_Y = -1.5f;
-    private static final float LOCKED_DOOR_X = 16f, LOCKED_DOOR_Y = -4.5f;
-    private static final float PLATE_X = 13.5f, PLATE_Y = -4.5f;
-    private static final float LEVER_X = 17f, LEVER_Y = -7f;
+    // Bottom row: mineral nodes, Heart 3 and Vitapod +30 line up south of the stations.
+    private static final float BOTTOM_Y = -12.7f;
+    private static final float MINERAL_X0 = -15f, MINERAL_STEP = 3f;
+    private static final float HEART_X = 0f, VITAPOD_X = 3f;
+    // East service lane: heal, damage and respawn pads, then the crate, laser, timed door,
+    // gold door and spike pair in a single column. West lane: monster zoo beside the hazard bay.
+    private static final float HEAL_PAD_X = 19.5f, HEAL_PAD_Y = 12.5f;
+    private static final float RESPAWN_PAD_X = 19.5f, RESPAWN_PAD_Y = 8.5f;
+    private static final float DAMAGE_PAD_X = 19.5f, DAMAGE_PAD_Y = 10.5f;
+    private static final float DOOR_X = 19.5f, DOOR_Y = 1.8f, BUTTON_X = 19.5f, BUTTON_Y = -0.2f;
+    private static final float CRATE_X = 19.5f, CRATE_Y = 6.5f;
+    // Native floor-hazard tile footprints (top-left cell); their trap actors sit at the centre.
+    private static final int[][] FLOOR_HAZARD_TILES = {{-22, 6}, {-22, 4}, {-22, 2}, {-22, 0}};
+    private static final float BRAMBLE_X = -20.5f, BRAMBLE_Y = -2.5f;
+    private static final float LASER_X = 18.3f, LASER_Y = 4.2f;
+    private static final float ROCKET_X = 7.5f, ROCKET_Y = -12.7f;
+    private static final int[][] SPIKE_TILES = {{16, -8}, {19, -8}};
+    private static final float SPIKE_A_X = 17f, SPIKE_B_X = 20f, SPIKE_Y = -7f;
+    private static final String SPIKE_TAG = "_trap 2";
+    private static final float KEY_X = 17.3f, KEY_Y = -3.5f;
+    private static final float LOCKED_DOOR_X = 19.5f, LOCKED_DOOR_Y = -3.5f;
+    private static final float PLATE_X = 17.5f, PLATE_Y = -10.5f;
+    private static final float LEVER_X = 19.5f, LEVER_Y = -10.5f;
     private static final float[][] ZOO = {
-        {-21.5f, 14f}, {-18.5f, 14f}, {-21.5f, 11f}, {-18.5f, 11f}, {-21.5f, 8f}, {-18.5f, 8f}
+        {-18.2f, 12f}, {-18.2f, 10f}, {-18.2f, 8f}, {-18.2f, 6f}, {-18.2f, 4f}, {-18.2f, 2f}
     };
     // A native Switch delta carries its scene-entry key as an int, just like a stock placed
     // switch, so the authored button and the shrine use numeric source-keys instead of readable
@@ -175,6 +181,43 @@ public final class TestArenaScene {
                 addTile(scene, x, y, tile, 0);
                 tiles++;
             }
+        // Native floor-hazard tile pads render the stock grates/spikes beneath their trap actors.
+        // Each multi-cell tile replaces the base top-left entry; the footprint is shadowed by the
+        // stock scene model exactly like an imported training-hall hazard.
+        String[] hazardTiles = {
+            "Traps and Hazards/Floor/Fire/2x2",
+            "Traps and Hazards/Floor/Freeze/2x2",
+            "Traps and Hazards/Floor/Poison/2x2",
+            "Traps and Hazards/Floor/Shock/2x2"
+        };
+        DungeonActorConfig.Trap.Cycle[] hazardCycles = {
+            DungeonActorConfig.Trap.Cycle.B2,
+            DungeonActorConfig.Trap.Cycle.B,
+            DungeonActorConfig.Trap.Cycle.A,
+            DungeonActorConfig.Trap.Cycle.A2
+        };
+        for (int i = 0; i < hazardTiles.length; i++)
+            addHazardTile(
+                    scene,
+                    hazardTiles[i],
+                    FLOOR_HAZARD_TILES[i][0],
+                    FLOOR_HAZARD_TILES[i][1],
+                    hazardCycles[i],
+                    "(Signal Tag)");
+        addHazardTile(
+                scene,
+                "Traps and Hazards/Floor/Spike/2x2",
+                SPIKE_TILES[0][0],
+                SPIKE_TILES[0][1],
+                DungeonActorConfig.Trap.Cycle.A,
+                SPIKE_TAG);
+        addHazardTile(
+                scene,
+                "Traps and Hazards/Floor/Spike/2x2",
+                SPIKE_TILES[1][0],
+                SPIKE_TILES[1][1],
+                DungeonActorConfig.Trap.Cycle.B2,
+                SPIKE_TAG);
 
         var start = new TudeySceneModel.PlaceableEntry();
         start.placeable =
@@ -240,22 +283,38 @@ public final class TestArenaScene {
         boolean axisX = x == -1 || x == 0, axisY = y == -1 || y == 0;
         if (axisX && axisY) return FLOOR + "Floor Plates, three";
         if (axisX || axisY) return FLOOR + "Floor Plate 01";
-        if ((y == NORTH_Y || y == NORTH_Y + 1) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
-        if ((y == SOUTH_Y || y == SOUTH_Y - 1) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
-        if ((y == 3 || y == 4) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
-        if ((y >= 12 && y <= 14) && x >= -16 && x <= 12) return FLOOR + "Floor Plate 01";
-        if ((y >= -14 && y <= -12) && x >= -16 && x <= 12) return FLOOR + "Floor Plate 01";
-        if (x >= 20 && x <= 22 && y >= -4 && y <= 12) return FLOOR + "Floor Plate 01";
-        if (x >= -23 && x <= -17 && y >= -6 && y <= 15) return FLOOR + "Floor Plate 01";
-        if (x >= 13 && x <= 18 && y >= -8 && y <= 0) return FLOOR + "Floor Plate 01";
+        if ((y == 10 || y == 11) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
+        if ((y == 6 || y == 7) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
+        if ((y == 3 || y == 4) && Math.abs(x) <= 14) return FLOOR + "Floor Plate 01";
+        if ((y == -4 || y == -5) && Math.abs(x) <= 14) return FLOOR + "Floor Plate 01";
+        if ((y == -8 || y == -7) && Math.abs(x) <= 16) return FLOOR + "Floor Plate 01";
+        if ((y == -12 || y == -13) && x >= -16 && x <= 15) return FLOOR + "Floor Plate 01";
+        if (x >= 16 && x <= 22 && y >= -12 && y <= 13) return FLOOR + "Floor Plate 01";
+        if (x >= -23 && x <= -17 && y >= -6 && y <= 13) return FLOOR + "Floor Plate 01";
         return FLOOR + "Base 0" + (1 + Math.floorMod(x * 31 + y * 17, 4));
     }
 
     private static void addTile(TudeySceneModel scene, int x, int y, String tile, int rotation) throws Exception {
-        var reference = new ConfigReference<TileConfig>(tile);
+        addTile(scene, x, y, new ConfigReference<TileConfig>(tile), rotation);
+    }
+
+    private static void addTile(
+            TudeySceneModel scene, int x, int y, ConfigReference<TileConfig> reference, int rotation) throws Exception {
         int index = (Integer) indexMethod.invoke(scene, reference);
         var entry = (TudeySceneModel.TileEntry) setTileMethod.invoke(scene, x, y, (index << 16) | (rotation & 3));
-        if (!scene.h(entry)) throw new IOException("Refused tile at " + x + "," + y + " (" + tile + ")");
+        if (!scene.h(entry)) throw new IOException("Refused tile at " + x + "," + y + " (" + reference.getName() + ")");
+    }
+
+    /** Insert a native multi-cell floor-hazard tile, replacing every base floor cell it covers. */
+    private static void addHazardTile(
+            TudeySceneModel scene, String tile, int x, int y, DungeonActorConfig.Trap.Cycle cycle, String tag)
+            throws Exception {
+        for (int dy = 0; dy < 2; dy++)
+            for (int dx = 0; dx < 2; dx++) {
+                var covered = new Coord(x + dx, y + dy);
+                if (scene.bP(covered) != null) scene.bO(covered);
+            }
+        addTile(scene, x, y, new ConfigReference<TileConfig>(tile, "Cycle", cycle, "Tag", tag), 0);
     }
 
     /** New entries start with unset collision caches; the client computes them on first use. */
@@ -587,6 +646,19 @@ public final class TestArenaScene {
     /** One placed monster: catalogue type id (or null for a Training Bag), config, placement. */
     private record Monster(String id, String type, String config, float radius, float x, float y, float health) {}
 
+    /**
+     * Native defense stats of the six passive Training Bags, transcribed from the stock client
+     * monster configs in normal, piercing, elemental, shadow order. They are not in the spawnable
+     * catalogue because bags are station actors, so the lab carries them explicitly.
+     */
+    private static final Map<String, float[]> BAG_DEFENSES = Map.of(
+            "gftest_bag_beast", new float[] {20, 10, 1420, 20},
+            "gftest_bag_construct", new float[] {20, 1420, 10, 20},
+            "gftest_bag_fiend", new float[] {20, 10, 20, 1420},
+            "gftest_bag_gremlin", new float[] {20, 20, 1420, 10},
+            "gftest_bag_slime", new float[] {20, 1420, 20, 10},
+            "gftest_bag_undead", new float[] {20, 20, 10, 1420});
+
     private static List<Monster> bags() {
         String base = "Character/NPC/Advanced Training Gym/Training Bag/Training Bag, ";
         return List.of(
@@ -693,6 +765,27 @@ public final class TestArenaScene {
                 break;
             }
         if (key == null) throw new IOException("Stock actor not found: " + map + " / " + config);
+        return copiedStock(id, map, bindings, key, x, y, sourceKey, edits);
+    }
+
+    /** Copy one exact stock actor binding, keeping its native config arguments intact. */
+    private static Placed stockAt(
+            String id, String map, String key, float x, float y, String sourceKey, Map<String, Object> edits)
+            throws IOException {
+        return copiedStock(id, map, stockBindings(map), key, x, y, sourceKey, edits);
+    }
+
+    private static Placed copiedStock(
+            String id,
+            String map,
+            Map<String, Object> bindings,
+            String key,
+            float x,
+            float y,
+            String sourceKey,
+            Map<String, Object> edits)
+            throws IOException {
+        var actors = map(bindings.get("actors"), "actors");
         var fixed = new LinkedHashMap<>(map(actors.get(key), "actor"));
         fixed.put("source-key", sourceKey == null ? id : sourceKey);
         var values = new LinkedHashMap<String, Object>();
@@ -1068,8 +1161,8 @@ public final class TestArenaScene {
         list.add(simplePad(
                 "gallery_heart_3",
                 HEART_3,
-                EXTRA_X,
-                HEART_Y,
+                HEART_X,
+                BOTTOM_Y,
                 extras("child.pickup-heal", 120, "child.failure-effect", "Player/Max Health")));
         // Vitapod +30: the stock Item/Equip pickup grants gear in the vitapod slot (12).
         var vitapodModel = new StarterCatalog.Model(
@@ -1084,8 +1177,8 @@ public final class TestArenaScene {
         fixed.put("child.config.argument.Failure Effect", "model|" + modelReference(VITAPOD_FAILURE));
         fixed.put("child.config.argument.Model", "model|" + FireCatalog.modelJson(vitapodModel));
         var fields = padFields(
-                EXTRA_X,
-                VITAPOD_Y,
+                VITAPOD_X,
+                BOTTOM_Y,
                 VITAPOD_30,
                 true,
                 extras(
@@ -1249,8 +1342,8 @@ public final class TestArenaScene {
                     "gftest_hazard_" + names[i],
                     TRAINING_MAP,
                     floors[i],
-                    FLOOR_HAZARDS[i][0],
-                    FLOOR_HAZARDS[i][1],
+                    FLOOR_HAZARD_TILES[i][0] + 1f,
+                    FLOOR_HAZARD_TILES[i][1] + 1f,
                     null));
         // The shared trap-cycle table marks A and B2 as inverses, so the pair alternates.
         list.add(stockSpikes("gftest_spikes_a", TRAINING_MAP, SPIKE_A_X, SPIKE_Y, "A"));
@@ -1287,10 +1380,11 @@ public final class TestArenaScene {
         for (var entry : actors.entrySet()) {
             var actor = map(entry.getValue(), "actor");
             if (!"Dynamic/Traps and Hazards/Floor/Spikes".equals(actor.get("config"))) continue;
+            if (!"string|2x2".equals(actor.get("config.argument.Warning and Damage Size"))) continue;
             if (!String.valueOf(actor.get("config.argument.Cycle")).endsWith("|" + cycle)) continue;
             // The shared trap-cycle preset owns duration and offset; the stock binding is only
             // a carrier, so the requested cycle must be written into the editable values.
-            return stock(id, map, "Dynamic/Traps and Hazards/Floor/Spikes", x, y, null, extras("cycle", cycle));
+            return stockAt(id, map, entry.getKey(), x, y, null, extras("cycle", cycle));
         }
         throw new IOException("No stock spike trap carries cycle " + cycle);
     }
@@ -1359,15 +1453,15 @@ public final class TestArenaScene {
                                     .replace(' ', '_'),
                     "town/arcade",
                     configs[i],
-                    EXTRA_X - 2.4f,
-                    MINERAL_Y - 2.4f * i,
+                    MINERAL_X0 + MINERAL_STEP * i,
+                    BOTTOM_Y,
                     null));
         return list;
     }
 
     private static List<Placed> decor() throws IOException {
         var list = new ArrayList<Placed>();
-        float[][] spots = {{-22f, 13f}, {22f, 13f}, {-22f, -14f}, {12.5f, -14f}};
+        float[][] spots = {{-21.3f, 12.5f}, {17.5f, 12.5f}, {10.5f, BOTTOM_Y}, {14f, BOTTOM_Y}};
         for (int i = 0; i < spots.length; i++)
             list.add(stock(
                     "gftest_brazier_" + (i + 1),
@@ -1487,9 +1581,10 @@ public final class TestArenaScene {
             fixed.put("source-key", monster.id());
             fixed.put("source-shape", circle(monster.radius()));
             actors.put(monster.id(), fixed);
-            fields.put(monster.id(), new ArrayList<>(List.of("x", "y", "facing", "health")));
+            var editable = monsterFields(monster);
+            fields.put(monster.id(), new ArrayList<>(editable.keySet()));
             var schema = new LinkedHashMap<String, Object>();
-            for (var name : List.of("x", "y", "facing", "health")) schema.put(name, "number");
+            for (var field : editable.entrySet()) schema.put(field.getKey(), fieldType(field.getValue()));
             types.put(monster.id(), schema);
         }
         var root = new LinkedHashMap<String, Object>();
@@ -1560,16 +1655,34 @@ public final class TestArenaScene {
         return all;
     }
 
+    /** Editable placement fields shared by bindings and actors.yml. */
+    private static Map<String, Object> monsterFields(Monster monster) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("x", monster.x());
+        fields.put("y", monster.y());
+        fields.put("facing", -90);
+        fields.put("health", monster.health());
+        if (monster.type() != null) return fields; // catalogue expansion supplies the native stats
+        float[] defenses = BAG_DEFENSES.get(monster.id());
+        if (defenses == null) throw new IllegalStateException("Missing native bag defenses for " + monster.id());
+        fields.put("damage-mask", 3);
+        fields.put("defense.normal", defenses[0]);
+        fields.put("defense.piercing", defenses[1]);
+        fields.put("defense.elemental", defenses[2]);
+        fields.put("defense.shadow", defenses[3]);
+        fields.put("show-health", true);
+        fields.put("speed", 0);
+        fields.put("targeted-speed", 0);
+        fields.put("turn-rate", 0);
+        return fields;
+    }
+
     private static void writeActors(Path file) throws IOException {
         var actors = new LinkedHashMap<String, Object>();
         for (var station : stations()) actors.put(station.id(), station.fields());
         for (var placed : placedActors()) actors.put(placed.id(), placed.fields());
         for (var monster : monsters()) {
-            var fields = new LinkedHashMap<String, Object>();
-            fields.put("x", monster.x());
-            fields.put("y", monster.y());
-            fields.put("facing", -90);
-            fields.put("health", monster.health());
+            var fields = monsterFields(monster);
             if (monster.type() != null) fields.put("monster-type", monster.type());
             actors.put(monster.id(), fields);
         }

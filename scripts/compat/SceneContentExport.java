@@ -1820,6 +1820,43 @@ public final class SceneContentExport {
      * {@code DepthListEntry.ew(int)}/{@code f.a(DepthEntry)} and cross-checked against the native
      * windows, so a client update that moves them is refused instead of silently mis-sampled.
      */
+    /**
+     * Read every authored depth band of an item-summoned monster table without resolving a
+     * floor depth. Item uses are depth-independent; the scene picks the band on spawn.
+     */
+    public static List<org.tortodrone.core.world.FireCatalog.MonsterBand> itemMonsterBands(
+            ConfigManager cm, ConfigReference<SpawnTableConfig> reference) throws IOException {
+        if (reference == null) throw new IOException("Missing item monster spawn table");
+        var table = reference.a(cm, SpawnTableConfig.class);
+        if (!(table instanceof SpawnTableConfig.Original original)
+                || !(original.root instanceof SpawnTableConfig.DepthListEntry list)
+                || list.entries == null
+                || list.entries.length == 0
+                || list.entries.length > 256) throw new IOException("Unsupported item monster spawn table");
+        if (list.offset != 0) throw new IOException("Unsupported item monster table depth offset");
+        var bands = new ArrayList<org.tortodrone.core.world.FireCatalog.MonsterBand>();
+        for (int i = 0; i < list.entries.length; i++) {
+            var band = list.entries[i];
+            if (band == null
+                    || band.entry == null
+                    || band.entry.getClass() != SpawnTableConfig.ActorEntry.class
+                    || band.depth < 0) throw new IOException("Unsupported item monster activation band");
+            if (i > 0 && band.depth <= list.entries[i - 1].depth)
+                throw new IOException("Unsorted item monster activation bands");
+            var actor = tableActor(table, band.entry, "root.entries[" + i + "].entry.", reference.lh());
+            var prepared = preparedSpawn(cm, actor, true);
+            Object raw = prepared.get("fields");
+            if (!(raw instanceof Map<?, ?> map)) throw new IOException("Missing item monster fields");
+            var fields = new TreeMap<String, String>();
+            for (var entry : map.entrySet())
+                if (!(entry.getKey() instanceof String key) || !(entry.getValue() instanceof String value))
+                    throw new IOException("Invalid item monster fields");
+                else fields.put(key, value);
+            bands.add(new org.tortodrone.core.world.FireCatalog.MonsterBand(band.depth, fields));
+        }
+        return List.copyOf(bands);
+    }
+
     private static Map<String, Object> activatedMonster(
             ConfigManager cm, SpawnTableConfig table, Map<String, Object> arguments) throws IOException {
         if (!(table instanceof SpawnTableConfig.Original original) || original.root == null)
@@ -1950,6 +1987,22 @@ public final class SceneContentExport {
                         throw new IOException("Unsupported monster activation depth offset");
                 }
         int depth = floorDepth, level = Math.max(depth + list.offset, 0);
+        // Native DepthListEntry.ff selects by plain threshold when both limits are zero
+        // (for example the Mecha Knight and Auto Turret activation tables): the band is the
+        // last entry whose depth is at most the level, and no random window is written.
+        if (list.bottomLimit == 0f && list.topLimit == 0f) {
+            int selected = -1;
+            for (int j = 0; j < bands.length; j++)
+                if (bands[j].depth <= level && (j + 1 == bands.length || bands[j + 1].depth > level)) {
+                    selected = j;
+                    break;
+                }
+            if (selected < 0) throw new IOException("No depth table band covers depth " + level);
+            importReport.add("Resolved monster activation table " + table.getName() + " to band " + selected
+                    + " for the floor's depth " + depth);
+            return activatedEntry(
+                    cm, table, bands[selected].entry, prefix + "entries[" + selected + "].entry.", arguments);
+        }
         // The native routine writes each band's window onto its own entry; read it back so this
         // re-implementation cannot drift from the installed client unnoticed.
         try {
