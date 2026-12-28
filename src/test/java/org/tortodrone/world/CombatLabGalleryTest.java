@@ -2,19 +2,49 @@ package org.tortodrone.world;
 
 import static org.tortodrone.support.TestWire.check;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import org.tortodrone.core.Json;
 import org.tortodrone.core.character.StarterCatalog;
 import org.tortodrone.core.world.ActorState;
+import org.tortodrone.core.world.FireCatalog;
 import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneContent;
 import org.tortodrone.resources.ContentManager;
 
 /** The expanded combat lab keeps every gallery pad, mineral node, hazard and trap wired to
- *  stock native bindings. The gallery entry table is the single source for its 24 item pads. */
+ *  stock native bindings. The 24 consumables spawn stock Item/Drop actors with their own
+ *  colorized icons, Vitapod +30 uses stock Item/Equip and Heart 3 keeps its native heart pickup. */
 public final class CombatLabGalleryTest {
+    private static final String DROP_ACTOR = "Item/Drop",
+            DROP_TEXTURE = "2D/File/Colorized (Multiple)/Default",
+            DROP_FAILURE_EFFECT = "Player/Full Inventory",
+            DROP_COLORIZATION = "com.threerings.opengl.renderer.config.ColorizationConfig";
+    private static final List<String> GALLERY_ITEMS = List.of(
+            "Pickup/Vial/Ultra Fire Vial",
+            "Pickup/Vial/Ultra Freeze Vial",
+            "Pickup/Vial/Ultra Shock Vial",
+            "Pickup/Vial/Ultra Poison Vial",
+            "Pickup/Vial/Ultra Sleep Vial",
+            "Pickup/Vial/Ultra Stun Vial",
+            "Pickup/Vial/Ultra Curse Vial",
+            "Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra",
+            "Pickup/Capsule/Health Capsule",
+            "Pickup/Capsule/Super Health Capsule",
+            "Pickup/Capsule/Ultra Health Capsule",
+            "Pickup/Capsule/Remedy Capsule",
+            "Pickup/Capsule/Buffs/Attack Booster",
+            "Pickup/Capsule/Buffs/Defense Booster",
+            "Pickup/Capsule/Orbital Line",
+            "Pickup/Capsule/Blazing Speed",
+            "Pickup/Capsule/Shadow Espresso",
+            "Pickup/Capsule/Cursed Idol",
+            "Pickup/Capsule/Mecha Knight Kit",
+            "Pickup/Capsule/Artillery Beacon",
+            "Pickup/Capsule/Auto Turret Kit");
+
     public static void main(String[] args) throws Exception {
         var map = ContentManager.load(Path.of(".")).scenes().scene(1500);
         var world = new SceneEntities(map.content(), map.collision());
@@ -27,36 +57,31 @@ public final class CombatLabGalleryTest {
         trapCorridor(world, stamp);
         shrine(map.content());
         System.out.println(
-                "PASS: the combat lab gallery keeps 24 stock pickup pads plus Heart 3 and Vitapod +30 at a 5 s respawn, five mineral nodes, stock hazards, an alternating spike pair behind a plate/lever and the Sanctuary shrine");
+                "PASS: the combat lab gallery spawns 24 stock Item/Drop consumables with their own icons, Heart 3 and the stock Item/Equip Vitapod +30 at a 5 s respawn, five mineral nodes, stock hazards, an alternating spike pair behind a plate/lever and the Sanctuary shrine");
     }
 
     private static void galleryPads(SceneEntities world) throws Exception {
-        var raw = (Map<?, ?>) Json.parse(Files.readString(Path.of("content/maps/test/combat_lab/gallery-items.json")));
-        var rows = (List<?>) raw.get("items");
         var pads = world.entityValues().stream()
                 .filter(e -> e.kind.equals("Generator") && e.binding.key().startsWith("gallery_"))
                 .toList();
-        check(rows.size() == 24, "the gallery entry table carries all 24 stock configs");
+        check(GALLERY_ITEMS.size() == 24, "the gallery table carries all 24 stock configs");
         check(pads.size() == 26, "the lab authors 24 gallery pads plus Heart 3 and Vitapod +30");
         check(
-                world.entityValues().stream()
-                        .filter(e ->
-                                e.kind.equals("Generator") && e.binding.key().startsWith("gallery_"))
-                        .allMatch(e -> e.spec.integer("delay", 0) == 5000),
+                pads.stream().allMatch(e -> e.spec.integer("delay", 0) == 5000),
                 "every gallery pad respawns its child after five seconds");
+        for (var pad : pads)
+            check(
+                    world.entityValues().stream()
+                            .anyMatch(e -> e.kind.equals("Pickup") && e.pad == pad && e.destroyed == Integer.MAX_VALUE),
+                    "the gallery pad " + pad.binding.key() + " spawns its stock pickup on load");
         var authored = new HashSet<String>();
-        for (var row : rows) {
-            var values = (Map<?, ?>) row;
-            String config = (String) values.get("config");
+        for (String config : GALLERY_ITEMS) {
             var pad = pads.stream()
                     .filter(e -> config.equals(e.spec.text("child.pickup-item", "")))
                     .findFirst()
                     .orElseThrow(() -> new AssertionError("missing gallery pad for " + config));
             authored.add(config);
-            check(
-                    world.entityValues().stream()
-                            .anyMatch(e -> e.kind.equals("Pickup") && e.pad == pad && e.destroyed == Integer.MAX_VALUE),
-                    "the gallery pad for " + config + " spawns its stock pickup on load");
+            consumableDrop(world, pad, config);
         }
         check(authored.size() == 24, "every gallery entry has its own pad");
         check(
@@ -74,20 +99,100 @@ public final class CombatLabGalleryTest {
                     "gallery pads keep the 2.4 m row spacing");
     }
 
+    private static void consumableDrop(SceneEntities world, SceneEntity pad, String config) throws Exception {
+        check(DROP_ACTOR.equals(pad.spec.text("child.config", "")), "gallery pad for " + config + " spawns Item/Drop");
+        check(
+                "Dynamic/Misc/Respawn Pad".equals(pad.spec.config().name()),
+                "the gallery pad actor is a stock Respawn Pad");
+        var child = pad.spec.child().config();
+        check(child.name().equals(DROP_ACTOR), "the gallery child config is Item/Drop: " + child.name());
+        check(child.equals(pad.spec.config().arguments().get("Actor")), "the pad Actor argument matches its child");
+        var arguments = child.arguments();
+        check(
+                arguments.get("Item") instanceof StarterCatalog.Model item
+                        && item.name().equals(config),
+                "Item/Drop carries the gallery item " + config);
+        check(
+                arguments.get("Failure Effect") instanceof StarterCatalog.Model effect
+                        && effect.name().equals(DROP_FAILURE_EFFECT),
+                "Item/Drop carries the native full-inventory failure effect");
+        check("Large".equals(arguments.get("Scale")), "gallery consumables are drawn Large");
+        check("item".equals(arguments.get("Variant")), "the gallery drop uses the item variant");
+        check(Boolean.FALSE.equals(arguments.get("Party")), "a gallery consumable is a single-claim drop");
+        check(Boolean.FALSE.equals(arguments.get("Loot")), "the gallery drop is not a loot-table grant");
+        var itemRow = world.content().items().get(config);
+        check(itemRow != null, "the gallery item has a prepared scene row: " + config);
+        check(
+                arguments.get("Texture") instanceof StarterCatalog.Model,
+                "Item/Drop carries the item's colorized icon model");
+        var texture = (StarterCatalog.Model) arguments.get("Texture");
+        check(texture.name().equals(DROP_TEXTURE), "the drop texture is the stock colorized icon config");
+        check(
+                itemRow.text("icon-file", "").equals(texture.arguments().get("File")),
+                "the drop texture uses the item's own icon file: " + config);
+        check(
+                texture.arguments().get("Colorizations") instanceof FireCatalog.ListValue colors
+                        && colors.componentType().equals(DROP_COLORIZATION),
+                "the drop texture carries stock colorizations");
+        var colors = (FireCatalog.ListValue) texture.arguments().get("Colorizations");
+        var icon = FireCatalog.modelJson(itemRow.text("icon-colorizations", ""));
+        check(
+                icon.arguments().get("colorizations") instanceof FireCatalog.ListValue expected
+                        && expected.values().equals(colors.values()),
+                "the drop texture colorizations match the stock item icon: " + config);
+    }
+
     private static void heartAndVitapod(SceneEntities world) {
         var heart = pad(world, "gallery_heart_3");
         check(
                 "Item/Consumable/Hearts/Heart 3".equals(heart.spec.text("child.config", "")),
                 "Heart 3 uses the stock heart model");
+        check(
+                heart.spec.config().arguments().get("Actor") instanceof StarterCatalog.Model actor
+                        && actor.name().equals("Item/Consumable/Hearts/Heart 3")
+                        && actor.arguments().isEmpty(),
+                "Heart 3 keeps its genuine stock actor config without parameters");
         check(heart.spec.integer("child.pickup-heal", 0) == 120, "Heart 3 heals 120 on pickup");
         check(
                 "Player/Max Health".equals(heart.spec.text("child.failure-effect", "")),
                 "Heart 3 refuses pickup at full health");
         var vitapod = pad(world, "gallery_vitapod_30");
+        check("Item/Equip".equals(vitapod.spec.text("child.config", "")), "Vitapod +30 spawns stock Item/Equip");
+        var child = vitapod.spec.child().config();
+        check(child.name().equals("Item/Equip"), "the Vitapod child config is Item/Equip: " + child.name());
+        check(
+                child.equals(vitapod.spec.config().arguments().get("Actor")),
+                "the Vitapod pad Actor argument matches its child");
+        var arguments = child.arguments();
+        check(
+                arguments.get("Dungeon Item") instanceof StarterCatalog.Model item
+                        && item.name().equals("Gear/Dungeon/Vitapod/Health +30"),
+                "Item/Equip grants the stock Vitapod +30 dungeon gear");
+        check(
+                arguments.get("Failure Effect") instanceof StarterCatalog.Model effect
+                        && effect.name().equals("Player/Better Vitapod"),
+                "Item/Equip carries the stock better-vitapod failure effect");
+        check(
+                arguments.get("Model") instanceof StarterCatalog.Model model
+                        && model.name().equals("item/consumable/vitapod/model.dat")
+                        && "Vitapod".equals(model.arguments().get("Variant"))
+                        && "30".equals(model.arguments().get("number")),
+                "Item/Equip draws the Vitapod +30 stock model");
         check(
                 "Gear/Dungeon/Vitapod/Health +30".equals(vitapod.spec.text("child.pickup-item", "")),
                 "Vitapod +30 grants the stock dungeon gear");
+        check(vitapod.spec.flag("child.pickup-transient", false), "the Vitapod is a temporary dungeon pickup");
         check(vitapod.spec.integer("child.pickup-equip-slot", -1) == 12, "Vitapod +30 equips the dungeon slot");
+        check(
+                "Circle".equals(vitapod.spec.text("child.shape", ""))
+                        && Math.abs(vitapod.spec.number("child.radius", 0) - .4f) < .001f
+                        && vitapod.spec.flag("child.is-static", false)
+                        && vitapod.spec.integer("child.collision-flags", 0) == 16
+                        && vitapod.spec.integer("child.collision-mask", 0) == 3
+                        && vitapod.spec.integer("child.lifespan", -1) == 0
+                        && vitapod.spec.number("child.vacuum-expansion", -1) == 0
+                        && vitapod.spec.number("child.vacuum-speed", -1) == 0,
+                "Vitapod +30 keeps the stock Item/Equip pickup shape and vacuum defaults");
     }
 
     private static void minerals(SceneEntities world) {

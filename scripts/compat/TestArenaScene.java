@@ -17,6 +17,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.tortodrone.core.character.StarterCatalog;
+import org.tortodrone.core.world.FireCatalog;
 
 /**
  * Authoring tool: builds the custom combat-lab test arena from scratch.
@@ -97,6 +99,38 @@ public final class TestArenaScene {
     private static final String WALL = "Clockworks/Wall/Blue panel x1 0";
     private static final String[] WALL_VARIANTS = {"1", "2", "3", "4"};
     private static final String TRAINING_MAP = "training/advanced_training";
+    private static final String HEART_3 = "Item/Consumable/Hearts/Heart 3";
+    private static final String VITAPOD_30 = "Gear/Dungeon/Vitapod/Health +30";
+    private static final String VITAPOD_FAILURE = "Player/Better Vitapod";
+    private static final String DROP_ACTOR = "Item/Drop",
+            DROP_TEXTURE = "2D/File/Colorized (Multiple)/Default",
+            DROP_FAILURE_EFFECT = "Player/Full Inventory",
+            DROP_COLORIZATION = "com.threerings.opengl.renderer.config.ColorizationConfig";
+    private static final List<String> GALLERY_ITEMS = List.of(
+            "Pickup/Vial/Ultra Fire Vial",
+            "Pickup/Vial/Ultra Freeze Vial",
+            "Pickup/Vial/Ultra Shock Vial",
+            "Pickup/Vial/Ultra Poison Vial",
+            "Pickup/Vial/Ultra Sleep Vial",
+            "Pickup/Vial/Ultra Stun Vial",
+            "Pickup/Vial/Ultra Curse Vial",
+            "Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra",
+            "Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra",
+            "Pickup/Capsule/Health Capsule",
+            "Pickup/Capsule/Super Health Capsule",
+            "Pickup/Capsule/Ultra Health Capsule",
+            "Pickup/Capsule/Remedy Capsule",
+            "Pickup/Capsule/Buffs/Attack Booster",
+            "Pickup/Capsule/Buffs/Defense Booster",
+            "Pickup/Capsule/Orbital Line",
+            "Pickup/Capsule/Blazing Speed",
+            "Pickup/Capsule/Shadow Espresso",
+            "Pickup/Capsule/Cursed Idol",
+            "Pickup/Capsule/Mecha Knight Kit",
+            "Pickup/Capsule/Artillery Beacon",
+            "Pickup/Capsule/Auto Turret Kit");
 
     private static Method indexMethod;
     private static Method setTileMethod;
@@ -183,7 +217,7 @@ public final class TestArenaScene {
         System.out.println("PASS: authored scene=" + SCENE_ID + " tiles=" + tiles + " start=" + start.vP()
                 + " spawn=" + SPAWN_X + "," + SPAWN_Y + " stations="
                 + stations().size() + " bags=" + bags().size() + " zoo=" + zoo().size() + " gallery="
-                + galleryItems().size() + " placed=" + placedActors().size() + " globals="
+                + GALLERY_ITEMS.size() + " placed=" + placedActors().size() + " globals="
                 + globals(scene) + " entries=" + scene.amA().size());
     }
 
@@ -714,28 +748,10 @@ public final class TestArenaScene {
         return org.tortodrone.core.Yaml.list(value, where);
     }
 
-    /** One row of the checked-in gallery table. */
-    private record GalleryItem(String config, String model) {}
-
-    private static List<GalleryItem> galleryItems() throws IOException {
-        Path file = projectContent.resolve("maps/test/combat_lab/gallery-items.json");
-        var root = map(org.tortodrone.core.Json.parseCatalog(Files.readString(file)), "gallery items");
-        var items = new ArrayList<GalleryItem>();
-        for (Object raw : list(root.get("items"), "gallery items")) {
-            var item = map(raw, "gallery item");
-            items.add(new GalleryItem(
-                    org.tortodrone.core.Yaml.text(item.get("config"), "gallery config"),
-                    org.tortodrone.core.Yaml.text(item.get("model"), "gallery model")));
-        }
-        if (items.size() != 24) throw new IOException("The gallery table must carry exactly 24 configs");
-        return items;
-    }
-
     /**
      * The lab's placed actors. Practice pads, hazards, traps, minerals and decor are copied from
-     * the stock scene that uses them; the gallery pads are Respawn Pad generators whose
-     * {@code child.pickup-item} is the real gallery config and whose visible model is the closest
-     * stock pickup actor, because the client ships only nine pickup actors.
+     * the stock scene that uses them; the gallery pads are Respawn Pad generators that spawn the
+     * native {@code Item/Drop}, {@code Item/Equip} and heart pickups.
      */
     private static List<Placed> placedActors() throws IOException {
         var list = new ArrayList<Placed>();
@@ -1040,59 +1056,96 @@ public final class TestArenaScene {
 
     private static List<Placed> galleryPads() throws IOException {
         var list = new ArrayList<Placed>();
+        var mechanics = stockMechanics();
         int index = 0;
-        for (var item : galleryItems()) {
+        for (String item : GALLERY_ITEMS) {
             float x = GALLERY_X0 + GALLERY_STEP * (index % GALLERY_ROW);
             float y = index < GALLERY_ROW ? GALLERY_NORTH_Y : GALLERY_SOUTH_Y;
-            list.add(itemPad("gallery_" + slug(item.config()), item.config(), item.model(), x, y, true, extras()));
+            list.add(consumablePad("gallery_" + slug(item), item, stockItemFields(mechanics, item), x, y));
             index++;
         }
         // Heart 3: the native heart pickup heals 120 and reports the max-health failure effect.
-        list.add(itemPad(
+        list.add(simplePad(
                 "gallery_heart_3",
-                null,
-                "Item/Consumable/Hearts/Heart 3",
+                HEART_3,
                 EXTRA_X,
                 HEART_Y,
-                false,
                 extras("child.pickup-heal", 120, "child.failure-effect", "Player/Max Health")));
-        // Vitapod +30: gear in the vitapod slot (12). The capsule model is a visible stand-in.
-        list.add(itemPad(
-                "gallery_vitapod_30",
-                "Gear/Dungeon/Vitapod/Health +30",
-                "Item/Pickups/Capsule/Health Capsule",
+        // Vitapod +30: the stock Item/Equip pickup grants gear in the vitapod slot (12).
+        var vitapodModel = new StarterCatalog.Model(
+                "item/consumable/vitapod/model.dat", Map.of("Variant", "Vitapod", "number", "30"));
+        var vitapodArguments = new TreeMap<String, Object>();
+        vitapodArguments.put("Dungeon Item", new StarterCatalog.Model(VITAPOD_30, Map.of()));
+        vitapodArguments.put("Failure Effect", new StarterCatalog.Model(VITAPOD_FAILURE, Map.of()));
+        vitapodArguments.put("Model", vitapodModel);
+        var fixed = respawnPadFixed(new StarterCatalog.Model("Item/Equip", vitapodArguments));
+        fixed.put("child.config", "Item/Equip");
+        fixed.put("child.config.argument.Dungeon Item", "model|" + modelReference(VITAPOD_30));
+        fixed.put("child.config.argument.Failure Effect", "model|" + modelReference(VITAPOD_FAILURE));
+        fixed.put("child.config.argument.Model", "model|" + FireCatalog.modelJson(vitapodModel));
+        var fields = padFields(
                 EXTRA_X,
                 VITAPOD_Y,
-                false,
-                extras("child.pickup-equip-slot", 12)));
+                VITAPOD_30,
+                true,
+                extras(
+                        "child.vacuum-expansion", 0f,
+                        "child.vacuum-speed", 0f,
+                        "child.collision-mask", 3,
+                        "child.lifespan", 0,
+                        "child.pickup-equip-slot", 12));
+        list.add(generator("gallery_vitapod_30", fixed, fields));
         return list;
     }
 
-    /**
-     * One gallery pad. The stock Respawn Pad regenerates its visible pickup every five seconds;
-     * {@code pickup-item} carries the real gallery config even when the model is only the closest
-     * stock stand-in.
-     */
-    private static Placed itemPad(
-            String id,
-            String item,
-            String model,
-            float x,
-            float y,
-            boolean transientPickup,
-            Map<String, Object> childExtras) {
+    /** A consumable gallery pad built on the stock Item/Drop actor and colorized item icon. */
+    private static Placed consumablePad(String id, String item, Map<String, Object> stock, float x, float y)
+            throws IOException {
+        var texture = dropTexture(stock);
+        var arguments = new TreeMap<String, Object>();
+        arguments.put("Failure Effect", new StarterCatalog.Model(DROP_FAILURE_EFFECT, Map.of()));
+        arguments.put("Item", new StarterCatalog.Model(item, Map.of()));
+        arguments.put("Loot", false);
+        arguments.put("Party", false);
+        arguments.put("Scale", "Large");
+        arguments.put("Texture", texture);
+        arguments.put("Variant", "item");
+        var fixed = respawnPadFixed(new StarterCatalog.Model(DROP_ACTOR, arguments));
+        fixed.put("child.config", DROP_ACTOR);
+        fixed.put("child.config.argument.Item", "model|" + modelReference(item));
+        fixed.put("child.config.argument.Texture", "model|" + FireCatalog.modelJson(texture));
+        fixed.put("child.config.argument.Variant", "string|item");
+        fixed.put("child.config.argument.Scale", "string|Large");
+        fixed.put("child.config.argument.Party", "boolean|false");
+        fixed.put("child.config.argument.Loot", "boolean|false");
+        fixed.put("child.config.argument.Failure Effect", "model|" + modelReference(DROP_FAILURE_EFFECT));
+        return generator(id, fixed, padFields(x, y, item, true, extras()));
+    }
+
+    /** The stock heart pickup pad, with no parameterized child config arguments. */
+    private static Placed simplePad(String id, String childConfig, float x, float y, Map<String, Object> childExtras)
+            throws IOException {
+        var fixed = respawnPadFixed(new StarterCatalog.Model(childConfig, Map.of()));
+        fixed.put("child.config", childConfig);
+        return generator(id, fixed, padFields(x, y, null, false, childExtras));
+    }
+
+    /** Common Respawn Pad parameters; its Actor argument names the native pickup it spawns. */
+    private static Map<String, Object> respawnPadFixed(StarterCatalog.Model actor) throws IOException {
         var fixed = new LinkedHashMap<String, Object>();
-        fixed.put("config.argument.Actor", "model|" + modelReference(model));
+        fixed.put("config.argument.Actor", "model|" + FireCatalog.modelJson(actor));
         fixed.put(
                 "config.argument.Damage",
                 "data|{\"arguments\":{\"value\":{\"type\":\"null\"}},\"name\":\"content-argument\"}");
         fixed.put("config.argument.Delay", "int|5000");
         fixed.put("config.argument.Warning", "int|0");
-        fixed.put("child.config", model);
         fixed.put("child.kind", "Pickup");
         fixed.put("child.native-type", "com.threerings.projectx.dungeon.data.actor.Pickup");
         fixed.put("child.source-shape", circle(.4f));
-        var fields = padFields(x, y, item, transientPickup, childExtras);
+        return fixed;
+    }
+
+    private static Placed generator(String id, Map<String, Object> fixed, Map<String, Object> fields) {
         return authored(
                 id,
                 "Dynamic/Misc/Respawn Pad",
@@ -1103,6 +1156,20 @@ public final class TestArenaScene {
                 -1.5707964f,
                 fixed,
                 fields);
+    }
+
+    /** {@code Item/Drop}'s Texture argument: the stock item's own icon file and colorizations. */
+    private static StarterCatalog.Model dropTexture(Map<String, Object> item) throws IOException {
+        String file = org.tortodrone.core.Yaml.text(item.get("icon-file"), "gallery item icon file");
+        var arguments = new TreeMap<String, Object>();
+        arguments.put("File", file);
+        Object colorizations = item.get("icon-colorizations");
+        if (colorizations instanceof String json && json.startsWith("{")) {
+            var icon = FireCatalog.modelJson(json);
+            if (icon.arguments().get("colorizations") instanceof FireCatalog.ListValue list)
+                arguments.put("Colorizations", new FireCatalog.ListValue(DROP_COLORIZATION, list.values()));
+        }
+        return new StarterCatalog.Model(DROP_TEXTURE, arguments);
     }
 
     private static Map<String, Object> padFields(
@@ -1447,23 +1514,37 @@ public final class TestArenaScene {
         return org.tortodrone.core.Json.stringify(root) + "\n";
     }
 
+    private static Map<String, Object> stockMechanics() throws IOException {
+        return map(stockBindings(TRAINING_MAP).get("mechanics"), "mechanics");
+    }
+
+    /** The stock training item row keyed by its field name (without the {@code item.<n>.} prefix). */
+    private static Map<String, Object> stockItemFields(Map<String, Object> mechanics, String config)
+            throws IOException {
+        String prefix = "item." + stockItemIndex(mechanics, config) + ".";
+        var fields = new LinkedHashMap<String, Object>();
+        for (var entry : mechanics.entrySet())
+            if (entry.getKey().startsWith(prefix))
+                fields.put(entry.getKey().substring(prefix.length()), entry.getValue());
+        return fields;
+    }
+
+    private static String stockItemIndex(Map<String, Object> mechanics, String config) throws IOException {
+        for (var entry : mechanics.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("item.") && key.endsWith(".config") && config.equals(entry.getValue()))
+                return key.split("\\.")[1];
+        }
+        throw new IOException("No stock item row for gallery config " + config);
+    }
+
     /** Copy only the 24 gallery item rows from the stock training hall, keeping their indices. */
     private static Map<String, Object> mechanicsRows() throws IOException {
-        var source = map(stockBindings(TRAINING_MAP).get("mechanics"), "mechanics");
+        var source = stockMechanics();
         var rows = new LinkedHashMap<String, Object>();
         var indices = new LinkedHashSet<String>();
-        for (var item : galleryItems()) {
-            String index = null;
-            for (var entry : source.entrySet()) {
-                String key = entry.getKey();
-                if (key.startsWith("item.")
-                        && key.endsWith(".config")
-                        && item.config().equals(entry.getValue())) {
-                    index = key.split("\\.")[1];
-                    break;
-                }
-            }
-            if (index == null) throw new IOException("No stock item row for gallery config " + item.config());
+        for (String item : GALLERY_ITEMS) {
+            String index = stockItemIndex(source, item);
             for (var entry : source.entrySet())
                 if (entry.getKey().startsWith("item." + index + ".")) rows.put(entry.getKey(), entry.getValue());
             indices.add(index);

@@ -1166,11 +1166,13 @@ actors:
     child.bounds-max-y: 0.4
     child.collision-flags: 16
     child.is-static: true
-    child.vacuum-expansion: 0.6
-    child.vacuum-speed: 8
+    child.vacuum-expansion: 0
+    child.vacuum-speed: 0
     child.tags: ''
     child.pickup-item: Gear/Dungeon/Vitapod/Health +30
-    child.pickup-transient: false
+    child.pickup-transient: true
+    child.collision-mask: 3
+    child.lifespan: 0
     child.pickup-equip-slot: 12
   gftest_hazard_fire:
     bounds-max-x: 0

@@ -3882,8 +3882,8 @@ public final class CombatRenderingCheck {
                 var own = authoritative.get(app.Dp().pawnId);
                 if (own == null) throw new AssertionError("Training rider disappeared while positioning");
                 if (now - actionPositionStarted > 45_000_000_000L)
-                    throw new AssertionError("Native movement did not reach the projectile staging position"
-                            + konwayState(own));
+                    throw new AssertionError(
+                            "Native movement did not reach the projectile staging position" + konwayState(own));
                 if (actionRouteIndex < actionRoute.size()) {
                     var point = actionRoute.get(actionRouteIndex);
                     float dx = point[0] - own.tQ().x, dy = point[1] - own.tQ().y;
@@ -3975,7 +3975,8 @@ public final class CombatRenderingCheck {
                     if (trainingMap == null)
                         throw new AssertionError("Training collision map missing before projectile positioning");
                     var own = authoritative.get(app.Dp().pawnId);
-                    if (own == null) throw new AssertionError("Training rider disappeared before projectile positioning");
+                    if (own == null)
+                        throw new AssertionError("Training rider disappeared before projectile positioning");
                     actionRoute = walkRoute(
                             trainingMap,
                             own.tQ().x,
@@ -4149,9 +4150,8 @@ public final class CombatRenderingCheck {
                                             "Blitz Needle normal and charged shots did not use two native controller headings");
                                 needleChargedSeen = true;
                             }
-                            System.out.println(
-                                    "CHECK: " + action.name + " projectile rotation matches native facing " + facing
-                                            + " and authored spread");
+                            System.out.println("CHECK: " + action.name + " projectile rotation matches native facing "
+                                    + facing + " and authored spread");
                         }
                         projectile = true;
                         System.out.println("PROJECTILE: " + action.name + " "
@@ -7001,12 +7001,7 @@ public final class CombatRenderingCheck {
         }
         if (resolved == null) return;
         collectNestedModelTransients(
-                manager,
-                resolved,
-                expected,
-                visited,
-                Collections.newSetFromMap(new IdentityHashMap<>()),
-                depth + 1);
+                manager, resolved, expected, visited, Collections.newSetFromMap(new IdentityHashMap<>()), depth + 1);
     }
 
     private static void collectNestedModelTransients(
@@ -7019,8 +7014,7 @@ public final class CombatRenderingCheck {
             throws Exception {
         if (object == null || depth > 6) return;
         if (object instanceof Collection<?> collection) {
-            for (var item : collection)
-                collectNestedModelTransients(manager, item, expected, visited, seen, depth + 1);
+            for (var item : collection) collectNestedModelTransients(manager, item, expected, visited, seen, depth + 1);
             return;
         }
         if (object instanceof Map<?, ?> map) {
@@ -7032,12 +7026,7 @@ public final class CombatRenderingCheck {
             if (object.getClass().getComponentType().isPrimitive()) return;
             for (int i = 0; i < java.lang.reflect.Array.getLength(object); i++)
                 collectNestedModelTransients(
-                        manager,
-                        java.lang.reflect.Array.get(object, i),
-                        expected,
-                        visited,
-                        seen,
-                        depth + 1);
+                        manager, java.lang.reflect.Array.get(object, i), expected, visited, seen, depth + 1);
             return;
         }
         if (object instanceof com.threerings.config.ConfigReference<?>) return;
@@ -7075,8 +7064,7 @@ public final class CombatRenderingCheck {
         if (!(type instanceof ParameterizedType parameterized)) return false;
         if (parameterized.getRawType() != com.threerings.config.ConfigReference.class) return false;
         Type[] arguments = parameterized.getActualTypeArguments();
-        return arguments.length == 1
-                && arguments[0] == com.threerings.opengl.model.config.ModelConfig.class;
+        return arguments.length == 1 && arguments[0] == com.threerings.opengl.model.config.ModelConfig.class;
     }
 
     private boolean transientRendered(View view, int actorId, Actor actor) throws Exception {
