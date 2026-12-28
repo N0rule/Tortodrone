@@ -21,6 +21,8 @@ public final class SessionCodec extends WireWriter {
     public static final int EXCHANGE_OID = 4, EXCHANGE_SERVICE = 1;
     public static final int MISSION_OID = 5;
     public static final int LOVE_TEST_OID = 6;
+    /** Advertisement of the guild open-hall list; the client subscribes whenever the guild panel opens. */
+    public static final int OPEN_HALL_OID = 1_000_000_000;
     /** Handles needed by current login observers; operations remain explicitly limited. */
     public static final java.util.List<String> SERVICES = java.util.List.of(
             "com.threerings.projectx.data.KnightMarshaller",
@@ -931,6 +933,10 @@ public final class SessionCodec extends WireWriter {
 
     public byte[] unsubscribe(short messageId, int objectId) throws IOException {
         return socialCodec.unsubscribe(messageId, objectId);
+    }
+
+    public byte[] openHall(short message, List<org.tortodrone.core.guild.OpenHall> halls) throws IOException {
+        return guildCodec.openHall(message, halls);
     }
 
     public byte[] guild(short message, org.tortodrone.core.guild.View view) throws IOException {

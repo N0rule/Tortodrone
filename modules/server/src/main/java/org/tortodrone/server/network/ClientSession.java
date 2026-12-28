@@ -302,6 +302,13 @@ final class ClientSession {
                                     world.subscribe(request.messageId());
                                 } else if (world.ownsInteriorParty(request.objectId())) {
                                     world.subscribeInteriorParty(request.messageId());
+                                } else if (world.ownsOpenHall(request.objectId())) {
+                                    try {
+                                        world.subscribeOpenHall(request.messageId());
+                                    } catch (IOException unavailable) {
+                                        output.send(() -> outgoing.subscriptionFailure(
+                                                request.messageId(), request.objectId(), unavailable.getMessage()));
+                                    }
                                 } else if (world.ownsGuild(request.objectId())) {
                                     try {
                                         world.subscribeGuild(request.messageId());
@@ -325,6 +332,7 @@ final class ClientSession {
                                 if (request.objectId() == SessionCodec.EXCHANGE_OID) world.unsubscribeExchange();
                                 world.unsubscribeInteriorParty(request.objectId());
                                 world.unsubscribeChannel(request.objectId());
+                                world.unsubscribeOpenHall(request.objectId());
                                 world.unsubscribeGuild(request.objectId());
                                 output.send(() -> outgoing.unsubscribe(request.messageId(), request.objectId()));
                             }

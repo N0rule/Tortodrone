@@ -69,7 +69,7 @@ public final class BootstrapCodec extends WireWriter {
             out.writeInt(0); // exchange, PvP, PvP info
             out.writeInt(LOVE_TEST_OID); // love test
             out.writeInt(MISSION_OID);
-            out.writeInt(0); // registered mission object, open hall
+            out.writeInt(OPEN_HALL_OID); // open hall list
             // Stock ProjectXSession only names the admin object for ADMIN-tier accounts. A
             // support-plus account keeps zero and still reaches the admin service, which is
             // addressed through the bootstrap service entry above.

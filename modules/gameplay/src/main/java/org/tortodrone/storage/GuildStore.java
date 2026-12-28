@@ -5,6 +5,7 @@ import java.sql.*;
 import java.util.*;
 import org.tortodrone.core.guild.Guild;
 import org.tortodrone.core.guild.Member;
+import org.tortodrone.core.guild.OpenHall;
 import org.tortodrone.core.guild.Page;
 import org.tortodrone.core.guild.View;
 
@@ -239,6 +240,20 @@ public final class GuildStore {
                 while (r.next()) guilds.add(row(r));
             }
             return guilds;
+        });
+    }
+
+    /** Guilds with an open hall, with their online roster size, ordered by guild id. */
+    public List<OpenHall> openHalls() throws IOException {
+        return database.read(c -> {
+            var halls = new ArrayList<OpenHall>();
+            try (var s = c.prepareStatement("SELECT g.id,g.name,COUNT(m.world_id) FROM guilds g "
+                            + "LEFT JOIN guild_members m ON m.guild_id=g.id "
+                            + "WHERE g.hall_open=1 GROUP BY g.id,g.name ORDER BY g.id");
+                    var r = s.executeQuery()) {
+                while (r.next()) halls.add(new OpenHall(r.getLong(1), r.getString(2), r.getInt(3)));
+            }
+            return halls;
         });
     }
 

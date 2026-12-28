@@ -342,10 +342,12 @@ public final class OpeningComlinkSessionTest {
                 world.select(briefing.name(), RECEIVERS, true);
                 enterScene(world, registry, 1);
                 world.townInvocation(start(OpeningMission.SECURING_CAMP.id(), 130));
-                await(() -> briefingSocket.contains("m.find_rhendon"));
+                await(() -> briefingSocket.contains("m.elig_not"));
                 check(
-                        node(world) == null && !briefingSocket.contains("m.internal_error"),
-                        "the scene-bound Rescue Camp briefing answers with its own hint instead of a comlink or an internal error");
+                        node(world) == null
+                                && !briefingSocket.contains("m.internal_error")
+                                && !briefingSocket.contains("m.find_rhendon"),
+                        "the scene-bound Rescue Camp briefing answers with the mission-bundle ineligible hint instead of a comlink or an internal error");
             }
             // The five rank NPC conversations whose stock A dialogue is empty or a town launch are
             // pinned comlinks (import_rank_npc_comlinks.py). Pressing START on such a card must open

@@ -42,6 +42,23 @@ final class GuildHandler {
         return guild == null ? null : store.services().guilds().view(guild.id());
     }
 
+    boolean ownsOpenHall(int object) {
+        return object == org.tortodrone.protocol.SessionCodec.OPEN_HALL_OID;
+    }
+
+    void subscribeOpenHall(short message) throws IOException {
+        synchronized (session) {
+            if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
+            List<org.tortodrone.core.guild.OpenHall> halls =
+                    store.hasWorldStorage() ? store.services().guilds().openHalls() : List.of();
+            responder.send(() -> responder.codec().openHall(message, halls));
+        }
+    }
+
+    void unsubscribeOpenHall(int object) {
+        // Snapshot only: the open-hall list has no incremental updates to stop.
+    }
+
     boolean ownsGuild(int object) throws IOException {
         synchronized (session) {
             return view != null

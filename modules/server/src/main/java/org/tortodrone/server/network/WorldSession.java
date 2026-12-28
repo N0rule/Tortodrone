@@ -233,6 +233,18 @@ final class WorldSession implements AutoCloseable {
         return guilds.ownsGuild(object);
     }
 
+    boolean ownsOpenHall(int object) {
+        return guilds.ownsOpenHall(object);
+    }
+
+    void subscribeOpenHall(short message) throws IOException {
+        guilds.subscribeOpenHall(message);
+    }
+
+    void unsubscribeOpenHall(int object) {
+        guilds.unsubscribeOpenHall(object);
+    }
+
     void subscribeGuild(short message) throws IOException {
         guilds.subscribeGuild(message);
     }

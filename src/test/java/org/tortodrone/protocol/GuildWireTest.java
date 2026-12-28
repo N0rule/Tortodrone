@@ -160,6 +160,40 @@ public final class GuildWireTest {
         }
         check(attributes.available() == 0, "guild attribute delta ends exactly at its last field");
 
+        var openHallWire = new TestWire();
+        var openHall = openHallWire.frame(new SessionCodec()
+                .openHall(
+                        (short) 5,
+                        List.of(
+                                new org.tortodrone.core.guild.OpenHall(9, "Knights", 2),
+                                new org.tortodrone.core.guild.OpenHall(42, "Oracion", 1))));
+        check(
+                openHallWire.type(openHall).equals(TestWire.NET + "ObjectResponse"),
+                "open hall arrives as an object response");
+        check(openHall.readShort() == 5, "open hall response keeps the subscribe message id");
+        check(
+                openHallWire.type(openHall).equals("com.threerings.projectx.guild.data.OpenHallObject")
+                        && openHall.readInt() == SessionCodec.OPEN_HALL_OID,
+                "open hall object class and advertised identity");
+        check(
+                openHallWire.type(openHall).equals("com.threerings.presents.dobj.DSet") && openHall.readInt() == 2,
+                "open hall DSet count");
+        check(
+                openHallWire.type(openHall).equals("com.threerings.projectx.guild.data.OpenHallEntry")
+                        && openHall.readInt() == 9
+                        && openHallWire.type(openHall).equals("com.threerings.util.Name")
+                        && openHallWire.string(openHall).equals("Knights")
+                        && openHall.readInt() == 2,
+                "first open hall entry in client field order");
+        check(
+                openHallWire.type(openHall).equals("com.threerings.projectx.guild.data.OpenHallEntry")
+                        && openHall.readInt() == 42
+                        && openHallWire.type(openHall).equals("com.threerings.util.Name")
+                        && openHallWire.string(openHall).equals("Oracion")
+                        && openHall.readInt() == 1
+                        && openHall.available() == 0,
+                "second open hall entry and no trailing bytes");
+
         var expansionWire = new TestWire();
         var expansion = expansionWire.frame(
                 new SessionCodec().expansionDialog(9, 42, List.of(0, 1), false, 0.25f, 1_700_000_000_000L));

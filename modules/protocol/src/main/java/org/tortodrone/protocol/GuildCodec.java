@@ -16,6 +16,20 @@ public final class GuildCodec extends WireWriter {
         super(context, catalog);
     }
 
+    public byte[] openHall(short message, List<org.tortodrone.core.guild.OpenHall> halls) throws IOException {
+        return frame(out -> {
+            objectHeader(out, message, "com.threerings.projectx.guild.data.OpenHallObject", OPEN_HALL_OID);
+            type(out, WireTypes.DSET);
+            out.writeInt(halls.size());
+            for (var hall : halls) {
+                type(out, "com.threerings.projectx.guild.data.OpenHallEntry");
+                out.writeInt((int) hall.guildId());
+                name(out, hall.name());
+                out.writeInt(hall.population());
+            }
+        });
+    }
+
     public byte[] guild(short message, org.tortodrone.core.guild.View view) throws IOException {
         return frame(out -> {
             objectHeader(

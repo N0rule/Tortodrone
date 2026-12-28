@@ -43,7 +43,7 @@ public final class SessionCodecFeaturesTest {
                 "BootstrapCodec.bootstrap",
                 frame,
                 1497,
-                "ec82ba4f9939ac09971c5a3960d35d1b65f64be371833b5fe78797bbe29a8d91");
+                "4a9b531a3adbb27be7ce924ddce9973275cb1e5d8027e8acdbfaa3836f9b64db");
         TestWire wire = new TestWire();
         check(wire.bootstrap(wire.frame(frame), 47624, "127.0.0.1") == 7, "bootstrap identity, services and endpoint");
     }

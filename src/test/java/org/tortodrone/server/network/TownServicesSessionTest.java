@@ -210,6 +210,27 @@ public final class TownServicesSessionTest {
                                                 "com.threerings.projectx.guild.data.HallGlobalType", 0),
                                         hallGlobalConfirm))),
                         "guild hall theme dialog method 20 uses the current confirm listener");
+                var hallOpenConfirm = new SessionDecoder.Listener(
+                        "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller", (short) 23);
+                check(
+                        world.guildInvocation(new SessionDecoder.Invocation(
+                                3, SessionCodec.GUILD_SERVICE, 17, List.of(guildId, true, hallOpenConfirm))),
+                        "guild hall open flag dispatches");
+                check(world.ownsOpenHall(SessionCodec.OPEN_HALL_OID), "bootstrap open hall object is owned");
+                drain(output, frames);
+                world.subscribeOpenHall((short) 44);
+                var openHallFrame = frames.poll(3, java.util.concurrent.TimeUnit.SECONDS);
+                check(openHallFrame != null, "open hall subscription publishes a snapshot frame");
+                try (var in = new DataInputStream(new ByteArrayInputStream(openHallFrame))) {
+                    in.readInt();
+                    short typeCode = in.readShort();
+                    if (typeCode < 0) in.readUTF();
+                    check(in.readShort() == 44, "open hall snapshot keeps the subscribe message id");
+                    check(
+                            new String(openHallFrame, java.nio.charset.StandardCharsets.ISO_8859_1)
+                                    .contains("Gift Guild"),
+                            "open hall snapshot carries the open guild's name");
+                }
                 var energyOffer = characters.services().depot(scenes.town()).catalog().offers().stream()
                         .filter(o -> o.enabled()
                                 && o.good().energy() > 0
