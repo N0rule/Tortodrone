@@ -110,20 +110,15 @@ public final class MissionCoverageTest {
         }
         check(noRewards.equals(Set.of("new_threat")), "only the stock reward-less card stays empty: " + noRewards);
 
-        // Routes: every drawable gate card with a route is registered, and the three rank gates
-        // without maps are the only ones that preflight refusal has to answer.
-        var noRoute = new TreeSet<String>();
+        // Routes: every drawable gate card carries its imported route summary. Rank 7-8 rotating
+        // wheels are advertised from their official capture while their scenes stay unbundled.
         for (var card : drawn) {
             if (!card.gate()) continue;
-            if (Files.isRegularFile(dir.resolve(card.id()).resolve("route.yml"))) {
-                check(gates.gate(card.id()) != null, "route file is registered as a gate: " + card.id());
-            } else {
-                noRoute.add(card.id());
-            }
+            check(
+                    Files.isRegularFile(dir.resolve(card.id()).resolve("route.yml")),
+                    "every drawn gate card has a route summary: " + card.id());
+            check(gates.gate(card.id()) != null, "route file is registered as a gate: " + card.id());
         }
-        check(
-                noRoute.equals(Set.of("beyond_axes_of_evil", "return_of_ur", "rotting_metropolis")),
-                "only the three unimplemented rank maps have no route: " + noRoute);
         for (var gate : gates.gates()) {
             var mission = missions.mission(gate.missionId());
             check(

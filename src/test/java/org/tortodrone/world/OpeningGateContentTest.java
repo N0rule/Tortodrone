@@ -88,6 +88,16 @@ public final class OpeningGateContentTest {
                 advertised.stream().anyMatch(g -> g.missionId().equals("choose_your_sprite"))
                         && advertised.stream().anyMatch(g -> g.missionId().equals("hall_of_heroes_4")),
                 "unimplemented routes keep their client summary so Start can explain the refusal");
+        for (var rotating : java.util.List.of("beyond_axes_of_evil", "return_of_ur", "rotting_metropolis")) {
+            var summary = routes.gate(rotating);
+            check(
+                    summary != null
+                            && advertised.contains(summary)
+                            && summary.wheels().size() >= 3
+                            && summary.wheels().stream().anyMatch(w -> w.wedgeCount() > 1)
+                            && registry.missionRoute(rotating, 1, 1, "EASY") == null,
+                    "rotating rank summary is advertised with its wheel data and refuses play: " + rotating);
+        }
         // Pre-sprite rank cards whose route ends in an authored conversation floor.
         var pump = registry.missionRoute("pumping_up", 1, 1, "EASY");
         check(

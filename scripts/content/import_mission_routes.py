@@ -11,7 +11,8 @@ A wedge names its level by message key.  The deployed level table maps that key 
 the canonical scene id; only the first non-live (`< 900000`) scene per key is used
 so a route never depends on a captured 900xxx pack.  An unresolved wedge keeps
 scene 0 and the route is reported as unavailable at runtime instead of being
-guessed.
+guessed.  Multi-wedge rotating wheels keep every captured wedge and length in
+order; playability still requires supported floor selection and bundled scenes.
 
 The capture is authoritative for values this converter emits.  Nothing is derived
 from the level name, icon or ordering.
@@ -105,26 +106,25 @@ def wheel_of(wheel, where, levels):
     wedges = wheel.get("_wedges") or ()
     if not lengths or len(lengths) < 1:
         fail(where, "wheel has no lengths")
-    if len(wedges) != 1:
-        raise Refused(f"{where}: wheel has {len(wedges)} wedges; only single-floor wheels are verified")
-    wedge = wedges[0]
-    level_type = (wedge.get("_type") or {}).get("name")
-    if level_type not in LEVEL_TYPES:
-        fail(where, f"unexpected level type {level_type!r}")
-    name = wedge.get("_name")
-    if not name:
-        fail(where, "wedge has no level name")
-    key = level_key(name, where)
-    icon = wedge.get("_icon")
-    description = wedge.get("_description")
-    if not icon or description is None:
-        fail(where, "wedge has no icon or description")
-    return {
-        "skip": int(wheel.get("_skip", 0)),
-        "velocity": float(wheel.get("_velocity", 0.0)),
-        "start": int(wheel.get("_start", 0)),
-        "lengths": [float(value) for value in lengths],
-        "wedges": [{
+    if not wedges:
+        fail(where, "wheel has no wedges")
+    if len(wedges) != len(lengths):
+        fail(where, f"wheel has {len(wedges)} wedges but {len(lengths)} lengths")
+    result = []
+    for index, wedge in enumerate(wedges):
+        wedge_where = f"{where} wedge {index}"
+        level_type = (wedge.get("_type") or {}).get("name")
+        if level_type not in LEVEL_TYPES:
+            fail(wedge_where, f"unexpected level type {level_type!r}")
+        name = wedge.get("_name")
+        if not name:
+            fail(wedge_where, "wedge has no level name")
+        key = level_key(name, wedge_where)
+        icon = wedge.get("_icon")
+        description = wedge.get("_description")
+        if not icon or description is None:
+            fail(wedge_where, "wedge has no icon or description")
+        result.append({
             "scene": canonical_scene(levels, key),
             "level": key,
             "name": name,
@@ -132,7 +132,13 @@ def wheel_of(wheel, where, levels):
             "description": description,
             "type": level_type,
             "restricted": bool(wedge.get("_restricted")),
-        }],
+        })
+    return {
+        "skip": int(wheel.get("_skip", 0)),
+        "velocity": float(wheel.get("_velocity", 0.0)),
+        "start": int(wheel.get("_start", 0)),
+        "lengths": [float(value) for value in lengths],
+        "wedges": result,
     }
 
 

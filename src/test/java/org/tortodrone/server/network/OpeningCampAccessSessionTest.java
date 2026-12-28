@@ -190,6 +190,14 @@ public final class OpeningCampAccessSessionTest {
             check(
                     !socket.since(mark).contains("m.internal_error"),
                     "an unimplemented gate-conversation start answers actionable refusal text");
+            for (var rotating : List.of("beyond_axes_of_evil", "return_of_ur", "rotting_metropolis")) {
+                int rotatingMark = socket.mark();
+                world.townInvocation(gateStart(rotating, 4, 0));
+                await(() -> socket.since(rotatingMark).contains("This mission route is not available yet"));
+                check(
+                        !socket.since(rotatingMark).contains("m.internal_error"),
+                        "a rotating rank wheel answers an actionable route refusal: " + rotating);
+            }
             int cardMark = socket.mark();
             world.townInvocation(comlink(OpeningMission.FIRST_CONTACT.id(), 5));
             var camp = world.runtime().portalMove();

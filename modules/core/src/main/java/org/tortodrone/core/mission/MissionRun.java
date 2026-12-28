@@ -151,9 +151,13 @@ public record MissionRun(
         Objects.requireNonNull(catalog);
         Objects.requireNonNull(home);
         if (!home.town()) return null;
+        // Multi-wedge wheels choose an alternate floor wedge at run time; that selection is not
+        // implemented, so advertise the stock summary but refuse play instead of guessing a floor.
+        if (gate.wheels().stream().anyMatch(wheel -> wheel.wedges().size() != 1)) return null;
         // The stock wheel can end in a town wedge the client leaves through a ZoneMove rather
         // than a mission elevator; that destination is this run's pinned home, not a floor.
-        var wedges = new ArrayList<>(gate.wedges());
+        var wedges = new ArrayList<>(
+                gate.wheels().stream().map(wheel -> wheel.wedges().getFirst()).toList());
         while (!wedges.isEmpty()
                 && (wedges.getLast().type().equals("SUBTOWN")
                         || wedges.getLast().type().equals("TOWN"))) wedges.removeLast();

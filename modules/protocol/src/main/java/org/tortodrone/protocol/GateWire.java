@@ -150,25 +150,27 @@ final class GateWire extends WireWriter {
         out.writeInt(0);
         out.writeInt(gate.flags()); // owner is unset for a shared mission gate
         type(out, "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wheel;");
-        out.writeInt(gate.wedges().size());
-        for (var wedge : gate.wedges()) {
+        out.writeInt(gate.wheels().size());
+        for (var wheel : gate.wheels()) {
             type(out, "com.threerings.projectx.dungeon.data.GateSummary$Constant");
-            out.writeByte(wedge.skip());
+            out.writeByte(wheel.skip());
             type(out, "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wedge;");
-            out.writeInt(1);
-            type(out, "com.threerings.projectx.dungeon.data.GateSummary$Level");
-            string(out, wedge.name());
-            string(out, wedge.icon());
-            emptyObjectArray(out, WireTypes.COLORIZATION, false);
-            string(out, wedge.description());
-            type(out, "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType");
-            out.writeByte(levelType(wedge.type()));
-            out.writeBoolean(wedge.restricted());
-            out.writeFloat(wedge.velocity());
+            out.writeInt(wheel.wedges().size());
+            for (var wedge : wheel.wedges()) {
+                type(out, "com.threerings.projectx.dungeon.data.GateSummary$Level");
+                string(out, wedge.name());
+                string(out, wedge.icon());
+                emptyObjectArray(out, WireTypes.COLORIZATION, false);
+                string(out, wedge.description());
+                type(out, "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType");
+                out.writeByte(levelType(wedge.type()));
+                out.writeBoolean(wedge.restricted());
+            }
+            out.writeFloat(wheel.velocity());
             out.writeBoolean(true);
-            out.writeInt(1);
-            out.writeFloat(wedge.length());
-            out.writeLong(wedge.start());
+            out.writeInt(wheel.lengths().size());
+            for (float length : wheel.lengths()) out.writeFloat(length);
+            out.writeLong(wheel.start());
         }
         string(out, null); // no prestige access requirement
     }

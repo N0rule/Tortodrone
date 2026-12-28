@@ -114,9 +114,25 @@ public final class BootstrapTest {
                                     .get("_name")
                                     .equals("%mission:m." + available.getLast().missionId())
                             && ((java.util.List<?>) missionGate.get("_wheels")).size()
-                                    == available.getLast().wedges().size(),
+                                    == available.getLast().wheels().size(),
                     "imported mission gate transport");
         }
+        var rotating = gateById(gates, 313);
+        var rotatingWheels = rotating == null ? null : (java.util.List<?>) rotating.get("_wheels");
+        var rotatingLast = rotatingWheels != null && rotatingWheels.size() == 4 ? rotatingWheels.get(3) : null;
+        var rotatingWedges = rotatingLast instanceof java.util.Map<?, ?> wheel ? wheel.get("wedges") : null;
+        var rotatingLengths = rotatingLast instanceof java.util.Map<?, ?> wheel ? wheel.get("lengths") : null;
+        check(
+                rotating != null
+                        && rotating.get("_name").equals("%mission:m.beyond_axes_of_evil")
+                        && rotatingLast instanceof java.util.Map<?, ?> wheel
+                        && wheel.get("skip").equals(0)
+                        && rotatingWedges instanceof java.util.List<?> wedges
+                        && wedges.size() == 2
+                        && rotatingLengths instanceof java.util.List<?> lengths
+                        && lengths.size() == 2
+                        && wheel.get("velocity").equals(0.017453292f),
+                "multi-wedge mission gate transport keeps every wheel and wedge");
         var config = wire.snapshot(input(outgoing.configuration((short) 15)), (short) 15, 2);
         check(
                 config.get("dconfigService") == null && config.get("removed").equals(java.util.List.of()),

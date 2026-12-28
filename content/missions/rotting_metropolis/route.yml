@@ -1,0 +1,84 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  rotting_metropolis:
+    colors:
+    - 2051
+    - 2308
+    description: '~'
+    destId: 0
+    flags: 8
+    gateId: 318
+    icon: pawn
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1797897600000
+      velocity: 0.0
+      wedges:
+      - description: m.lobby_desc
+        icon: lobby
+        level: mission_lobby
+        name: m.mission|%mission:m.rotting_metropolis|m.mission_lobby
+        restricted: false
+        scene: 351
+        type: LOBBY
+    - lengths:
+      - 3.1415927
+      - 3.1415927
+      skip: 19
+      start: 1797897600000
+      velocity: -0.017453292
+      wedges:
+      - description: m.concrete_jungle_desc
+        icon: city
+        level: concrete_jungle_blight_boulevard_rottingmetropolis
+        name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_blight_boulevard_rottingmetropolis
+        restricted: false
+        scene: 0
+        type: LEVEL
+      - description: m.concrete_jungle_desc
+        icon: city
+        level: concrete_jungle_blight_boulevard_2_rottingmetropolis
+        name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_blight_boulevard_2_rottingmetropolis
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 3.1415927
+      - 3.1415927
+      skip: 0
+      start: 1797897600000
+      velocity: 0.017453292
+      wedges:
+      - description: m.concrete_jungle_desc
+        icon: city
+        level: concrete_jungle_totem_trouble_rottingmetropolis
+        name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_totem_trouble_rottingmetropolis
+        restricted: false
+        scene: 0
+        type: LEVEL
+      - description: m.concrete_jungle_desc
+        icon: city
+        level: concrete_jungle_totem_trouble_2_rottingmetropolis
+        name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_totem_trouble_2_rottingmetropolis
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1797897600000
+      velocity: 0.0
+      wedges:
+      - description: m.concrete_jungle_desc
+        icon: miniboss
+        level: concrete_jungle_miniboss_deadsquad
+        name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_miniboss_deadsquad
+        restricted: false
+        scene: 0
+        type: LEVEL

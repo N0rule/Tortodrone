@@ -29,7 +29,16 @@ public final class MissionLayoutTest {
                     "shared groups and properties are read");
             check(definitions.missions().grants("first").size() == 1, "per-mission grants are read");
             check(definitions.comlinks().conversations().size() == 1, "per-mission comlinks are read");
-            check(gates(definitions).size() == 1, "per-mission routes become gates");
+            var gate = gates(definitions).get("gate_mission");
+            check(gate != null && gate.wheels().size() == 2, "per-mission routes become gates");
+            check(
+                    gate.wheels().get(1).wedgeCount() == 2
+                            && gate.wheels().get(1).lengths().equals(List.of(1.5f, 2.5f))
+                            && gate.wheels().get(1).wedges().stream()
+                                    .map(w -> w.scene())
+                                    .toList()
+                                    .equals(List.of(2, 3)),
+                    "multi-wedge wheels keep every wedge and length in order");
 
             Path flat = root.resolve("flat-file");
             write(flat, "missions/first/mission.yml", RANK);
@@ -217,6 +226,27 @@ public final class MissionLayoutTest {
                 name: Floor
                 icon: ui/floor
                 description: Floor
+                type: LEVEL
+                restricted: false
+            - skip: 1
+              velocity: 0.5
+              start: 0
+              lengths:
+              - 1.5
+              - 2.5
+              wedges:
+              - scene: 2
+                level: LEVEL_2
+                name: Floor 2
+                icon: ui/floor
+                description: Floor 2
+                type: LEVEL
+                restricted: false
+              - scene: 3
+                level: LEVEL_3
+                name: Floor 3
+                icon: ui/floor
+                description: Floor 3
                 type: LEVEL
                 restricted: false
         """;

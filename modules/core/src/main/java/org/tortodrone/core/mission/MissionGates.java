@@ -9,19 +9,10 @@ public final class MissionGates {
     public static final Set<String> LEVEL_TYPES = Set.of("LEVEL", "TERMINAL", "LOBBY", "SUBTOWN", "CORE", "SPECIAL");
     public static final int MAX_FLOORS = 64;
 
-    /** One single-wedge wheel. Multi-wedge (time-rotating) wheels are not imported. */
+    /** One wedge on a gate wheel. A single-wedge wheel names one floor; a rotating multi-wedge
+     *  wheel names alternate wedges for the same floor. */
     public record Wedge(
-            int scene,
-            String level,
-            String name,
-            String icon,
-            String description,
-            String type,
-            boolean restricted,
-            int skip,
-            float velocity,
-            long start,
-            float length) {
+            int scene, String level, String name, String icon, String description, String type, boolean restricted) {
         public Wedge {
             if (scene < 0) throw new IllegalArgumentException("Invalid mission gate scene");
             text(level, "mission gate level");
@@ -29,10 +20,30 @@ public final class MissionGates {
             text(icon, "mission gate wedge icon");
             text(description, "mission gate wedge description");
             if (!LEVEL_TYPES.contains(type)) throw new IllegalArgumentException("Invalid mission gate level type");
+        }
+    }
+
+    /** One stock {@code GateSummary$Constant} wheel: its rotation values, wedge lengths and
+     *  ordered wedges. A multi-wedge wheel keeps every captured wedge; playability still depends
+     *  on supported floor selection. */
+    public record Wheel(int skip, float velocity, long start, List<Float> lengths, List<Wedge> wedges) {
+        public Wheel {
             if (skip < 0 || skip > 255) throw new IllegalArgumentException("Invalid mission gate skip");
             if (!Float.isFinite(velocity)) throw new IllegalArgumentException("Invalid mission gate velocity");
-            if (!Float.isFinite(length) || length <= 0)
-                throw new IllegalArgumentException("Invalid mission gate length");
+            lengths = List.copyOf(lengths);
+            wedges = List.copyOf(wedges);
+            if (wedges.isEmpty() || wedges.size() > MAX_FLOORS)
+                throw new IllegalArgumentException("Invalid mission gate wheel wedges");
+            if (lengths.size() != wedges.size())
+                throw new IllegalArgumentException("Mission gate wheel lengths must match its wedges");
+            for (float length : lengths)
+                if (!Float.isFinite(length) || length <= 0)
+                    throw new IllegalArgumentException("Invalid mission gate length");
+            for (var wedge : wedges) Objects.requireNonNull(wedge);
+        }
+
+        public int wedgeCount() {
+            return wedges.size();
         }
     }
 
@@ -47,7 +58,7 @@ public final class MissionGates {
             int priority,
             int tokens,
             int flags,
-            List<Wedge> wedges) {
+            List<Wheel> wheels) {
         public Gate {
             text(missionId, "mission gate id");
             text(icon, "mission gate icon");
@@ -57,10 +68,15 @@ public final class MissionGates {
             colors = List.copyOf(colors);
             if (colors.isEmpty() || colors.size() > 8)
                 throw new IllegalArgumentException("Invalid mission gate colors");
-            wedges = List.copyOf(wedges);
-            if (wedges.isEmpty() || wedges.size() > MAX_FLOORS)
+            wheels = List.copyOf(wheels);
+            if (wheels.isEmpty() || wheels.size() > MAX_FLOORS)
                 throw new IllegalArgumentException("Invalid mission gate floors");
-            for (var wedge : wedges) Objects.requireNonNull(wedge);
+            int wedgeCount = 0;
+            for (var wheel : wheels) {
+                Objects.requireNonNull(wheel);
+                wedgeCount += wheel.wedgeCount();
+                if (wedgeCount > MAX_FLOORS) throw new IllegalArgumentException("Too many mission gate wedges");
+            }
         }
 
         public String name() {

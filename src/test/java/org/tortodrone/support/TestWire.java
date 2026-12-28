@@ -159,7 +159,23 @@ public final class TestWire {
                 fields(
                         in,
                         "_gateId:I _name:s _icon:s _colorizations:o _description:s _sourceId:i _destId:i _priority:i _tokens:i _ownerKnightId:i _flags:i _wheels:o prestige:s");
-            case "com.threerings.projectx.dungeon.data.GateSummary$Constant" -> in.readUnsignedByte();
+            case "com.threerings.projectx.dungeon.data.GateSummary$Constant" -> {
+                int skip = in.readUnsignedByte();
+                Object wedges = object(in);
+                float velocity = in.readFloat();
+                check(in.readBoolean(), "gate wheel lengths present");
+                int lengthCount = in.readInt();
+                check(lengthCount >= 0 && lengthCount <= 8, "bounded gate lengths");
+                List<Float> lengths = new ArrayList<>();
+                for (int i = 0; i < lengthCount; i++) lengths.add(in.readFloat());
+                long start = in.readLong();
+                yield Map.of(
+                        "skip", skip,
+                        "velocity", velocity,
+                        "lengths", lengths,
+                        "start", start,
+                        "wedges", wedges);
+            }
             case "com.threerings.projectx.dungeon.data.GateSummary$Level" -> List.of(string(in), string(in));
             case "com.threerings.projectx.dungeon.data.DungeonCodes$LevelType" -> in.readUnsignedByte();
             case "[Lcom.threerings.opengl.renderer.config.ColorizationConfig;" ->
@@ -172,10 +188,7 @@ public final class TestWire {
                 int count = in.readInt();
                 check(count >= 0 && count <= 8, "bounded gate wheels");
                 List<Object> wheels = new ArrayList<>();
-                for (int i = 0; i < count; i++) {
-                    object(in); // wheel controller
-                    wheels.add(object(in)); // wedges
-                }
+                for (int i = 0; i < count; i++) wheels.add(object(in));
                 yield wheels;
             }
             case "[Lcom.threerings.projectx.dungeon.data.GateSummary$Wedge;" -> wedgeArray(in);
@@ -219,7 +232,7 @@ public final class TestWire {
 
     private List<Object> wedgeArray(DataInputStream in) throws IOException {
         int count = in.readInt();
-        check(count >= 0 && count <= 8, "bounded gate wedges");
+        check(count >= 0 && count <= 64, "bounded gate wedges");
         List<Object> wedges = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             object(in); // level reference
@@ -227,11 +240,6 @@ public final class TestWire {
             string(in); // description
             object(in); // level type
             in.readBoolean();
-            in.readFloat();
-            in.readBoolean();
-            in.readInt();
-            in.readFloat();
-            in.readLong();
             wedges.add(Map.of());
         }
         return wedges;

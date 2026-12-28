@@ -190,18 +190,19 @@ public final class MissionYaml {
             if (colors.size() >= 8) throw new IOException(where + ": too many colors");
             colors.add(integer(raw, where + " color"));
         }
-        var wedges = new ArrayList<MissionGates.Wedge>();
+        var wheels = new ArrayList<MissionGates.Wheel>();
         for (Object rawWheel : list(row.get("wheels"), where + " wheels")) {
             var wheel = map(rawWheel, where + " wheel");
             fields(wheel, where + " wheel", "skip", "velocity", "start", "lengths", "wedges");
-            var lengths = list(wheel.get("lengths"), where + " lengths");
-            if (lengths.size() != 1) throw new IOException(where + ": only single-wedge wheels are imported");
-            float length = decimal(lengths.getFirst(), where + " length");
+            var lengths = new ArrayList<Float>();
+            for (Object rawLength : list(wheel.get("lengths"), where + " lengths"))
+                lengths.add(decimal(rawLength, where + " length"));
             int skip = integer(wheel.getOrDefault("skip", 0), where + " skip");
             float velocity = decimal(wheel.getOrDefault("velocity", 0), where + " velocity");
             long start = longValue(wheel.getOrDefault("start", 0), where + " start");
+            var wedges = new ArrayList<MissionGates.Wedge>();
             for (Object rawWedge : list(wheel.get("wedges"), where + " wedges")) {
-                if (wedges.size() >= MissionRun.MAX_FLOORS) throw new IOException(where + ": too many floors");
+                if (wedges.size() >= MissionRun.MAX_FLOORS) throw new IOException(where + ": too many wedges");
                 var wedge = map(rawWedge, where + " wedge");
                 fields(wedge, where + " wedge", "scene", "level", "name", "icon", "description", "type", "restricted");
                 wedges.add(new MissionGates.Wedge(
@@ -211,12 +212,9 @@ public final class MissionYaml {
                         text(wedge.get("icon"), where + " icon"),
                         text(wedge.get("description"), where + " description"),
                         text(wedge.get("type"), where + " type"),
-                        flag(wedge.get("restricted"), where + " restricted"),
-                        skip,
-                        velocity,
-                        start,
-                        length));
+                        flag(wedge.get("restricted"), where + " restricted")));
             }
+            wheels.add(new MissionGates.Wheel(skip, velocity, start, lengths, wedges));
         }
         return new MissionGates.Gate(
                 id,
@@ -229,7 +227,7 @@ public final class MissionYaml {
                 integer(row.get("priority"), where + " priority"),
                 integer(row.get("tokens"), where + " tokens"),
                 integer(row.get("flags"), where + " flags"),
-                wedges);
+                wheels);
     }
 
     private static SceneConversation comlink(String id, Map<String, Object> row, String where) throws IOException {
