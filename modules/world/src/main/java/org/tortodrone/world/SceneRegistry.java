@@ -730,13 +730,16 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         return MissionRun.route(
                 gate, catalog, worldId, partyOid, difficulty, catalog.entry(), mode, entry.requirement(), briefing);
     }
-    /** Imported gates whose whole route is present; the opening gate keeps its pinned card. */
+    /** Every imported gate summary except the pinned opening gate, sorted by gate id. A route
+     *  that still lacks bundled floors is advertised so the client enables its card and the
+     *  mission start can answer with an actionable refusal instead of an absent summary. */
     public List<MissionGates.Gate> availableGates() {
         var result = new ArrayList<MissionGates.Gate>();
         for (var gate : gates.gates()) {
             if (openingGate(org.tortodrone.core.character.OpeningMission.byId(gate.missionId())) != null) continue;
-            if (missionRoute(gate.missionId(), 1, 1, "EASY") != null) result.add(gate);
+            result.add(gate);
         }
+        result.sort(java.util.Comparator.comparingInt(MissionGates.Gate::gateId));
         return List.copyOf(result);
     }
 

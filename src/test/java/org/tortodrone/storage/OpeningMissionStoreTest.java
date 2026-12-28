@@ -290,6 +290,56 @@ public final class OpeningMissionStoreTest {
             check(
                     count(carriedAgain.profile(), "Mineral/Inventory/Crimsonite") == deposited + 4,
                     "each settlement deposits the carry it was handed exactly once");
+            // A grandfathered knight (stage -1) who plays Securing Camp stays past the opening
+            // checkpoint and keeps the saved town instead of being rewound into Camp.
+            int rewindAccount = db.create("RewindOwner", protection, false);
+            var rewindStore = new CharacterStore(db, rewindAccount, "RewindOwner", content.items());
+            var oldKnight = rewindStore.create(knight("Mission-Rewind"));
+            var oldProfile = rewindStore.worldProfile(oldKnight.name(), 1);
+            check(oldProfile.progress().openingStage() == -1, "grandfathered knight starts without an opening stage");
+            rewindStore.lastTownScene(oldKnight.id(), 1, 2);
+            oldProfile = rewindStore
+                    .knightStory(
+                            oldKnight.id(),
+                            1,
+                            oldProfile,
+                            List.of(new KnightMemory("talkedRhendonRC", true)),
+                            List.of())
+                    .profile();
+            var oldSettled = rewindStore
+                    .services()
+                    .openingMissions(content.town(), content.missions())
+                    .complete(rewindAccount, oldKnight.id(), 1, oldProfile, OpeningMission.SECURING_CAMP.id(), null);
+            check(
+                    oldSettled.first()
+                            && oldSettled.profile().progress().openingStage() == -1
+                            && rewindStore.lastTownScene(oldKnight.id(), 1) == 2,
+                    "grandfathered Securing Camp keeps stage -1 and the saved town");
+            // A fresh Crash Site completion starts at Haven stage 3; replaying Securing Camp
+            // keeps that later checkpoint and Haven as the saved town.
+            int laterAccount = db.create("LaterOwner", protection, false);
+            var laterStore = new CharacterStore(db, laterAccount, "LaterOwner", content.items());
+            var freshKnight = laterStore.createForOpening(knight("Mission-Later"), 1);
+            var fresh = laterStore.worldProfile(freshKnight.name(), 1);
+            fresh = laterStore.completeTutorial(freshKnight.id(), 1, fresh);
+            check(
+                    fresh.progress().openingStage() == 3
+                            && fresh.progress().rankPair().equals("2-1")
+                            && laterStore.lastTownScene(freshKnight.id(), 1) == 1,
+                    "fresh Crash Site completion settles at Haven 2-1 with stage 3");
+            fresh = laterStore
+                    .knightStory(
+                            freshKnight.id(), 1, fresh, List.of(new KnightMemory("talkedRhendonRC", true)), List.of())
+                    .profile();
+            var freshSettled = laterStore
+                    .services()
+                    .openingMissions(content.town(), content.missions())
+                    .complete(laterAccount, freshKnight.id(), 1, fresh, OpeningMission.SECURING_CAMP.id(), null);
+            check(
+                    freshSettled.first()
+                            && freshSettled.profile().progress().openingStage() == 3
+                            && laterStore.lastTownScene(freshKnight.id(), 1) == 1,
+                    "fresh Haven Securing Camp keeps stage 3 and Haven as the saved town");
             check(peer.worldProfile(other.name(), 1).equals(peerBefore), "foreign knight unaffected");
         } finally {
             try (var paths = Files.walk(home)) {

@@ -114,10 +114,14 @@ public final class OpeningComlinkSessionTest {
                     check(
                             OpeningComlinks.get(mission).initial().equals(node(world)),
                             "the mission card still opens the delivered comlink manually");
+                    long mark = socket.mark();
                     world.townInvocation(start("arbitrary_mission", 11));
+                    await(() -> socket.since(mark).contains("Unknown mission"));
                     check(
-                            node(world).equals(OpeningComlinks.get(mission).initial()),
-                            "unknown mission never replaces the arrival comlink with arbitrary content");
+                            node(world).equals(OpeningComlinks.get(mission).initial())
+                                    && !socket.since(mark).contains("m.internal_error")
+                                    && !socket.since(mark).contains("m.elig_not"),
+                            "unknown mission answers plain refusal text and never replaces the arrival comlink");
                     if (mission == OpeningMission.FIRST_CONTACT) {
                         world.townInvocation(start(OpeningMission.WELCOME_HAVEN.id(), 12));
                         check(
@@ -127,11 +131,26 @@ public final class OpeningComlinkSessionTest {
                         // The Haven knight holds the First Contact receipt, so the earlier
                         // conversation card is a stock replay rather than an out-of-stage card.
                         world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 12));
+                        var campMove = world.runtime().portalMove();
                         check(
-                                OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
-                                        .initial()
-                                        .equals(node(world)),
-                                "a completed earlier opening card opens from Haven");
+                                campMove != null
+                                        && campMove.destination().map().id() == 218
+                                        && campMove.destination().map().zone() == 16777222,
+                                "a completed earlier opening card forces travel from Haven to Camp 218");
+                        enterScene(world, registry, 218);
+                        check(
+                                world.currentScene().map().id() == 218
+                                        && OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
+                                                .initial()
+                                                .equals(node(world)),
+                                "First Contact B arrival opens its comlink from Camp 218");
+                        world.invocation(new SessionDecoder.Invocation(SessionCodec.INVOCATION_OID, 1, 11, List.of()));
+                        var homeMove = world.runtime().portalMove();
+                        check(
+                                homeMove != null && homeMove.destination().map().id() == 1,
+                                "the native /haven command forces travel from Camp 218 to Haven");
+                        enterScene(world, registry, 1);
+                        check(world.currentScene().map().id() == 1, "the knight returns to Haven");
                         world.townInvocation(start(mission.id(), 33));
                     }
                     world.townInvocation(start(mission.id(), 13));
@@ -222,14 +241,30 @@ public final class OpeningComlinkSessionTest {
                     if (mission == OpeningMission.WELCOME_HAVEN) {
                         // A Haven knight keeps the whole Crash Site chain in the completed list.
                         // The opening checkpoint no longer applies to a completed card, so the
-                        // earlier First Contact conversation reopens from here without paying.
+                        // earlier First Contact conversation still travels to Camp 218 and opens
+                        // its arrival comlink without paying again.
                         world.townInvocation(start(OpeningMission.FIRST_CONTACT.id(), 32));
+                        var replayMove = world.runtime().portalMove();
+                        check(
+                                replayMove != null
+                                        && replayMove.destination().map().id() == 218
+                                        && owner.worldProfile(knight.name(), 1).equals(settled),
+                                "a Haven knight replays First Contact B toward Camp 218 without paying again");
+                        enterScene(world, registry, 218);
                         check(
                                 OpeningComlinks.get(OpeningMission.FIRST_CONTACT)
                                                 .initial()
                                                 .equals(node(world))
                                         && owner.worldProfile(knight.name(), 1).equals(settled),
-                                "a Haven knight reopens the earlier First Contact comlink without paying again");
+                                "First Contact B reopens its comlink at Camp 218 without paying again");
+                        world.invocation(new SessionDecoder.Invocation(SessionCodec.INVOCATION_OID, 1, 11, List.of()));
+                        var replayHome = world.runtime().portalMove();
+                        check(
+                                replayHome != null
+                                        && replayHome.destination().map().id() == 1,
+                                "the native /haven command returns from the replay to Haven");
+                        enterScene(world, registry, 1);
+                        check(world.currentScene().map().id() == 1, "the replay ends back in Haven");
                     }
                 }
                 var persisted = owner.worldProfile(knight.name(), 1);
@@ -321,10 +356,9 @@ public final class OpeningComlinkSessionTest {
                         "a completed comlink pays nothing again and reopens only under the stock replay rule: eligible="
                                 + replay + " node=" + node(world));
             }
-            // Rank 1.1 is the Rescue Camp briefing: a scene conversation with Rhendon, not a
-            // comlink. A knight standing in Haven who presses START on that card must get the
-            // stock client's own hint for the attempt, not an internal error and not a phantom
-            // comlink.
+            // Rank 1.1 is the Rescue Camp briefing: pressing START on its card from Haven forces
+            // travel to Rescue Camp 217, where Rhendon is talked to in the scene. The card is
+            // never a phantom comlink and must not answer an internal error or eligibility hint.
             var briefingStore = new CharacterStore(
                     db, db.create("BriefingOwner", protection, false), "BriefingOwner", content.items());
             var briefing = briefingStore.create(knight("Briefing-Haven"));
@@ -341,13 +375,31 @@ public final class OpeningComlinkSessionTest {
                             registry)) {
                 world.select(briefing.name(), RECEIVERS, true);
                 enterScene(world, registry, 1);
+                long mark = briefingSocket.mark();
                 world.townInvocation(start(OpeningMission.SECURING_CAMP.id(), 130));
-                await(() -> briefingSocket.contains("m.elig_not"));
+                var move = world.runtime().portalMove();
+                check(
+                        move != null
+                                && move.destination().map().id() == 217
+                                && move.destination().map().zone() == 16777221,
+                        "Securing Camp start from Haven installs forced travel to Rescue Camp 217");
+                await(() -> briefingSocket.since(mark).length() > 0);
+                String forced = briefingSocket.since(mark);
+                check(
+                        node(world) == null && !forced.contains("m.internal_error") && !forced.contains("m.elig_not"),
+                        "the scene-bound Rescue Camp briefing opens no phantom comlink and answers no ineligible hint");
+                enterScene(world, registry, 217);
+                check(
+                        world.currentScene().map().id() == 217 && node(world) == null,
+                        "forced travel enters Rescue Camp 217");
+                long refused = briefingSocket.mark();
+                world.townInvocation(start("arbitrary_mission", 131));
+                await(() -> briefingSocket.since(refused).contains("Unknown mission"));
                 check(
                         node(world) == null
-                                && !briefingSocket.contains("m.internal_error")
-                                && !briefingSocket.contains("m.find_rhendon"),
-                        "the scene-bound Rescue Camp briefing answers with the mission-bundle ineligible hint instead of a comlink or an internal error");
+                                && !briefingSocket.since(refused).contains("m.internal_error")
+                                && !briefingSocket.since(refused).contains("m.elig_not"),
+                        "an unknown mission card answers plain refusal text from the Rescue Camp");
             }
             // The five rank NPC conversations whose stock A dialogue is empty or a town launch are
             // pinned comlinks (import_rank_npc_comlinks.py). Pressing START on such a card must open
@@ -556,8 +608,18 @@ public final class OpeningComlinkSessionTest {
             return bytes;
         }
 
-        boolean contains(String text) {
+        synchronized boolean contains(String text) {
             return bytes.toString(java.nio.charset.StandardCharsets.ISO_8859_1).contains(text);
+        }
+
+        synchronized long mark() {
+            return bytes.size();
+        }
+
+        synchronized String since(long mark) {
+            var all = bytes.toByteArray();
+            int start = (int) Math.min(mark, all.length);
+            return new String(all, start, all.length - start, java.nio.charset.StandardCharsets.ISO_8859_1);
         }
     }
 }

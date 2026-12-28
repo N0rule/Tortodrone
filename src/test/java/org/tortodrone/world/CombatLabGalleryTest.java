@@ -87,6 +87,28 @@ public final class CombatLabGalleryTest {
         check(
                 world.content().items().keySet().containsAll(authored),
                 "every gallery config has its prepared scene item row");
+        for (String capsule : List.of(
+                "Pickup/Capsule/Orbital Barrier/Fire Barrier, Ultra",
+                "Pickup/Capsule/Orbital Barrier/Freeze Barrier, Ultra",
+                "Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra",
+                "Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra",
+                "Pickup/Capsule/Orbital Line",
+                "Pickup/Capsule/Blazing Speed",
+                "Pickup/Capsule/Mecha Knight Kit",
+                "Pickup/Capsule/Artillery Beacon",
+                "Pickup/Capsule/Auto Turret Kit")) {
+            var row = world.content().items().get(capsule);
+            check(
+                    row != null
+                            && row.text("kind", "").equals("capsule")
+                            && org.tortodrone.world.SceneWeapons.usable(
+                                    FireCatalog.actionJson(row.text("use-action", ""))),
+                    "the prepared combat lab executable capsule row is retained: " + capsule);
+        }
+        var vial = world.content().items().get("Pickup/Vial/Fire Vial");
+        check(
+                vial != null && vial.text("kind", "").equals("vial"),
+                "the prepared combat lab keeps the base Fire Vial row for its respawn pad");
         var table = pads.stream()
                 .filter(e -> GALLERY_ITEMS.contains(e.spec.text("child.pickup-item", "")))
                 .toList();

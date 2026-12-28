@@ -1548,6 +1548,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 10
     defense.elemental: 1420
@@ -1562,6 +1563,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 1420
     defense.elemental: 10
@@ -1576,6 +1578,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 10
     defense.elemental: 20
@@ -1590,6 +1593,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 20
     defense.elemental: 1420
@@ -1604,6 +1608,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 1420
     defense.elemental: 20
@@ -1618,6 +1623,7 @@ actors:
     facing: -90
     health: 2000
     damage-mask: 3
+    impulse-level: 20
     defense.normal: 20
     defense.piercing: 20
     defense.elemental: 10

@@ -103,19 +103,18 @@ final class ConversationHandler {
     /** Any imported conversation mission, opened where the knight currently is. */
     void openComlink(String missionId) throws IOException {
         var definition = session.comlink(missionId);
-        if (definition == null
-                || session.isClosed()
-                || !session.selected()
-                || !session.sceneEntered()
-                || !session.sceneSubscribed()
-                || session.membership() == null) throw new IOException("m.internal_error");
+        if (definition == null) throw new IOException("This mission conversation is not available yet");
+        if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
+        if (!session.sceneEntered() || !session.sceneSubscribed() || session.membership() == null)
+            throw new IOException("Enter a scene first");
         session.reloadProfile();
         session.loadOpeningCompletions();
-        if (!session.openingEligible(missionId)) throw new IOException("m.internal_error");
+        if (!session.openingEligible(missionId)) throw new IOException("This mission is not available yet");
         var own = session.selfActor();
         if (own == null
                 || session.currentScene().simulation().snapshot().portal(own.id()) != null
-                || session.membership().health().current() <= 0) throw new IOException("m.internal_error");
+                || session.membership().health().current() <= 0)
+            throw new IOException("Cannot open this conversation right now");
         if (definition == current() && missionId.equals(mission)) return;
         open(definition, missionId, own);
     }

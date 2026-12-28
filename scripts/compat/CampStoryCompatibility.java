@@ -10,6 +10,7 @@ import org.tortodrone.character.*;
 import org.tortodrone.core.character.Knight;
 import org.tortodrone.core.character.WorldProfile;
 import org.tortodrone.core.world.ActorState;
+import org.tortodrone.core.world.SceneClock;
 import org.tortodrone.core.world.SceneConversation;
 import org.tortodrone.protocol.*;
 import org.tortodrone.resources.ContentManager;
@@ -115,6 +116,7 @@ public final class CampStoryCompatibility {
                         settled.items().equals(before.items())
                                 && settled.progress().equals(before.progress()),
                         "Greta cannot fabricate mission rewards or rank");
+                int mark = player.socket.mark();
                 player.world.townInvocation(new SessionDecoder.Invocation(
                         SessionCodec.INVOCATION_OID,
                         SessionCodec.MISSION_SERVICE,
@@ -124,10 +126,11 @@ public final class CampStoryCompatibility {
                                 new SessionDecoder.Listener(
                                         "com.threerings.presents.data.InvocationMarshaller$ConfirmMarshaller",
                                         (short) 19))));
+                await(() -> player.socket.since(mark).contains("Unknown mission"));
                 check(
                         owner.worldProfile(knight.name(), 1).equals(settled)
-                                && player.socket.contains("m.internal_error"),
-                        "unsupported native mission attempt fails through its listener without arbitrary completion");
+                                && !player.socket.since(mark).contains("m.internal_error"),
+                        "unsupported native mission attempt answers plain refusal text through its listener without arbitrary completion");
                 var rhendon = place.simulation().snapshot().actors().stream()
                         .filter(a -> a.config().name().equals("Character/NPC/Rescue Camp/Rhendon, Rescue Camp"))
                         .findFirst()
@@ -146,7 +149,8 @@ public final class CampStoryCompatibility {
                                         .progress()
                                         .rankPair()
                                         .equals("1-1")
-                                && owner.openingMissions(scenes.town())
+                                && owner.services()
+                                        .openingMissions(scenes.town(), scenes.missions())
                                         .load(1, knight.id(), 1)
                                         .isEmpty(),
                         "Rhendon opener remembers the briefing without completing it");
@@ -158,8 +162,10 @@ public final class CampStoryCompatibility {
                 String receipt = "world." + before.worldId() + ".mission.securing_camp";
                 db.write(c -> {
                     try (var s = c.createStatement()) {
-                        s.execute("CREATE TRIGGER reject_mission BEFORE INSERT ON metadata WHEN NEW.key='" + receipt
-                                + "' BEGIN SELECT RAISE(ABORT,'injected terminal failure'); END");
+                        s.execute(
+                                "CREATE FUNCTION reject_mission() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected terminal failure'; END $$");
+                        s.execute("CREATE TRIGGER reject_mission BEFORE INSERT ON metadata FOR EACH ROW WHEN (NEW.key='"
+                                + receipt + "') EXECUTE FUNCTION reject_mission()");
                     }
                     return null;
                 });
@@ -171,7 +177,7 @@ public final class CampStoryCompatibility {
                         "terminal rollback keeps briefing, objective, inventory and rank consistent without publishing completion");
                 db.write(c -> {
                     try (var s = c.createStatement()) {
-                        s.execute("DROP TRIGGER reject_mission");
+                        s.execute("DROP FUNCTION IF EXISTS reject_mission() CASCADE");
                     }
                     return null;
                 });
@@ -187,15 +193,13 @@ public final class CampStoryCompatibility {
                 player.world.conversationInvocation(finalResponse);
                 Thread.sleep(150);
                 check(owner.worldProfile(knight.name(), 1).equals(completed), "duplicate terminal never pays twice");
-                var dialogField = WorldSession.class.getDeclaredField("missionDialogCreated");
-                dialogField.setAccessible(true);
-                long dialog = dialogField.getLong(player.world);
+                long dialog = player.world.missionDialogCreatedValue();
                 player.world.townInvocation(new SessionDecoder.Invocation(place.oid(), 6, 1, List.of(0L)));
                 check(
-                        dialog > 0 && dialogField.getLong(player.world) == dialog,
+                        dialog > 0 && player.world.missionDialogCreatedValue() == dialog,
                         "a stale conversation close cannot dismiss the new completion window");
                 player.world.townInvocation(new SessionDecoder.Invocation(place.oid(), 6, 1, List.of(dialog)));
-                check(dialogField.getLong(player.world) == 0, "the exact current completion close succeeds");
+                check(player.world.missionDialogCreatedValue() == 0, "the exact current completion close succeeds");
                 Thread.sleep(1800);
                 input(player.world, place, face, 4);
                 await(() -> player.socket.contains("m.securing_camp_4a"));
@@ -344,6 +348,16 @@ public final class CampStoryCompatibility {
 
         synchronized boolean contains(String value) {
             return frames.toString(StandardCharsets.ISO_8859_1).contains(value);
+        }
+
+        synchronized int mark() {
+            return frames.size();
+        }
+
+        synchronized String since(int mark) {
+            byte[] all = frames.toByteArray();
+            int start = Math.min(mark, all.length);
+            return new String(all, start, all.length - start, StandardCharsets.ISO_8859_1);
         }
 
         @Override

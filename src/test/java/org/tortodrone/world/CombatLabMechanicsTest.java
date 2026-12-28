@@ -94,11 +94,12 @@ public final class CombatLabMechanicsTest {
         check(
                 bags.stream()
                         .allMatch(e -> e.spec.integer("damage-mask", 0) == 3
+                                && e.spec.integer("impulse-level", 0) == 20
                                 && e.spec.flag("show-health", false)
                                 && e.spec.number("speed", -1) == 0
                                 && e.spec.number("targeted-speed", -1) == 0
                                 && e.spec.number("turn-rate", -1) == 0),
-                "every training bag carries the native damagable, passive, visible-health stats");
+                "every training bag carries the native damagable, passive, immovable visible-health stats");
         for (var bag : bags) {
             String family = bag.spec
                     .text("config", "")
@@ -241,6 +242,13 @@ public final class CombatLabMechanicsTest {
                 world.entityValues().stream()
                         .anyMatch(e -> e.kind.equals("Pickup") && e.pad == pad && e.destroyed == Integer.MAX_VALUE),
                 "the respawn pad spawns its native fire vial on scene load");
+        var vial = world.content().items().get("Pickup/Vial/Fire Vial");
+        check(
+                vial != null
+                        && vial.text("kind", "").equals("vial")
+                        && vial.text("lift.config", "").equals("Dynamic/Lift Objects/Throwing Vial")
+                        && vial.text("use-action", "").contains("DamageRegionFromPoint"),
+                "the combat lab carries the stock base Fire Vial item row its respawn pad uses");
     }
 
     private static void buttonOpensDoor(SceneEntities world, int stamp) {

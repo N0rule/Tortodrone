@@ -260,10 +260,24 @@ public final class MissionCatalogTest {
         var campRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 2);
         var havenRank = new org.tortodrone.core.character.KnightProgress(3, 2, 0, 3);
         check(
-                missions.eligible("first_contact_b", campRank, Set.of())
-                        && !missions.eligible("first_contact_b", havenRank, Set.of())
+                !missions.eligible("first_contact_b", campRank, Set.of())
+                        && missions.eligible("first_contact_b", campRank, Set.of("ancient_generator"))
+                        && missions.eligible("first_contact_b", havenRank, Set.of("ancient_generator"))
                         && missions.eligible("first_contact_b", havenRank, Set.of("first_contact_b")),
-                "a completed opening card replays from Haven while its first attempt stays at its stage");
+                "an uncompleted opening card needs its prerequisite, while a completed early card replays from Haven");
+        check(
+                !missions.eligible("crossing_chasm_b", havenRank, Set.of())
+                        && missions.eligible("crossing_chasm_b", havenRank, Set.of("first_contact_b")),
+                "Crossing the Chasm stays gated by its prerequisite at the Haven checkpoint");
+        var freshStage = new org.tortodrone.core.character.KnightProgress(2, 1, 0, 3);
+        check(
+                missions.eligible("welcome_to_haven", freshStage, Set.of())
+                        && missions.eligible("securing_camp", freshStage, Set.of())
+                        && !missions.eligible(
+                                "securing_camp",
+                                new org.tortodrone.core.character.KnightProgress(1, 1, 0, 0),
+                                Set.of()),
+                "fresh Crash Site completion can reach Welcome and the Rescue Camp chain, while tutorial-incomplete knights cannot skip into it");
         // Promotion follows the client's visible-card branch (Rank.d). The retired 2.1 card
         // cannot keep the pair open once every deployed card there is complete.
         var done21 = new TreeSet<>(List.of("laboratory_visit", "pumping_up", "reporting_duty", "welcome_to_haven"));

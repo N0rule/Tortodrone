@@ -23,6 +23,7 @@ final class SessionStory {
     private Map<String, KnightObjective.State> objectives = Map.of();
     private String missionObjective;
     private OpeningMission arrivalComlink;
+    private OpeningMission requestedArrivalComlink;
     private OpeningMission deliveredComlink;
     private Set<String> deliveredComlinks = Set.of();
     private long missionDialogCreated;
@@ -152,6 +153,20 @@ final class SessionStory {
 
     void arrivalComlink(OpeningMission value) {
         arrivalComlink = value;
+    }
+
+    OpeningMission requestedArrivalComlink() {
+        return requestedArrivalComlink;
+    }
+
+    void requestedArrivalComlink(OpeningMission value) {
+        requestedArrivalComlink = value;
+    }
+
+    OpeningMission takeRequestedArrivalComlink() {
+        var value = requestedArrivalComlink;
+        requestedArrivalComlink = null;
+        return value;
     }
 
     OpeningMission deliveredComlink() {

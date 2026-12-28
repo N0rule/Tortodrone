@@ -39,6 +39,22 @@ public final class PvpArenaTest {
         check(
                 pads.stream().allMatch(p -> p.spec().integer("delay", 0) == 5000),
                 "both spawn pads use the stock five-second cadence");
+        check(
+                pads.stream()
+                        .allMatch(p -> "Pickup/Vial/Fire Vial".equals(p.spec().text("child.pickup-item", ""))),
+                "both spawn pads respawn the stock base Fire Vial");
+        var vial = arena.content().items().get("Pickup/Vial/Fire Vial");
+        check(
+                vial != null
+                        && vial.text("kind", "").equals("vial")
+                        && vial.text("lift.config", "").equals("Dynamic/Lift Objects/Throwing Vial")
+                        && vial.text("use-action", "").contains("DamageRegionFromPoint"),
+                "the arena carries the stock base Fire Vial item row its respawn pads use");
+        var layout = new String(arena.layout(), java.nio.charset.StandardCharsets.ISO_8859_1);
+        check(
+                layout.contains("Clockworks/Floor, base/Trim/Trim In 01")
+                        && !layout.contains("Clockworks/Floor, base/Trim In 01"),
+                "every arena border tile uses its resolved stock Clockworks trim instead of the red-X placeholder");
 
         var returnPortal = arena.portals().triggers().stream()
                 .filter(t -> t.destination() == 1500)

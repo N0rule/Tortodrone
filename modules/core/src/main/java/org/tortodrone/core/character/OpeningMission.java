@@ -74,10 +74,13 @@ public enum OpeningMission {
     }
 
     public boolean eligible(KnightProgress progress, Set<OpeningMission> completed) {
-        return !completed.contains(this)
-                && progress.openingStage() == stage
-                && progress.rank() == rank
-                && progress.subrank() == subrank
-                && (prerequisite() == null || completed.contains(prerequisite()));
+        if (completed.contains(this)) return false;
+        if (comparison(rank, subrank, progress.rank(), progress.subrank()) > 0) return false;
+        if (progress.openingStage() >= 0 && progress.openingStage() < stage) return false;
+        return prerequisite() == null || completed.contains(prerequisite());
+    }
+
+    private static int comparison(int rank, int subrank, int otherRank, int otherSubrank) {
+        return rank != otherRank ? Integer.compare(rank, otherRank) : Integer.compare(subrank, otherSubrank);
     }
 }

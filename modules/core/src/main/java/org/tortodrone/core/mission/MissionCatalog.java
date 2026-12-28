@@ -393,7 +393,10 @@ public final class MissionCatalog {
         if (comparison(entry.rank(), entry.subrank(), progress.rank(), progress.subrank()) > 0) return false;
         if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission())) return false;
         var opening = OpeningMission.byId(id);
-        return opening == null || completed.contains(id) || progress.openingStage() == opening.stage();
+        if (opening == null || completed.contains(id)) return true;
+        if (progress.openingStage() >= 0 && progress.openingStage() < opening.stage()) return false;
+        var prerequisite = opening.prerequisite();
+        return prerequisite == null || completed.contains(prerequisite.id());
     }
 
     /** Stock {@code MissionConfig.Rank.a}'s completed-card escape: {@code repeatable &&

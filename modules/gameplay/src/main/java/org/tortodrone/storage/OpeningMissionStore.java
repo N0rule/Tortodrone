@@ -307,11 +307,9 @@ public final class OpeningMissionStore {
                     put(s, WorldProfiles.progressKey(profile.worldId(), "rank"), promoted[0] * 10 + promoted[1]);
                 put(s, WorldProfiles.progressKey(profile.worldId(), "prestige"), total);
                 var opening = OpeningMission.byId(missionId);
-                if (opening != null) {
-                    put(s, "world." + profile.worldId() + ".opening-stage", opening.nextStage());
-                    if (opening.nextStage() != opening.stage())
-                        put(s, "world." + profile.worldId() + ".last-town-scene", opening.nextStage() == 2 ? 218 : 1);
-                }
+                if (opening != null)
+                    writeOpeningProgress(
+                            s, profile.worldId(), opening, profile.progress().openingStage());
             }
             try (var s = c.prepareStatement(
                     "UPDATE world_characters SET state_revision=state_revision+1 WHERE world_id=? AND account_id=? AND knight_id=? AND state_revision=?")) {
@@ -413,11 +411,9 @@ public final class OpeningMissionStore {
                     put(s, WorldProfiles.progressKey(profile.worldId(), "rank"), promoted[0] * 10 + promoted[1]);
                 put(s, WorldProfiles.progressKey(profile.worldId(), "prestige"), total);
                 var opening = OpeningMission.byId(missionId);
-                if (opening != null) {
-                    put(s, "world." + profile.worldId() + ".opening-stage", opening.nextStage());
-                    if (opening.nextStage() != opening.stage())
-                        put(s, "world." + profile.worldId() + ".last-town-scene", opening.nextStage() == 2 ? 218 : 1);
-                }
+                if (opening != null)
+                    writeOpeningProgress(
+                            s, profile.worldId(), opening, profile.progress().openingStage());
             }
             try (var s = c.prepareStatement(
                     "UPDATE world_characters SET state_revision=state_revision+1 WHERE world_id=? AND account_id=? AND knight_id=? AND state_revision=?")) {
@@ -465,6 +461,16 @@ public final class OpeningMissionStore {
 
     private static void requireAuth(long auth) throws IOException {
         if (auth < 1) throw new IOException("Authenticated mission owner required");
+    }
+
+    /** Advance the authored opening checkpoint once, never rewinding a grandfathered or
+     *  later-stage Haven knight back into an earlier camp scene. */
+    private static void writeOpeningProgress(PreparedStatement s, int worldId, OpeningMission opening, int currentStage)
+            throws SQLException {
+        if (currentStage < 0 || currentStage >= opening.nextStage()) return;
+        put(s, "world." + worldId + ".opening-stage", opening.nextStage());
+        if (opening.nextStage() != opening.stage())
+            put(s, "world." + worldId + ".last-town-scene", opening.nextStage() == 2 ? 218 : 1);
     }
 
     private static void put(PreparedStatement s, String key, Object value) throws SQLException {

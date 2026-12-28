@@ -302,6 +302,14 @@ final class WorldSession implements AutoCloseable {
         story.arrivalComlink(null);
     }
 
+    void requestArrivalComlink(OpeningMission mission) {
+        story.requestedArrivalComlink(mission);
+    }
+
+    OpeningMission takeRequestedArrivalComlink() {
+        return story.takeRequestedArrivalComlink();
+    }
+
     void leaveChatForTown() {
         leaveChat();
     }

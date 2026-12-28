@@ -3,6 +3,7 @@ package org.tortodrone.world;
 import static org.tortodrone.support.TestWire.check;
 
 import java.nio.file.*;
+import java.util.Comparator;
 import org.tortodrone.core.character.OpeningMission;
 import org.tortodrone.core.mission.MissionRun;
 import org.tortodrone.core.mission.OpeningGate;
@@ -72,11 +73,21 @@ public final class OpeningGateContentTest {
                 registry.missionRoute("choose_your_sprite", 1, 1, "EASY") == null,
                 "sprite-mission gate conversations stay unimplemented");
         check(
-                registry.availableGates().stream().noneMatch(g -> g.missionId().equals("choose_your_sprite")),
-                "an unimplemented gate-conversation mission is not advertised");
-        check(
                 registry.missionRoute("hall_of_heroes_4", 1, 1, "EASY") == null,
                 "a lone lobby ring is not a playable mission route");
+        var advertised = registry.availableGates();
+        check(
+                advertised.size() == routes.gates().size() - 1
+                        && advertised.stream().noneMatch(g -> g.missionId().equals("ancient_generator"))
+                        && advertised.stream().allMatch(g -> routes.gate(g.missionId()) != null)
+                        && advertised.equals(advertised.stream()
+                                .sorted(Comparator.comparingInt(org.tortodrone.core.mission.MissionGates.Gate::gateId))
+                                .toList()),
+                "every imported route gate except the pinned opening gate stays advertised in gate-id order");
+        check(
+                advertised.stream().anyMatch(g -> g.missionId().equals("choose_your_sprite"))
+                        && advertised.stream().anyMatch(g -> g.missionId().equals("hall_of_heroes_4")),
+                "unimplemented routes keep their client summary so Start can explain the refusal");
         // Pre-sprite rank cards whose route ends in an authored conversation floor.
         var pump = registry.missionRoute("pumping_up", 1, 1, "EASY");
         check(
@@ -103,16 +114,19 @@ public final class OpeningGateContentTest {
                                 .equals(java.util.List.of(351, 314))
                         && chasm.destination().town(),
                 "Crossing the Chasm B trims the trailing Haven wedge and returns home");
-        for (var route : registry.availableGates()) {
-            var playable = registry.missionRoute(route.missionId(), 1, 1, "EASY");
-            check(playable != null && !playable.floors().isEmpty(), "every advertised route is playable");
-            check(
-                    route.wedges().stream().anyMatch(w -> !w.type().equals("LOBBY"))
-                            || playable.floors().getLast().conversation(),
-                    "every advertised route reaches a real floor or an authored conversation: " + route.missionId());
-        }
+        var playable = registry.availableGates().stream()
+                .filter(route -> registry.missionRoute(route.missionId(), 1, 1, "EASY") != null)
+                .toList();
+        check(
+                playable.stream()
+                        .map(g -> g.missionId())
+                        .toList()
+                        .containsAll(java.util.List.of(
+                                "shadow_beast", "pumping_up", "laboratory_visit", "crossing_chasm_b")),
+                "every fully bundled route stays playable after advertising the remaining imported gates");
         System.out.println(
                 "PASS: shipped Ancient Generator floor, generator controls, entrance and Camp arrival satisfy the pinned opening gate");
-        System.out.println("PASS: imported mission routes expose only fully bundled floors");
+        System.out.println(
+                "PASS: imported mission gates advertise their client summaries while unsupported routes refuse actionably");
     }
 }

@@ -562,6 +562,9 @@ final class SessionRuntime {
         // Arriving comlinks are delivered behind the move response (see completeMove),
         // before the client can answer enteredPlace from inside its loading screen.
         session.clearArrivalComlink();
+        var requested = session.takeRequestedArrivalComlink();
+        if (requested != null && scene.map().id() == OpeningComlinks.scene(requested))
+            session.setArrivalComlink(requested);
         for (var candidate : List.of(OpeningMission.FIRST_CONTACT, OpeningMission.WELCOME_HAVEN))
             if (scene.map().id() == OpeningComlinks.scene(candidate)
                     && candidate != session.deliveredComlink()

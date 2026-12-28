@@ -1,3 +1,4 @@
+import com.threerings.config.ConfigManager;
 import com.threerings.config.ConfigReference;
 import com.threerings.tudey.config.ActionConfig;
 import com.threerings.tudey.config.AreaConfig;
@@ -47,10 +48,14 @@ public final class PvpArenaScene {
             ARRIVAL_TAG = "from_combat_lab",
             LAB_ARRIVAL_TAG = "from_pvp_arena";
     private static final String FLOOR = "Clockworks/Floor, base/";
+    private static final String BASE_FIRE_VIAL = "Pickup/Vial/Fire Vial";
+    private static final String TRAINING_MAP = "training/advanced_training";
     private static final float PVP_DAMAGE_MASK = 15f;
 
     private static Method indexMethod;
     private static Method setTileMethod;
+    private static ConfigManager configManager;
+    private static Path projectContent;
 
     private PvpArenaScene() {}
 
@@ -62,7 +67,10 @@ public final class PvpArenaScene {
                 folder = Path.of(args[1]),
                 trainingTemplate = Path.of(args[2]),
                 outdoorTemplate = Path.of(args[3]);
+        projectContent =
+                folder.toAbsolutePath().normalize().getParent().getParent().getParent();
         var manager = NativeConfig.load(game);
+        configManager = manager;
         var training = load(manager, trainingTemplate);
         var outdoor = load(manager, outdoorTemplate);
 
@@ -146,7 +154,7 @@ public final class PvpArenaScene {
     private static String tileAt(int x, int y) {
         int border = Math.min(Math.min(x - MIN_X, MAX_X - x), Math.min(y - MIN_Y, MAX_Y - y));
         if (border == 0) return FLOOR + "Trim/Trim 0" + (1 + Math.floorMod(x * 5 + y * 3, 6));
-        if (border == 1) return FLOOR + "Trim In 01";
+        if (border == 1) return FLOOR + "Trim/Trim In 01";
         boolean axisX = x == 0 || x == -1, axisY = y == 0 || y == -1;
         if (axisX && axisY) return FLOOR + "Floor Plates, three";
         if (axisX || axisY) return FLOOR + "Floor Plate 01";
@@ -154,6 +162,7 @@ public final class PvpArenaScene {
     }
 
     private static void addTile(TudeySceneModel scene, int x, int y, String tile, int rotation) throws Exception {
+        if (configManager.d(TileConfig.class, tile) == null) throw new IOException("Unknown stock tile config " + tile);
         var reference = new ConfigReference<TileConfig>(tile);
         int index = (Integer) indexMethod.invoke(scene, reference);
         var entry = (TudeySceneModel.TileEntry) setTileMethod.invoke(scene, x, y, (index << 16) | (rotation & 3));
@@ -373,7 +382,7 @@ public final class PvpArenaScene {
                 Map.of(Integer.toString(portal.id()), Map.of("shape", "polygon", "vertices", portal.vertices())));
         root.put("entranceAngles", Map.of());
         root.put("mechanicFields", List.of("player.damage-mask"));
-        root.put("mechanics", Map.of());
+        root.put("mechanics", mechanicsRows());
         root.put("shared", List.of("combat", "statuses"));
         root.put("testScene", true);
         return org.tortodrone.core.Json.stringify(root) + "\n";
@@ -409,6 +418,28 @@ public final class PvpArenaScene {
                             ? "number"
                             : field.getValue() instanceof Boolean ? "boolean" : "text");
         types.put(id, schema);
+    }
+
+    /** Copy the stock base Fire Vial row used by both respawn pads. */
+    private static Map<String, Object> mechanicsRows() throws IOException {
+        Path file = projectContent.resolve("maps").resolve(TRAINING_MAP).resolve("native/bindings.json");
+        var bindings = org.tortodrone.core.Yaml.map(
+                org.tortodrone.core.Json.parseCatalog(Files.readString(file)), "bindings " + TRAINING_MAP);
+        var source = org.tortodrone.core.Yaml.map(bindings.get("mechanics"), "mechanics");
+        String index = null;
+        for (var entry : source.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("item.") && key.endsWith(".config") && BASE_FIRE_VIAL.equals(entry.getValue())) {
+                index = key.split("\\.")[1];
+                break;
+            }
+        }
+        if (index == null) throw new IOException("No stock item row for " + BASE_FIRE_VIAL);
+        var rows = new LinkedHashMap<String, Object>();
+        for (var entry : source.entrySet())
+            if (entry.getKey().startsWith("item." + index + ".")) rows.put(entry.getKey(), entry.getValue());
+        rows.put("items", index);
+        return rows;
     }
 
     private static void writeActors(Path file) throws IOException {

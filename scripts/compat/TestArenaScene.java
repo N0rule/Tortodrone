@@ -1,3 +1,4 @@
+import com.threerings.config.ConfigManager;
 import com.threerings.config.ConfigReference;
 import com.threerings.projectx.dungeon.config.DungeonActorConfig;
 import com.threerings.tudey.config.ActionConfig;
@@ -107,6 +108,7 @@ public final class TestArenaScene {
     private static final String TRAINING_MAP = "training/advanced_training";
     private static final String HEART_3 = "Item/Consumable/Hearts/Heart 3";
     private static final String VITAPOD_30 = "Gear/Dungeon/Vitapod/Health +30";
+    private static final String BASE_FIRE_VIAL = "Pickup/Vial/Fire Vial";
     private static final String VITAPOD_FAILURE = "Player/Better Vitapod";
     private static final String DROP_ACTOR = "Item/Drop",
             DROP_TEXTURE = "2D/File/Colorized (Multiple)/Default",
@@ -140,6 +142,7 @@ public final class TestArenaScene {
 
     private static Method indexMethod;
     private static Method setTileMethod;
+    private static ConfigManager configManager;
     private static Path projectContent;
     private static final Map<String, Map<String, Object>> STOCK_BINDINGS = new LinkedHashMap<>();
 
@@ -153,6 +156,7 @@ public final class TestArenaScene {
         projectContent =
                 folder.toAbsolutePath().normalize().getParent().getParent().getParent();
         var manager = NativeConfig.load(game);
+        configManager = manager;
         var stock = (TudeySceneModel) com.threerings.export.util.b.e(Files.readAllBytes(template));
         stock.init(manager);
 
@@ -300,6 +304,8 @@ public final class TestArenaScene {
 
     private static void addTile(
             TudeySceneModel scene, int x, int y, ConfigReference<TileConfig> reference, int rotation) throws Exception {
+        if (configManager.d(TileConfig.class, reference.getName()) == null)
+            throw new IOException("Unknown stock tile config " + reference.getName());
         int index = (Integer) indexMethod.invoke(scene, reference);
         var entry = (TudeySceneModel.TileEntry) setTileMethod.invoke(scene, x, y, (index << 16) | (rotation & 3));
         if (!scene.h(entry)) throw new IOException("Refused tile at " + x + "," + y + " (" + reference.getName() + ")");
@@ -1633,12 +1639,14 @@ public final class TestArenaScene {
         throw new IOException("No stock item row for gallery config " + config);
     }
 
-    /** Copy only the 24 gallery item rows from the stock training hall, keeping their indices. */
+    /** Copy the 24 gallery rows plus the base Fire Vial from stock training, keeping indices. */
     private static Map<String, Object> mechanicsRows() throws IOException {
         var source = stockMechanics();
         var rows = new LinkedHashMap<String, Object>();
         var indices = new LinkedHashSet<String>();
-        for (String item : GALLERY_ITEMS) {
+        var configs = new ArrayList<>(GALLERY_ITEMS);
+        configs.add(BASE_FIRE_VIAL);
+        for (String item : configs) {
             String index = stockItemIndex(source, item);
             for (var entry : source.entrySet())
                 if (entry.getKey().startsWith("item." + index + ".")) rows.put(entry.getKey(), entry.getValue());
@@ -1666,6 +1674,7 @@ public final class TestArenaScene {
         float[] defenses = BAG_DEFENSES.get(monster.id());
         if (defenses == null) throw new IllegalStateException("Missing native bag defenses for " + monster.id());
         fields.put("damage-mask", 3);
+        fields.put("impulse-level", 20);
         fields.put("defense.normal", defenses[0]);
         fields.put("defense.piercing", defenses[1]);
         fields.put("defense.elemental", defenses[2]);
