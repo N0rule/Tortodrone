@@ -88,11 +88,30 @@ public final class OpeningCampAccessSessionTest {
             check(rhendon, "Rescue Camp 217 includes the real Rhendon briefing NPC");
             int lockedMark = socket.mark();
             world.townInvocation(comlink(OpeningMission.FIRST_CONTACT.id(), 6));
-            await(() -> socket.since(lockedMark).contains("This mission is locked"));
+            await(() -> socket.since(lockedMark).length() > 0);
+            String lockedReply = socket.since(lockedMark);
             check(
-                    !socket.since(lockedMark).contains("Complete the previous mission first")
-                            && !socket.since(lockedMark).contains("Continue the opening adventure first"),
-                    "a locked opening card answers a plain locked status instead of prerequisite chat");
+                    world.currentScene().map().id() == 217
+                            && world.conversationNode() == null
+                            && !lockedReply.contains("locked")
+                            && !lockedReply.contains("Complete")
+                            && !lockedReply.contains("Continue")
+                            && !lockedReply.contains("not available")
+                            && !lockedReply.contains("m.elig_not")
+                            && !lockedReply.contains("m.internal_error"),
+                    "a locked opening card confirms silently instead of printing chat text");
+            int gateLockedMark = socket.mark();
+            world.townInvocation(gateStart("ancient_generator", 7, 0));
+            await(() -> socket.since(gateLockedMark).length() > 0);
+            check(
+                    world.currentScene().map().id() == 217
+                            && world.runtime().portalMove() == null
+                            && !socket.since(gateLockedMark).contains("locked")
+                            && !socket.since(gateLockedMark).contains("Complete")
+                            && !socket.since(gateLockedMark).contains("Continue")
+                            && !socket.since(gateLockedMark).contains("m.elig_not")
+                            && !socket.since(gateLockedMark).contains("m.internal_error"),
+                    "a locked opening gate confirms silently without chat text or travel");
         }
     }
 
@@ -193,17 +212,27 @@ public final class OpeningCampAccessSessionTest {
             check(world.currentScene().map().id() == 1 && world.sceneEntered(), "the knight enters Haven");
             int mark = socket.mark();
             world.townInvocation(gateStart("choose_your_sprite", 4, 0));
-            await(() -> socket.since(mark).contains("This gate conversation is not available yet"));
+            await(() -> socket.since(mark).length() > 0);
+            String lockedSprite = socket.since(mark);
             check(
-                    !socket.since(mark).contains("m.internal_error"),
-                    "an unimplemented gate-conversation start answers actionable refusal text");
+                    world.runtime().portalMove() == null
+                            && !lockedSprite.contains("not available")
+                            && !lockedSprite.contains("locked")
+                            && !lockedSprite.contains("m.elig_not")
+                            && !lockedSprite.contains("m.internal_error"),
+                    "a locked gate-conversation card confirms silently without chat text or travel");
             for (var rotating : List.of("beyond_axes_of_evil", "return_of_ur", "rotting_metropolis")) {
                 int rotatingMark = socket.mark();
                 world.townInvocation(gateStart(rotating, 4, 0));
-                await(() -> socket.since(rotatingMark).contains("This mission route is not available yet"));
+                await(() -> socket.since(rotatingMark).length() > 0);
+                String lockedRotating = socket.since(rotatingMark);
                 check(
-                        !socket.since(rotatingMark).contains("m.internal_error"),
-                        "a rotating rank wheel answers an actionable route refusal: " + rotating);
+                        world.runtime().portalMove() == null
+                                && !lockedRotating.contains("not available")
+                                && !lockedRotating.contains("locked")
+                                && !lockedRotating.contains("m.elig_not")
+                                && !lockedRotating.contains("m.internal_error"),
+                        "a rotating rank wheel confirms silently without chat text or travel: " + rotating);
             }
             int cardMark = socket.mark();
             world.townInvocation(comlink(OpeningMission.FIRST_CONTACT.id(), 5));

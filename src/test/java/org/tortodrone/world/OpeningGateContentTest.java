@@ -140,7 +140,7 @@ public final class OpeningGateContentTest {
         check(
                 advertised.stream().anyMatch(g -> g.missionId().equals("choose_your_sprite"))
                         && advertised.stream().anyMatch(g -> g.missionId().equals("hall_of_heroes_4")),
-                "unimplemented routes keep their client summary so Start can explain the refusal");
+                "unimplemented routes keep their client summary while their Start stays silent");
         for (var rotating : java.util.List.of("beyond_axes_of_evil", "return_of_ur", "rotting_metropolis")) {
             var summary = routes.gate(rotating);
             check(

@@ -123,10 +123,18 @@ public final class OpeningComlinkSessionTest {
                                     && !socket.since(mark).contains("m.elig_not"),
                             "unknown mission answers plain refusal text and never replaces the arrival comlink");
                     if (mission == OpeningMission.FIRST_CONTACT) {
+                        long beyondMark = socket.mark();
                         world.townInvocation(start(OpeningMission.WELCOME_HAVEN.id(), 12));
+                        await(() -> socket.since(beyondMark).length() > 0);
+                        String beyondReply = socket.since(beyondMark);
                         check(
-                                node(world).equals(OpeningComlinks.get(mission).initial()),
-                                "an opening card beyond this checkpoint is refused");
+                                node(world).equals(OpeningComlinks.get(mission).initial())
+                                        && !beyondReply.contains("locked")
+                                        && !beyondReply.contains("Continue")
+                                        && !beyondReply.contains("not available")
+                                        && !beyondReply.contains("m.elig_not")
+                                        && !beyondReply.contains("m.internal_error"),
+                                "an opening card beyond this checkpoint confirms silently without chat text");
                     } else {
                         // The Haven knight holds the First Contact receipt, so the earlier
                         // conversation card is a stock replay rather than an out-of-stage card.

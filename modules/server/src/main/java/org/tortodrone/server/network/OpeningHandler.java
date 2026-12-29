@@ -22,6 +22,15 @@ final class OpeningHandler {
     private MissionRun lastGateStart;
     private Short lastGateStartRequest;
 
+    /** A mission card the knight cannot start yet. The stock client already renders its locked
+     *  state from the mission config and knight profile; its failure callback would print text
+     *  in chat, so answer the confirm listener without a message or side effect. */
+    private static final class MissionLocked extends Exception {
+        MissionLocked() {
+            super(null, null, false, false);
+        }
+    }
+
     OpeningHandler(WorldSession session) {
         this.session = session;
         this.responder = session.responder();
@@ -91,14 +100,13 @@ final class OpeningHandler {
                     }
                     if (opening != null && opening.gate())
                         throw new IOException("Start this mission from its mission gate");
-                    if (session.comlink(missionId) == null)
-                        throw new IOException("This mission conversation is not available yet");
+                    if (session.comlink(missionId) == null) throw new MissionLocked();
                     if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
                     if (!session.sceneEntered() || !session.sceneSubscribed() || session.membership() == null)
                         throw new IOException("Enter a scene first");
                     session.reloadProfile();
                     session.loadOpeningCompletions();
-                    if (!session.openingEligible(missionId)) throw new IOException(unavailableReason(missionId));
+                    if (!session.openingEligible(missionId)) throw new MissionLocked();
                     var own = session.selfActor();
                     if (own == null
                             || session.currentScene().simulation().snapshot().portal(own.id()) != null
@@ -106,6 +114,8 @@ final class OpeningHandler {
                         throw new IOException("Cannot open this conversation right now");
                     session.conversations().openComlink(missionId);
                     session.clearArrivalComlink();
+                    responder.confirmed(listener.requestId());
+                } catch (MissionLocked locked) {
                     responder.confirmed(listener.requestId());
                 } catch (IOException failure) {
                     responder.failure(listener.requestId(), failure.getMessage());
@@ -139,6 +149,12 @@ final class OpeningHandler {
                     var missionId = (String) args.getFirst();
                     var itemIds = (long[]) args.get(1);
                     if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
+                    session.reloadProfile();
+                    session.loadOpeningCompletions();
+                    if (!session.openingEligible(missionId)) {
+                        responder.confirmed(listener.requestId());
+                        return true;
+                    }
                     settleMissionExchange(missionId, itemIds);
                     responder.confirmed(listener.requestId());
                 } catch (IOException failure) {
@@ -224,6 +240,8 @@ final class OpeningHandler {
                         start = run.entrance();
                     }
                     beginMissionRun(run, start, listener.requestId());
+                } catch (MissionLocked locked) {
+                    responder.confirmed(listener.requestId());
                 } catch (IOException failure) {
                     responder.failure(listener.requestId(), failure.getMessage());
                 }
@@ -282,7 +300,7 @@ final class OpeningHandler {
 
     /** The two scene-bound opening cards: Rescue Camp's Rhendon briefing and the Camp 218
      *  First Contact comlink. Both travel to their Camp scene instead of opening elsewhere. */
-    private void startSecuringCamp(short requestId) throws IOException {
+    private void startSecuringCamp(short requestId) throws IOException, MissionLocked {
         requireOpeningCardTravel(OpeningMission.SECURING_CAMP);
         if (session.currentScene().map().id() == 217) {
             responder.confirmed(requestId);
@@ -291,7 +309,7 @@ final class OpeningHandler {
         beginOpeningTravel(217, null, requestId);
     }
 
-    private void startFirstContact(short requestId) throws IOException {
+    private void startFirstContact(short requestId) throws IOException, MissionLocked {
         requireOpeningCardTravel(OpeningMission.FIRST_CONTACT);
         if (session.currentScene().map().id() == 218) {
             session.conversations().openComlink(OpeningMission.FIRST_CONTACT.id());
@@ -302,7 +320,7 @@ final class OpeningHandler {
         beginOpeningTravel(218, OpeningMission.FIRST_CONTACT, requestId);
     }
 
-    private void requireOpeningCardTravel(OpeningMission opening) throws IOException {
+    private void requireOpeningCardTravel(OpeningMission opening) throws IOException, MissionLocked {
         if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
         if (session.inReadyRoom()) throw new IOException("Return to game before entering a scene");
         if (session.forcedReceiverValue() == null || session.sceneTravelPending() || session.deferredMovePending())
@@ -317,7 +335,7 @@ final class OpeningHandler {
         if (!session.sceneRegistry()
                 .missions()
                 .eligible(opening.id(), session.currentProfile().progress(), session.completedOpeningKeys()))
-            throw new IOException(unavailableReason(opening.id()));
+            throw new MissionLocked();
     }
 
     /** Install the forced destination before the native notification so the client's immediate
@@ -336,30 +354,9 @@ final class OpeningHandler {
         responder.confirmed(requestId);
     }
 
-    /** Why a mission card cannot start for the current knight, in text the stock chat can show. */
-    private String unavailableReason(String missionId) {
-        var missions = session.sceneRegistry().missions();
-        var entry = missions.mission(missionId);
-        if (entry == null || !MissionCatalog.drawnByClient(entry)) return "This mission is not available yet";
-        var progress = session.currentProfile().progress();
-        var completed = session.completedOpeningKeys();
-        if (completed.contains(missionId)) return "This mission is already complete";
-        if (entry.rank() > progress.rank() || entry.rank() == progress.rank() && entry.subrank() > progress.subrank())
-            return "This mission is locked";
-        if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission())) return "This mission is locked";
-        var opening = OpeningMission.byId(missionId);
-        if (opening != null) {
-            var prerequisite = opening.prerequisite();
-            if (prerequisite != null && !completed.contains(prerequisite.id())) return "This mission is locked";
-            if (progress.openingStage() >= 0 && progress.openingStage() < opening.stage())
-                return "This mission is locked";
-        }
-        return "This mission is not available yet";
-    }
-
     /** Re-check readiness, reload the roster snapshot and reserve the mission party gate. */
     private MissionRun preflightMissionRoute(String missionId, String difficulty, MissionRun.Mode mode)
-            throws IOException {
+            throws IOException, MissionLocked {
         if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
         if (session.forcedReceiverValue() == null
                 || session.sceneTravelPending()
@@ -372,34 +369,36 @@ final class OpeningHandler {
                                 || session.membership().health().current() <= 0))
             throw new IOException("Enter a town before starting a mission");
         if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
-        if (mode == MissionRun.Mode.SOLO) requireSoloParty();
-        else requirePartyReady(mode);
         session.reloadProfile();
         session.loadOpeningCompletions();
         var progress = session.currentProfile().progress();
         var missions = session.sceneRegistry().missions();
         var entry = missions.mission(missionId);
-        if (entry == null || !MissionCatalog.drawnByClient(entry))
-            throw new IOException("This mission is not available yet");
+        if (entry == null || !MissionCatalog.drawnByClient(entry)) throw new MissionLocked();
         var route = session.sceneRegistry()
                 .missionRoute(missionId, session.currentProfile().worldId(), session.partyOid(), difficulty, mode);
-        if (route == null) {
-            if (entry.requirement().type().equals("gate_conversation") && session.comlink(missionId) == null)
-                throw new IOException("This gate conversation is not available yet");
-            throw new IOException("This mission route is not available yet");
-        }
-        if (!missions.eligible(missionId, progress, session.completedOpeningKeys()))
-            throw new IOException(unavailableReason(missionId));
+        if (route == null || !missions.eligible(missionId, progress, session.completedOpeningKeys()))
+            throw new MissionLocked();
+        if (mode == MissionRun.Mode.SOLO) requireSoloParty();
+        else requirePartyReady(mode);
         session.sceneRegistry()
                 .parties()
                 .missionGate(session.partyMember(), session.partyOid(), mode, () -> Boolean.TRUE);
         return route;
     }
 
-    private OpeningGate preflightOpeningGate(OpeningMission mission) throws IOException {
+    private OpeningGate preflightOpeningGate(OpeningMission mission) throws IOException, MissionLocked {
         if (session.isClosed() || !session.selected()) throw new IOException("Select a knight first");
         if (session.sceneTravelPending() || session.deferredMovePending())
             throw new IOException("Finish the current journey first");
+        if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
+        session.reloadProfile();
+        session.loadOpeningCompletions();
+        var progress = session.currentProfile().progress();
+        var gate = session.sceneRegistry().openingGate(mission);
+        if (gate == null
+                || !session.sceneRegistry().missions().eligible(mission.id(), progress, session.completedOpeningKeys()))
+            throw new MissionLocked();
         if (session.currentScene().map().id() != 217
                 || !session.currentScene().map().town())
             throw new IOException("Start the Ancient Generator from the Rescue Camp");
@@ -410,15 +409,7 @@ final class OpeningHandler {
                                 || session.membership() == null
                                 || session.membership().health().current() <= 0))
             throw new IOException("Enter the Rescue Camp before starting the Ancient Generator");
-        if (session.tradeHandler().active()) throw new IOException("Finish the trade first");
         requireSoloParty();
-        session.reloadProfile();
-        session.loadOpeningCompletions();
-        var progress = session.currentProfile().progress();
-        var gate = session.sceneRegistry().openingGate(mission);
-        if (gate == null) throw new IOException("The Ancient Generator is not available yet");
-        if (!session.sceneRegistry().missions().eligible(mission.id(), progress, session.completedOpeningKeys()))
-            throw new IOException(unavailableReason(mission.id()));
         session.sceneRegistry().parties().soloGate(session.partyMember(), session.partyOid(), () -> Boolean.TRUE);
         return gate;
     }
