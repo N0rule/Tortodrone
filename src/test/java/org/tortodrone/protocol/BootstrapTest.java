@@ -103,20 +103,93 @@ public final class BootstrapTest {
         if (tutorial != null) {
             var tutorialGate = gateById(gates, org.tortodrone.core.mission.TutorialRoute.GATE);
             check(
-                    tutorialGate != null && ((java.util.List<?>) tutorialGate.get("_wheels")).size() == 1,
-                    "tutorial transport gate");
+                    tutorialGate != null
+                            && ((java.util.List<?>) tutorialGate.get("_wheels")).size() == 1
+                            && tutorialGate.get("_tokens").equals(9)
+                            && tutorialGate
+                                    .get("_colorizations")
+                                    .equals(java.util.List.of(
+                                            java.util.Map.of("colorization", 544),
+                                            java.util.Map.of("colorization", 799)))
+                            && ((java.util.List<?>) tutorialGate.get("_wheels"))
+                                    .stream()
+                                            .allMatch(w -> ((java.util.Map<?, ?>) w)
+                                                    .get("start")
+                                                    .equals(1798416000000L)),
+                    "tutorial transport gate keeps its colors, tokens and latest wheel start");
         }
-        if (!available.isEmpty()) {
-            var missionGate = gateById(gates, available.getLast().gateId());
+        var shared = available.stream()
+                .filter(g -> g.kind() != org.tortodrone.core.mission.MissionGates.Kind.MISSION)
+                .toList();
+        check(
+                shared.size() == 23
+                        && available.stream()
+                                .noneMatch(g -> g.kind() != org.tortodrone.core.mission.MissionGates.Kind.MISSION
+                                        && (g.gateId() == 397 || g.ownerKnightId() != 0)),
+                "the bootstrap advertises 23 shared generic/rotating gates without the tutorial or owner gate");
+        var missionAvailable = available.stream()
+                .filter(g -> g.kind() == org.tortodrone.core.mission.MissionGates.Kind.MISSION)
+                .toList();
+        if (!missionAvailable.isEmpty()) {
+            var lastMission = missionAvailable.getLast();
+            var missionGate = gateById(gates, lastMission.gateId());
             check(
                     missionGate != null
-                            && missionGate
-                                    .get("_name")
-                                    .equals("%mission:m." + available.getLast().missionId())
+                            && missionGate.get("_name").equals("%mission:m." + lastMission.missionId())
                             && ((java.util.List<?>) missionGate.get("_wheels")).size()
-                                    == available.getLast().wheels().size(),
+                                    == lastMission.wheels().size(),
                     "imported mission gate transport");
         }
+        var sharedRotating = gateById(gates, 3312);
+        var sharedRotatingWheels = sharedRotating == null ? null : (java.util.List<?>) sharedRotating.get("_wheels");
+        check(
+                sharedRotating != null
+                        && sharedRotating.get("@").equals("com.threerings.projectx.dungeon.data.RotatingGateSummary")
+                        && sharedRotating
+                                .get("_colorizations")
+                                .equals(java.util.List.of(
+                                        java.util.Map.of("clazz", 2, "hue", 0.225f, "saturation", 0.0f, "value", -0.3f),
+                                        java.util.Map.of(
+                                                "clazz", 3, "hue", 0.11f, "saturation", 0.0f, "value", 0.065f)))
+                        && sharedRotating
+                                .get("themes")
+                                .equals(java.util.List.of("FIEND", "FIRE", "UNDEAD", "FREEZE", "UNDEAD", "FIRE"))
+                        && sharedRotatingWheels != null
+                        && sharedRotatingWheels.size() == 30
+                        && sharedRotatingWheels.stream()
+                                .anyMatch(w ->
+                                        ((java.util.Map<?, ?>) w).get("kind").equals("RANDOM")),
+                "shared rotating gate transport keeps custom colors, themes, Random wheels and all 30 floors");
+        var sharedGeneric = gateById(gates, 201);
+        check(
+                sharedGeneric != null
+                        && sharedGeneric.get("@").equals("com.threerings.projectx.dungeon.data.GateSummary")
+                        && sharedGeneric.get("_colorizations").equals(java.util.List.of()),
+                "shared generic gate transport keeps its empty colorizations and base class");
+        var opening = gateById(gates, 398);
+        var openingWheels = opening == null ? null : (java.util.List<?>) opening.get("_wheels");
+        check(
+                opening != null
+                        && opening.get("@").equals("com.threerings.projectx.dungeon.data.MissionGateSummary")
+                        && opening.get("_prestigeId") == null
+                        && openingWheels != null
+                        && openingWheels.size() == 2
+                        && openingWheels.stream()
+                                .allMatch(w ->
+                                        ((java.util.Map<?, ?>) w).get("start").equals(1798416000000L))
+                        && openingWheels.stream()
+                                .flatMap(w -> ((java.util.List<?>) ((java.util.Map<?, ?>) w).get("wedges")).stream())
+                                .allMatch(w -> ((java.util.Map<?, ?>) w)
+                                                .get("colors")
+                                                .equals(java.util.List.of(
+                                                        java.util.Map.of("colorization", 533),
+                                                        java.util.Map.of("colorization", 795)))
+                                        || ((java.util.Map<?, ?>) w)
+                                                .get("colors")
+                                                .equals(java.util.List.of(
+                                                        java.util.Map.of("colorization", 524),
+                                                        java.util.Map.of("colorization", 779)))),
+                "opening Generator gate transport keeps its latest wedge colors, start and null prestige");
         var rotating = gateById(gates, 313);
         var rotatingWheels = rotating == null ? null : (java.util.List<?>) rotating.get("_wheels");
         var rotatingLast = rotatingWheels != null && rotatingWheels.size() == 4 ? rotatingWheels.get(3) : null;
@@ -127,12 +200,55 @@ public final class BootstrapTest {
                         && rotating.get("_name").equals("%mission:m.beyond_axes_of_evil")
                         && rotatingLast instanceof java.util.Map<?, ?> wheel
                         && wheel.get("skip").equals(0)
+                        && wheel.get("start").equals(1798416000000L)
                         && rotatingWedges instanceof java.util.List<?> wedges
                         && wedges.size() == 2
+                        && wedges.stream().allMatch(w -> ((java.util.Map<?, ?>) w).containsKey("colors"))
                         && rotatingLengths instanceof java.util.List<?> lengths
                         && lengths.size() == 2
                         && wheel.get("velocity").equals(0.017453292f),
-                "multi-wedge mission gate transport keeps every wheel and wedge");
+                "multi-wedge mission gate transport keeps every wheel, wedge, colors and latest start");
+        var synthetic = new org.tortodrone.core.mission.MissionGates.Gate(
+                org.tortodrone.core.mission.MissionGates.Kind.GENERIC,
+                "1481",
+                "",
+                1481,
+                "~Mtax's Gate (#1481)",
+                "pawn",
+                java.util.List.of(),
+                "~",
+                0,
+                0,
+                0,
+                0,
+                6852255,
+                0,
+                java.util.List.of(new org.tortodrone.core.mission.MissionGates.Wheel(
+                        0,
+                        0f,
+                        1798416000000L,
+                        java.util.List.of((float) (2 * Math.PI)),
+                        java.util.List.of(new org.tortodrone.core.mission.MissionGates.Wedge.Test()))),
+                null,
+                java.util.List.of());
+        var gateOut = new ByteArrayOutputStream();
+        new GateWire(new WireContext(), org.tortodrone.core.character.ItemCatalog.starter())
+                .gate(new DataOutputStream(gateOut), synthetic);
+        var syntheticWire = new TestWire();
+        var syntheticGate = (java.util.Map<?, ?>)
+                syntheticWire.object(new DataInputStream(new ByteArrayInputStream(gateOut.toByteArray())));
+        var syntheticWheels = (java.util.List<?>) syntheticGate.get("_wheels");
+        var syntheticWheel = (java.util.Map<?, ?>) syntheticWheels.getFirst();
+        var syntheticWedges = (java.util.List<?>) syntheticWheel.get("wedges");
+        check(
+                syntheticGate.get("@").equals("com.threerings.projectx.dungeon.data.GateSummary")
+                        && syntheticGate.get("_ownerKnightId").equals(6852255)
+                        && syntheticWheel.get("kind").equals("CONSTANT")
+                        && syntheticWedges.size() == 1
+                        && ((java.util.Map<?, ?>) syntheticWedges.getFirst())
+                                .get("type")
+                                .equals("TEST"),
+                "generic owner gate transport keeps the observed Test wedge shape");
         var config = wire.snapshot(input(outgoing.configuration((short) 15)), (short) 15, 2);
         check(
                 config.get("dconfigService") == null && config.get("removed").equals(java.util.List.of()),

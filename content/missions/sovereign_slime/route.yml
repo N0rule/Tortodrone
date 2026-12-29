@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.sovereign_slime|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 13
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.royal_jelly_desc
+      - colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
         icon: castle
         level: royal_jelly_garden
         name: m.mission|%mission:m.sovereign_slime|m.royal_jelly_garden
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.royal_jelly_desc
+      - colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
         icon: castle
         level: royal_jelly_court
         name: m.mission|%mission:m.sovereign_slime|m.royal_jelly_court
@@ -56,10 +65,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.royal_jelly_desc
+      - colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
         icon: boss
         level: royal_jelly_lair
         name: m.mission|%mission:m.sovereign_slime|m.royal_jelly_lair

@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '%town:m.haven_desc'
+      - colors:
+        - 528
+        - 779
+        description: '%town:m.haven_desc'
         icon: town
         level: m.haven
         name: m.mission|%mission:m.new_threat|%town:m.haven
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 8
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 524
+        - 779
+        description: '~'
         icon: town
         level: haven_laboratory
         name: m.mission|%mission:m.new_threat|m.haven_laboratory

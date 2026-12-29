@@ -10,7 +10,8 @@ import org.tortodrone.core.Json;
 import org.tortodrone.core.mission.MissionCatalog;
 
 /** Content-layout policy for the mission catalogue: one folder per mission under
- *  {@code content/missions/}, shared rows under {@code content/shared/missions/}, and the exact
+ *  {@code content/missions/}, shared rows under {@code content/shared/missions/}, shared
+ *  generic and rotating gate summaries in {@code content/shared/gates.yml}, and the exact
  *  refusal rules for anything else. Parsing and cross-reference validation stay in
  *  {@link MissionYaml}. */
 final class MissionLayout {
@@ -29,6 +30,14 @@ final class MissionLayout {
             if (!section.equals("groups") && !section.equals("properties"))
                 throw new IOException(file + ": expected one of groups or properties");
             MissionYaml.merge(b, section, root, file);
+        }
+        Path sharedGates = content.resolve("shared/gates.yml");
+        if (Files.exists(sharedGates)) {
+            var root = read(sharedGates);
+            var sections = root.keySet();
+            if (sections.size() != 1 || !sections.contains("gates"))
+                throw new IOException(sharedGates + ": expected one gates section");
+            MissionYaml.merge(b, "gates", root, sharedGates);
         }
         var exchanges = exchanges(content.resolve("_internal/mission-recipes.json"));
         Path directory = content.resolve("missions");

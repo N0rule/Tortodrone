@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.time_enough_at_last|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 10
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.scarlet_fortress_desc
+      - colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
         icon: castle
         level: lost_castle_spiral_court_2_timeenoughatlast
         name: m.mission|%mission:m.time_enough_at_last|m.lost_castle_spiral_court_2_timeenoughatlast
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.scarlet_fortress_desc
+      - colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
         icon: castle
         level: lost_castle_cravat_hall_2_timeenoughatlast
         name: m.mission|%mission:m.time_enough_at_last|m.lost_castle_cravat_hall_2_timeenoughatlast
@@ -56,10 +65,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.scarlet_fortress_desc
+      - colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
         icon: castle
         level: scarlet_fortress_grim_gallery_eternalstudy
         name: m.mission|%mission:m.time_enough_at_last|m.scarlet_fortress_grim_gallery_eternalstudy

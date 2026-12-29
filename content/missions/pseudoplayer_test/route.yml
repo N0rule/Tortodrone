@@ -1,0 +1,64 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  pseudoplayer_test:
+    colors:
+    - 2055
+    - 2306
+    description: '~'
+    destId: 0
+    flags: 8
+    gateId: 843
+    icon: rook
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2052
+        - 2308
+        description: '~'
+        icon: clockwork
+        level: pseudoplayer_test
+        name: m.pseudoplayer_test
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2050
+        - 2309
+        description: '~'
+        icon: clockwork
+        level: pseudoplayer_test
+        name: m.pseudoplayer_test
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2051
+        - 2307
+        description: '~'
+        icon: clockwork
+        level: pseudoplayer_test
+        name: m.pseudoplayer_test
+        restricted: false
+        scene: 0
+        type: LEVEL

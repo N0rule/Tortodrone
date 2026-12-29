@@ -1,0 +1,32 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  securing_camp:
+    colors:
+    - 532
+    - 787
+    description: m.rc_bomb_training_desc
+    destId: 0
+    flags: 10
+    gateId: 414
+    icon: pawn
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 524
+        - 779
+        description: '~'
+        icon: clockwork
+        level: rc_bomb_training
+        name: m.mission|%mission:m.securing_camp|m.rc_bomb_training
+        restricted: true
+        scene: 0
+        type: TERMINAL

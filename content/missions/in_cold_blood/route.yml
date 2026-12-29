@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.in_cold_blood|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 18
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2050
+        - 2305
+        description: '~'
         icon: clockwork
         level: ct_beast_in_cold_blood
         name: m.ct_beast_in_cold_blood
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2052
+        - 2307
+        description: '~'
         icon: clockwork
         level: cc_slime_in_cold_blood
         name: m.cc_slime_in_cold_blood
@@ -56,10 +65,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.starlight_cradle_desc
+      - colors:
+        - 536
+        - 795
+        description: m.starlight_cradle_desc
         icon: island
         level: starlight_cradle_the_chroma_gardens
         name: m.mission|%mission:m.in_cold_blood|m.starlight_cradle_the_chroma_gardens

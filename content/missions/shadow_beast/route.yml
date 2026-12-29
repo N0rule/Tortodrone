@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.shadow_beast|m.mission_lobby
@@ -30,10 +33,16 @@ routes:
     - lengths:
       - 6.2831855
       skip: 4
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.gloaming_wildwoods_desc
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
         icon: woods
         level: gloaming_wildwoods_path
         name: m.mission|%mission:m.shadow_beast|m.gloaming_wildwoods_path
@@ -43,10 +52,16 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.gloaming_wildwoods_desc
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
         icon: woods
         level: gloaming_wildwoods_ruins
         name: m.mission|%mission:m.shadow_beast|m.gloaming_wildwoods_ruins
@@ -56,10 +71,16 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.gloaming_wildwoods_desc
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
         icon: boss
         level: gloaming_wildwoods_snarbolax
         name: m.mission|%mission:m.shadow_beast|m.gloaming_wildwoods_snarbolax

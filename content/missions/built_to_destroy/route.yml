@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.built_to_destroy|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 14
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.ironclaw_munitions_factory_desc
+      - colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
         icon: munitions
         level: ironclaw_munitions_factory_assembly
         name: m.mission|%mission:m.built_to_destroy|m.ironclaw_munitions_factory_assembly
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.ironclaw_munitions_factory_desc
+      - colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
         icon: munitions
         level: ironclaw_munitions_factory_workshop
         name: m.mission|%mission:m.built_to_destroy|m.ironclaw_munitions_factory_workshop
@@ -56,10 +65,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.ironclaw_munitions_factory_desc
+      - colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
         icon: boss
         level: ironclaw_munitions_factory_twins
         name: m.mission|%mission:m.built_to_destroy|m.ironclaw_munitions_factory_twins

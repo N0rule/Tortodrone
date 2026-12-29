@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.terminal_meltdown|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 23
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2052
+        - 2306
+        description: '~'
         icon: monsters
         level: lichenous_lair_fire_terminal_meltdown
         name: m.lichenous_lair_fire_terminal_meltdown
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2055
+        - 2306
+        description: '~'
         icon: compound_critter
         level: wolver_den_fire_terminal_meltdown
         name: m.wolver_den_fire_terminal_meltdown
@@ -56,10 +65,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2052
+        - 2306
+        description: '~'
         icon: clockwork
         level: bf_slime_fuel_depot
         name: m.bf_slime_fuel_depot

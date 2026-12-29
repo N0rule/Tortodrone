@@ -1,0 +1,6461 @@
+# Imported shared gate summaries; regenerate with scripts/content/import_mission_routes.py.
+
+gates:
+  '104':
+    kind: GENERIC
+    gateId: 104
+    name: m.advanced_training_gate
+    icon: queen
+    colors:
+    - 540
+    - 779
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 294
+        level: advanced_training
+        name: m.advanced_training
+        icon: clockwork
+        colors:
+        - 524
+        - 779
+        description: m.training_grounds_desc
+        type: LEVEL
+        restricted: false
+  '201':
+    kind: GENERIC
+    gateId: 201
+    name: m.pvp_blast_network
+    icon: queen
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: blast_network
+        name: m.blast_network
+        icon: clockwork
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '202':
+    kind: GENERIC
+    gateId: 202
+    name: m.pvp_lockdown
+    icon: queen
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: lockdown
+        name: m.lockdown
+        icon: clockwork
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '211':
+    kind: GENERIC
+    gateId: 211
+    name: m.sl_wildwoods
+    icon: pawn
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: gloaming_wildwoods_path_ultimate
+        name: m.gloaming_wildwoods_path_ultimate
+        icon: ubs
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: gloaming_wildwoods_ruins_ultimate
+        name: m.gloaming_wildwoods_ruins_ultimate
+        icon: ubs
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: gloaming_wildwoods_snarbolax_ultimate
+        name: m.gloaming_wildwoods_snarbolax_ultimate
+        icon: ubs
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 339
+        level: ultimate_swarm_trap
+        name: m.ultimate_swarm_trap
+        icon: ubs
+        description: '~'
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: sleeper_sanctuary
+        name: m.sleeper_sanctuary
+        icon: wht
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+  '212':
+    kind: GENERIC
+    gateId: 212
+    name: m.sl_royaljelly
+    icon: pawn
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: royal_jelly_garden_ultimate
+        name: m.royal_jelly_garden_ultimate
+        icon: ubs
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: royal_jelly_court_ultimate
+        name: m.royal_jelly_court_ultimate
+        icon: ubs
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: royal_jelly_lair_ultimate
+        name: m.royal_jelly_lair_ultimate
+        icon: ubs
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 339
+        level: ultimate_swarm_trap
+        name: m.ultimate_swarm_trap
+        icon: ubs
+        description: '~'
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: sleeper_sanctuary
+        name: m.sleeper_sanctuary
+        icon: wht
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+  '213':
+    kind: GENERIC
+    gateId: 213
+    name: m.sl_munitions
+    icon: pawn
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ironclaw_munitions_factory_assembly_ultimate
+        name: m.ironclaw_munitions_factory_assembly_ultimate
+        icon: ubs
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ironclaw_munitions_factory_workshop_ultimate
+        name: m.ironclaw_munitions_factory_workshop_ultimate
+        icon: ubs
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ironclaw_munitions_factory_twins_ultimate
+        name: m.ironclaw_munitions_factory_twins_ultimate
+        icon: ubs
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 339
+        level: ultimate_swarm_trap
+        name: m.ultimate_swarm_trap
+        icon: ubs
+        description: '~'
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: sleeper_sanctuary
+        name: m.sleeper_sanctuary
+        icon: wht
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+  '214':
+    kind: GENERIC
+    gateId: 214
+    name: m.sl_firestorm
+    icon: pawn
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: firestorm_citadel_blackstone_bridge_ultimate
+        name: m.firestorm_citadel_blackstone_bridge_ultimate
+        icon: ubs
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: firestorm_citadel_charred_court_ultimate
+        name: m.firestorm_citadel_charred_court_ultimate
+        icon: ubs
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: firestorm_citadel_ash_armory_ultimate
+        name: m.firestorm_citadel_ash_armory_ultimate
+        icon: ubs
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: firestorm_citadel_smoldering_steps_ultimate
+        name: m.firestorm_citadel_smoldering_steps_ultimate
+        icon: ubs
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: firestorm_citadel_vanaduke_ultimate
+        name: m.firestorm_citadel_vanaduke_ultimate
+        icon: ubs
+        description: m.vanaduke_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 339
+        level: ultimate_swarm_trap
+        name: m.ultimate_swarm_trap
+        icon: ubs
+        description: '~'
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: sleeper_sanctuary
+        name: m.sleeper_sanctuary
+        icon: wht
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+  '587':
+    kind: GENERIC
+    gateId: 587
+    name: m.guild_training_gate
+    icon: queen
+    colors:
+    - 540
+    - 779
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 1
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 446
+        level: guild_training
+        name: m.guild_training
+        icon: clockwork
+        colors:
+        - 524
+        - 779
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 11
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 447
+        level: guild_training_t2
+        name: m.guild_training_t2
+        icon: clockwork
+        colors:
+        - 524
+        - 779
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 9
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 448
+        level: guild_training_t3
+        name: m.guild_training_t3
+        icon: clockwork
+        colors:
+        - 524
+        - 779
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '1916':
+    kind: GENERIC
+    gateId: 1916
+    name: m.pl_tvault
+    icon: pawn
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: tvault_vanilla
+        name: m.tvault_vanilla
+        icon: treasure
+        colors:
+        - 541
+        - 800
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: true
+  '3094':
+    kind: GENERIC
+    gateId: 3094
+    name: m.pvp_super_brawl
+    icon: queen
+    colors: []
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 202101
+        level: super_brawl
+        name: m.super_brawl
+        icon: clockwork
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '3306':
+    kind: GENERIC
+    gateId: 3306
+    name: m.tunnel_tests_t1
+    icon: numeral_1
+    colors:
+    - 522
+    - 772
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 32
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: love_lobby
+        name: m.love_lobby
+        icon: lobby
+        colors:
+        - 522
+        - 772
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 2
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: test_room
+        name: m.test_room
+        icon: clockwork
+        colors:
+        - 522
+        - 772
+        description: '~'
+        type: LEVEL
+        restricted: true
+  '3307':
+    kind: GENERIC
+    gateId: 3307
+    name: m.tunnel_tests_t2
+    icon: numeral_2
+    colors:
+    - 522
+    - 772
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 32
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: love_lobby
+        name: m.love_lobby
+        icon: lobby
+        colors:
+        - 522
+        - 772
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 13
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: test_room
+        name: m.test_room
+        icon: clockwork
+        colors:
+        - 522
+        - 772
+        description: '~'
+        type: LEVEL
+        restricted: true
+  '3308':
+    kind: GENERIC
+    gateId: 3308
+    name: m.tunnel_tests_t3
+    icon: numeral_3
+    colors:
+    - 522
+    - 772
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 32
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: love_lobby
+        name: m.love_lobby
+        icon: lobby
+        colors:
+        - 522
+        - 772
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 23
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: test_room
+        name: m.test_room
+        icon: clockwork
+        colors:
+        - 522
+        - 772
+        description: '~'
+        type: LEVEL
+        restricted: true
+  '3312':
+    kind: ROTATING
+    gateId: 3312
+    name: '%town:m.rotating_gate_name|m.golden|m.pawn'
+    icon: pawn
+    colors:
+    - clazz: 2
+      hue: 0.225
+      saturation: 0.0
+      value: -0.3
+    - clazz: 3
+      hue: 0.11
+      saturation: 0.0
+      value: 0.065
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 12448
+    tokens: 0
+    ownerKnightId: 0
+    flags: 4
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_vanilla
+        name: m.devilish_drudgery_vanilla
+        icon: monsters
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_poison
+        name: m.devilish_drudgery_poison
+        icon: monsters
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0029919932
+      start: 1798416000000
+      lengths:
+      - 1.7951957
+      - 1.7951957
+      - 2.6927938
+      wedges:
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_vanilla
+        name: m.devilish_drudgery_vanilla
+        icon: monsters
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_fiend
+        name: m.ww_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: fla_construct
+        name: m.fla_construct
+        icon: shield
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0046542115
+      start: 1798416000000
+      lengths:
+      - 4.1887903
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: bf_construct
+        name: m.bf_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_beast
+        name: m.bf_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.008726646
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 240
+        level: lost_castle_cravat_hall
+        name: m.lost_castle_cravat_hall
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 241
+        level: lost_castle_cravat_hall_2
+        name: m.lost_castle_cravat_hall_2
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 243
+        level: lost_castle_cravat_hall_3
+        name: m.lost_castle_cravat_hall_3
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 260
+        level: scarlet_fortress_grim_gallery
+        name: m.scarlet_fortress_grim_gallery
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: iea_undead
+        name: m.iea_undead
+        icon: shield
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_undead
+        name: m.ct_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: pc_undead
+        name: m.pc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: candlestick_keep_poison
+        name: m.candlestick_keep_poison
+        icon: pawn
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_freeze
+        name: m.wolver_den_freeze
+        icon: monsters
+        colors:
+        - 2050
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_beast
+        name: m.cc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_freeze
+        name: m.deconstruction_zone_freeze
+        icon: decon
+        colors:
+        - 2053
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: fc_slime_minis
+        name: m.fc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2055
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: cc_fiend
+        name: m.cc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_freeze
+        name: m.devilish_drudgery_freeze
+        icon: monsters
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: candlestick_keep_vanilla
+        name: m.candlestick_keep_vanilla
+        icon: pawn
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_undead_minis
+        name: m.rc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_undead
+        name: m.cc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.011635529
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 245
+        level: lost_castle_spiral_court
+        name: m.lost_castle_spiral_court
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 246
+        level: lost_castle_spiral_court_2
+        name: m.lost_castle_spiral_court_2
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 260
+        level: scarlet_fortress_grim_gallery
+        name: m.scarlet_fortress_grim_gallery
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.011635529
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 240
+        level: lost_castle_cravat_hall
+        name: m.lost_castle_cravat_hall
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 241
+        level: lost_castle_cravat_hall_2
+        name: m.lost_castle_cravat_hall_2
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 243
+        level: lost_castle_cravat_hall_3
+        name: m.lost_castle_cravat_hall_3
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 264
+        level: firestorm_citadel_blackstone_bridge
+        name: m.firestorm_citadel_blackstone_bridge
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 266
+        level: firestorm_citadel_charred_court
+        name: m.firestorm_citadel_charred_court
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 262
+        level: firestorm_citadel_ash_armory
+        name: m.firestorm_citadel_ash_armory
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 268
+        level: firestorm_citadel_smoldering_steps
+        name: m.firestorm_citadel_smoldering_steps
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 270
+        level: firestorm_citadel_vanaduke
+        name: m.firestorm_citadel_vanaduke
+        icon: boss
+        colors:
+        - 520
+        - 775
+        description: m.vanaduke_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - FIEND
+    - FIRE
+    - UNDEAD
+    - FREEZE
+    - UNDEAD
+    - FIRE
+  '3313':
+    kind: GENERIC
+    gateId: 3313
+    name: m.watch_clockworks
+    icon: watch
+    colors:
+    - 5889
+    - 2305
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 64
+    wheels:
+    - skip: 5
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: watch_clockworks
+        name: m.watch_clockworks
+        icon: watch
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '3314':
+    kind: GENERIC
+    gateId: 3314
+    name: m.watch_jigsaw
+    icon: watch
+    colors:
+    - 5890
+    - 2305
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 64
+    wheels:
+    - skip: 5
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: watch_jigsaw
+        name: m.watch_jigsaw
+        icon: watch
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '3315':
+    kind: GENERIC
+    gateId: 3315
+    name: m.watch_candlestick
+    icon: watch
+    colors:
+    - 5891
+    - 2305
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 0
+    tokens: 0
+    ownerKnightId: 0
+    flags: 64
+    wheels:
+    - skip: 5
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: watch_candlestick
+        name: m.watch_candlestick
+        icon: watch
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+  '3316':
+    kind: ROTATING
+    gateId: 3316
+    name: '%town:m.rotating_gate_name|m.sapphire|m.skull'
+    icon: skull
+    colors:
+    - clazz: 2
+      hue: -0.25
+      saturation: -0.25
+      value: 0.0
+    - clazz: 3
+      hue: -0.333
+      saturation: 0.0
+      value: -0.65
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 12449
+    tokens: 0
+    ownerKnightId: 0
+    flags: 4
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: pc_slime
+        name: m.pc_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: lichenous_lair_shock
+        name: m.lichenous_lair_shock
+        icon: monsters
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: pc_fiend
+        name: m.pc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_undead
+        name: m.pc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: pc_fiend
+        name: m.pc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_vanilla
+        name: m.devilish_drudgery_vanilla
+        icon: monsters
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_fiend
+        name: m.cc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: lichenous_lair_poison
+        name: m.lichenous_lair_poison
+        icon: monsters
+        colors:
+        - 2052
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_slime
+        name: m.ww_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 272
+        level: concrete_jungle_blight_boulevard
+        name: m.concrete_jungle_blight_boulevard
+        icon: city
+        colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
+        type: LEVEL
+        restricted: false
+      - scene: 274
+        level: concrete_jungle_blight_boulevard_2
+        name: m.concrete_jungle_blight_boulevard_2
+        icon: city
+        colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: bc_slime_minis
+        name: m.bc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bc_beast_minis
+        name: m.bc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ww_beast
+        name: m.ww_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_poison
+        name: m.wolver_den_poison
+        icon: monsters
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 320
+        level: ironclaw_munitions_factory_assembly
+        name: m.ironclaw_munitions_factory_assembly
+        icon: munitions
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 324
+        level: ironclaw_munitions_factory_workshop
+        name: m.ironclaw_munitions_factory_workshop
+        icon: munitions
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 322
+        level: ironclaw_munitions_factory_twins
+        name: m.ironclaw_munitions_factory_twins
+        icon: boss
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: pc_gremlin
+        name: m.pc_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: ct_gremlin
+        name: m.ct_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_undead_minis
+        name: m.rc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 372
+        level: jigsaw_valley_perimeter_promenade
+        name: m.jigsaw_valley_perimeter_promenade
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 374
+        level: jigsaw_valley_perimeter_promenade_2
+        name: m.jigsaw_valley_perimeter_promenade_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 376
+        level: jigsaw_valley_the_jade_tangle
+        name: m.jigsaw_valley_the_jade_tangle
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 378
+        level: jigsaw_valley_the_jade_tangle_2
+        name: m.jigsaw_valley_the_jade_tangle_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: -0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_vanilla
+        name: m.devilish_drudgery_vanilla
+        icon: monsters
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_fire
+        name: m.devilish_drudgery_fire
+        icon: monsters
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0014959966
+      start: 1798416000000
+      lengths:
+      - 1.3463969
+      - 1.3463969
+      - 1.3463969
+      - 0.89759785
+      - 1.3463969
+      wedges:
+      - scene: 0
+        level: pc_fiend
+        name: m.pc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_shock
+        name: m.devilish_drudgery_shock
+        icon: monsters
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_beast_minis
+        name: m.rc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_undead_minis
+        name: m.sc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 286
+        level: dark_city_devilish_drudgery_4
+        name: m.dark_city_devilish_drudgery_4
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 288
+        level: dark_city_devilish_drudgery_5
+        name: m.dark_city_devilish_drudgery_5
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 290
+        level: dark_city_devilish_drudgery_6
+        name: m.dark_city_devilish_drudgery_6
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - SHOCK
+    - FIEND
+    - POISON
+    - CONSTRUCT
+    - GREMLIN
+    - FIEND
+  '3317':
+    kind: ROTATING
+    gateId: 3317
+    name: '%town:m.rotating_gate_name|m.dark|m.lion'
+    icon: lion
+    colors:
+    - clazz: 2
+      hue: -0.15
+      saturation: -0.25
+      value: 0.0
+    - clazz: 3
+      hue: -0.206
+      saturation: 0.0
+      value: -0.75
+    description: '~'
+    sourceId: 0
+    destId: 0
+    priority: 12450
+    tokens: 0
+    ownerKnightId: 0
+    flags: 4
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: lichenous_lair_vanilla
+        name: m.lichenous_lair_vanilla
+        icon: monsters
+        colors:
+        - 2052
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.008726646
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 363
+        level: aurora_isles_the_jelly_farm
+        name: m.aurora_isles_the_jelly_farm
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 364
+        level: aurora_isles_the_jelly_farm_2
+        name: m.aurora_isles_the_jelly_farm_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 365
+        level: aurora_isles_the_low_gardens
+        name: m.aurora_isles_the_low_gardens
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 361
+        level: aurora_isles_stone_grove
+        name: m.aurora_isles_stone_grove
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: pc_slime
+        name: m.pc_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: lichenous_lair_shock
+        name: m.lichenous_lair_shock
+        icon: monsters
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 380
+        level: gloaming_wildwoods_path
+        name: m.gloaming_wildwoods_path
+        icon: woods
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 382
+        level: gloaming_wildwoods_ruins
+        name: m.gloaming_wildwoods_ruins
+        icon: woods
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 384
+        level: gloaming_wildwoods_snarbolax
+        name: m.gloaming_wildwoods_snarbolax
+        icon: boss
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_fire
+        name: m.devilish_drudgery_fire
+        icon: monsters
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_undead_minis
+        name: m.cc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: bf_beast
+        name: m.bf_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: cc_undead_minis
+        name: m.cc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_gremlin
+        name: m.bf_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: candlestick_keep_fire
+        name: m.candlestick_keep_fire
+        icon: pawn
+        colors:
+        - 2051
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_slime
+        name: m.pc_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_shock
+        name: m.wolver_den_shock
+        icon: monsters
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_shock
+        name: m.wolver_den_shock
+        icon: monsters
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0039893244
+      start: 1798416000000
+      lengths:
+      - 2.6927938
+      - 3.5903919
+      wedges:
+      - scene: 0
+        level: pc_slime
+        name: m.pc_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: lichenous_lair_shock
+        name: m.lichenous_lair_shock
+        icon: monsters
+        colors:
+        - 2052
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_beast_minis
+        name: m.sc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0046542115
+      start: 1798416000000
+      lengths:
+      - 4.1887903
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: pc_gremlin
+        name: m.pc_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: sc_undead_minis
+        name: m.sc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_undead
+        name: m.pc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: candlestick_keep_vanilla
+        name: m.candlestick_keep_vanilla
+        icon: pawn
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0015514038
+      start: 1798416000000
+      lengths:
+      - 1.3962635
+      - 1.3962635
+      - 1.3962635
+      - 0.69813174
+      - 1.3962635
+      wedges:
+      - scene: 0
+        level: ct_undead
+        name: m.ct_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bc_undead_minis
+        name: m.bc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_undead
+        name: m.ww_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_vanilla
+        name: m.candlestick_keep_vanilla
+        icon: pawn
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_poison
+        name: m.candlestick_keep_poison
+        icon: pawn
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.011635529
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 283
+        level: dark_city_devilish_drudgery
+        name: m.dark_city_devilish_drudgery
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 284
+        level: dark_city_devilish_drudgery_2
+        name: m.dark_city_devilish_drudgery_2
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 285
+        level: dark_city_devilish_drudgery_3
+        name: m.dark_city_devilish_drudgery_3
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 286
+        level: dark_city_devilish_drudgery_4
+        name: m.dark_city_devilish_drudgery_4
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 288
+        level: dark_city_devilish_drudgery_5
+        name: m.dark_city_devilish_drudgery_5
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 292
+        level: dark_city_miniboss
+        name: m.dark_city_miniboss
+        icon: miniboss
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - SLIME
+    - BEAST
+    - FIRE
+    - SHOCK
+    - SHOCK
+    - UNDEAD
+  '3318':
+    kind: ROTATING
+    gateId: 3318
+    name: '%town:m.rotating_gate_name|m.jade|m.knight'
+    icon: knight
+    colors:
+    - clazz: 2
+      hue: -0.3
+      saturation: 0.0
+      value: -0.6
+    - clazz: 3
+      hue: 0.369
+      saturation: 0.0
+      value: 0.05
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 12451
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_fiend
+        name: m.cc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0017453294
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 0.7853982
+      - 0.7853982
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 0
+        level: iea_fiend
+        name: m.iea_fiend
+        icon: shield
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_fiend
+        name: m.ct_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_fiend
+        name: m.cc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_vanilla
+        name: m.devilish_drudgery_vanilla
+        icon: monsters
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_freeze
+        name: m.devilish_drudgery_freeze
+        icon: monsters
+        colors:
+        - 2054
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_poison
+        name: m.devilish_drudgery_poison
+        icon: monsters
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_fiend
+        name: m.ww_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: wolver_den_vanilla
+        name: m.wolver_den_vanilla
+        icon: monsters
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_beast
+        name: m.ct_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 1.0471976
+      - 2.0943952
+      - 1.0471976
+      wedges:
+      - scene: 0
+        level: bf_beast
+        name: m.bf_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_beast
+        name: m.ct_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_vanilla
+        name: m.wolver_den_vanilla
+        icon: monsters
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ww_beast
+        name: m.ww_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_poison
+        name: m.wolver_den_poison
+        icon: monsters
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_shock
+        name: m.wolver_den_shock
+        icon: monsters
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: sc_beast_minis
+        name: m.sc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_undead_minis
+        name: m.sc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_fiend
+        name: m.pc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: tfa_gremlin
+        name: m.tfa_gremlin
+        icon: shield
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0039893244
+      start: 1798416000000
+      lengths:
+      - 3.5903919
+      - 2.6927938
+      wedges:
+      - scene: 0
+        level: tfa_beast
+        name: m.tfa_beast
+        icon: shield
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: bc_slime_minis
+        name: m.bc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 253
+        level: royal_jelly_garden
+        name: m.royal_jelly_garden
+        icon: castle
+        colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 251
+        level: royal_jelly_court
+        name: m.royal_jelly_court
+        icon: castle
+        colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 255
+        level: royal_jelly_lair
+        name: m.royal_jelly_lair
+        icon: boss
+        colors:
+        - 546
+        - 799
+        description: m.royal_jelly_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: sc_beast_minis
+        name: m.sc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_fiend
+        name: m.pc_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: sc_slime_minis
+        name: m.sc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: tfa_fiend
+        name: m.tfa_fiend
+        icon: shield
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.002617995
+      start: 1798416000000
+      lengths:
+      - 2.3561947
+      - 2.3561947
+      - 1.5707964
+      wedges:
+      - scene: 0
+        level: pc_gremlin
+        name: m.pc_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_undead_minis
+        name: m.sc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: rc_beast_minis
+        name: m.rc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: fc_beast_minis
+        name: m.fc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2055
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: cc_beast
+        name: m.cc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_beast_minis
+        name: m.rc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.008726646
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 363
+        level: aurora_isles_the_jelly_farm
+        name: m.aurora_isles_the_jelly_farm
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 364
+        level: aurora_isles_the_jelly_farm_2
+        name: m.aurora_isles_the_jelly_farm_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 365
+        level: aurora_isles_the_low_gardens
+        name: m.aurora_isles_the_low_gardens
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 361
+        level: aurora_isles_stone_grove
+        name: m.aurora_isles_stone_grove
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: ct_beast
+        name: m.ct_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_vanilla
+        name: m.wolver_den_vanilla
+        icon: monsters
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: iea_beast
+        name: m.iea_beast
+        icon: shield
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0017453294
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_beast_minis
+        name: m.sc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_shock
+        name: m.wolver_den_shock
+        icon: monsters
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_beast_minis
+        name: m.sc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - FIEND
+    - BEAST
+    - SHOCK
+    - SLIME
+    - SHOCK
+    - BEAST
+  '3319':
+    kind: ROTATING
+    gateId: 3319
+    name: '%town:m.rotating_gate_name|m.iron|m.serpent'
+    icon: serpent
+    colors:
+    - clazz: 2
+      hue: 0.7
+      saturation: -0.725
+      value: -0.5
+    - clazz: 3
+      hue: -0.425
+      saturation: -0.5
+      value: -0.75
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 12452
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ww_beast
+        name: m.ww_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_poison
+        name: m.wolver_den_poison
+        icon: monsters
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_poison
+        name: m.devilish_drudgery_poison
+        icon: monsters
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_fiend
+        name: m.ww_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: lichenous_lair_poison
+        name: m.lichenous_lair_poison
+        icon: monsters
+        colors:
+        - 2052
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_slime
+        name: m.ww_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: cc_slime
+        name: m.cc_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2307
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: lichenous_lair_vanilla
+        name: m.lichenous_lair_vanilla
+        icon: monsters
+        colors:
+        - 2052
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ct_slime
+        name: m.ct_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: iea_slime
+        name: m.iea_slime
+        icon: shield
+        colors:
+        - 2052
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.008726646
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 240
+        level: lost_castle_cravat_hall
+        name: m.lost_castle_cravat_hall
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 241
+        level: lost_castle_cravat_hall_2
+        name: m.lost_castle_cravat_hall_2
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 243
+        level: lost_castle_cravat_hall_3
+        name: m.lost_castle_cravat_hall_3
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+      - scene: 260
+        level: scarlet_fortress_grim_gallery
+        name: m.scarlet_fortress_grim_gallery
+        icon: castle
+        colors:
+        - 520
+        - 775
+        description: m.scarlet_fortress_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 368
+        level: jigsaw_valley_emerald_axis
+        name: m.jigsaw_valley_emerald_axis
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 370
+        level: jigsaw_valley_emerald_axis_2
+        name: m.jigsaw_valley_emerald_axis_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 372
+        level: jigsaw_valley_perimeter_promenade
+        name: m.jigsaw_valley_perimeter_promenade
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 374
+        level: jigsaw_valley_perimeter_promenade_2
+        name: m.jigsaw_valley_perimeter_promenade_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: bf_construct
+        name: m.bf_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_beast_minis
+        name: m.rc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_slime_minis
+        name: m.cc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_fire
+        name: m.devilish_drudgery_fire
+        icon: monsters
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_fiend
+        name: m.bf_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: cc_undead_minis
+        name: m.cc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_construct
+        name: m.bf_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: bf_undead
+        name: m.bf_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_fire
+        name: m.candlestick_keep_fire
+        icon: pawn
+        colors:
+        - 2051
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_beast
+        name: m.bf_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_beast_minis
+        name: m.cc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: -0.008726646
+      start: 1798416000000
+      lengths:
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      - 1.5707964
+      wedges:
+      - scene: 363
+        level: aurora_isles_the_jelly_farm
+        name: m.aurora_isles_the_jelly_farm
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 364
+        level: aurora_isles_the_jelly_farm_2
+        name: m.aurora_isles_the_jelly_farm_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 365
+        level: aurora_isles_the_low_gardens
+        name: m.aurora_isles_the_low_gardens
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+      - scene: 361
+        level: aurora_isles_stone_grove
+        name: m.aurora_isles_stone_grove
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.aurora_isles_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_poison
+        name: m.wolver_den_poison
+        icon: monsters
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_beast
+        name: m.ct_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: wolver_den_shock
+        name: m.wolver_den_shock
+        icon: monsters
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_beast
+        name: m.pc_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: wolver_den_vanilla
+        name: m.wolver_den_vanilla
+        icon: monsters
+        colors:
+        - 2050
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 264
+        level: firestorm_citadel_blackstone_bridge
+        name: m.firestorm_citadel_blackstone_bridge
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 266
+        level: firestorm_citadel_charred_court
+        name: m.firestorm_citadel_charred_court
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 262
+        level: firestorm_citadel_ash_armory
+        name: m.firestorm_citadel_ash_armory
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 268
+        level: firestorm_citadel_smoldering_steps
+        name: m.firestorm_citadel_smoldering_steps
+        icon: castle
+        colors:
+        - 524
+        - 779
+        description: m.firestorm_citadel_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 270
+        level: firestorm_citadel_vanaduke
+        name: m.firestorm_citadel_vanaduke
+        icon: boss
+        colors:
+        - 520
+        - 775
+        description: m.vanaduke_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - POISON
+    - SLIME
+    - CONSTRUCT
+    - FIRE
+    - BEAST
+    - FIRE
+  '3320':
+    kind: ROTATING
+    gateId: 3320
+    name: '%town:m.rotating_gate_name|m.coral|m.titan'
+    icon: titan
+    colors:
+    - clazz: 2
+      hue: -0.07
+      saturation: -0.5
+      value: -0.35
+    - clazz: 3
+      hue: -0.1
+      saturation: -0.65
+      value: 0.0
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 12453
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 368
+        level: jigsaw_valley_emerald_axis
+        name: m.jigsaw_valley_emerald_axis
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 370
+        level: jigsaw_valley_emerald_axis_2
+        name: m.jigsaw_valley_emerald_axis_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ct_gremlin
+        name: m.ct_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_poison
+        name: m.deconstruction_zone_poison
+        icon: decon
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_poison
+        name: m.devilish_drudgery_poison
+        icon: monsters
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ww_fiend
+        name: m.ww_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_shock
+        name: m.devilish_drudgery_shock
+        icon: monsters
+        colors:
+        - 2054
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: wolver_den_poison
+        name: m.wolver_den_poison
+        icon: monsters
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_beast
+        name: m.ww_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bc_beast_minis
+        name: m.bc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 272
+        level: concrete_jungle_blight_boulevard
+        name: m.concrete_jungle_blight_boulevard
+        icon: city
+        colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
+        type: LEVEL
+        restricted: false
+      - scene: 274
+        level: concrete_jungle_blight_boulevard_2
+        name: m.concrete_jungle_blight_boulevard_2
+        icon: city
+        colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: ww_fiend
+        name: m.ww_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: devilish_drudgery_poison
+        name: m.devilish_drudgery_poison
+        icon: monsters
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: bc_undead_minis
+        name: m.bc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_gremlin
+        name: m.ww_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: tvault_poison
+        name: m.tvault_poison
+        icon: treasure
+        colors:
+        - 541
+        - 800
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_undead_minis
+        name: m.cc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: vfa_construct
+        name: m.vfa_construct
+        icon: shield
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 320
+        level: ironclaw_munitions_factory_assembly
+        name: m.ironclaw_munitions_factory_assembly
+        icon: munitions
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 324
+        level: ironclaw_munitions_factory_workshop
+        name: m.ironclaw_munitions_factory_workshop
+        icon: munitions
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 322
+        level: ironclaw_munitions_factory_twins
+        name: m.ironclaw_munitions_factory_twins
+        icon: boss
+        colors:
+        - 2053
+        - 2309
+        description: m.ironclaw_munitions_factory_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: rc_slime_minis
+        name: m.rc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: iea_construct
+        name: m.iea_construct
+        icon: shield
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_undead_minis
+        name: m.rc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 372
+        level: jigsaw_valley_perimeter_promenade
+        name: m.jigsaw_valley_perimeter_promenade
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 374
+        level: jigsaw_valley_perimeter_promenade_2
+        name: m.jigsaw_valley_perimeter_promenade_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_poison
+        name: m.deconstruction_zone_poison
+        icon: decon
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bc_beast_minis
+        name: m.bc_beast_minis
+        icon: compound_critter
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: bf_gremlin
+        name: m.bf_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: pc_gremlin
+        name: m.pc_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_slime_minis
+        name: m.rc_slime_minis
+        icon: compound_glopdrop
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 372
+        level: jigsaw_valley_perimeter_promenade
+        name: m.jigsaw_valley_perimeter_promenade
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 374
+        level: jigsaw_valley_perimeter_promenade_2
+        name: m.jigsaw_valley_perimeter_promenade_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 376
+        level: jigsaw_valley_the_jade_tangle
+        name: m.jigsaw_valley_the_jade_tangle
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 378
+        level: jigsaw_valley_the_jade_tangle_2
+        name: m.jigsaw_valley_the_jade_tangle_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0019039961
+      start: 1798416000000
+      lengths:
+      - 1.7135961
+      - 1.7135961
+      - 1.7135961
+      - 1.1423973
+      wedges:
+      - scene: 0
+        level: ct_gremlin
+        name: m.ct_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: sc_undead_minis
+        name: m.sc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: deconstruction_zone_vanilla
+        name: m.deconstruction_zone_vanilla
+        icon: decon
+        colors:
+        - 2053
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - GREMLIN
+    - FIEND
+    - POISON
+    - CONSTRUCT
+    - CONSTRUCT
+    - GREMLIN
+  '3321':
+    kind: ROTATING
+    gateId: 3321
+    name: '%town:m.rotating_gate_name|m.diamond|m.phantom'
+    icon: phantom
+    colors:
+    - clazz: 2
+      hue: 0.75
+      saturation: -0.9
+      value: 0.0
+    - clazz: 3
+      hue: 0.5
+      saturation: -0.8
+      value: -0.6
+    description: '~'
+    sourceId: 1
+    destId: 0
+    priority: 12454
+    tokens: 0
+    ownerKnightId: 0
+    flags: 0
+    wheels:
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 348
+        level: arcade_lobby
+        name: m.arcade_lobby
+        icon: lobby
+        colors:
+        - 524
+        - 779
+        description: m.lobby_desc
+        type: LOBBY
+        restricted: false
+    - skip: 0
+      velocity: -0.0069813174
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 0
+        level: ct_gremlin
+        name: m.ct_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_poison
+        name: m.deconstruction_zone_poison
+        icon: decon
+        colors:
+        - 2053
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ww_gremlin
+        name: m.ww_gremlin
+        icon: clockwork
+        colors:
+        - 2055
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 376
+        level: jigsaw_valley_the_jade_tangle
+        name: m.jigsaw_valley_the_jade_tangle
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+      - scene: 378
+        level: jigsaw_valley_the_jade_tangle_2
+        name: m.jigsaw_valley_the_jade_tangle_2
+        icon: island
+        colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 380
+        level: gloaming_wildwoods_path
+        name: m.gloaming_wildwoods_path
+        icon: woods
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 382
+        level: gloaming_wildwoods_ruins
+        name: m.gloaming_wildwoods_ruins
+        icon: woods
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 384
+        level: gloaming_wildwoods_snarbolax
+        name: m.gloaming_wildwoods_snarbolax
+        icon: boss
+        colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: m.gloaming_wildwoods_desc
+        type: LEVEL
+        restricted: true
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 356
+        level: moorcroft
+        name: m.moorcroft
+        icon: town
+        colors:
+        - 520
+        - 799
+        description: m.moorcroft_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_construct
+        name: m.pc_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_undead
+        name: m.pc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: candlestick_keep_shock
+        name: m.candlestick_keep_shock
+        icon: pawn
+        colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_undead
+        name: m.pc_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_shock
+        name: m.deconstruction_zone_shock
+        icon: decon
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: pc_construct
+        name: m.pc_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2309
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: bf_slime
+        name: m.bf_slime
+        icon: clockwork
+        colors:
+        - 2052
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: lichenous_lair_fire
+        name: m.lichenous_lair_fire
+        icon: monsters
+        colors:
+        - 2052
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: tvault_fire
+        name: m.tvault_fire
+        icon: treasure
+        colors:
+        - 541
+        - 800
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: wolver_den_fire
+        name: m.wolver_den_fire
+        icon: monsters
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_beast
+        name: m.bf_beast
+        icon: clockwork
+        colors:
+        - 2050
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: deconstruction_zone_fire
+        name: m.deconstruction_zone_fire
+        icon: decon
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_construct
+        name: m.bf_construct
+        icon: clockwork
+        colors:
+        - 2053
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0034906587
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 0
+        level: devilish_drudgery_fire
+        name: m.devilish_drudgery_fire
+        icon: monsters
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: bf_fiend
+        name: m.bf_fiend
+        icon: clockwork
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 349
+        level: emberlight
+        name: m.emberlight
+        icon: town
+        colors:
+        - 524
+        - 775
+        description: m.emberlight_desc
+        type: SUBTOWN
+        restricted: false
+    - skip: 0
+      velocity: 0.011635529
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 283
+        level: dark_city_devilish_drudgery
+        name: m.dark_city_devilish_drudgery
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 284
+        level: dark_city_devilish_drudgery_2
+        name: m.dark_city_devilish_drudgery_2
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 285
+        level: dark_city_devilish_drudgery_3
+        name: m.dark_city_devilish_drudgery_3
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 286
+        level: dark_city_devilish_drudgery_4
+        name: m.dark_city_devilish_drudgery_4
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 288
+        level: dark_city_devilish_drudgery_5
+        name: m.dark_city_devilish_drudgery_5
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 292
+        level: dark_city_miniboss
+        name: m.dark_city_miniboss
+        icon: miniboss
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: bc_undead_minis
+        name: m.bc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 327
+        level: terminal_1
+        name: m.terminal_1
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_desc
+        type: TERMINAL
+        restricted: false
+    - skip: 0
+      velocity: 0.0023271057
+      start: 1798416000000
+      lengths:
+      - 2.0943952
+      - 2.0943952
+      - 2.0943952
+      wedges:
+      - scene: 0
+        level: ww_undead
+        name: m.ww_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_vanilla
+        name: m.candlestick_keep_vanilla
+        icon: pawn
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_poison
+        name: m.candlestick_keep_poison
+        icon: pawn
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: -0.0023271057
+      start: 1798416000000
+      lengths:
+      - 1.0471976
+      - 2.0943952
+      - 2.0943952
+      - 1.0471976
+      wedges:
+      - scene: 0
+        level: candlestick_keep_poison
+        name: m.candlestick_keep_poison
+        icon: pawn
+        colors:
+        - 2051
+        - 2308
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: rc_undead_minis
+        name: m.rc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2055
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: ct_undead
+        name: m.ct_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: candlestick_keep_vanilla
+        name: m.candlestick_keep_vanilla
+        icon: pawn
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.017453292
+      start: 1798416000000
+      lengths:
+      - 3.1415927
+      - 3.1415927
+      wedges:
+      - scene: 286
+        level: dark_city_devilish_drudgery_4
+        name: m.dark_city_devilish_drudgery_4
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+      - scene: 288
+        level: dark_city_devilish_drudgery_5
+        name: m.dark_city_devilish_drudgery_5
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 290
+        level: dark_city_devilish_drudgery_6
+        name: m.dark_city_devilish_drudgery_6
+        icon: city
+        colors:
+        - 548
+        - 795
+        description: m.dark_city_desc
+        type: LEVEL
+        restricted: false
+    - kind: RANDOM
+      skip: 0
+      wedges:
+      - scene: 0
+        level: bf_undead
+        name: m.bf_undead
+        icon: clockwork
+        colors:
+        - 2051
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: cc_undead_minis
+        name: m.cc_undead_minis
+        icon: compound_scarab
+        colors:
+        - 2054
+        - 2306
+        description: '~'
+        type: LEVEL
+        restricted: false
+      - scene: 0
+        level: treasure_vault_1
+        name: m.treasure_vault_1
+        icon: treasure
+        colors:
+        - 529
+        - 788
+        description: '~'
+        type: LEVEL
+        restricted: true
+      - scene: 0
+        level: graveyard_vanilla
+        name: m.graveyard_vanilla
+        icon: graveyard
+        colors:
+        - 2051
+        - 2305
+        description: '~'
+        type: LEVEL
+        restricted: false
+    - skip: 0
+      velocity: 0.0
+      start: 1798416000000
+      lengths:
+      - 6.2831855
+      wedges:
+      - scene: 328
+        level: terminal_core
+        name: m.terminal_core
+        icon: terminal
+        colors:
+        - 524
+        - 779
+        description: m.terminal_core_desc
+        type: TERMINAL
+        restricted: false
+    themes:
+    - GREMLIN
+    - BEAST
+    - SHOCK
+    - FIRE
+    - FIEND
+    - UNDEAD

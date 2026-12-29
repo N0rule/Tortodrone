@@ -14,6 +14,7 @@ public final class MissionLayoutTest {
             Path content = root.resolve("content");
             write(content, "shared/missions/groups.yml", GROUPS);
             write(content, "shared/missions/properties.yml", PROPERTIES);
+            write(content, "shared/gates.yml", SHARED_GATES);
             write(content, "missions/first/mission.yml", RANK);
             write(content, "missions/first/grants.yml", GRANTS);
             write(content, "missions/chat/mission.yml", CHAT);
@@ -39,6 +40,39 @@ public final class MissionLayoutTest {
                                     .toList()
                                     .equals(List.of(2, 3)),
                     "multi-wedge wheels keep every wedge and length in order");
+            check(gate.prestigeId().equals("p_test"), "route prestige requirement is kept");
+            var generic = definitions.gates().sharedGate(42);
+            check(
+                    generic != null
+                            && generic.kind() == org.tortodrone.core.mission.MissionGates.Kind.GENERIC
+                            && generic.ownerKnightId() == 0
+                            && generic.colors().size() == 2
+                            && generic.colors().getFirst()
+                                    instanceof org.tortodrone.core.mission.MissionGates.Colorization.Normal normal
+                            && normal.colorization() == 2052
+                            && generic.colors().get(1)
+                                    instanceof
+                                    org.tortodrone.core.mission.MissionGates.Colorization.CustomOffsets custom
+                            && custom.clazz() == 2
+                            && custom.hue() == 0.225f
+                            && custom.saturation() == 0.0f
+                            && custom.value() == -0.3f
+                            && generic.wheels().getFirst().wedges().getFirst()
+                                    instanceof org.tortodrone.core.mission.MissionGates.Wedge.Level level
+                            && level.scene() == 1
+                            && level.colorizations().size() == 2
+                            && generic.wheels().get(1).wedges().getFirst()
+                                    instanceof org.tortodrone.core.mission.MissionGates.Wedge.Test,
+                    "shared generic gates keep custom colorizations, wedge colors and Test wedges");
+            var rotating = definitions.gates().sharedGate(43);
+            check(
+                    rotating != null
+                            && rotating.kind() == org.tortodrone.core.mission.MissionGates.Kind.ROTATING
+                            && rotating.themes().equals(List.of("FIEND", "FIRE"))
+                            && rotating.wheels().getFirst().kind()
+                                    == org.tortodrone.core.mission.MissionGates.WheelKind.RANDOM
+                            && rotating.wheels().getFirst().wedges().getFirst().scene() == 4,
+                    "shared rotating gates keep themes and Random wheels");
 
             Path flat = root.resolve("flat-file");
             write(flat, "missions/first/mission.yml", RANK);
@@ -70,6 +104,20 @@ public final class MissionLayoutTest {
             write(wrongSection, "missions/first/mission.yml", RANK);
             write(wrongSection, "missions/first/grants.yml", "missions:\n  first: []\n");
             fails(() -> MissionYaml.definitions(wrongSection), "expected one grants section");
+
+            Path badShared = root.resolve("bad-shared");
+            write(badShared, "missions/first/mission.yml", RANK);
+            write(
+                    badShared,
+                    "shared/gates.yml",
+                    "gates:\n  '43':\n    kind: ROTATING\n    gateId: 43\n    name: m.bad\n    icon: pawn\n"
+                            + "    colors: []\n    description: '~'\n    sourceId: 0\n    destId: 0\n"
+                            + "    priority: 0\n    tokens: 0\n    ownerKnightId: 0\n    flags: 0\n"
+                            + "    wheels:\n    - skip: 0\n      velocity: 0.0\n      start: 0\n"
+                            + "      lengths: [1.0]\n      wedges:\n      - scene: 1\n        level: TEST\n"
+                            + "        name: m.test\n        icon: pawn\n        description: '~'\n"
+                            + "        type: LEVEL\n        restricted: false\n");
+            fails(() -> MissionYaml.definitions(badShared), "rotating gate has no themes");
 
             Path many = root.resolve("many");
             for (int i = 0; i < 17; i++) {
@@ -214,6 +262,7 @@ public final class MissionLayoutTest {
             priority: 0
             tokens: 0
             flags: 0
+            prestigeId: p_test
             wheels:
             - skip: 0
               velocity: 1.0
@@ -249,5 +298,81 @@ public final class MissionLayoutTest {
                 description: Floor 3
                 type: LEVEL
                 restricted: false
+        """;
+
+    private static final String SHARED_GATES = """
+        gates:
+          '42':
+            kind: GENERIC
+            gateId: 42
+            name: m.test_gate
+            icon: queen
+            colors:
+            - 2052
+            - clazz: 2
+              hue: 0.225
+              saturation: 0.0
+              value: -0.3
+            description: '~'
+            sourceId: 1
+            destId: 0
+            priority: 0
+            tokens: 0
+            ownerKnightId: 0
+            flags: 0
+            wheels:
+            - skip: 0
+              velocity: 0.0
+              start: 1798416000000
+              lengths:
+              - 1.0
+              wedges:
+              - scene: 1
+                level: TEST_GATE
+                name: m.test_gate_floor
+                icon: clockwork
+                colors:
+                - 2052
+                - clazz: 3
+                  hue: 0.1
+                  saturation: 0.0
+                  value: 0.2
+                description: '~'
+                type: LEVEL
+                restricted: false
+            - skip: 2
+              velocity: 0.0
+              start: 1798416000000
+              lengths:
+              - 1.0
+              wedges:
+              - type: TEST
+          '43':
+            kind: ROTATING
+            gateId: 43
+            name: '%town:m.rotating_gate_name|m.golden|m.pawn'
+            icon: pawn
+            colors: []
+            description: '~'
+            sourceId: 0
+            destId: 0
+            priority: 12448
+            tokens: 0
+            ownerKnightId: 0
+            flags: 4
+            themes:
+            - FIEND
+            - FIRE
+            wheels:
+            - kind: RANDOM
+              skip: 0
+              wedges:
+              - scene: 4
+                level: RANDOM_FLOOR
+                name: m.random_floor
+                icon: clockwork
+                description: '~'
+                type: LEVEL
+                restricted: true
         """;
 }

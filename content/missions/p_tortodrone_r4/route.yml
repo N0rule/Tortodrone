@@ -1,0 +1,74 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  p_tortodrone_r4:
+    colors:
+    - 2049
+    - 2305
+    description: '~'
+    destId: 0
+    flags: 24
+    gateId: 887
+    icon: pawn
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
+        icon: lobby
+        level: mission_lobby_torto
+        name: m.mission|%mission:m.p_tortodrone_r4|m.mission_lobby_torto
+        restricted: false
+        scene: 0
+        type: LOBBY
+    - kind: RANDOM
+      skip: 8
+      wedges:
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: '~'
+        icon: woods
+        level: torto_garden
+        name: m.mission|%mission:m.p_tortodrone_r4|m.torto_garden
+        restricted: true
+        scene: 0
+        type: LEVEL
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: '~'
+        icon: woods
+        level: torto_garden
+        name: m.mission|%mission:m.p_tortodrone_r4|m.torto_garden
+        restricted: true
+        scene: 0
+        type: LEVEL
+      - colors:
+        - clazz: 2
+          hue: 0.37
+          saturation: -0.25
+          value: -0.2
+        - 791
+        description: '~'
+        icon: woods
+        level: torto_garden
+        name: m.mission|%mission:m.p_tortodrone_r4|m.torto_garden
+        restricted: true
+        scene: 0
+        type: LEVEL

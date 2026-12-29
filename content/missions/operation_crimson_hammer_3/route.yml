@@ -1,0 +1,110 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  operation_crimson_hammer_3:
+    colors:
+    - 2055
+    - 2306
+    description: '~'
+    destId: 0
+    flags: 24
+    gateId: 359
+    icon: rook
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
+        icon: lobby
+        level: mission_lobby
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.mission_lobby
+        restricted: false
+        scene: 351
+        type: LOBBY
+    - lengths:
+      - 6.2831855
+      skip: 23
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_1
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_1
+        restricted: false
+        scene: 295
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_2
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_2
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_3
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_3
+        restricted: false
+        scene: 303
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_4
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_4
+        restricted: false
+        scene: 306
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_5
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_5
+        restricted: true
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - description: m.cogmaster_castle_desc
+        icon: crimsonorder
+        level: cogmaster_castle_6
+        name: m.mission|%mission:m.operation_crimson_hammer_3|m.cogmaster_castle_6
+        restricted: true
+        scene: 312
+        type: TERMINAL

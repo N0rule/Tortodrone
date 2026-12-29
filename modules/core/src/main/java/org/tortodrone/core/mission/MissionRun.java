@@ -151,9 +151,19 @@ public record MissionRun(
         Objects.requireNonNull(catalog);
         Objects.requireNonNull(home);
         if (!home.town()) return null;
-        // Multi-wedge wheels choose an alternate floor wedge at run time; that selection is not
-        // implemented, so advertise the stock summary but refuse play instead of guessing a floor.
-        if (gate.wheels().stream().anyMatch(wheel -> wheel.wedges().size() != 1)) return null;
+        // Shared generic/rotating summaries, player-owned gates and prestige-gated mission
+        // summaries advertise stock data but are not playable mission routes here.
+        if (gate.kind() != MissionGates.Kind.MISSION
+                || gate.missionId().isEmpty()
+                || gate.ownerKnightId() != 0
+                || gate.prestigeId() != null) return null;
+        // Multi-wedge or Random wheels choose an alternate floor wedge at run time; that
+        // selection is not implemented, so advertise the stock summary but refuse play instead
+        // of guessing a floor. Test wedges carry no level.
+        if (gate.wheels().stream()
+                .anyMatch(wheel -> wheel.kind() != MissionGates.WheelKind.CONSTANT
+                        || wheel.wedges().size() != 1
+                        || !(wheel.wedges().getFirst() instanceof MissionGates.Wedge.Level))) return null;
         // The stock wheel can end in a town wedge the client leaves through a ZoneMove rather
         // than a mission elevator; that destination is this run's pinned home, not a floor.
         var wedges = new ArrayList<>(

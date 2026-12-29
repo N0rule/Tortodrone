@@ -56,9 +56,11 @@ public final class MissionYaml {
             LinkedHashMap<String, MissionCatalog.Property> properties,
             LinkedHashMap<String, List<MissionCatalog.Grant>> grants,
             LinkedHashMap<String, SceneConversation> comlinks,
-            LinkedHashMap<String, MissionGates.Gate> gates) {
+            LinkedHashMap<String, MissionGates.Gate> gates,
+            LinkedHashMap<Integer, MissionGates.Gate> sharedGates) {
         Building() {
             this(
+                    new LinkedHashMap<>(),
                     new LinkedHashMap<>(),
                     new LinkedHashMap<>(),
                     new LinkedHashMap<>(),
@@ -138,6 +140,23 @@ public final class MissionYaml {
                             != null) throw new IOException(file + ": duplicate route mission " + id);
                 }
             }
+            case "gates" -> {
+                for (var row : map(root.get("gates"), file + " gates").entrySet()) {
+                    String key = row.getKey();
+                    if (!key.matches("0|[1-9][0-9]{0,8}"))
+                        throw new IOException(file + ": invalid shared gate id " + key);
+                    int id = Integer.parseInt(key);
+                    if (id <= 0) throw new IOException(file + ": invalid shared gate id " + key);
+                    if (b.sharedGates()
+                                    .putIfAbsent(
+                                            id,
+                                            sharedGate(
+                                                    id,
+                                                    map(row.getValue(), file + " gate " + key),
+                                                    file + " gate " + key))
+                            != null) throw new IOException(file + ": duplicate shared gate " + key);
+                }
+            }
             default -> throw new IOException(file + ": unknown section " + section);
         }
     }
@@ -161,11 +180,13 @@ public final class MissionYaml {
             var mission = catalog.mission(id);
             if (mission == null) throw new IOException(directory + ": route for missing mission " + id);
             if (!mission.requirement().type().equals("gate")
-                    && !mission.requirement().type().equals("gate_conversation"))
+                    && !mission.requirement().type().equals("gate_conversation")
+                    && !mission.requirement().type().equals("conversation"))
                 throw new IOException(directory + ": route mission is not a gate: " + id);
         }
         try {
-            return new Definitions(catalog, new MissionComlinks(b.comlinks()), MissionGates.of(b.gates()));
+            return new Definitions(
+                    catalog, new MissionComlinks(b.comlinks()), MissionGates.of(b.gates(), b.sharedGates()));
         } catch (IllegalArgumentException invalid) {
             throw new IOException(directory + ": " + invalid.getMessage(), invalid);
         }
@@ -184,50 +205,177 @@ public final class MissionYaml {
                 "priority",
                 "tokens",
                 "flags",
+                "ownerKnightId",
+                "prestigeId",
                 "wheels");
-        var colors = new ArrayList<Integer>();
-        for (Object raw : list(row.get("colors"), where + " colors")) {
-            if (colors.size() >= 8) throw new IOException(where + ": too many colors");
-            colors.add(integer(raw, where + " color"));
+        var colors = colorizations(row.get("colors"), where + " colors");
+        var wheels = wheels(row.get("wheels"), where + " wheels");
+        String prestigeId = null;
+        if (row.containsKey("prestigeId") && row.get("prestigeId") != null)
+            prestigeId = text(row.get("prestigeId"), where + " prestigeId");
+        int owner = row.containsKey("ownerKnightId") ? integer(row.get("ownerKnightId"), where + " ownerKnightId") : 0;
+        try {
+            return MissionGates.Gate.mission(
+                    id,
+                    integer(row.get("gateId"), where + " gateId"),
+                    text(row.get("icon"), where + " icon"),
+                    colors,
+                    text(row.get("description"), where + " description"),
+                    integer(row.get("sourceId"), where + " sourceId"),
+                    integer(row.get("destId"), where + " destId"),
+                    integer(row.get("priority"), where + " priority"),
+                    integer(row.get("tokens"), where + " tokens"),
+                    owner,
+                    integer(row.get("flags"), where + " flags"),
+                    wheels,
+                    prestigeId);
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException(where + ": " + invalid.getMessage(), invalid);
         }
-        var wheels = new ArrayList<MissionGates.Wheel>();
-        for (Object rawWheel : list(row.get("wheels"), where + " wheels")) {
-            var wheel = map(rawWheel, where + " wheel");
-            fields(wheel, where + " wheel", "skip", "velocity", "start", "lengths", "wedges");
+    }
+
+    private static MissionGates.Gate sharedGate(int gateId, Map<String, Object> row, String where) throws IOException {
+        fields(
+                row,
+                where,
+                "kind",
+                "gateId",
+                "name",
+                "icon",
+                "colors",
+                "description",
+                "sourceId",
+                "destId",
+                "priority",
+                "tokens",
+                "ownerKnightId",
+                "flags",
+                "wheels",
+                "themes");
+        if (integer(row.get("gateId"), where + " gateId") != gateId)
+            throw new IOException(where + ": gate id does not match its key");
+        String kindName = text(row.get("kind"), where + " kind");
+        MissionGates.Kind kind = switch (kindName) {
+            case "GENERIC" -> MissionGates.Kind.GENERIC;
+            case "ROTATING" -> MissionGates.Kind.ROTATING;
+            default -> throw new IOException(where + ": unsupported shared gate kind " + kindName);
+        };
+        var themes = new ArrayList<String>();
+        if (row.containsKey("themes"))
+            for (Object rawTheme : list(row.get("themes"), where + " themes"))
+                themes.add(text(rawTheme, where + " theme"));
+        else if (kind == MissionGates.Kind.ROTATING) throw new IOException(where + ": rotating gate has no themes");
+        try {
+            return new MissionGates.Gate(
+                    kind,
+                    Integer.toString(gateId),
+                    "",
+                    gateId,
+                    text(row.get("name"), where + " name"),
+                    text(row.get("icon"), where + " icon"),
+                    colorizations(row.get("colors"), where + " colors"),
+                    text(row.get("description"), where + " description"),
+                    integer(row.get("sourceId"), where + " sourceId"),
+                    integer(row.get("destId"), where + " destId"),
+                    integer(row.get("priority"), where + " priority"),
+                    integer(row.get("tokens"), where + " tokens"),
+                    integer(row.get("ownerKnightId"), where + " ownerKnightId"),
+                    integer(row.get("flags"), where + " flags"),
+                    wheels(row.get("wheels"), where + " wheels"),
+                    null,
+                    themes);
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException(where + ": " + invalid.getMessage(), invalid);
+        }
+    }
+
+    private static List<MissionGates.Colorization> colorizations(Object raw, String where) throws IOException {
+        var result = new ArrayList<MissionGates.Colorization>();
+        for (Object value : list(raw, where)) {
+            if (result.size() >= 8) throw new IOException(where + ": too many colors");
+            if (value instanceof Number number) {
+                result.add(new MissionGates.Colorization.Normal(integer(number, where + " color")));
+            } else {
+                var row = map(value, where + " colorization");
+                fields(row, where + " colorization", "clazz", "hue", "saturation", "value");
+                try {
+                    result.add(new MissionGates.Colorization.CustomOffsets(
+                            integer(row.get("clazz"), where + " colorization clazz"),
+                            decimal(row.get("hue"), where + " colorization hue"),
+                            decimal(row.get("saturation"), where + " colorization saturation"),
+                            decimal(row.get("value"), where + " colorization value")));
+                } catch (IllegalArgumentException invalid) {
+                    throw new IOException(where + ": " + invalid.getMessage(), invalid);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static List<MissionGates.Wheel> wheels(Object raw, String where) throws IOException {
+        var result = new ArrayList<MissionGates.Wheel>();
+        for (Object rawWheel : list(raw, where)) {
+            if (result.size() >= MissionRun.MAX_FLOORS) throw new IOException(where + ": too many wheels");
+            result.add(wheel(map(rawWheel, where + " wheel"), where + " wheel"));
+        }
+        if (result.isEmpty()) throw new IOException(where + ": gate has no wheels");
+        return result;
+    }
+
+    private static MissionGates.Wheel wheel(Map<String, Object> wheel, String where) throws IOException {
+        fields(wheel, where, "kind", "skip", "velocity", "start", "lengths", "wedges");
+        String kindText = wheel.containsKey("kind") ? text(wheel.get("kind"), where + " kind") : "CONSTANT";
+        MissionGates.WheelKind kind = switch (kindText) {
+            case "CONSTANT" -> MissionGates.WheelKind.CONSTANT;
+            case "RANDOM" -> MissionGates.WheelKind.RANDOM;
+            default -> throw new IOException(where + ": unsupported wheel kind " + kindText);
+        };
+        int skip = integer(wheel.getOrDefault("skip", 0), where + " skip");
+        var wedges = new ArrayList<MissionGates.Wedge>();
+        for (Object rawWedge : list(wheel.get("wedges"), where + " wedges")) {
+            if (wedges.size() >= MissionRun.MAX_FLOORS) throw new IOException(where + ": too many wedges");
+            wedges.add(wedge(map(rawWedge, where + " wedge"), where + " wedge"));
+        }
+        try {
+            if (kind == MissionGates.WheelKind.RANDOM) {
+                if (wheel.containsKey("velocity") || wheel.containsKey("start") || wheel.containsKey("lengths"))
+                    throw new IOException(where + ": random wheel carries only skip and wedges");
+                return MissionGates.Wheel.random(skip, wedges);
+            }
             var lengths = new ArrayList<Float>();
             for (Object rawLength : list(wheel.get("lengths"), where + " lengths"))
                 lengths.add(decimal(rawLength, where + " length"));
-            int skip = integer(wheel.getOrDefault("skip", 0), where + " skip");
             float velocity = decimal(wheel.getOrDefault("velocity", 0), where + " velocity");
             long start = longValue(wheel.getOrDefault("start", 0), where + " start");
-            var wedges = new ArrayList<MissionGates.Wedge>();
-            for (Object rawWedge : list(wheel.get("wedges"), where + " wedges")) {
-                if (wedges.size() >= MissionRun.MAX_FLOORS) throw new IOException(where + ": too many wedges");
-                var wedge = map(rawWedge, where + " wedge");
-                fields(wedge, where + " wedge", "scene", "level", "name", "icon", "description", "type", "restricted");
-                wedges.add(new MissionGates.Wedge(
-                        integer(wedge.get("scene"), where + " scene"),
-                        text(wedge.get("level"), where + " level"),
-                        text(wedge.get("name"), where + " name"),
-                        text(wedge.get("icon"), where + " icon"),
-                        text(wedge.get("description"), where + " description"),
-                        text(wedge.get("type"), where + " type"),
-                        flag(wedge.get("restricted"), where + " restricted")));
-            }
-            wheels.add(new MissionGates.Wheel(skip, velocity, start, lengths, wedges));
+            return new MissionGates.Wheel(skip, velocity, start, lengths, wedges);
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException(where + ": " + invalid.getMessage(), invalid);
         }
-        return new MissionGates.Gate(
-                id,
-                integer(row.get("gateId"), where + " gateId"),
-                text(row.get("icon"), where + " icon"),
-                colors,
-                text(row.get("description"), where + " description"),
-                integer(row.get("sourceId"), where + " sourceId"),
-                integer(row.get("destId"), where + " destId"),
-                integer(row.get("priority"), where + " priority"),
-                integer(row.get("tokens"), where + " tokens"),
-                integer(row.get("flags"), where + " flags"),
-                wheels);
+    }
+
+    private static MissionGates.Wedge wedge(Map<String, Object> wedge, String where) throws IOException {
+        String type = text(wedge.get("type"), where + " type");
+        if (type.equals("TEST")) {
+            fields(wedge, where, "type");
+            return new MissionGates.Wedge.Test();
+        }
+        fields(wedge, where, "scene", "level", "name", "icon", "colors", "description", "type", "restricted");
+        var colors = wedge.containsKey("colors")
+                ? colorizations(wedge.get("colors"), where + " colors")
+                : List.<MissionGates.Colorization>of();
+        try {
+            return new MissionGates.Wedge.Level(
+                    integer(wedge.get("scene"), where + " scene"),
+                    text(wedge.get("level"), where + " level"),
+                    text(wedge.get("name"), where + " name"),
+                    text(wedge.get("icon"), where + " icon"),
+                    colors,
+                    text(wedge.get("description"), where + " description"),
+                    type,
+                    flag(wedge.get("restricted"), where + " restricted"));
+        } catch (IllegalArgumentException invalid) {
+            throw new IOException(where + ": " + invalid.getMessage(), invalid);
+        }
     }
 
     private static SceneConversation comlink(String id, Map<String, Object> row, String where) throws IOException {

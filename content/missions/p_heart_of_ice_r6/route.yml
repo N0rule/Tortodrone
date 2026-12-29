@@ -1,0 +1,80 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  p_heart_of_ice_r6:
+    colors:
+    - 2049
+    - 2305
+    description: '~'
+    destId: 0
+    flags: 8
+    gateId: 499
+    icon: arrow_down
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_rangers_desc
+        icon: lobby
+        level: mission_lobby
+        name: m.mission|%mission:m.p_heart_of_ice_r6|m.mission_lobby
+        restricted: false
+        scene: 351
+        type: LOBBY
+    - lengths:
+      - 6.2831855
+      skip: 13
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2054
+        - 2307
+        description: '~'
+        icon: monsters
+        level: dd_freeze_heart_of_ice
+        name: m.dd_freeze_heart_of_ice
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2054
+        - 2307
+        description: '~'
+        icon: city
+        level: heart_of_ice_1
+        name: m.mission|%mission:m.p_heart_of_ice_r6|m.heart_of_ice_1
+        restricted: true
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2054
+        - 2307
+        description: '~'
+        icon: city
+        level: heart_of_ice_treasure_vault
+        name: m.mission|%mission:m.p_heart_of_ice_r6|m.heart_of_ice_treasure_vault
+        restricted: true
+        scene: 0
+        type: TERMINAL

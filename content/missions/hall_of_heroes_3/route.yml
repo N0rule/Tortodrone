@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.training_grounds_desc
+      - colors:
+        - 524
+        - 779
+        description: m.training_grounds_desc
         icon: clockwork
         level: hall_of_heroes_star3
         name: m.mission|%mission:m.hall_of_heroes_3|m.hall_of_heroes_star3

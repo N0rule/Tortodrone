@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.axes_of_evil|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 13
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_emerald_axis_axesofevil
         name: m.mission|%mission:m.axes_of_evil|m.jigsaw_valley_emerald_axis_axesofevil
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_the_jade_tangle_axesofevil
         name: m.mission|%mission:m.axes_of_evil|m.jigsaw_valley_the_jade_tangle_axesofevil

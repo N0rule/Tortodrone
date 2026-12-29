@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.beyond_axes_of_evil|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 18
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_emerald_axis_2_beyondaxesofevil
         name: m.mission|%mission:m.beyond_axes_of_evil|m.jigsaw_valley_emerald_axis_2_beyondaxesofevil
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_the_jade_tangle_2_beyondaxesofevil
         name: m.mission|%mission:m.beyond_axes_of_evil|m.jigsaw_valley_the_jade_tangle_2_beyondaxesofevil
@@ -57,17 +66,23 @@ routes:
       - 3.1415927
       - 3.1415927
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.017453292
       wedges:
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_perimeter_promenade_beyondaxesofevil
         name: m.mission|%mission:m.beyond_axes_of_evil|m.jigsaw_valley_perimeter_promenade_beyondaxesofevil
         restricted: false
         scene: 0
         type: LEVEL
-      - description: m.jigsaw_valley_desc
+      - colors:
+        - 532
+        - 791
+        description: m.jigsaw_valley_desc
         icon: island
         level: jigsaw_valley_perimeter_promenade_2_beyondaxesofevil
         name: m.mission|%mission:m.beyond_axes_of_evil|m.jigsaw_valley_perimeter_promenade_2_beyondaxesofevil

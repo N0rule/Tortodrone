@@ -32,9 +32,34 @@ public final class OpeningGateContentTest {
                         && gate.destination().spawnY() == 2.5f,
                 "the Camp arrival remains walkable at the authored point");
         var routes = registry.gates();
-        check(routes.gate("ancient_generator") != null, "the live Generator gate is imported");
+        var generator = routes.gate("ancient_generator");
+        check(
+                generator != null
+                        && generator.gateId() == 398
+                        && generator
+                                .colors()
+                                .equals(java.util.List.of(
+                                        new org.tortodrone.core.mission.MissionGates.Colorization.Normal(532),
+                                        new org.tortodrone.core.mission.MissionGates.Colorization.Normal(787)))
+                        && generator.wheels().size() == 2
+                        && generator.wheels().getFirst().start() == 1798416000000L
+                        && generator.wheels().stream()
+                                .allMatch(w ->
+                                        w.wedges().getFirst().colorizations().size() == 2),
+                "the live Generator gate route keeps its latest colors, wedge colors and start");
+        check(routes.gates().size() == 167, "the kit imports every stock mission gate summary");
         var shadow = routes.gate("shadow_beast");
         check(shadow != null, "the live Shadow Beast gate is imported");
+        check(
+                shadow.wheels().getFirst().wedges().getFirst().colorizations().size() == 2
+                        && shadow.wheels()
+                                        .get(1)
+                                        .wedges()
+                                        .getFirst()
+                                        .colorizations()
+                                        .getFirst()
+                                instanceof org.tortodrone.core.mission.MissionGates.Colorization.CustomOffsets,
+                "Shadow Beast keeps Normal and CustomOffsets wedge colorizations");
         var run = registry.missionRoute("shadow_beast", 1, 1, "MEDIUM");
         check(run != null && run.lastFloor() == false, "Shadow Beast route is playable and starts on its lobby");
         check(
@@ -77,13 +102,41 @@ public final class OpeningGateContentTest {
                 "a lone lobby ring is not a playable mission route");
         var advertised = registry.availableGates();
         check(
-                advertised.size() == routes.gates().size() - 1
-                        && advertised.stream().noneMatch(g -> g.missionId().equals("ancient_generator"))
-                        && advertised.stream().allMatch(g -> routes.gate(g.missionId()) != null)
+                advertised.size()
+                                == routes.gates().size()
+                                        - 1
+                                        + routes.sharedGates().size()
+                        && advertised.stream()
+                                .noneMatch(g -> g.kind() == org.tortodrone.core.mission.MissionGates.Kind.MISSION
+                                        && g.missionId().equals("ancient_generator"))
+                        && advertised.stream()
+                                .allMatch(g -> g.kind() == org.tortodrone.core.mission.MissionGates.Kind.MISSION
+                                        ? routes.gate(g.missionId()) != null
+                                        : routes.sharedGate(g.gateId()) != null)
                         && advertised.equals(advertised.stream()
                                 .sorted(Comparator.comparingInt(org.tortodrone.core.mission.MissionGates.Gate::gateId))
                                 .toList()),
-                "every imported route gate except the pinned opening gate stays advertised in gate-id order");
+                "every mission and shared gate summary except the pinned opening gate stays advertised in gate-id order");
+        check(
+                registry.sharedGate(397) == null
+                        && registry.sharedGate(3312) != null
+                        && registry.sharedGate(3312)
+                                .themes()
+                                .equals(java.util.List.of("FIEND", "FIRE", "UNDEAD", "FREEZE", "UNDEAD", "FIRE"))
+                        && registry.sharedGate(3312).wheels().size() == 30
+                        && registry.sharedGate(104)
+                                        .wheels()
+                                        .getFirst()
+                                        .wedges()
+                                        .getFirst()
+                                        .scene()
+                                == 294
+                        && advertised.stream()
+                                .anyMatch(g -> g.gateId() == 201 && g.colors().isEmpty())
+                        && advertised.stream()
+                                .noneMatch(g -> g.kind() == org.tortodrone.core.mission.MissionGates.Kind.GENERIC
+                                        && g.gateId() == 397),
+                "shared generic and rotating summaries keep their stock ids, themes, colors and wheels");
         check(
                 advertised.stream().anyMatch(g -> g.missionId().equals("choose_your_sprite"))
                         && advertised.stream().anyMatch(g -> g.missionId().equals("hall_of_heroes_4")),
@@ -125,8 +178,14 @@ public final class OpeningGateContentTest {
                         && chasm.destination().town(),
                 "Crossing the Chasm B trims the trailing Haven wedge and returns home");
         var playable = registry.availableGates().stream()
+                .filter(g -> g.kind() == org.tortodrone.core.mission.MissionGates.Kind.MISSION)
                 .filter(route -> registry.missionRoute(route.missionId(), 1, 1, "EASY") != null)
                 .toList();
+        check(
+                playable.stream()
+                        .noneMatch(g -> routes.gate(g.missionId()).prestigeId() != null
+                                || !routes.gate(g.missionId()).missionId().equals(g.missionId())),
+                "prestige and non-mission summaries never become playable routes");
         check(
                 playable.stream()
                         .map(g -> g.missionId())

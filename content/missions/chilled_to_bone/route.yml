@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.chilled_to_bone|m.mission_lobby
@@ -30,10 +33,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 10
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2051
+        - 2307
+        description: '~'
         icon: clockwork
         level: cc_undead_chilled_to_bone
         name: m.cc_undead_chilled_to_bone
@@ -43,10 +49,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2051
+        - 2305
+        description: '~'
         icon: pawn
         level: candlestick_keep_vanilla_chilled_to_bone
         name: m.candlestick_keep_vanilla_chilled_to_bone

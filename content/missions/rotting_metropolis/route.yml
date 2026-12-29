@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.rotting_metropolis|m.mission_lobby
@@ -31,17 +34,23 @@ routes:
       - 3.1415927
       - 3.1415927
       skip: 19
-      start: 1797897600000
+      start: 1798416000000
       velocity: -0.017453292
       wedges:
-      - description: m.concrete_jungle_desc
+      - colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
         icon: city
         level: concrete_jungle_blight_boulevard_rottingmetropolis
         name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_blight_boulevard_rottingmetropolis
         restricted: false
         scene: 0
         type: LEVEL
-      - description: m.concrete_jungle_desc
+      - colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
         icon: city
         level: concrete_jungle_blight_boulevard_2_rottingmetropolis
         name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_blight_boulevard_2_rottingmetropolis
@@ -52,17 +61,23 @@ routes:
       - 3.1415927
       - 3.1415927
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.017453292
       wedges:
-      - description: m.concrete_jungle_desc
+      - colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
         icon: city
         level: concrete_jungle_totem_trouble_rottingmetropolis
         name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_totem_trouble_rottingmetropolis
         restricted: false
         scene: 0
         type: LEVEL
-      - description: m.concrete_jungle_desc
+      - colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
         icon: city
         level: concrete_jungle_totem_trouble_2_rottingmetropolis
         name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_totem_trouble_2_rottingmetropolis
@@ -72,10 +87,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1797897600000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.concrete_jungle_desc
+      - colors:
+        - 528
+        - 787
+        description: m.concrete_jungle_desc
         icon: miniboss
         level: concrete_jungle_miniboss_deadsquad
         name: m.mission|%mission:m.rotting_metropolis|m.concrete_jungle_miniboss_deadsquad

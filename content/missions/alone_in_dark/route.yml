@@ -17,10 +17,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: m.lobby_desc
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_desc
         icon: lobby
         level: mission_lobby
         name: m.mission|%mission:m.alone_in_dark|m.mission_lobby
@@ -30,10 +33,14 @@ routes:
     - lengths:
       - 6.2831855
       skip: 23
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2051
+        - 2309
+        - 2309
+        description: '~'
         icon: pawn
         level: candlestick_keep_shock_alone_in_dark
         name: m.candlestick_keep_shock_alone_in_dark
@@ -43,10 +50,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2051
+        - 2307
+        description: '~'
         icon: clockwork
         level: cc_undead_alone_in_dark
         name: m.cc_undead_alone_in_dark
@@ -56,10 +66,13 @@ routes:
     - lengths:
       - 6.2831855
       skip: 0
-      start: 1787270400000
+      start: 1798416000000
       velocity: 0.0
       wedges:
-      - description: '~'
+      - colors:
+        - 2051
+        - 2305
+        description: '~'
         icon: graveyard
         level: graveyard_alone_in_dark
         name: m.graveyard_alone_in_dark

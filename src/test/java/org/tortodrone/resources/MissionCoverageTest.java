@@ -119,17 +119,48 @@ public final class MissionCoverageTest {
                     "every drawn gate card has a route summary: " + card.id());
             check(gates.gate(card.id()) != null, "route file is registered as a gate: " + card.id());
         }
+        check(gates.gates().size() == 167, "the stock capture carries 167 mission gate summaries");
         for (var gate : gates.gates()) {
             var mission = missions.mission(gate.missionId());
             check(
                     mission != null
-                            && mission.gate()
+                            && (mission.gate() || mission.requirement().type().equals("conversation"))
                             && Files.isRegularFile(dir.resolve(gate.missionId()).resolve("route.yml")),
-                    "every gate comes from a gate mission route file: " + gate.missionId());
+                    "every mission gate comes from a gate or conversation mission route file: " + gate.missionId());
         }
+        var genericIds = new TreeSet<Integer>();
+        var rotatingIds = new TreeSet<Integer>();
+        for (var gate : gates.sharedGates()) {
+            check(
+                    gate.ownerKnightId() == 0 && gate.gateId() != 397,
+                    "shared gates carry no tutorial or player-owned gate: " + gate.gateId());
+            if (gate.kind() == org.tortodrone.core.mission.MissionGates.Kind.GENERIC) genericIds.add(gate.gateId());
+            else {
+                rotatingIds.add(gate.gateId());
+                check(
+                        gate.themes().size() == 6
+                                && gate.wheels().stream()
+                                        .anyMatch(w ->
+                                                w.kind() == org.tortodrone.core.mission.MissionGates.WheelKind.RANDOM),
+                        "shared rotating gate keeps six themes and its Random wheels: " + gate.gateId());
+            }
+        }
+        check(
+                genericIds.equals(Set.of(
+                                104, 201, 202, 211, 212, 213, 214, 587, 1916, 3094, 3306, 3307, 3308, 3313, 3314, 3315))
+                        && rotatingIds.equals(Set.of(3312, 3316, 3317, 3318, 3319, 3320, 3321)),
+                "shared generic and rotating gate ids match the stock capture: " + genericIds + " " + rotatingIds);
+        check(
+                gates.sharedGate(295) == null
+                        && gates.sharedGate(3312) != null
+                        && gates.gates().stream()
+                                .anyMatch(g -> g.gateId() == 567 && "p_halloween_r3".equals(g.prestigeId())),
+                "mission gates keep their gate ids and prestige requirements");
 
         System.out.println("PASS: " + drawn.size() + " drawn cards, " + comlinks.size() + " comlinks, "
-                + gates.gates().size() + " gates; dialogue, grants and route coverage complete");
+                + gates.gates().size() + " mission gates, "
+                + gates.sharedGates().size()
+                + " shared gates; dialogue, grants and route coverage complete");
     }
 
     /** Validate one graph and return the screens whose response closes without settling. */

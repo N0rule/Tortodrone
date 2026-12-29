@@ -216,6 +216,11 @@ public final class BootstrapCodec extends WireWriter {
         });
     }
 
+    private static void addGate(java.util.TreeMap<Integer, GateWriter> writers, int gateId, GateWriter writer)
+            throws IOException {
+        if (writers.put(gateId, writer) != null) throw new IOException("Duplicate gate summary id " + gateId);
+    }
+
     public byte[] server(short messageId) throws IOException {
         return server(messageId, false);
     }
@@ -257,13 +262,14 @@ public final class BootstrapCodec extends WireWriter {
                 // dungeon gate service, but it still needs one town wedge: the social
                 // panel draws every party row through LevelPartyObject.b, which reads
                 // wheels[actualFloor].wedges[0].
-                gateWriters.put(
+                addGate(
+                        gateWriters,
                         0,
                         o -> gates.transportGate(
                                 o, SceneSources.current().entry().map().zone()));
-                if (tutorial) gateWriters.put(org.tortodrone.core.mission.TutorialRoute.GATE, gates::tutorialGate);
-                if (openingGate != 0) gateWriters.put(openingGate, o -> gates.openingGate(o, openingGate));
-                for (var gate : missionGates) gateWriters.put(gate.gateId(), o -> gates.missionGate(o, gate));
+                if (tutorial) addGate(gateWriters, org.tortodrone.core.mission.TutorialRoute.GATE, gates::tutorialGate);
+                if (openingGate != 0) addGate(gateWriters, openingGate, o -> gates.openingGate(o, openingGate));
+                for (var gate : missionGates) addGate(gateWriters, gate.gateId(), o -> gates.gate(o, gate));
                 type(out, WireTypes.DSET);
                 out.writeInt(gateWriters.size());
                 for (var writer : gateWriters.values()) writer.write(out);

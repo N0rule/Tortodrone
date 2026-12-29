@@ -720,7 +720,7 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
     public MissionRun missionRoute(
             String missionId, int worldId, int partyOid, String difficulty, MissionRun.Mode mode) {
         var entry = missions.mission(missionId);
-        if (entry == null || !entry.gate()) return null;
+        if (entry == null || !entry.gate() || !entry.type().equals("rank")) return null;
         var gate = gates.gate(missionId);
         if (gate == null) return null;
         String briefing = entry.requirement().type().equals("gate_conversation")
@@ -730,15 +730,21 @@ public final class SceneRegistry implements org.tortodrone.core.world.SceneSourc
         return MissionRun.route(
                 gate, catalog, worldId, partyOid, difficulty, catalog.entry(), mode, entry.requirement(), briefing);
     }
-    /** Every imported gate summary except the pinned opening gate, sorted by gate id. A route
-     *  that still lacks bundled floors is advertised so the client enables its card and the
-     *  mission start can answer with an actionable refusal instead of an absent summary. */
+    /** Imported shared generic/rotating gate summary by gate id, or null when absent. */
+    public MissionGates.Gate sharedGate(int gateId) {
+        return gates.sharedGate(gateId);
+    }
+    /** Every imported mission gate summary except the pinned opening gate, plus every shared
+     *  generic/rotating gate summary, sorted by gate id. A route that still lacks bundled floors
+     *  is advertised so the client enables its card and Start can answer with an actionable
+     *  refusal instead of an absent summary. */
     public List<MissionGates.Gate> availableGates() {
         var result = new ArrayList<MissionGates.Gate>();
         for (var gate : gates.gates()) {
             if (openingGate(org.tortodrone.core.character.OpeningMission.byId(gate.missionId())) != null) continue;
             result.add(gate);
         }
+        result.addAll(gates.sharedGates());
         result.sort(java.util.Comparator.comparingInt(MissionGates.Gate::gateId));
         return List.copyOf(result);
     }

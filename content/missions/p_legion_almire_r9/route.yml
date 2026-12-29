@@ -1,0 +1,80 @@
+# Imported mission gate route; regenerate with scripts/content/import_mission_routes.py.
+
+routes:
+  p_legion_almire_r9:
+    colors:
+    - 2049
+    - 2305
+    description: '~'
+    destId: 0
+    flags: 8
+    gateId: 444
+    icon: arrow_down
+    priority: 0
+    sourceId: 0
+    tokens: 0
+    wheels:
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 533
+        - 795
+        description: m.lobby_rangers_desc
+        icon: lobby
+        level: mission_lobby
+        name: m.mission|%mission:m.p_legion_almire_r9|m.mission_lobby
+        restricted: false
+        scene: 351
+        type: LOBBY
+    - lengths:
+      - 6.2831855
+      skip: 23
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2051
+        - 2305
+        description: '~'
+        icon: graveyard
+        level: graveyard_legion_danger
+        name: m.graveyard_legion_danger
+        restricted: false
+        scene: 0
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2051
+        - 2305
+        description: '~'
+        icon: graveyard
+        level: legion_almire_necropolis
+        name: m.mission|%mission:m.p_legion_almire_r9|m.legion_almire_necropolis
+        restricted: true
+        scene: 223
+        type: LEVEL
+    - lengths:
+      - 6.2831855
+      skip: 0
+      start: 1798416000000
+      velocity: 0.0
+      wedges:
+      - colors:
+        - 2051
+        - 2305
+        description: '~'
+        icon: graveyard
+        level: legion_almire_treasure_vault
+        name: m.mission|%mission:m.p_legion_almire_r9|m.legion_almire_treasure_vault
+        restricted: true
+        scene: 224
+        type: TERMINAL

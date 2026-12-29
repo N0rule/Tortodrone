@@ -7,7 +7,7 @@ import org.tortodrone.core.WireTypes;
 
 /** Verified Presents handshake and connection-local mappings for the bounded session decoder. */
 public final class HandshakeCodec {
-    public static final int MAX_FRAME = 65536;
+    public static final int MAX_FRAME = WireWriter.MAX_DOWNSTREAM_FRAME;
     private static final String PREFIX = WireTypes.NET_PREFIX;
     /** Stock secure handshake constants: the client exchanges a 2048-bit RSA block
      * (256 bytes) with a 4-byte salt, and this secure-protocol version tag only. */
