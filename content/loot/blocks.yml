@@ -27,6 +27,16 @@ tables:
         - {weight: 1, then: {refused: 'Treasure/Item Loot/AutoItem Tokens: the item pool is selected by rarity and depth weight'}}
         - {weight: 0.00333, then: {refused: 'Treasure/Item Loot/AutoItem Gear: the item pool is selected by rarity and depth weight'}}
 
+  treasure_training:
+    # Native Block/Treasure, Training (the green prize box) runs Treasure/Block/Training
+    # Grounds/Training Block: a 50/50 SimpleRandomEntry of Treasure/Crowns/Treasure Crown and
+    # Treasure/Heat/Treasure Heat, whose depth bands match the mission-entry bands below.
+    blocks: ["Block/Treasure, Training"]
+    root:
+      equal:
+        - {crowns: {mean: 0.35, dev: 0.25, offset: -1, difficulty: true, bands: [{depth: 0, min: 3, max: 10}, {depth: 7, min: 7, max: 50}, {depth: 8, min: 4, max: 40}, {depth: 13, min: 6.77, max: 45}, {depth: 17, min: 9, max: 65}, {depth: 18, min: 5, max: 40}, {depth: 23, min: 7.08, max: 50}, {depth: 30, min: 10, max: 85}], steps: [{value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}, {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}, {value: 10, item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}, {value: 25, item: Instant/Crown/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}, {value: 50, item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}, {value: 200, item: Rarity/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}]}}
+        - {heat: {mean: 0.35, dev: 0.25, offset: -1, difficulty: true, bands: [{depth: 0, min: 3, max: 10}, {depth: 7, min: 7, max: 50}, {depth: 8, min: 4, max: 40}, {depth: 13, min: 6.77, max: 45}, {depth: 17, min: 9, max: 65}, {depth: 18, min: 5, max: 40}, {depth: 23, min: 7.08, max: 50}, {depth: 30, min: 10, max: 85}], steps: [{value: 1, item: Item/Consumable/Heat/Ember 1, config: Item/Consumable/Heat/Ember 1}, {value: 5, item: Item/Consumable/Heat/Ember 2, config: Item/Consumable/Heat/Ember 2}, {value: 10, item: Item/Consumable/Heat/Ember 3, config: Item/Consumable/Heat/Ember 3}, {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}, {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}]}}
+
   treasure_breakable:
     # Native breakable props (shrubs, buckets, braziers, valves) run their destruction action in
     # the actor's Shutdown/Damage handlers, never in the scene. A Sky Islands shrub's Shutdown is

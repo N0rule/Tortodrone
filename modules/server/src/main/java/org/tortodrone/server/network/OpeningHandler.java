@@ -345,16 +345,14 @@ final class OpeningHandler {
         var completed = session.completedOpeningKeys();
         if (completed.contains(missionId)) return "This mission is already complete";
         if (entry.rank() > progress.rank() || entry.rank() == progress.rank() && entry.subrank() > progress.subrank())
-            return "Reach the required rank first";
-        if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission()))
-            return "Complete the previous mission first";
+            return "This mission is locked";
+        if (!entry.needMission().isEmpty() && !completed.contains(entry.needMission())) return "This mission is locked";
         var opening = OpeningMission.byId(missionId);
         if (opening != null) {
             var prerequisite = opening.prerequisite();
-            if (prerequisite != null && !completed.contains(prerequisite.id()))
-                return "Complete the previous mission first";
+            if (prerequisite != null && !completed.contains(prerequisite.id())) return "This mission is locked";
             if (progress.openingStage() >= 0 && progress.openingStage() < opening.stage())
-                return "Continue the opening adventure first";
+                return "This mission is locked";
         }
         return "This mission is not available yet";
     }

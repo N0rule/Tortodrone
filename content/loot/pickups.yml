@@ -146,3 +146,12 @@ pickups:
     vacuum-speed: 8
     lifespan: 0
     pickup-party: true
+  # Treasure/Tokens/Horde Bounty: heal-1 party-less pickup, vacuum 2.0 / speed 8, no failure.
+  Dynamic/Misc/Horde Mode/Horde Bounty:
+    shape: Circle
+    radius: 0.4
+    collision-flags: 16
+    collision-mask: 3
+    vacuum-expansion: 2.0
+    vacuum-speed: 8
+    lifespan: 0

@@ -42,27 +42,44 @@ final class HeartDrops {
 
     private static final int VITAPOD_WEIGHT = 4;
 
-    /** Native Treasure/Health/Monster Health, small|medium|large: an OptionalEntry over the
-     *  same Treasure/Health/Value/Hearts ladder, rolled at the corpse for every member (the
-     *  primary drop is a per-member sequence, so each member draws their own heart). */
+    /** Native Treasure/Health/Monster Health, mini|small|medium|large: a shared TableSpawn of an
+     *  OptionalEntry over the Treasure/Health/Value/Hearts ladder, rolled once at the corpse. A
+     *  successful roll supplies the native party heart to every active member. */
     void monster(SceneEntity e, int stamp, String size) {
         double chance = switch (size) {
+            case "mini" -> 0.20;
             case "small" -> 0.25;
             case "medium" -> 0.30;
             default -> 1.0;
         };
-        for (var player : scene.occupants()) {
-            if (!scene.activePlayer(player.id()) || scene.random().nextDouble() >= chance) continue;
-            hearts(e, stamp, scene.depth(), player.id());
-        }
+        int[][] bands = switch (size) {
+            case "mini" -> MINI_HEART_DEPTH;
+            case "small" -> SMALL_HEART_DEPTH;
+            case "medium" -> MEDIUM_HEART_DEPTH;
+            default -> LARGE_HEART_DEPTH;
+        };
+        // Native Health (Sized) is a shared TableSpawn: one roll decides the whole party's heart
+        // actor, whose DungeonActorConfig$Pickup.party=true makes it available to each member.
+        var members = new ArrayList<Integer>();
+        for (var player : scene.occupants()) if (scene.activePlayer(player.id())) members.add(player.id());
+        if (members.isEmpty() || scene.random().nextDouble() >= chance) return;
+        int value = value(scene.depth(), bands);
+        for (int member : members) heartsValue(e, stamp, scene.depth(), member, value);
     }
 
     private void hearts(SceneEntity e, int stamp, int depth) {
-        hearts(e, stamp, depth, 0);
+        hearts(e, stamp, depth, 0, HEART_DEPTH);
     }
 
     private void hearts(SceneEntity e, int stamp, int depth, int member) {
-        int value = value(depth);
+        hearts(e, stamp, depth, member, HEART_DEPTH);
+    }
+
+    private void hearts(SceneEntity e, int stamp, int depth, int member, int[][] bands) {
+        heartsValue(e, stamp, depth, member, value(depth, bands));
+    }
+
+    private void heartsValue(SceneEntity e, int stamp, int depth, int member, int value) {
         for (int tier = HEART_TIERS; tier >= 1; tier--)
             while (value >= tier) {
                 value -= tier;
@@ -82,20 +99,38 @@ final class HeartDrops {
     /** The tutorial table's ValueDepthEntry bands {depth, min, max}. */
     private static final int[][] HEART_DEPTH = {{0, 2, 2}, {8, 2, 5}, {9, 3, 4}, {18, 3, 6}, {19, 3, 7}, {30, 4, 9}};
 
+    /** Treasure/Health/Monster Health, mini|small|medium|large: each authors its own bands. */
+    private static final int[][] MINI_HEART_DEPTH = {{0, 0, 1}, {8, 0, 2}, {9, 0, 2}, {18, 1, 2}, {19, 1, 2}, {30, 1, 3}
+    };
+
+    private static final int[][] SMALL_HEART_DEPTH = {
+        {0, 0, 2}, {8, 0, 3}, {9, 0, 3}, {18, 1, 3}, {19, 1, 4}, {30, 1, 6}
+    };
+    private static final int[][] MEDIUM_HEART_DEPTH = {
+        {0, 0, 2}, {8, 1, 3}, {9, 1, 2}, {18, 1, 4}, {19, 1, 5}, {30, 2, 7}
+    };
+    private static final int[][] LARGE_HEART_DEPTH = {
+        {0, 1, 2}, {8, 1, 5}, {9, 2, 4}, {18, 2, 6}, {19, 2, 7}, {30, 3, 9}
+    };
+
     private static final int HEART_TIERS = 3;
     /** ValueDepthListEntry.b: pick the band at the scene depth, interpolate its bounds toward
      *  the next band, draw a gaussian at the spread (mean 0.43, dev 0.25 of max-min), clamp,
      *  then apply the table's -1 value offset. */
     int value(int depth) {
+        return value(depth, HEART_DEPTH);
+    }
+
+    private int value(int depth, int[][] depthBands) {
         float min = 0, max = 0;
-        for (int i = HEART_DEPTH.length - 1; i >= 0; i--) {
-            if (HEART_DEPTH[i][0] > depth) continue;
-            min = HEART_DEPTH[i][1];
-            max = HEART_DEPTH[i][2];
-            if (i + 1 >= HEART_DEPTH.length || depth == HEART_DEPTH[i][0]) break;
-            float portion = (float) (depth - HEART_DEPTH[i][0]) / (HEART_DEPTH[i + 1][0] - HEART_DEPTH[i][0]);
-            min += portion * (HEART_DEPTH[i + 1][1] - min);
-            max += portion * (HEART_DEPTH[i + 1][2] - max);
+        for (int i = depthBands.length - 1; i >= 0; i--) {
+            if (depthBands[i][0] > depth) continue;
+            min = depthBands[i][1];
+            max = depthBands[i][2];
+            if (i + 1 >= depthBands.length || depth == depthBands[i][0]) break;
+            float portion = (float) (depth - depthBands[i][0]) / (depthBands[i + 1][0] - depthBands[i][0]);
+            min += portion * (depthBands[i + 1][1] - min);
+            max += portion * (depthBands[i + 1][2] - max);
             break;
         }
         float spread = max - min;

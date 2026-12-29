@@ -514,13 +514,7 @@ final class DamageSystem {
             e.activityStarted = stamp;
             e.destroyed = stamp + e.spec.integer("death-time", 100);
             e.flags = 0;
-            // A sized monster pays its shared table for every member; no map carries the table.
-            String size = scene.monsters.loot(e.monsterType, e.config.name());
-            if (!size.isEmpty()) {
-                scene.dropLoot("monster_primary_" + size, e.x, e.y, e.rotation, stamp, true);
-                // The table's health entry is the hearts ladder, which lives in HeartDrops.
-                scene.dropMonsterHearts(e, stamp, size);
-            }
+            dropMonsterLoot(e, stamp);
             String death = e.spec.text("death-action", "");
             if (!death.isBlank()) scene.fireDeathAction(e, death);
         } else if (shouldReact(e, react, major, stamp)) {
@@ -528,6 +522,87 @@ final class DamageSystem {
             e.activityStarted = stamp;
         }
     }
+    /** Native Character/NPC/Monster/Loot Drop: resolve the authored Loot choice and Size from
+     *  the placement's exported handler, then dispatch the exact branch. Loot, Boost and Event
+     *  are per-member TableSpawnPerMember; Crowns, Health and Heat are shared TableSpawn; Pickups
+     *  and Breakable Object are per-member, Crown and Horde are shared. A type whose Shutdown
+     *  delegates loot elsewhere authors no handler and pays nothing. */
+    private void dropMonsterLoot(SceneEntity e, int stamp) {
+        var catalog = scene.monsters.typeFor(e.monsterType, e.config.name());
+        String size = normalizeLootSize(e.spec.text("loot-size", ""));
+        String choice = normalizeLootChoice(e.spec.text("loot-choice", ""));
+        if (catalog != null) {
+            if (size.isEmpty()) size = normalizeLootSize(catalog.spec().getOrDefault("loot-size", ""));
+            if (size.isEmpty()) size = normalizeLootSize(catalog.loot());
+            if (choice.isEmpty()) choice = normalizeLootChoice(catalog.spec().getOrDefault("loot-choice", ""));
+        }
+        boolean handler = !choice.isEmpty()
+                || !size.isEmpty()
+                || (catalog != null
+                        && (!catalog.loot().isEmpty()
+                                || catalog.spec().containsKey("loot-choice")
+                                || catalog.spec().containsKey("loot-size")));
+        if (!handler) return;
+        // Native Size defaults to Small when a Monster/Loot Drop reference omits it.
+        if (size.isEmpty()) size = "small";
+        if (choice.isEmpty()) choice = "primary";
+        switch (choice) {
+            case "primary" -> {
+                scene.dropLoot("monster_loot_" + size, e.x, e.y, e.rotation, stamp, true);
+                scene.dropLoot("monster_crowns_" + size, e.x, e.y, e.rotation, stamp, false);
+                scene.dropMonsterHearts(e, stamp, size);
+                scene.dropLoot("monster_heat_" + size, e.x, e.y, e.rotation, stamp, false);
+            }
+            case "health" -> scene.dropMonsterHearts(e, stamp, size);
+            case "pickups" -> scene.dropLoot("monster_drop_pickups", e.x, e.y, e.rotation, stamp, true);
+            case "crown" -> scene.dropLoot("monster_scaled_crown", e.x, e.y, e.rotation, stamp, false);
+            case "breakable" -> scene.dropLoot("monster_breakable_loot", e.x, e.y, e.rotation, stamp, true);
+            case "tutorial" -> {
+                scene.dropLoot("monster_crowns_" + size, e.x, e.y, e.rotation, stamp, false);
+                scene.dropMonsterHearts(e, stamp, size);
+                scene.dropLoot("monster_heat_" + size, e.x, e.y, e.rotation, stamp, false);
+            }
+            case "horde" -> {
+                scene.dropLoot("monster_horde_bounty", e.x, e.y, e.rotation, stamp, false);
+                scene.dropMonsterHearts(e, stamp, "medium");
+            }
+            default -> {
+                // Native None drops nothing; unrecognized choices fall to Heart Attack, unmodelled.
+            }
+        }
+    }
+
+    private static String normalizeLootSize(String value) {
+        String raw = stripArgument(value).trim().toLowerCase(java.util.Locale.ROOT);
+        return Set.of("mini", "small", "medium", "large").contains(raw) ? raw : "";
+    }
+
+    private static String normalizeLootChoice(String value) {
+        String raw = stripArgument(value).trim();
+        if (raw.isEmpty()) return "";
+        String key = raw.toLowerCase(java.util.Locale.ROOT)
+                .replace(" ", "")
+                .replace("-", "")
+                .replace("_", "");
+        return switch (key) {
+            case "primary" -> "primary";
+            case "health", "healthonly" -> "health";
+            case "pickup", "pickups" -> "pickups";
+            case "crown", "crowns" -> "crown";
+            case "breakable", "breakableobject" -> "breakable";
+            case "tutorial" -> "tutorial";
+            case "horde", "hordebounty" -> "horde";
+            default -> "none";
+        };
+    }
+
+    /** Config argument values are typed as {@code string|Value}; plain values also pass through. */
+    private static String stripArgument(String value) {
+        if (value == null) return "";
+        int bar = value.indexOf('|');
+        return bar >= 0 ? value.substring(bar + 1) : value;
+    }
+
     /** Native window over which MonsterLogic sums damage for a major reaction. */
     static final int REACT_WINDOW_MILLIS = 1000;
     /** Native MonsterLogic.shouldReact: an interruptable attack yields to any reacting hit;

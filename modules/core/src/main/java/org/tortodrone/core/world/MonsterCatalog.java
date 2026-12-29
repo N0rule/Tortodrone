@@ -92,21 +92,27 @@ public final class MonsterCatalog {
         return type;
     }
 
-    /**
-     * Loot size for a placed monster: the catalogue type owns the size once, so every floor that
-     * places the same actor inherits it and no map carries a drop table.
-     */
-    public String loot(String monsterTypeId, String nativeConfig) {
-        MonsterType type = types.get(monsterTypeId);
+    /** Resolve the catalogue type for a spawned monster, or null when absent or ambiguous. */
+    public MonsterType typeFor(String monsterTypeId, String nativeConfig) {
+        MonsterType type = monsterTypeId == null ? null : types.get(monsterTypeId);
         if (type == null && nativeConfig != null && !nativeConfig.isBlank()) {
             for (var candidate : types.values())
                 if (candidate.config().equals(nativeConfig)
                         || candidate.configs().contains(nativeConfig)
                         || nativeConfig.equals(candidate.actor())) {
-                    if (type != null) return ""; // ambiguous: refuse rather than guess
+                    if (type != null) return null; // ambiguous: refuse rather than guess
                     type = candidate;
                 }
         }
+        return type;
+    }
+
+    /**
+     * Loot size for a placed monster: the catalogue type owns the size once, so every floor that
+     * places the same actor inherits it and no map carries a drop table.
+     */
+    public String loot(String monsterTypeId, String nativeConfig) {
+        MonsterType type = typeFor(monsterTypeId, nativeConfig);
         return type == null ? "" : type.loot();
     }
 

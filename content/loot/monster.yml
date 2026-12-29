@@ -1,17 +1,24 @@
 # Monster loot, shared by every floor.
 #
-# A monster's native HandlerConfig$Shutdown fires Character/NPC/Monster/Loot Drop with the size its
-# actor config authors (Loot=Primary, Size=Small). content/monsters/catalog.json records that size
-# once per type as `loot`, and the engine runs monster_primary_<size> here: no map carries a table.
+# A monster's native HandlerConfig$Shutdown fires Character/NPC/Monster/Loot Drop with the Loot
+# choice and Size its actor config authors (default Loot=Primary, Size=Small). The exporter records
+# both once per type or placement as `loot-choice` and `loot-size`; the engine dispatches the exact
+# native branch below, so no map carries a drop table.
 #
 # Sources, all from the installed client's config:
 #   Character/NPC/Monster/Loot Drop       primary = loot, crowns, health, heat, boost, event drop
-#   Treasure/Health/Monster Health, <size> OptionalEntry(0.25 / 0.3 / 1) over the hearts ladder
-#   Treasure/Monster/Monster Loot, <size> weighted 0.18 pickups / 0.02 vitapods / 0.80 materials
+#   Character/NPC/Monster/Loot Drop       health only / pickups / crown / breakable / tutorial / horde
+#   Treasure/Health/Monster Health, <size> OptionalEntry(0.20 / 0.25 / 0.3 / 1) over the hearts ladder
+#   Treasure/Monster/Monster Loot, <size> weighted pickups / 0.02 vitapods / 0.80 materials
 #   Treasure/Crowns/Monster Crowns, <size> the crown value ladder per size
 #   Treasure/Heat/Monster Heat, <size>   the heat value ladder per size (crownHeatModifier)
 #   Treasure/Pickups/Pickups 1..3        weighted Capsule/Vial/Barrier, one tier per depth band
+#   Treasure/Crowns/Scaled Crown         depth band over the Random Crown 1..6 actor weights
+#   Treasure/Breakable Object/Breakable Object Loot  1000 nothing / 1000 copper / 250 heart / 50 silver / 1 gold
+#   Treasure/Tokens/Horde Bounty         Horde Bounty heal-1 pickup + Treasure/Health/Monster Health, medium
 #
+# The player-observed stock rule is that monsters never drop vials, so monster pickup draws exclude
+# the Vial tier while the shared `monster_pickups` graph used by treasure blocks stays unchanged.
 # Branches this phase cannot express keep a `refused` node naming the native table, so validation
 # reports them instead of dropping loot silently.
 format: 1
@@ -121,6 +128,32 @@ tables:
         - {item: {item: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Shock Barrier, Ultra'}}
         - {item: {item: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra', config: 'Pickup/Capsule/Orbital Barrier/Poison Barrier, Ultra'}}
 
+  # --- monster-only pickups: same Capsule/Barrier weights without the Vial tier ----------
+  monster_drop_pickups:
+    root:
+      depth:
+        bottom: 0.05
+        top: 0.05
+        bands:
+          - {depth: 0, then: {table: {name: monster_pickup_tier_1}}}
+          - {depth: 9, then: {table: {name: monster_pickup_tier_2}}}
+          - {depth: 19, then: {table: {name: monster_pickup_tier_3}}}
+  monster_pickup_tier_1:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_1}}}
+        - {weight: 20, then: {table: {name: barrier_tier_1}}}
+  monster_pickup_tier_2:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_2}}}
+        - {weight: 20, then: {table: {name: barrier_tier_2}}}
+  monster_pickup_tier_3:
+    root:
+      weighted:
+        - {weight: 30, then: {table: {name: capsule_tier_3}}}
+        - {weight: 20, then: {table: {name: barrier_tier_3}}}
+
   # --- crowns: Treasure/Crowns/Monster Crowns, <size> ----------------------------------
   monster_crowns_small:
     root:
@@ -184,6 +217,30 @@ tables:
           - {depth: 18, min: 6, max: 60}
           - {depth: 23, min: 7, max: 76}
           - {depth: 30, min: 10, max: 125}
+        steps:
+          - {value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
+          - {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
+          - {value: 10, item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}
+          - {value: 25, item: Instant/Crown/Silver-Gold Crown, config: Item/Consumable/Crowns/Silver-Gold Crown}
+          - {value: 50, item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}
+          - {value: 200, item: Rarity/Golden Slime Coin, config: Item/Consumable/Golden Slime Coin}
+
+  monster_crowns_mini:
+    root:
+      crowns:
+        mean: 0.35
+        dev: 0.25
+        offset: -1
+        difficulty: true
+        bands:
+          - {depth: 0, min: 0, max: 1.6}
+          - {depth: 7, min: 0.3, max: 19.3}
+          - {depth: 8, min: 0, max: 4.9}
+          - {depth: 13, min: 0.3, max: 13.4}
+          - {depth: 17, min: 0.6, max: 21.9}
+          - {depth: 18, min: 0, max: 8.3}
+          - {depth: 23, min: 0.41, max: 11.9}
+          - {depth: 30, min: 0.9, max: 23.6}
         steps:
           - {value: 1, item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}
           - {value: 5, item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}
@@ -260,25 +317,34 @@ tables:
           - {value: 25, item: Item/Consumable/Heat/Ember 4, config: Item/Consumable/Heat/Ember 4}
           - {value: 50, item: Item/Consumable/Heat/Ember 5, config: Item/Consumable/Heat/Ember 5}
 
+  # --- drops: Treasure/Monster/Monster Loot, mini --------------------------------------
+  monster_loot_mini:
+    root:
+      weighted:
+        - {weight: 0.18, then: {nothing: true}}
+        - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
+        - weight: 0.8
+          then: {optional: {chance: 0.3125, then: {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}}}
+
   # --- drops: Treasure/Monster/Monster Loot, small | medium | large --------------------
   monster_loot_small:
     root:
       weighted:
-        - {weight: 0.18, then: {table: {name: monster_pickups}}}
+        - {weight: 0.18, then: {table: {name: monster_drop_pickups}}}
         - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
         - weight: 0.8
           then: {optional: {chance: 0.3125, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
   monster_loot_medium:
     root:
       weighted:
-        - {weight: 0.18, then: {table: {name: monster_pickups}}}
+        - {weight: 0.18, then: {table: {name: monster_drop_pickups}}}
         - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
         - weight: 0.8
           then: {optional: {chance: 0.3125, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
   monster_loot_large:
     root:
       weighted:
-        - {weight: 0.2, then: {table: {name: monster_pickups}}}
+        - {weight: 0.2, then: {table: {name: monster_drop_pickups}}}
         - {weight: 0.02, then: {refused: 'Treasure/Health/Vitapods: a vitapod is an equipment pickup and needs the item''s native equip slot'}}
         - weight: 0.78
           then: {optional: {chance: 0.3205, then: {first: [{refused: 'Treasure/Item Loot/Special Family Loot: TagsRequiredEntry fam_slime needs the scene family tag set'}, {refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'}]}}}
@@ -339,5 +405,79 @@ tables:
   monster_primary_mini:
     root:
       sequence:
+        - {table: {name: monster_loot_mini}}
+        - {table: {name: monster_crowns_mini}}
         - {table: {name: monster_heat_mini}}
-        - {refused: 'Treasure/Crowns/Monster Crowns, mini: the mini crown ladder is not exported'}
+        - {refused: 'Treasure/Boost Orbs/Monster Boost, mini: optional 0.1 effect pickup is not modelled'}
+        - {refused: 'Event/Monster Drop: a map-scoped event table'}
+
+  # --- crown branch: Treasure/Crowns/Scaled Crown --------------------------------------
+  monster_scaled_crown:
+    root:
+      depth:
+        bottom: 0.25
+        top: 0.25
+        bands:
+          - {depth: 0, then: {table: {name: monster_random_crown_1}}}
+          - {depth: 6, then: {table: {name: monster_random_crown_2}}}
+          - {depth: 11, then: {table: {name: monster_random_crown_3}}}
+          - {depth: 16, then: {table: {name: monster_random_crown_4}}}
+          - {depth: 21, then: {table: {name: monster_random_crown_5}}}
+          - {depth: 26, then: {table: {name: monster_random_crown_6}}}
+  monster_random_crown_1:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 10, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 1, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+  monster_random_crown_2:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 30, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 1, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+  monster_random_crown_3:
+    root:
+      weighted:
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 80, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 1, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+  monster_random_crown_4:
+    root:
+      weighted:
+        - {weight: 50, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 2, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+  monster_random_crown_5:
+    root:
+      weighted:
+        - {weight: 20, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 10, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+  monster_random_crown_6:
+    root:
+      weighted:
+        - {weight: 1, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 100, then: {item: {item: Instant/Crown/Copper-Silver Crown, config: Item/Consumable/Crowns/Copper-Silver Crown}}}
+        - {weight: 20, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+
+  # --- breakable branch: Treasure/Breakable Object/Breakable Object Loot ----------------
+  monster_breakable_loot:
+    root:
+      weighted:
+        - {weight: 1000, then: {nothing: true}}
+        - {weight: 1000, then: {item: {item: Instant/Crown/Copper Crown, config: Item/Consumable/Crowns/Copper Crown}}}
+        - {weight: 250, then: {heal: {config: Item/Consumable/Hearts/Heart, amount: 40}}}
+        - {weight: 50, then: {item: {item: Instant/Crown/Silver Crown, config: Item/Consumable/Crowns/Silver Crown}}}
+        - {weight: 1, then: {item: {item: Instant/Crown/Gold Crown, config: Item/Consumable/Crowns/Gold Crown}}}
+
+  # --- horde bounty branch: Treasure/Tokens/Horde Bounty -------------------------------
+  monster_horde_bounty:
+    root:
+      sequence:
+        - {heal: {config: Dynamic/Misc/Horde Mode/Horde Bounty, amount: 1}}
+
+  # --- scene table: Treasure/Item Loot/AutoItem Materials ------------------------------
+  auto_item_materials:
+    root:
+      refused: 'Treasure/Item Loot/AutoItem Materials: the item pool is selected by rarity and depth weight'

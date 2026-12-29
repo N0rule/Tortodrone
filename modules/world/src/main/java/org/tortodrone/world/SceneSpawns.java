@@ -479,7 +479,12 @@ final class SceneSpawns {
             String signal = scene.actions().activeSignal();
             if (entity.script != null && !signal.isEmpty() && signal.equals(spec.text("script.activate-signal", "")))
                 entity.scriptActivated = true;
-            if (actor.activate() && spec.integer("activate-time", 0) > 0) entity.activity = 3;
+            // Every prepared Monster with an activate time plays its emerge animation on spawn,
+            // including a scripted anchor's Retrode (spawned with activate=false but
+            // activate-time=2000), matching SceneEntities.spawn and sceneActor.
+            String nativeType = spec.text("native-type", "");
+            String kind = nativeType.substring(nativeType.lastIndexOf('.') + 1);
+            if (kind.equals("Monster") && spec.integer("activate-time", 0) > 0) entity.activity = 3;
             staged.add(entity);
         }
         // Validate the whole selection before publication; a failed batch changes no actor IDs.

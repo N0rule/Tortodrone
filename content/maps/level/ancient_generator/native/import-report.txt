@@ -1,7 +1,7 @@
 Prepared native identity and default entrance retained. Supported extracted bindings were validated.
 Cached scenes cannot establish missing server scripts, AI, rewards or portal actions; no behaviors invented.
 Review unresolved localization in NPC YAML and verify travel with an isolated stock client.
-Supported actors=671, NPC conversations=3, portal triggers=0
+Supported actors=668, NPC conversations=3, portal triggers=0
 Supported extracted actor bindings: 233
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2124 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
 Sampled startup spawn table Treasure/Crowns/Scaled Crown at 2125 from seed 20261127 because the runtime cannot roll it (Unsupported monster activation table root)
@@ -93,10 +93,10 @@ Restored archived Trigger/One Time Action handler at 3328 / 0
 Restored archived Trigger/One Time Action handler at 3334 / 0
 Restored archived Trigger/One Time Action handler at 3335 / 0
 Restored archived Trigger/One Time Action handler at 3471 / 0
+Unsupported complete scene handler at 3471 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
 Restored archived Trigger/One Time Action handler at 3472 / 0
-Unsupported complete scene handler at 3473 / 0: Native signal name is stripped or empty
-Unsupported complete scene handler at 3473 / 1: Native signal name is stripped or empty
-Unsupported complete scene handler at 3473 / 2: Unsupported scene action com.threerings.tudey.config.ActionConfig$Conditional
+Unsupported complete scene handler at 3472 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
+Restored archived Trigger/Interval Repeat Action handler at 3473 / 2
 Restored archived Trigger/One Time Action handler at 3474 / 0
 Restored archived Trigger/One Time Action handler at 3484 / 0
 Restored archived Trigger/One Time Action handler at 3485 / 0
@@ -154,7 +154,6 @@ Restored archived Trigger/One Time Action handler at 3542 / 0
 Restored archived Trigger/One Time Action handler at 3543 / 0
 Restored archived Trigger/One Time Action handler at 3544 / 0
 Restored archived Trigger/One Time Action handler at 3545 / 0
-Unsupported complete scene handler at 3545 / 0: Unsupported scene action com.threerings.projectx.dungeon.config.DungeonActionConfig$TableSpawnPerMember
 Restored archived Trigger/One Time Action handler at 3547 / 0
 Restored archived Trigger/One Time Action handler at 3548 / 0
 Restored archived Trigger/One Time Action handler at 3549 / 0
@@ -172,6 +171,7 @@ Restored archived Trigger/One Time Action handler at 3568 / 0
 Restored archived Trigger/One Time Action handler at 3569 / 0
 Restored archived Trigger/One Time Action handler at 3570 / 0
 Restored archived Trigger/One Time Action handler at 3572 / 0
+Unsupported complete scene handler at 3572 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
 Restored archived Trigger/One Time Action handler at 3573 / 0
 Restored archived Trigger/One Time Action handler at 3575 / 0
 Restored archived Trigger/One Time Action handler at 3578 / 0
@@ -183,8 +183,10 @@ Restored archived Trigger/One Time Action handler at 3585 / 0
 Restored archived Trigger/One Time Action handler at 3587 / 0
 Restored archived Trigger/One Time Action handler at 3588 / 0
 Restored archived Trigger/One Time Action handler at 3589 / 0
+Unsupported complete scene handler at 3589 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
 Restored archived Trigger/One Time Action handler at 3590 / 0
 Restored archived Trigger/One Time Action handler at 3591 / 0
+Unsupported complete scene handler at 3591 / 0: Unsupported scene spawn actor Environment/Music: Unsupported scene spawn actor
 Restored archived Trigger/One Time Action handler at 3807 / 0
 Restored archived Trigger/One Time Action handler at 3808 / 0
 Restored archived Trigger/One Time Action handler at 3809 / 0

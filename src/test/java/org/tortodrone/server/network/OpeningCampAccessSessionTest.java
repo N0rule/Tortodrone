@@ -86,6 +86,13 @@ public final class OpeningCampAccessSessionTest {
                     .anyMatch(a -> a.config() != null
                             && a.config().name().equals("Character/NPC/Rescue Camp/Rhendon, Rescue Camp"));
             check(rhendon, "Rescue Camp 217 includes the real Rhendon briefing NPC");
+            int lockedMark = socket.mark();
+            world.townInvocation(comlink(OpeningMission.FIRST_CONTACT.id(), 6));
+            await(() -> socket.since(lockedMark).contains("This mission is locked"));
+            check(
+                    !socket.since(lockedMark).contains("Complete the previous mission first")
+                            && !socket.since(lockedMark).contains("Continue the opening adventure first"),
+                    "a locked opening card answers a plain locked status instead of prerequisite chat");
         }
     }
 

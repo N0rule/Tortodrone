@@ -118,7 +118,9 @@ final class SceneLogic {
         e.state = state;
         e.stateEntered = stamp;
         e.flags = state == 0 ? e.flags | 4 : e.flags & ~4; // Native Switch.setState: START (4) set exactly in state 0.
-        if (e.platform != null && state == 1)
+        var action = e.stateActions.get(state);
+        if (action != null) scene.actions().perform(action, stamp, "actor:" + e.id, "actor:" + e.id);
+        else if (e.platform != null && state == 1)
             scene.actions().perform(e.platform.pressed(), stamp, "actor:" + e.id, "actor:" + e.id);
         String effect = e.spec.text("state." + state + ".effect", "");
         if (!effect.isBlank()) fireEffect(e, new StarterCatalog.Model(effect, Map.of()), stamp);
@@ -220,6 +222,13 @@ final class SceneLogic {
             target = player.id();
         }
         return scene.startConversationSink(definition, origin, stamp, target);
+    }
+
+    boolean tableSpawn(SceneActions.TableSpawn operation, int stamp, String source) {
+        var origin = scriptSource(source, stamp);
+        if (origin == null) return false;
+        scene.dropLoot(operation.table(), origin.x(), origin.y(), origin.rotation(), stamp, operation.perMember());
+        return true;
     }
 
     boolean nextFloor(int stamp, String source, String activator) {
@@ -580,19 +589,23 @@ final class SceneLogic {
             // Native DumbSwitchLogic.signal: "next"/"prev" step with wrap, numeric names
             // target a state, other names are swallowed; only prepared dumb switches carry
             // their native state count, so authored smart-switch modes stay untouched.
-            Integer next = null;
-            if (name.equals("next")) next = target.state + 1;
-            else if (name.equals("prev")) next = target.state - 1;
-            else
-                try {
-                    next = Integer.parseInt(name);
-                } catch (NumberFormatException ignored) {
+            if (name.equals("activate") && target.stateActions.containsKey(1)) {
+                if (target.state != 1) setSwitch(target, 1, stamp);
+            } else {
+                Integer next = null;
+                if (name.equals("next")) next = target.state + 1;
+                else if (name.equals("prev")) next = target.state - 1;
+                else
+                    try {
+                        next = Integer.parseInt(name);
+                    } catch (NumberFormatException ignored) {
+                    }
+                if (next != null) {
+                    int states = target.spec.integer("switch-states", 0);
+                    if (next < 0) next = states - 1;
+                    else if (next >= states) next = 0;
+                    if (next != target.state) setSwitch(target, next, stamp);
                 }
-            if (next != null) {
-                int states = target.spec.integer("switch-states", 0);
-                if (next < 0) next = states - 1;
-                else if (next >= states) next = 0;
-                if (next != target.state) setSwitch(target, next, stamp);
             }
         }
         if (target.kind.equals("Door") && Set.of("open", "close", "toggle").contains(name)) {

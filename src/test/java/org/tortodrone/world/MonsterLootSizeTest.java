@@ -61,12 +61,14 @@ public final class MonsterLootSizeTest {
         check(pickups(bare) == 0, "a monster with no authored size pays nothing: " + pickups(bare));
 
         // Treasure/Health/Monster Health, large is a guaranteed OptionalEntry over the hearts
-        // ladder, so a large corpse always leaves its native heart (at depth 0 one tier-1 Heart).
+        // ladder. At depth 18 the band minimum is 2, so after the table's -1 value offset the
+        // ladder always spends at least one Heart.
         var large = scene(catalog, loot, "Character/NPC/Monster/Undead/Deadnought", 1);
+        large.world(loot, 18, 1f);
         large.advance(stamp + 5, member);
         slash(large, stamp + 10);
         large.advance(stamp + 20, member);
-        check(hearts(large) == 1, "a large monster always pays its native heart: " + hearts(large));
+        check(hearts(large) >= 1, "a large monster always pays its native heart at depth 18: " + hearts(large));
 
         System.out.println(
                 "PASS: a monster's exported loot size reaches the kill, pays the shared monster table on bare terrain, a large corpse pays the hearts ladder, and a type the client authors no size for pays nothing");

@@ -768,6 +768,7 @@ public final class SceneEntities implements SceneWeapons.Targets {
             var origin = logic.scriptSource(source, time);
             return player != null && origin != null && callbacks.applyObjective(player, operation, origin, time);
         });
+        actions.tableSpawns(logic::tableSpawn);
         boolean startup = false;
         for (var entry : content.entries())
             if (entry.spec().flag("scene-startup", false)) {

@@ -39,6 +39,7 @@ import org.tortodrone.core.world.SceneActions.Signal;
 import org.tortodrone.core.world.SceneActions.SourceEffect;
 import org.tortodrone.core.world.SceneActions.SourceSignal;
 import org.tortodrone.core.world.SceneActions.Spawn;
+import org.tortodrone.core.world.SceneActions.TableSpawn;
 import org.tortodrone.core.world.SceneActions.Targeted;
 import org.tortodrone.core.world.SceneActions.Timer;
 import org.tortodrone.core.world.SceneActions.VariableCondition;
@@ -132,6 +133,7 @@ final class SceneActionRunner {
     private SceneActions.Impulses impulses = (impulse, stamp, source) -> false;
     private SceneActions.NearestSignals nearestSignals = (signal, stamp, source) -> false;
     private SceneActions.Objectives objectives = (operation, stamp, source, activator) -> false;
+    private SceneActions.TableSpawns tableSpawns = (spawn, stamp, source) -> false;
 
     SceneActionRunner(
             List<SceneActions.Rule> rules,
@@ -228,6 +230,10 @@ final class SceneActionRunner {
 
     void objectives(SceneActions.Objectives sink) {
         objectives = Objects.requireNonNull(sink);
+    }
+
+    void tableSpawns(SceneActions.TableSpawns sink) {
+        tableSpawns = Objects.requireNonNull(sink);
     }
 
     void removed(Set<String> tags, Predicate<String> remaining, int stamp) {
@@ -428,6 +434,7 @@ final class SceneActionRunner {
             case Impulse impulse -> impulses.apply(impulse, Math.toIntExact(due), source);
             case PawnStatus status -> pawnStatuses.apply(status, Math.toIntExact(due), source, activator);
             case Spawn actor -> spawn.apply(actor, Math.toIntExact(due), source, activator);
+            case TableSpawn loot -> tableSpawns.apply(loot, Math.toIntExact(due), source);
             case ProgressEvent event -> {
                 System.getLogger(SceneActions.class.getName())
                         .log(

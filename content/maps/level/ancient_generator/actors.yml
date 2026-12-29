@@ -1629,6 +1629,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -1646,6 +1648,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -1663,6 +1667,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -1680,6 +1686,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -1697,6 +1705,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -1714,6 +1724,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -90.00000250447816
     shape: Circle
@@ -2274,7 +2286,7 @@ actors:
     bounds-max-y: 0.875
     bounds-min-x: -0.875
     bounds-min-y: -0.875
-    collision-flags: 192
+    collision-flags: 2097344
     collision-mask: 0
     elevator-advance: 1
     elevator-completes: true
@@ -2398,6 +2410,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -34.99999983559887
     shape: Circle
@@ -2415,6 +2429,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -35.00000666578804
     shape: Circle
@@ -2432,6 +2448,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -35.00000666578804
     shape: Circle
@@ -2449,6 +2467,8 @@ actors:
     collision-mask: 3
     is-static: true
     lifespan: 0
+    pickup-item: Instant/Crown/Copper Crown
+    pickup-party: true
     radius: 0.4
     facing: -35.00000666578804
     shape: Circle
@@ -3462,6 +3482,7 @@ actors:
     radius: 2
     facing: -90.00000250447816
     shape: Circle
+    switch-states: 2
     tags: spawn 1e
     x: 136.5
     y: 147.5
@@ -5025,22 +5046,15 @@ actors:
     watch-tag: spawn 1c
     x: 91.5
     y: 105.500015
-  trigger_one_time_action_3471_0.tag.0:
+  trigger_interval_repeat_action_3473_2.tag.0:
     event: signal-start
     facing: -90.00000250447816
-    signal: activate
-    state-key: '3471:0'
-    watch-tag: intro_start-music
-    x: 160.5
-    y: 133.5
-  trigger_one_time_action_3472_0.tag.0:
-    event: signal-start
-    facing: -90.00000250447816
-    signal: activate
-    state-key: '3472:0'
-    watch-tag: intro_conversation-music
+    scene-startup: true
+    signal: startup
+    state-key: '3473:2'
+    watch-tag: startup:3473:2
     x: 165.5
-    y: 131.5
+    y: 133.5
   trigger_one_time_action_3474_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -5497,6 +5511,14 @@ actors:
     watch-tag: splode1_chain
     x: 135.5
     y: 143.5
+  trigger_one_time_action_3545_0.tag.0:
+    event: signal-start
+    facing: -90.00000250447816
+    signal: activate
+    state-key: '3545:0'
+    watch-tag: spawn podloot
+    x: 136.5
+    y: 145.5
   trigger_one_time_action_3547_0.tag.0:
     event: signal-start
     facing: 48.99993420002239
@@ -5625,14 +5647,6 @@ actors:
     watch-tag: splode1
     x: 160.5
     y: 141.5
-  trigger_one_time_action_3572_0.tag.0:
-    event: signal-start
-    facing: -90.00000250447816
-    signal: activate
-    state-key: '3572:0'
-    watch-tag: outro_start-music
-    x: 163.5
-    y: 140.5
   trigger_one_time_action_3573_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -5713,14 +5727,6 @@ actors:
     watch-tag: outro_cleanup
     x: 170.5
     y: 146.5
-  trigger_one_time_action_3589_0.tag.0:
-    event: signal-start
-    facing: -90.00000250447816
-    signal: activate
-    state-key: '3589:0'
-    watch-tag: outro_end-music
-    x: 172.5
-    y: 144.5
   trigger_one_time_action_3590_0.tag.0:
     event: signal-start
     facing: -90.00000250447816
@@ -5729,14 +5735,6 @@ actors:
     watch-tag: outro_cutscene1
     x: 172.5
     y: 146.5
-  trigger_one_time_action_3591_0.tag.0:
-    event: signal-start
-    facing: -90.00000250447816
-    signal: activate
-    state-key: '3591:0'
-    watch-tag: intro_beginfight
-    x: 173.5
-    y: 135.5
   character_monster_generic_single_spawn_3807_0.tag.0:
     event: signal-start
     facing: 4.781132419008926E-5

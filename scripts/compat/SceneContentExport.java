@@ -524,6 +524,8 @@ public final class SceneContentExport {
                         continue;
                     }
                 for (int hi = 0; hi < (counterGraph == null ? original.handlers.length : 1); hi++) {
+                    if (reference.getName().equals("Trigger/Interval Repeat Action")
+                            && intervalRepeatPlaceholder(original.handlers[hi])) continue;
                     var handler = restoreSceneHandler(reference.getName(), original.handlers[hi]);
                     if (counterGraph != null) {
                         var signal = new HandlerConfig.Signal();
@@ -844,6 +846,23 @@ public final class SceneContentExport {
                 counterThreshold(reference.lh().get("Triggers")),
                 "action",
                 sceneAction(action, 0, cm));
+    }
+
+    /** A stripped client placeholder state action that produces no effect. */
+    private static boolean placeholderSwitchAction(ActionConfig action) {
+        if (action == null || action instanceof ActionConfig.None) return true;
+        if (action.getClass() == ActionConfig.SpawnActor.class) return ((ActionConfig.SpawnActor) action).actor == null;
+        if (action instanceof ActionConfig.Delayed delayed) return placeholderSwitchAction(delayed.action);
+        if (action instanceof ActionConfig.Compound compound) {
+            if (compound.actions == null) return true;
+            for (var child : compound.actions) if (!placeholderSwitchAction(child)) return false;
+            return true;
+        }
+        if (action instanceof ActionConfig.Conditional conditional) {
+            if (conditional.elseAction != null && !placeholderSwitchAction(conditional.elseAction)) return false;
+            return placeholderSwitchAction(conditional.action);
+        }
+        return false;
     }
 
     private static boolean noAction(ActionConfig action) {
@@ -1176,6 +1195,18 @@ public final class SceneContentExport {
             result.action = start.action;
             return result;
         }
+        // The archived Interval Repeat Action timer action is wrapped in the stripped default
+        // Tagged("")/Source guard; the supplied Action parameter keeps the actual signal.
+        if (config.equals("Trigger/Interval Repeat Action")
+                && handler instanceof HandlerConfig.Timer timer
+                && strippedGuard(timer.action)) {
+            var result = new HandlerConfig.Timer();
+            result.interval = timer.interval;
+            result.offset = timer.offset;
+            result.limit = timer.limit;
+            result.action = ((ActionConfig.Conditional) timer.action).action;
+            return result;
+        }
         // Stock placeable.xml: Trigger/One Time Action -> SignalStart("activate"),
         // Conditional(Limit(1)). Scene args retain its authored Action; no native config is mutated.
         if (config.equals("Trigger/One Time Action")
@@ -1199,6 +1230,14 @@ public final class SceneContentExport {
             return result;
         }
         return handler;
+    }
+
+    private static boolean intervalRepeatPlaceholder(HandlerConfig handler) {
+        return handler instanceof HandlerConfig.SignalStart start
+                && start.name.isEmpty()
+                && start.action instanceof ActionConfig.SpawnActor spawn
+                && spawn.actor == null
+                && spawn.location instanceof com.threerings.tudey.config.TargetConfig.Source;
     }
 
     private static boolean sceneHandler(HandlerConfig handler) {
@@ -1433,6 +1472,28 @@ public final class SceneContentExport {
             var table = spawn.spawnTable.a(cm, com.threerings.projectx.dungeon.config.SpawnTableConfig.class);
             if (table == null) throw new IOException("Missing monster activation table");
             return activatedMonster(cm, table, spawn.spawnTable.lh());
+        }
+        if (action != null
+                && action.getClass()
+                        == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawnPerMember.class) {
+            var spawn = (com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawnPerMember) action;
+            if (cm == null
+                    || spawn.spawnTable == null
+                    || !spawn.spawnTable.getName().equals("Treasure/Item Loot/AutoItem Materials")
+                    || !spawn.spawnTable.lh().isEmpty()
+                    || spawn.warp
+                    || spawn.topLevel
+                    || spawn.rotation != 0
+                    || !spawn.relative
+                    || spawn.translation.x != 0
+                    || spawn.translation.y != 0) throw new IOException("Unsupported per-member scene table spawn");
+            var tableSpawn =
+                    Map.<String, Object>of("kind", "table-spawn", "table", "auto_item_materials", "perMember", true);
+            if (spawn.location instanceof com.threerings.tudey.config.TargetConfig.Source) return tableSpawn;
+            if (spawn.location instanceof com.threerings.tudey.config.TargetConfig.Tagged tagged
+                    && !tagged.tag.isBlank())
+                return Map.of("kind", "targeted", "target", logicTarget(spawn.location), "action", tableSpawn);
+            throw new IOException("Unsupported per-member scene table spawn location");
         }
         if (action != null
                 && action.getClass() == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn.class) {
@@ -1764,7 +1825,10 @@ public final class SceneContentExport {
                 || action != null && action.getClass() == ActionConfig.SpawnActor.class
                 || action != null
                         && action.getClass()
-                                == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn.class)
+                                == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawn.class
+                || action != null
+                        && action.getClass()
+                                == com.threerings.projectx.dungeon.config.DungeonActionConfig.TableSpawnPerMember.class)
             return sceneAction(action, depth, cm, false);
         throw new IOException("Unsupported complete gameplay effect action: "
                 + (action == null ? "null" : action.getClass().getName()));
@@ -2514,17 +2578,37 @@ public final class SceneContentExport {
             var nativeItem = itemRef.a(cm, com.threerings.projectx.item.config.ItemConfig.class);
             put(out, prefix + "pickup-transient", Boolean.toString(nativeItem.VK()));
         }
-        if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Pickup
-                && reference.lh().get("Dungeon Item") instanceof ConfigReference<?> item) {
-            out.put(prefix + "pickup-item", item.getName());
-            @SuppressWarnings("unchecked")
-            var nativeItem = ((ConfigReference<com.threerings.projectx.item.config.ItemConfig>) item)
-                    .a(cm, com.threerings.projectx.item.config.ItemConfig.class);
-            out.put(prefix + "pickup-transient", Boolean.toString(nativeItem.VK()));
-            int slot = nativeItem.abQ();
-            if (slot < 0 || !nativeItem.i(slot, false))
-                throw new IOException("Unsupported prepared dungeon equipment slot");
-            out.put(prefix + "pickup-equip-slot", Integer.toString(slot));
+        if (original instanceof com.threerings.projectx.dungeon.config.DungeonActorConfig.Pickup pickup) {
+            if (pickup.party) out.put(prefix + "pickup-party", "true");
+            if (pickup.failureEffect instanceof ConfigReference<?> effect)
+                out.put(prefix + "failure-effect", effect.getName());
+            if (reference.lh().get("Dungeon Item") instanceof ConfigReference<?> item) {
+                out.put(prefix + "pickup-item", item.getName());
+                @SuppressWarnings("unchecked")
+                var nativeItem = ((ConfigReference<com.threerings.projectx.item.config.ItemConfig>) item)
+                        .a(cm, com.threerings.projectx.item.config.ItemConfig.class);
+                out.put(prefix + "pickup-transient", Boolean.toString(nativeItem.VK()));
+                int slot = nativeItem.abQ();
+                if (slot < 0 || !nativeItem.i(slot, false))
+                    throw new IOException("Unsupported prepared dungeon equipment slot");
+                out.put(prefix + "pickup-equip-slot", Integer.toString(slot));
+            }
+            // Placed stock pickups carry no Dungeon Item parameter; their claim comes from the
+            // config itself. Crowns and the Golden Slime Coin grant their Instant/Rarity item,
+            // while Hearts run the actor's Heal action (40/80/120) with its max-health failure.
+            String name = reference.getName();
+            if (!out.containsKey(prefix + "pickup-item") && !out.containsKey(prefix + "pickup-heat")) {
+                if (name.startsWith("Item/Consumable/Crowns/"))
+                    out.put(
+                            prefix + "pickup-item",
+                            "Instant/Crown/" + name.substring("Item/Consumable/Crowns/".length()));
+                else if (name.equals("Item/Consumable/Golden Slime Coin"))
+                    out.put(prefix + "pickup-item", "Rarity/Golden Slime Coin");
+                else if (name.startsWith("Item/Consumable/Hearts/Heart")
+                        && pickup.pickupAction
+                                instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.Heal heal
+                        && heal.current > 0) out.put(prefix + "pickup-heal", Integer.toString(heal.current));
+            }
         }
         writeTags(out, prefix, field(original, "tags"));
         if (field(original, "tags") instanceof com.threerings.tudey.config.TagConfig tags) {
@@ -3071,6 +3155,78 @@ public final class SceneContentExport {
         }
         Object defense = field(original, "defense");
         if (defense != null) writeDefense(cm, out, prefix, defense);
+        if (field(original, "handlers") instanceof HandlerConfig[] handlers) writeMonsterLoot(out, prefix, handlers);
+    }
+
+    /** Export the resolved Monster/Loot Drop branch and size once per placement. */
+    private static void writeMonsterLoot(Map<String, String> out, String prefix, HandlerConfig[] handlers)
+            throws IOException {
+        var choices = new java.util.LinkedHashSet<String>();
+        var sizes = new java.util.LinkedHashSet<String>();
+        collectMonsterLoot(handlers, choices, sizes, 0);
+        if (choices.size() == 1)
+            put(out, prefix + "loot-choice", choices.iterator().next());
+        if (sizes.size() == 1) put(out, prefix + "loot-size", sizes.iterator().next());
+    }
+
+    private static void collectMonsterLoot(
+            HandlerConfig[] handlers, java.util.Set<String> choices, java.util.Set<String> sizes, int depth) {
+        if (handlers == null || depth > 8) return;
+        for (var handler : handlers) {
+            if (handler instanceof HandlerConfig.Reference reference && reference.handler != null) {
+                if (!reference.handler.getName().contains("Loot Drop")) continue;
+                Object loot = reference.handler.lh().get("Loot");
+                if (loot instanceof String value) choices.add(normalizeLootChoice(value));
+                Object size = reference.handler.lh().get("Size");
+                if (size instanceof String value && !value.isBlank())
+                    sizes.add(value.trim().toLowerCase(java.util.Locale.ROOT));
+                continue;
+            }
+            if (handler instanceof HandlerConfig.Shutdown shutdown)
+                collectMonsterLootFire(shutdown.action, choices, sizes, depth + 1);
+        }
+    }
+
+    private static void collectMonsterLootFire(
+            ActionConfig action, java.util.Set<String> choices, java.util.Set<String> sizes, int depth) {
+        if (action == null || depth > 8) return;
+        if (action instanceof ActionConfig.Compound compound && compound.actions != null) {
+            for (var child : compound.actions) collectMonsterLootFire(child, choices, sizes, depth + 1);
+            return;
+        }
+        if (action instanceof ActionConfig.Conditional conditional) {
+            collectMonsterLootFire(conditional.action, choices, sizes, depth + 1);
+            return;
+        }
+        if (action instanceof com.threerings.projectx.dungeon.config.DungeonActionConfig.FireAction fire
+                && fire.fireAction != null
+                && fire.fireAction.getName().contains("Loot Drop")) {
+            Object loot = fire.fireAction.lh().get("Loot");
+            if (loot instanceof String value) choices.add(normalizeLootChoice(value));
+            Object size = fire.fireAction.lh().get("Size");
+            if (size instanceof String value && !value.isBlank())
+                sizes.add(value.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+    }
+
+    private static String normalizeLootChoice(String value) {
+        String key = value == null
+                ? ""
+                : value.trim()
+                        .toLowerCase(java.util.Locale.ROOT)
+                        .replace(" ", "")
+                        .replace("-", "")
+                        .replace("_", "");
+        return switch (key) {
+            case "primary" -> "primary";
+            case "health", "healthonly" -> "health";
+            case "pickup", "pickups" -> "pickups";
+            case "crown", "crowns" -> "crown";
+            case "breakable", "breakableobject" -> "breakable";
+            case "tutorial" -> "tutorial";
+            case "horde", "hordebounty" -> "horde";
+            default -> "none";
+        };
     }
 
     private static void writeCycles(Map<String, String> out) {
@@ -3273,6 +3429,30 @@ public final class SceneContentExport {
                     org.tortodrone.core.world.FireCatalog.modelJson(FireCatalogExport.model(status)));
             out.put(prefix + "state.1.status-radius", Float.toString(circle.radius));
             out.put(prefix + "state.1.status-tag", "fam_beast");
+        }
+        // A plain smart Switch runs each authored state action when it enters that state.
+        // Only concrete, representable actions are exported; stripped placeholders stay inert
+        // and existing switch-mode implementations keep their authored semantics.
+        if (isKind(original, "Switch")
+                && !reference.getName().startsWith("Dynamic/Help Bubble/")
+                && !out.containsKey(prefix + "switch-mode")
+                && field(original, "stateActions") instanceof ActionConfig[] stateActions
+                && stateActions.length > 0) {
+            boolean concrete = false;
+            for (var action : stateActions)
+                if (!placeholderSwitchAction(action)) {
+                    concrete = true;
+                    break;
+                }
+            if (concrete) {
+                out.put(prefix + "switch-states", Integer.toString(stateActions.length));
+                for (int state = 0; state < stateActions.length; state++) {
+                    if (placeholderSwitchAction(stateActions[state])) continue;
+                    var graph = sceneAction(stateActions[state], 0, cm);
+                    org.tortodrone.core.world.SceneActions.parse(org.tortodrone.core.Json.stringify(graph));
+                    out.put(prefix + "state." + state + ".scene-action", org.tortodrone.core.Json.stringify(graph));
+                }
+            }
         }
         if (mode != null) {
             if (mode.equals("pressure")) {

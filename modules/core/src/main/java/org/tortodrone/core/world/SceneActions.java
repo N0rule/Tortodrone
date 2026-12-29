@@ -18,6 +18,7 @@ public final class SceneActions {
                     DestroySource,
                     DestroyMany,
                     Spawn,
+                    TableSpawn,
                     PawnStatus,
                     Conversation,
                     ClearDialog,
@@ -317,6 +318,10 @@ public final class SceneActions {
 
     public void objectives(Objectives sink) {
         runner.objectives(sink);
+    }
+
+    public void tableSpawns(TableSpawns sink) {
+        runner.tableSpawns(sink);
     }
 
     public record Choice(List<Action> actions, List<Float> weights) implements Action {
@@ -664,6 +669,19 @@ public final class SceneActions {
     @FunctionalInterface
     public interface PawnStatuses {
         boolean apply(PawnStatus operation, int stamp, String source, String activator);
+    }
+
+    /** Native TableSpawn/TableSpawnPerMember over a shared content loot table. */
+    public record TableSpawn(String table, boolean perMember) implements Action {
+        public TableSpawn {
+            if (table == null || !table.matches("[a-z][a-z0-9_]{0,63}"))
+                throw new IllegalArgumentException("Invalid scene loot table");
+        }
+    }
+
+    @FunctionalInterface
+    public interface TableSpawns {
+        boolean apply(TableSpawn spawn, int stamp, String source);
     }
 
     @FunctionalInterface
@@ -1197,6 +1215,10 @@ public final class SceneActions {
                     map.containsKey("tag") ? tag(map.get("tag")) : "",
                     Boolean.TRUE.equals(map.get("activator")));
         }
+        if ("table-spawn".equals(kind)
+                && map.keySet().equals(Set.of("kind", "table", "perMember"))
+                && map.get("perMember") instanceof Boolean perMember)
+            return new TableSpawn(string(map.get("table")), perMember);
         if ("destroy-many".equals(kind)
                 && map.keySet().equals(Set.of("kind", "tags"))
                 && map.get("tags") instanceof List<?> tags)

@@ -59,6 +59,7 @@ final class SceneEntity {
     final SceneScript program;
     final Map<Integer, SceneActions.Prepared> scriptActions = new HashMap<>();
     final Map<String, SceneActions.Action> sceneFireActions;
+    final Map<Integer, SceneActions.Action> stateActions;
     final PreparedActor prepared;
     final SceneActions.Action shutdown;
     final ScenePartyPlatform platform;
@@ -202,6 +203,7 @@ final class SceneEntity {
         elevator = prepared.elevator();
         shutdown = prepared.shutdown();
         sceneFireActions = prepared.sceneFireActions();
+        stateActions = prepared.stateActions();
         if (follow != null && (targeting == null || targeting.monsterMask() == 0 || script != null || wander != null))
             throw new IllegalArgumentException("Conflicting native follow routine");
         if ((script != null || program != null) && (targeting != null || wander != null || follow != null))
