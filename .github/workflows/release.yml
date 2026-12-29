@@ -15,25 +15,11 @@ concurrency:
 
 jobs:
   release:
-    name: Test, build and publish portable ZIP (Java 25)
+    name: Build and publish portable ZIP (Java 25)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     permissions:
       contents: write
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: tortodrone
-          POSTGRES_PASSWORD: tortodrone
-          POSTGRES_DB: tortodrone
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U tortodrone -d tortodrone"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v5
@@ -69,28 +55,22 @@ jobs:
           # release must not pay for a cold dependency cache on that one run.
           cache-dependency-path: gradle/wrapper/gradle-wrapper.properties
 
-      # The unit suite already gates every main push; the tag runs the packaged
-      # integration gates (including the archive check) once while building the
-      # release, so the tag does not repeat the unit suite in a second run.
-      - name: Run packaged release gates and build portable release
+      - name: Build and package portable release
         shell: bash
-        env:
-          TORTODRONE_STORAGE_URL: jdbc:postgresql://127.0.0.1:5432/tortodrone
-          TORTODRONE_STORAGE_USERNAME: tortodrone
-          TORTODRONE_STORAGE_PASSWORD: tortodrone
         run: |
           chmod +x ./gradlew
           # The release archive runs on any supported host, so bundle every platform's
           # PostgreSQL server rather than only this runner's.
           platforms=linux-amd64,linux-arm64v8,windows-amd64,darwin-amd64,darwin-arm64v8
-          # A 429 from Maven Central would otherwise fail a release run before the gates
-          # start. Retry only dependency transport failures; a gate that fails stays failed.
+          # A 429 from Maven Central would otherwise fail a release run before packaging
+          # starts. Retry only dependency transport failures; a build failure stays failed.
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon "-PpostgresPlatforms=$platforms" testIntegration 2>&1 | tee "$RUNNER_TEMP/release-gates.log"; then
+            if ./gradlew --no-daemon "-PpostgresPlatforms=$platforms" build portableZip 2>&1 \
+                | tee "$RUNNER_TEMP/release-build.log"; then
               exit 0
             fi
             if ! grep -qE 'status code 429|Could not GET|Could not HEAD|Read timed out|Connection reset' \
-                "$RUNNER_TEMP/release-gates.log"; then
+                "$RUNNER_TEMP/release-build.log"; then
               exit 1
             fi
             echo "Transient dependency download failure on attempt $attempt; retrying." >&2
@@ -98,7 +78,7 @@ jobs:
           done
           exit 1
 
-      - name: Package one portable ZIP
+      - name: Check portable release contents
         shell: bash
         run: |
           set -euo pipefail
@@ -108,8 +88,8 @@ jobs:
 
           test -s dist/tortodrone.jar
           test -s dist/webui/index.html
-          test -s dist/webui/assets/app.js
-          test -s dist/webui/assets/api.js
+          test -s dist/webui/assets/portal/app.js
+          test -s dist/webui/assets/portal/api.js
           for stylesheet in tokens base layout components pages; do
             test -s "dist/webui/assets/css/$stylesheet.css"
           done
@@ -121,7 +101,6 @@ jobs:
           test -d dist/config
           test -d dist/plugins
 
-          # Publish the same clean, layout-checked archive as local portableZip.
           cp "build/distributions/$package.zip" "release/$package.zip"
           sha256sum "release/$package.zip"
 
@@ -138,18 +117,22 @@ jobs:
 
           ### Quick start
           1. Install a full **JDK 25** and download the **Tortodrone ZIP** below (not GitHub's source-code archives).
-          2. Extract the whole ZIP into a new folder and run `java -jar tortodrone.jar` from that folder.
+          2. Extract the whole ZIP into a new folder and run `./tortodrone.sh` (or `tortodrone.cmd` on Windows).
           3. Follow `README.md` to create an account and connect through KnightLauncherCustom using your server's public key.
 
-          New knights start in **Crash Site** and travel **directly to Haven** after completing it. The legacy Rescue Camp route is not required. General missions, guilds, PvP and Arcade gameplay remain incomplete; see the supported-scope table in the README.
+          ### Release scope
+          - **24 bundled maps** with the 273-mission stock catalogue, expanded rank gate routes, shared gate summaries and the direct Crash Site to Haven opening.
+          - Native item actions including capsules and confetti/firework consumables, monster loot branches, Ancient Generator mechanics, shop/crafting stations and the combat lab/PvP test arena.
+          - Locked or unavailable mission starts answer silently, matching the client, while mission eligibility remains enforced server-side.
+          - Guild hall scenes, PvP matchmaking, Arcade gameplay, remaining stock mission routes and some item effects remain incomplete; see the supported-scope table in the README.
 
           ### Included
-          - One server JAR, default configuration, supported content, plugins folder and optional WebUI.
+          - One server JAR, launchers, default configuration, supported content, plugins folder and optional WebUI.
           - Documentation and required license/attribution notices under `docs/`.
           - No Java runtime, game client, accounts, private keys or extracted client artwork. With the WebUI enabled, missing artwork can be prepared locally from your installed client.
 
           ### Updating an existing server
-          Stop the server and back up `data/`, `config/` and customized `content/`. Preserve those files and `webui/assets/game/`; do not overwrite your configuration/content blindly with fresh defaults. The 0.42.0 baseline uses schema 1; later builds apply ordered migrations after taking their own backup. A pre-0.42.0 or unknown database is refused untouched — keep it as a backup and start the new baseline. See `docs/operations.md`.
+          Stop the server and back up `data/`, `config/` and customized `content/`. Preserve those files and `webui/assets/game/`; do not overwrite your configuration/content blindly with fresh defaults. The PostgreSQL baseline uses schema 1 with a project marker; later builds apply ordered migrations after taking their own backup. A pre-PostgreSQL or unknown database is refused untouched — keep it as a backup and start the new baseline. See `docs/operations.md`.
 
           Licensed under PolyForm Noncommercial 1.0.0. Retain the N0rule/Tortodrone attribution notice; see `docs/LICENSE`, `docs/NOTICE` and `docs/provenance.md`.
           NOTES

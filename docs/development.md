@@ -58,7 +58,7 @@ java --enable-native-access=ALL-UNNAMED \
 
 ### Build and CI details
 
-- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one WebUI job (`node --test src/test/webui/*-test.mjs` + `node --check` on the WebUI modules) and four `testUnit` shards, each with a `postgres:17` service container and `TORTODRONE_STORAGE_*` environment. Release tags (`v<VERSION>`) run `.github/workflows/release.yml` with `testIntegration` and portable ZIP verification against the same service.
+- **CI (`.github/workflows/tests.yml`):** runs on PRs and `main` pushes (docs-only changes skipped; newer pushes cancel older runs): one job runs `./gradlew build` to compile and package the server, WebUI and content with Spotless and module-graph checks, without running any test suite. Tests are run locally. Release tags (`v<VERSION>`) run `.github/workflows/release.yml`, which verifies the tag, builds `portableZip` with all bundled PostgreSQL platforms, checks the release contents and publishes the GitHub Release without running tests.
 - **Module and bytecode checks:** `buildServer` runs `checkModuleGraph` and `checkBytecodeDependencies` (`jdeps` over the packaged JAR), enforcing declared module edges (including no `server -> web` dependency).
 - **Incremental tasks:** `validateContent`, `prepareContent`, and `checkContentDuplication` track inputs/outputs and stay `UP-TO-DATE` on unchanged trees.
 - **Deployment redirection:** override `dist/` with `-PdeploymentOutput=<path>` or `TORTODRONE_DEPLOYMENT=<path>`. Test JVMs set `java.io.tmpdir` to `build/test-tmp`, and a shared build-service slot serializes regression runs.

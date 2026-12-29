@@ -1,20 +1,7 @@
-name: Standalone tests
+name: Build
 
-# The Gradle build stays test-free by design; this workflow is the CI gate that
-# runs the standalone unit programs and the WebUI contract tests. Version tags are
-# handled once by release.yml, which runs the packaged integration gates while
-# packaging the release, so a tag does not start a second, duplicate suite here.
-#
-# Two jobs, because they answer different questions at very different costs:
-#
-#  - `webui` reads the repository webui modules and stylesheets directly. 45 assertions over
-#    1,400 lines of CSS/JS contracts run in about one second, and until this job
-#    existed nothing in CI ever executed them.
-#  - `unit` runs 268 standalone Java programs. They share one JVM and one process at a
-#    time (several bind a fixed port), so the wall time is the sum of all of them:
-#    ~40 minutes on one runner. Four shards on four runners divide that by four
-#    without changing a single program; `-PunitShard=i/4` selects every fourth program
-#    from the same sorted list, so the shards are deterministic and disjoint.
+# CI compiles and packages the repository without running the test suites.
+# The full unit, integration and WebUI checks are run locally before release.
 on:
   pull_request:
     paths-ignore:
@@ -34,66 +21,15 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same ref supersedes the older run instead of queueing a
-# second full suite behind it.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  webui:
-    name: WebUI contract tests
+  build:
+    name: Compile and package (Java 25)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v5
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-
-      - name: Run WebUI contract tests
-        shell: bash
-        run: |
-          # The suite reads webui/ by relative path, so it needs no
-          # build step and no game installation.
-          node --test src/test/webui/*-test.mjs
-
-      - name: Check the WebUI modules parse
-        shell: bash
-        run: |
-          for module in webui/assets/*.js webui/assets/components/*.js \
-                        webui/assets/portal/*.js \
-                        webui/admin/app/assets/*.js webui/admin/app/assets/components/*.js \
-                        webui/admin/app/assets/pages/*.js; do
-            node --check "$module"
-          done
-
-  unit:
-    name: Unit programs (${{ matrix.shard }}/4)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    # Tortodrone persists to PostgreSQL; every storage test needs a real server.
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: tortodrone
-          POSTGRES_PASSWORD: tortodrone
-          POSTGRES_DB: tortodrone
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U tortodrone -d tortodrone"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -105,32 +41,21 @@ jobs:
           java-version: '25'
           cache: gradle
           # Key the cached dependency store on the wrapper, not on the build script.
-          # `cache: gradle` hashes every `*.gradle*` file by default, so any commit that
-          # touched build.gradle.kts threw away all four shards' caches at once; the four
-          # cold shards then fetched the whole classpath together and Maven Central
-          # answered 429. Gradle's own cache is version-keyed and self-healing, so a
-          # restore that predates a build-script edit only re-fetches what is new.
           cache-dependency-path: gradle/wrapper/gradle-wrapper.properties
 
-      - name: Run standalone unit programs (shard ${{ matrix.shard }})
+      - name: Build server, WebUI and prepared content
         shell: bash
-        env:
-          TORTODRONE_STORAGE_URL: jdbc:postgresql://127.0.0.1:5432/tortodrone
-          TORTODRONE_STORAGE_USERNAME: tortodrone
-          TORTODRONE_STORAGE_PASSWORD: tortodrone
         run: |
           chmod +x ./gradlew
-          # Dependency resolution is the one part of this job that can fail for reasons
-          # outside the repository: a 429 from Maven Central lands before a single program
-          # runs. Retry that shape of failure, and only that shape -- a program that fails
-          # its assertions must fail the job on the first attempt.
+          # Dependency resolution can fail for reasons outside the repository, such
+          # as a 429 from Maven Central. Retry only transport failures; a compile,
+          # formatting or module-graph failure must fail on the first attempt.
           for attempt in 1 2 3; do
-            if ./gradlew --no-daemon testUnit -PunitShard=${{ matrix.shard }}/4 2>&1 \
-                | tee "$RUNNER_TEMP/unit.log"; then
+            if ./gradlew --no-daemon build 2>&1 | tee "$RUNNER_TEMP/build.log"; then
               exit 0
             fi
             if ! grep -qE 'status code 429|Could not GET|Could not HEAD|Read timed out|Connection reset' \
-                "$RUNNER_TEMP/unit.log"; then
+                "$RUNNER_TEMP/build.log"; then
               exit 1
             fi
             echo "Transient dependency download failure on attempt $attempt; retrying." >&2

@@ -17,7 +17,7 @@
 Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a persistent world for the unmodified official client, with authoritative movement and combat plus console and browser-based administration. Accounts use normal usernames and passwords only — including from a Steam-installed client, which is reported under a `steam:` alias so the client does not offer account conversion. Steam ticket authentication and guest login are not supported. Tortodrone is not affiliated with or endorsed by the owners of Spiral Knights.
 
 > [!IMPORTANT]
-> **Development status:** this is an active development release, not a complete replacement for the official server. Login, the native Ready Room, Haven, supported interiors, many town and player systems, guilds, and one verified mission route work. New knights complete Crash Site and travel directly to Haven. Remaining stock mission routes, guild halls, PvP, Arcade play, and some item effects are still unfinished. See [Supported scope](#supported-scope) before inviting players.
+> **Development status:** this is an active development release, not a complete replacement for the official server. Login, the native Ready Room, Haven, 24 bundled maps, expanded stock mission routes, many town and player systems, and guilds work. New knights complete Crash Site and travel directly to Haven. Remaining stock mission routes, guild hall scenes, PvP matchmaking, Arcade play, and some item effects are still unfinished. See [Supported scope](#supported-scope) before inviting players.
 
 **Start here:** [Quick start](#quick-start) · [Connect the client](#step-5-connect-the-game-client) · [Play with others](#playing-with-others) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
 
@@ -26,7 +26,7 @@ Tortodrone is an independent Java 25 server for **Spiral Knights**. It hosts a p
 - **Unmodified client** — connect with your official installation through [KnightLauncherCustom](https://github.com/N0rule/KnightLauncherCustom); no client patches required.
 - **Portable single JAR** — `tortodrone.jar` beside `config/`, `content/`, `webui/`, and `plugins/`; durable state lives in PostgreSQL, which the server runs and manages for you by default.
 - **Built-in portal & WebUI** — players register accounts and inspect their knights at `/`; administrators manage accounts, knights, inventory, economy, guilds, News, and logs from the local console or the secret-path WebUI ([WebUI guide](docs/webui.md)).
-- **Opening content bundled** — nineteen maps ship ready to run; new knights start in Crash Site and travel directly to Haven on completion.
+- **Opening content bundled** — 24 maps ship ready to run, including Crash Site, Rescue Camp, town interiors, missions and the combat lab/PvP test arena. New knights start in Crash Site and travel directly to Haven on completion.
 - **Source-available** — build, inspect, and modify the server under the project license.
 
 ## Requirements
@@ -70,10 +70,10 @@ unzip Tortodrone-v<version>.zip -d tortodrone
 cd tortodrone
 ```
 
-The extracted folder contains eight root entries:
+The extracted folder contains ten root entries:
 
 ```text
-tortodrone.jar  config/  content/  webui/  plugins/  docs/  VERSION  README.md
+tortodrone.jar  tortodrone.sh  tortodrone.cmd  config/  content/  webui/  plugins/  docs/  VERSION  README.md
 ```
 
 License, attribution, and dependency notices live under `docs/` in release archives.
@@ -279,14 +279,14 @@ See [Development](docs/development.md) and [Contributing](CONTRIBUTING.md) for f
 
 | Area | Status |
 | --- | --- |
-| **Accounts & world** | Supported: knight management, native Ready Room, authoritative movement/collision, nineteen bundled maps. |
-| **Opening route** | Crash Site 398 → Haven directly on exit/floor report (rank 2-1, orientation letter + Proto Bomb, collected heat, and Haven return commit together). Legacy Rescue Camp checkpoints are preserved; that older chain remains incomplete. |
-| **Player systems** | Partial: persistent inventory/currencies, equipment/costumes, weapon combat, heat, battle sprites, lockboxes/prize boxes. Individual item/action support varies. |
-| **Town & social** | Partial: supported shops, crafting/forge, Supply Depot, Auction House, Energy Exchange, mail, chat, friends, parties, and eligible friend travel. |
+| **Accounts & world** | Supported: knight management, native Ready Room, authoritative movement/collision over TCP/UDP, and 24 bundled maps. |
+| **Opening route** | Crash Site 398 → Haven directly on exit/floor report (rank 2-1, orientation letter + Proto Bomb, collected heat, and Haven return commit together). Rescue Camp 217/218 checkpoints and rank 1 opening cards follow their stock card/travel rules. |
+| **Player systems** | Partial: persistent inventory/currencies, equipment/costumes, weapon combat, heat, battle sprites, lockboxes/prize boxes, capsules, and confetti/firework consumables. Individual item/action support varies. |
+| **Town & social** | Partial: supported shops, crafting/forge, Supply Depot, Auction House, Energy Exchange, mail, chat, friends, parties, and eligible friend/party travel. |
 | **Administration** | Supported: console and WebUI for accounts, knights, inventory, economy, News, monitoring, lifecycle controls, and read-only guild inspection. |
-| **Missions** | Partial: stock catalogue, mission bar, and gate map; the Shadow Beast route runs floor-by-floor with room progress and one settlement. Other imported routes stay hidden until their scenes/lobbies/semantics exist. |
-| **Guilds** | Partial: formation, invites, roster/ranks, record log, energy well, expansions, and theme/environment settings. Guild hall scenes, hall editor, storage, and guild shop are not served yet. |
-| **PvP & Arcade** | Partial: a scripted test arena (`test/pvp_arena` 1501) reached from the combat lab offers free-for-all friendly fire and spawn pads; teams, scoring, match lifecycle, and Lockdown classes are not implemented. The bundled Arcade remains an ordinary town scene. |
+| **Missions** | Partial: 273-mission stock catalogue, mission bar, mission gate map and shared gate summaries, with expanded rank gate routes backed by bundled floors and conversation settlement (including the Shadow Beast route, Crossing the Chasm B, Laboratory Visit and Pumping Up). Locked or unavailable starts confirm silently without chat text. Shared/prestige/expansion routes, multi-wedge gate selection and shared objective counters remain incomplete. |
+| **Guilds** | Partial: formation, invites, roster/ranks, record log, energy well, expansions, open-hall listing, and theme/environment settings. Guild hall scenes, hall editor, storage, and guild shop are not served yet. |
+| **PvP & Arcade** | Partial: the combat lab (`test/combat_lab` 1500) is a staging map with stations, hazards and targets; its elevator reaches a scripted test arena (`test/pvp_arena` 1501) with free-for-all friendly fire and spawn pads. Teams, scoring, match lifecycle, and Lockdown classes are not implemented. The bundled Arcade remains an ordinary town scene. |
 
 Imported definitions do not imply full gameplay or visual parity. See [Content](docs/content.md), the [item support inventory](docs/data/item-support.csv), and the [box support inventory](docs/data/box-support.csv).
 
